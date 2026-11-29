@@ -116,12 +116,44 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
   if (loading) return <p className="text-muted-foreground">Loading verification…</p>;
   if (status === "approved") return <div className="border border-success rounded-md p-4"><h3 className="font-bold text-success">DTT Age Verification · Approved</h3><p className="text-sm text-muted-foreground">{audience === "customer" ? "Your adult identity was approved by DTT. You can now join the customer waiting list and receive your ticket." : "Your documents were approved by DTT. Content uploads are available subject to account requirements."}</p></div>;
   if (!collectionReady && !["pending", "flagged"].includes(status)) return <section className="space-y-3 border-y border-border py-4"><h3 className="font-semibold">DTT Age Verification</h3><p className="text-sm text-muted-foreground">New identity submissions are paused while DTT finalizes private review and deletion safeguards. Please do not send ID photos by email.</p><Button variant="outline" onClick={() => window.dispatchEvent(new Event("focus"))}>CHECK AVAILABILITY</Button></section>;
+  const nextAction = ["CONTINUE TO ID PHOTOS", "CONTINUE TO HOLDING PHOTO & FACE CHECK", "CONTINUE TO REVIEW"][step];
+  const missingAction = step === 0
+    ? "Fill in every ID detail above to continue."
+    : step === 1
+      ? "Add clear front and back ID photos to continue."
+      : step === 2 && !files.selfie
+        ? "Add your holding-ID photo with the dated DTT note to continue."
+        : step === 2 && !faceConsent
+          ? "Agree to the private face-video review, then record your video."
+          : step === 2
+            ? "Record the guided 12-second face video to continue."
+            : "";
+
   return <div className="space-y-4">
-    <header className="space-y-2"><h3 className="font-semibold text-foreground">DTT Age Verification</h3><p className="text-sm text-muted-foreground">4 steps. Have a clear, current state ID, government photo ID or passport ready.</p><ol className="text-sm text-muted-foreground list-decimal pl-5 space-y-1"><li>Type your name and birthday exactly as on your ID</li><li>Photograph both sides of your ID; for a passport, use the photo-details page and signature page</li><li>Take a holding-ID photo with your dated DTT note, then record the guided face movements</li><li>Check everything and submit — DTT reviews it privately</li></ol></header>
+    <header className="space-y-3 rounded-lg border border-primary/30 bg-secondary/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold text-foreground">DTT Age Verification</h3>
+        <span className="rounded-full border border-primary/40 px-2.5 py-1 text-[11px] font-semibold text-primary">ABOUT 5–10 MINUTES</span>
+      </div>
+      <p className="text-sm text-foreground">Four required steps. Have these ready before you start:</p>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <li>Your current state ID, government photo ID or passport</li>
+        <li>A handwritten note with “Drop That Thing”, today’s date and your username</li>
+        <li>Your phone camera and a clear, well-lit place for photos and a 12-second face video</li>
+      </ul>
+      <p className="text-xs text-muted-foreground">You’ll check everything before submitting. DTT then reviews it privately; submitting is not approval.</p>
+    </header>
     {status === "pending" || status === "flagged" ? <div className="text-gold"><p>{status === "flagged" ? "Your submission needs further review." : "Your submission is pending review."} {audience === "customer" ? "Your ticket becomes available after DTT approves your adult identity." : "Public publishing remains locked."}</p>{notes && <p className="whitespace-pre-wrap">{notes}</p>}<Button variant="outline" className="mt-3" onClick={() => window.dispatchEvent(new Event("focus"))}>CHECK REVIEW STATUS</Button></div> : <>
       {status === "rejected" && <div role="alert" className="border border-destructive rounded-md p-3 text-sm"><p className="font-bold text-destructive">Submission declined</p><p className="text-foreground whitespace-pre-wrap">{notes}</p></div>}
-      <ol aria-label="Verification progress" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{DTT_VERIFICATION_STEPS.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} className={`border-b-2 py-2 text-sm ${step === index ? "border-primary text-primary font-semibold" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</li>)}</ol>
-      <h4 className="font-semibold" tabIndex={-1}>Step {step + 1} · {DTT_VERIFICATION_STEPS[step]}</h4>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3 text-xs font-semibold">
+          <span className="text-primary">STEP {step + 1} OF {DTT_VERIFICATION_STEPS.length}</span>
+          {step < DTT_VERIFICATION_STEPS.length - 1 && <span className="text-right text-muted-foreground">Next: {DTT_VERIFICATION_STEPS[step + 1]}</span>}
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((step + 1) / DTT_VERIFICATION_STEPS.length) * 100}%` }} /></div>
+      </div>
+      <ol aria-label="Verification progress" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{DTT_VERIFICATION_STEPS.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} className={`border-b-2 py-2 text-xs leading-snug ${step === index ? "border-primary text-primary font-semibold" : index < step ? "border-primary/40 text-foreground" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</li>)}</ol>
+      <h4 className="text-base font-semibold" tabIndex={-1}>{DTT_VERIFICATION_STEPS[step]}</h4>
       {step === 0 && <div className="space-y-4">
       <label className="block text-sm text-muted-foreground">Full Legal Name<Input aria-label="Full Legal Name" value={name} maxLength={160} onChange={e => setName(e.target.value)} /></label>
       <div className="space-y-2"><p className="text-sm text-muted-foreground">Date of Birth</p><IdentityDatePicker value={dob} onChange={setDob} /><p className="text-xs text-muted-foreground">You must be 18 or older.</p></div>
@@ -142,16 +174,30 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
         </label>
         {slot === "selfie" && <Button variant="outline" onClick={() => setCameraOpen(true)}>TAKE HOLDING-ID PHOTO</Button>}
       </div>)}
-      {step === 2 && <FaceReviewCapture onCapture={(file, consent) => { setFaceVideo(file); setFaceConsent(consent); }} />}
+      {step === 2 && <>
+        <div className="rounded-lg border border-border bg-secondary/20 p-3 text-sm">
+          <p className="font-semibold text-foreground">Complete both parts in this step:</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground"><li>Add your holding-ID photo with the handwritten DTT note.</li><li>Agree to private review and record the guided 12-second face video.</li></ol>
+        </div>
+        <FaceReviewCapture onCapture={(file, consent) => { setFaceVideo(file); setFaceConsent(consent); }} />
+      </>}
       {step === 3 && <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">Check every detail and image now. Use BACK to fix anything, then submit once for private human review.</p>
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2"><div><dt className="text-sm text-muted-foreground">Full legal name</dt><dd className="break-words">{name}</dd></div><div><dt className="text-sm text-muted-foreground">Date of birth</dt><dd>{dob}</dd></div><div><dt className="text-sm text-muted-foreground">Document</dt><dd>{documentType.replace(/_/g, " ")} · {issuingCountry}</dd></div><div><dt className="text-sm text-muted-foreground">Expires</dt><dd>{expires}</dd></div></dl>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">{(["front", "back", "selfie"] as const).map(slot => <figure key={slot}>{previews[slot] && <img src={previews[slot]} alt={`Review ${slot} photo`} className="h-40 w-full object-contain border border-border rounded-md" />}<figcaption className="text-sm text-muted-foreground mt-2">{slot === "front" ? "ID front" : slot === "back" ? "ID back" : "Holding photo"}</figcaption></figure>)}</div>
         {expires < new Date().toISOString().slice(0, 10) && <p role="alert" className="text-gold text-sm">This document has expired. Your submission will be flagged for further review.</p>}
         <p className="text-sm text-success">Private face-movement video included for human review.</p>
         <div className="border-y border-border py-3 space-y-1"><h5 className="font-semibold text-sm">DTT human review</h5><p className="text-sm text-muted-foreground">Your documents and silent face video are submitted privately to DTT. A reviewer checks readable ID details, age and face evidence before recording a decision. Head movements do not automatically prove identity or certified liveness. {audience === "creator" ? "Publishing also requires content-specific clearance for everyone shown." : "Approval allows a waiting-list ticket, not paid media access."}</p></div>
       </div>}
-      {step === 0 && !canContinue && <p className="text-xs text-muted-foreground">Fill in every box above to continue.</p>}
-      <div className="flex gap-3">{step > 0 && <Button variant="outline" disabled={busy} onClick={() => setStep(current => current - 1)}>BACK</Button>}{step < 3 ? <Button variant="neon" className="flex-1" disabled={!canContinue || busy} onClick={() => setStep(current => current + 1)}>CONTINUE</Button> : <Button variant="neon" className="flex-1" disabled={busy || !canContinue} onClick={submit}>{busy ? "SUBMITTING…" : "SUBMIT FOR DTT REVIEW"}</Button>}</div>
+      <div className="sticky bottom-2 z-10 space-y-2 rounded-lg border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+        {!canContinue && missingAction && <p role="status" className="text-xs font-medium text-muted-foreground">{missingAction}</p>}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          {step > 0 && <Button variant="outline" className="w-full sm:w-auto" disabled={busy} onClick={() => setStep(current => current - 1)}>BACK</Button>}
+          {step < 3
+            ? <Button variant="neon" className="h-auto min-h-11 w-full whitespace-normal px-3 py-2.5 text-xs leading-snug sm:flex-1 sm:text-sm" disabled={!canContinue || busy} onClick={() => setStep(current => current + 1)}>{nextAction}</Button>
+            : <Button variant="neon" className="h-auto min-h-11 w-full whitespace-normal px-3 py-2.5 text-xs leading-snug sm:flex-1 sm:text-sm" disabled={busy || !canContinue} onClick={submit}>{busy ? "SUBMITTING PRIVATELY…" : "SUBMIT FOR PRIVATE DTT REVIEW"}</Button>}
+        </div>
+      </div>
     </>}
     <p className="text-xs text-muted-foreground">Documents are private and accessible only to you and authorized DTT administrators.</p>
     <SelfieCamera open={cameraOpen} onOpenChange={setCameraOpen} onPhoto={file => pick("selfie",file)} title="Holding-ID Photo" description="Hold your ID and dated DTT note beside your face. This photo is retained privately for human ID review, not certified biometric liveness." />

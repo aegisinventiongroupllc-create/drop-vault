@@ -831,7 +831,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
               <h3 className="text-base font-semibold text-foreground">Identity Verification</h3>
             </div>
             <p className="text-xs text-muted-foreground mb-4">
-              We manually review every creator before publishing. Submit government ID front and back plus a holding-ID selfie. Private drafts remain separate from your public library.
+              Plan about 5–10 minutes with your government ID, a handwritten note and your phone camera ready. Complete four required steps, then DTT manually reviews everything before publishing. Private drafts remain separate from your public library.
             </p>
             {authUserId && (
               <CreatorIdVerification userId={authUserId} onApproved={() => setKycStatus("approved")} />

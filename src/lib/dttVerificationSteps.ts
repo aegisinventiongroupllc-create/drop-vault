@@ -1,6 +1,6 @@
 import { identityAge } from "@/lib/identityVerification";
 
-export const DTT_VERIFICATION_STEPS = ["Document details", "Government ID", "Holding photo", "Review & submit"] as const;
+export const DTT_VERIFICATION_STEPS = ["Document details", "Government ID photos", "Holding photo & face check", "Review & submit"] as const;
 export interface VerificationDetails {
   name: string;
   dob: string;

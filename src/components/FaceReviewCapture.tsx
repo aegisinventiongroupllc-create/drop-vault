@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { FACE_REVIEW_SECONDS, faceReviewAt, validFaceReview } from "@/lib/faceReview";
+import { FACE_REVIEW_SECONDS, FACE_REVIEW_STEPS, faceReviewAt, validFaceReview } from "@/lib/faceReview";
 
 export default function FaceReviewCapture({ onCapture }: { onCapture: (file: File | undefined, consent: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -82,13 +82,22 @@ export default function FaceReviewCapture({ onCapture }: { onCapture: (file: Fil
   };
   const instruction = faceReviewAt(elapsed);
   return <section className="space-y-3 border-y border-border py-4" aria-label="Private face review">
-    <h4 className="font-semibold">Face-movement check</h4>
-    <p className="text-sm text-muted-foreground">Keep your face clearly visible: left for 3 seconds, right for 3 seconds, up for 2 seconds and down for 2 seconds. Turn gently and stop if uncomfortable.</p>
+    <div className="space-y-3 rounded-lg border border-primary/30 bg-secondary/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold">Face-movement check</h4>
+        <span className="text-xs font-semibold text-primary">12-SECOND RECORDING</span>
+      </div>
+      <p className="text-sm text-muted-foreground">Allow camera access, keep this screen open and follow each prompt. Turn gently and stop if uncomfortable.</p>
+      <ol className="grid grid-cols-1 gap-1 text-sm text-foreground min-[380px]:grid-cols-2">
+        {FACE_REVIEW_STEPS.map((item, index) => <li key={item.label}>{index + 1}. {item.label} · {item.seconds}s</li>)}
+      </ol>
+      <p className="text-xs text-muted-foreground">After recording, review the video and use the continue button below to check your full submission.</p>
+    </div>
     <label className="flex items-start gap-3 text-sm"><Checkbox checked={consent} disabled={recording} onCheckedChange={value => { const next = value === true; setConsent(next); if (!next) { cleanup(); setReady(false); setPreview(""); onCapture(undefined, false); } }} /><span>I agree to a silent face video being stored privately with my ID for DTT’s human identity review. This is not automated face recognition or certified liveness.</span></label>
     <video ref={video} autoPlay muted playsInline className={ready || recording ? "aspect-[4/3] w-full rounded-md bg-secondary object-contain" : "hidden"} />
     {recording && <p role="status" className="text-center text-lg font-semibold text-primary">{instruction?.label ?? "Finishing…"} · {instruction?.remaining ?? 0}s</p>}
-    {preview && <><video src={preview} controls playsInline className="aspect-[4/3] w-full rounded-md bg-secondary object-contain" /><p className="text-sm text-success">Video ready for human review. Submission is not approval.</p></>}
+    {preview && <><video src={preview} controls playsInline className="aspect-[4/3] w-full rounded-md bg-secondary object-contain" /><p className="text-sm text-success">Face video ready. Continue below to review your full submission; recording is not approval.</p></>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!consent || recording} onClick={() => void camera()}>{preview ? "RETAKE FACE VIDEO" : "OPEN FACE CAMERA"}</Button>{ready && <Button disabled={recording || !consent} onClick={record}>START FACE CHECK</Button>}</div>
+    <div className="flex flex-col gap-2 sm:flex-row"><Button variant="outline" className="w-full" disabled={!consent || recording} onClick={() => void camera()}>{preview ? "RETAKE FACE VIDEO" : "ALLOW CAMERA & OPEN"}</Button>{ready && <Button className="w-full" disabled={recording || !consent} onClick={record}>START 12-SECOND FACE CHECK</Button>}</div>
   </section>;
 }
