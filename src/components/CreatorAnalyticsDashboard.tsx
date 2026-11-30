@@ -595,7 +595,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => (onFeed ? onFeed() : navigate("/"))}
+            onClick={() => { setActiveSection("feed"); window.scrollTo({ top: 0 }); }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"
             aria-label="Browse the scrollable feed"
           >

@@ -57,21 +57,23 @@ interface MemberDashboardProps {
   onCountryFilter?: () => void;
   countryFilter?: string;
   categoryFilters?: React.ReactNode;
+  section?: "library" | "permanent" | "requests" | "messages";
 }
 
-const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference, onNavigateHome, onCreatorClick, onBrowsingPreferences, onCountryFilter, countryFilter = "GLOBAL", categoryFilters }: MemberDashboardProps) => {
+const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference, onNavigateHome, onCreatorClick, onBrowsingPreferences, onCountryFilter, countryFilter = "GLOBAL", categoryFilters, section }: MemberDashboardProps) => {
   const visibleVaults = allowedVaults(preference ?? vault);
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [payRequest, setPayRequest] = useState<CustomRequestRow | null>(null);
   const [renewCreator, setRenewCreator] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"feed" | "library" | "permanent" | "requests" | "messages" | "founding">("library");
+  const [activeTab, setActiveTab] = useState<"feed" | "library" | "permanent" | "requests" | "messages" | "founding">(section ?? "library");
   const [tabHistory, setTabHistory] = useState<Array<"feed" | "library" | "permanent" | "requests" | "messages" | "founding">>([]);
   useEffect(() => {
+    if (section) { setActiveTab(section); return; }
     const go = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (["feed", "library", "permanent", "requests", "messages", "founding"].includes(id)) { setActiveTab((prev) => { if (prev !== id) setTabHistory((h) => [...h.slice(-19), prev]); return id as typeof prev; }); window.scrollTo({ top: 0 }); } };
     window.addEventListener(GLOBE_NAV_EVENT, go);
     window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
     return () => window.removeEventListener(GLOBE_NAV_EVENT, go);
-  }, []);
+  }, [section]);
   const [, setTick] = useState(0);
   useEffect(() => {
     if (sessionStorage.getItem("dtt_open_buy") === "1") {
@@ -261,7 +263,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
 
   return (
     <div className="dtt-dashboard mobile-scroll-shell relative isolate flex flex-col">
-      <PersonalSkyBackdrop />
+      {!section && <PersonalSkyBackdrop />}
       <CustomerPaymentInvitation />
       <div className="px-4 pt-4 pb-3 flex items-center justify-between">
         <h1 className="text-lg font-bold text-foreground tracking-wider font-display">{libraryTitle}</h1>
@@ -280,7 +282,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
       )}
 
       {activeTab === "feed" && <NewsFeed role="customer" countryFilter={countryFilter} onOpenCreator={onCreatorClick} />}
-      <DttFutureAnnouncement />
+      {!section && <DttFutureAnnouncement />}
 
       {/* Expiration notification */}
       {notification && (
@@ -294,7 +296,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
       )}
 
       {/* Fill Your Vault */}
-      <div className="mx-4 mb-4 bg-card border border-primary/40 rounded-xl p-5 text-center neon-glow-sm">
+      {activeTab !== "requests" && activeTab !== "messages" && <div className="mx-4 mb-4 bg-card border border-primary/40 rounded-xl p-5 text-center neon-glow-sm">
         <div className="mb-2 flex items-center justify-center gap-2">
           <Vault className="h-5 w-5 text-primary" />
           <h2 className="font-display text-lg font-bold uppercase tracking-wider text-foreground">Fill Your Vault</h2>
@@ -311,17 +313,17 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
           FILL YOUR VAULT
         </Button>
         <a href="/pricing" className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-primary underline">See pricing</a>
-      </div>
+      </div>}
 
       {/* Top-up history */}
-      <TokenPurchaseHistory />
+      {activeTab !== "requests" && activeTab !== "messages" && <TokenPurchaseHistory />}
 
       {/* Destinations live on the globe menu */}
-      <div className="flex items-center justify-between gap-2 px-4 mb-4">
+      {!section && <div className="flex items-center justify-between gap-2 px-4 mb-4">
         <button onClick={() => { const prev = tabHistory[tabHistory.length - 1]; if (prev) { setTabHistory((h) => h.slice(0, -1)); setActiveTab(prev); window.scrollTo({ top: 0 }); } else window.dispatchEvent(new Event(GLOBE_OPEN_EVENT)); }} aria-label="Go back" className="rounded-full border border-border bg-card px-4 py-2 text-xs font-bold tracking-widest text-foreground">BACK</button>
         <span className="text-xs font-black tracking-[0.3em] text-primary">{tabs.find((t) => t.id === activeTab)?.label}</span>
         <button onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))} className="rounded-full border border-primary/40 bg-primary/15 px-4 py-2 text-xs font-bold tracking-widest text-primary">OPEN GLOBE MENU</button>
-      </div>
+      </div>}
 
       {/* Library View */}
       {activeTab === "library" && (
@@ -385,6 +387,15 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
       {activeTab === "messages" && <div className="px-4 flex-1"><PrivateMessages /></div>}
       {activeTab === "requests" && (
         <div className="px-4 space-y-3 flex-1">
+          <section className="border-y border-border py-4" aria-label="Request calendar">
+            <h2 className="mb-3 text-sm font-bold">UPCOMING DELIVERIES</h2>
+            {myRequests.filter(req => req.expires_at && req.status === "paid").sort((a, b) => Date.parse(a.expires_at ?? "") - Date.parse(b.expires_at ?? "")).map(req => (
+              <div key={req.id} className="flex items-center justify-between gap-3 border-b border-border py-3 text-sm">
+                <span>Request delivery</span><time dateTime={req.expires_at ?? undefined}>{new Date(req.expires_at ?? "").toLocaleString()}</time>
+              </div>
+            ))}
+            {!myRequests.some(req => req.expires_at && req.status === "paid") && <p className="text-sm text-muted-foreground">No scheduled deliveries.</p>}
+          </section>
           <p className="text-xs text-muted-foreground mb-2">Only you can see your requests.</p>
           {reqLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>

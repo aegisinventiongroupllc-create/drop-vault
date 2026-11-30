@@ -114,12 +114,12 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
   </section>;
 }
 
-export default function NewsFeed({ role, countryFilter, onOpenCreator }: { role: "creator" | "customer"; countryFilter?: string; onOpenCreator?: (name: string) => void }) {
+export default function NewsFeed({ role, countryFilter, onOpenCreator, initialTab = "latest" }: { role: "creator" | "customer"; countryFilter?: string; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
   const { tone } = usePersonalGlobe();
   const [me, setMe] = useState<string | null>(null);
   const [category, setCategory] = useState<FeedCategory>(() => (localStorage.getItem("dtt_feed_category") as FeedCategory) || "women");
   const [showCats, setShowCats] = useState(() => localStorage.getItem("dtt_feed_cats_hidden") !== "1");
-  const [tab, setTab] = useState<FeedTab>("latest");
+  const [tab, setTab] = useState<FeedTab>(initialTab);
   const [posts, setPosts] = useState<Post[]>([]);
   const [offset, setOffset] = useState(0);
   const [more, setMore] = useState(false);

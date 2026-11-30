@@ -3,6 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Destination pages own their one sticky header, including reused full-screen pickers. */
+.customer-globe-page .mobile-scroll-shell { min-height: auto; padding-bottom: 24px; }
+.customer-globe-page .fixed.inset-0:not([role="dialog"]) { top: 110px; }
+.customer-globe-page .fixed.left-0.right-0.z-30 { position: relative; top: auto; }
+
 :root {
   --slide-background: 0 0% 4%;
   --slide-surface: 0 0% 9%;

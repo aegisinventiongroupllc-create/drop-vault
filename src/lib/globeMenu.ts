@@ -16,14 +16,26 @@ export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
     { id: "messages", label: "MESSAGES", icon: "messages" },
   ],
   customer: [
-    { id: "feed", label: "FEED", icon: "feed" },
-    { id: "library", label: "LIBRARY", icon: "heart" },
-    { id: "permanent", label: "VAULT", icon: "gem" },
-    { id: "requests", label: "REQUESTS", icon: "requests" },
-    { id: "messages", label: "MESSAGES", icon: "messages" },
-    { id: "founding", label: "FOUNDING", icon: "crown" },
+    { id: "feed", label: "LIVE FEED", icon: "feed" },
+    { id: "trending", label: "TRENDING", icon: "flame" },
+    { id: "countries", label: "EXPLORE COUNTRIES", icon: "globe" },
+    { id: "library", label: "MY VAULT", icon: "gem" },
+    { id: "requests", label: "MY REQUESTS & CALENDAR", icon: "calendar" },
+    { id: "profile", label: "PROFILE", icon: "profile" },
+    { id: "settings", label: "SETTINGS", icon: "settings" },
   ],
 };
+
+export function isGlobeDestination(role: GlobeRole, id: unknown): id is string {
+  return typeof id === "string" && GLOBE_DESTINATIONS[role].some(item => item.id === id);
+}
+
+/** Preview navigation follows the displayed role, never the administrator's account preference. */
+export function displayedGlobeRole(accountRole: GlobeRole | null, creatorPreview: boolean, customerPreview: boolean): GlobeRole | null {
+  if (creatorPreview) return "creator";
+  if (customerPreview) return "customer";
+  return accountRole;
+}
 
 /** Equally spaced orbit positions; depth is -1 (behind globe) to 1 (front). */
 export function orbitPositions(count: number, rotation: number, radiusX: number, radiusY: number) {

@@ -53,4 +53,5 @@
 - VIP grants require service-verified receipts and a locked inventory counter; safe badge/priority RPCs expose no payment or identity details. Why: prevent unpaid upgrades, overselling and discovery data leaks.
 - Permanent buyouts use buy_permanent_video ('buyout-' ids skip followers); owned videos block deletion, served by permanent-vault. Why: survive rotation.
 - Manifest approval writes permanent service-only performer index rows or fails. Why: traceability.
+- Customer entry and staff Customer View share CustomerExperience/CustomerGlobeHub; destination rendering retains existing launch/entry gates and preview menus follow the displayed role. Why: one route map avoids wrong-view navigation without granting access.
 

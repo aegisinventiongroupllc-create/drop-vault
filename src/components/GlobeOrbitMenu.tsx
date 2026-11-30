@@ -1,70 +1,64 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Newspaper, BarChart3, CalendarDays, Crown, FileText, Flame, Gem, Heart, Inbox, MessageCircle, ShieldCheck } from "lucide-react";
+import { Newspaper, BarChart3, CalendarDays, Crown, FileText, Flame, Gem, Globe2, Heart, Inbox, MessageCircle, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { GLOBE_DESTINATIONS, orbitPositions, type GlobeRole } from "@/lib/globeMenu";
 
-const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper };
-
+const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings };
 interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void }
 
-/** Double-tap the globe to release destination icons that orbit with it; drag to spin them. */
-const GlobeOrbitMenu = ({ role, tone, size, children, onPick }: Props) => {
+/** Customer destinations use a stable circular ring; creator destinations retain their draggable orbit. */
+const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
   const [open, setOpen] = useState(false);
   const [rotation, setRotation] = useState(-Math.PI / 2);
+  const [width, setWidth] = useState(() => window.innerWidth);
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastTap = useRef(0);
   const items = role ? GLOBE_DESTINATIONS[role] : [];
-
+  const ring = role === "customer";
   useEffect(() => {
-    if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const resize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  useEffect(() => {
+    if (!open || ring || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
-      if (!drag.current) setRotation((r) => r - (now - prev) * 0.00025);
+      if (!drag.current) setRotation(r => r - (now - prev) * 0.00025);
       prev = now; raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [open]);
-
-  const radiusX = Math.min(size * 0.78, (typeof window !== "undefined" ? window.innerWidth : 400) / 2 - 36);
-  const positions = orbitPositions(items.length, rotation, radiusX, size * 0.32);
-
+  }, [open, ring]);
+  const radiusX = ring ? Math.min(220, width / 2 - 60) : Math.min(size * 0.78, width / 2 - 36);
+  const positions = orbitPositions(items.length, rotation, radiusX, ring ? radiusX : size * 0.32);
   return (
-    <div className="relative" data-idle-interactive style={{ touchAction: "none" }}
-      onPointerDown={(e) => { drag.current = { x: e.clientX, r: rotation, moved: false }; }}
-      onPointerMove={(e) => {
-        const d = drag.current; if (!d || !open) return;
-        const dx = e.clientX - d.x;
-        if (Math.abs(dx) > 6) d.moved = true;
-        setRotation(d.r - dx / 110);
-      }}
-      onPointerUp={(e) => {
+    <div className={ring ? "relative flex h-[420px] w-full max-w-[560px] items-center justify-center sm:h-[560px]" : "relative"} data-idle-interactive
+      onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
+      onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open && !ring) setRotation(d.r - dx / 110); }}
+      onPointerCancel={() => { drag.current = null; }}
+      onPointerUp={e => {
         const d = drag.current; drag.current = null;
-        if (d?.moved || !role) return;
-        if ((e.target as Element).closest("[data-orbit-item]")) return;
+        if (d?.moved || !role || (e.target as Element).closest("[data-orbit-item]")) return;
         const now = Date.now();
-        if (now - lastTap.current < 400) { lastTap.current = 0; setOpen((o) => !o); } else lastTap.current = now;
+        if (now - lastTap.current < 400) { lastTap.current = 0; setOpen(o => !o); } else lastTap.current = now;
       }}>
-      <div className="relative" data-testid="globe-orbit-globe">{children}</div>
+      <Button variant="ghost" className="relative h-auto shrink-0 rounded-full p-0 hover:bg-transparent" aria-label="DTT globe destinations" aria-expanded={open}
+        title="Double-tap to open destinations" onClick={e => { if (e.detail === 0) setOpen(o => !o); }} data-testid="globe-orbit-globe">
+        {children}
+      </Button>
       {open && positions.map((p, i) => {
         const item = items[i]; const Icon = ICONS[item.icon];
-        const scale = 0.72 + (p.depth + 1) * 0.2;
-        const mix = 55 + ((i * 37) % 40);
-        return (
-          <button key={item.id} type="button" data-orbit-item aria-label={item.label}
-            onClick={() => onPick(item.id)}
-            className="absolute left-1/2 top-1/2 flex flex-col items-center gap-1"
-            style={{ transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px) scale(${scale})`, zIndex: Math.round((p.depth + 1) * 10), opacity: 0.45 + (p.depth + 1) * 0.275, willChange: "transform" }}>
-            <span className="flex h-12 animate-in fade-in duration-500 w-12 items-center justify-center rounded-full border backdrop-blur-sm"
-              style={{ borderColor: tone, color: `color-mix(in srgb, ${tone} ${mix}%, white)`, background: `color-mix(in srgb, ${tone} 22%, transparent)`, boxShadow: `0 0 18px color-mix(in srgb, ${tone} 70%, transparent)` }}>
-              <Icon className="h-6 w-6" />
-            </span>
-            <span className="text-[9px] font-black tracking-[0.2em] text-foreground">{item.label}</span>
-          </button>
-        );
+        return <div key={item.id} className="absolute left-1/2 top-1/2 z-20 w-[96px] motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-300"
+          style={{ marginLeft: p.x - 48, marginTop: p.y - 24 }}>
+          <Button type="button" variant="outline" size="icon" data-orbit-item aria-label={item.label} title={item.label} onClick={() => onPick(item.id)}
+            className="mx-auto flex h-12 w-12 rounded-full border-primary/60 bg-card/95 text-primary neon-glow-sm hover:bg-primary hover:text-primary-foreground">
+            {Icon && <Icon className="h-5 w-5" />}
+          </Button>
+          <span className="pointer-events-none mt-1 block text-center text-[10px] font-bold leading-tight text-foreground">{item.label}</span>
+        </div>;
       })}
-      {role && !open && <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.3em] text-foreground/50">Double-tap the globe</p>}
     </div>
   );
 };
-
 export default GlobeOrbitMenu;

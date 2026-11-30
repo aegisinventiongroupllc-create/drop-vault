@@ -10,7 +10,7 @@ import { createQrSwipe, QR_SWIPE } from "@/lib/qrSwipe";
 import { creatorShareUrl } from "@/lib/creatorSharing";
 import { loadTheme } from "@/lib/userTheme";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
-import { openGlobeDestination, type GlobeRole } from "@/lib/globeMenu";
+import { openGlobeDestination, displayedGlobeRole, type GlobeRole } from "@/lib/globeMenu";
 
 const IDLE_MS = 60_000;
 
@@ -44,7 +44,8 @@ const BeRightBack = () => {
       if (!id) return;
       const { data: pref } = await supabase.from("account_preferences").select("account_type").eq("user_id", id).maybeSingle();
       if (!active) return;
-      setRole(pref?.account_type === "creator" ? "creator" : pref?.account_type === "customer" ? "customer" : null);
+      setRole(displayedGlobeRole(pref?.account_type === "creator" ? "creator" : pref?.account_type === "customer" ? "customer" : null,
+        localStorage.getItem("dtt_admin_view_as_creator") === "1", localStorage.getItem("dtt_admin_view_as_customer") === "1"));
       if (pref?.account_type !== "creator") return;
       const { data: profile } = await supabase.from("profiles").select("display_name").eq("user_id", id).maybeSingle();
       if (active) setCreatorUrl(creatorShareUrl(profile?.display_name));
@@ -100,7 +101,10 @@ const BeRightBack = () => {
     };
     const events: (keyof WindowEventMap)[] = ["mousemove", "click", "keydown", "touchstart", "scroll", "wheel"];
     events.forEach((e) => window.addEventListener(e, back, { passive: true }));
-    const preview = () => { hold.current = Date.now() + 1500; lastTap.current = null; setAway(true); };
+    const preview = () => {
+      if (document.querySelector("[data-globe-hub='customer'], [data-customer-page]")) { setAway(false); reset(); return; }
+      hold.current = Date.now() + 1500; lastTap.current = null; setAway(true);
+    };
     window.addEventListener("dtt-brb-preview", preview);
     reset();
     return () => {

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Customer globe entry and navigation consistency — November 30
+- [ ] Open the customer experience and Customer View on the pink galaxy/globe with seven role-correct destinations and sticky return headers.
+- [ ] Audit creator/customer/administrator preview navigation; preserve account, prelaunch, verification and payment gates.
+- [ ] Run focused routing tests and phone/desktop walkthroughs, check preview errors, and save changes without publishing.
+
 ## Sensitive identity safeguards and investor plan v4 — November 27
 - [x] Added customer-only immediate deletion/finalization and account-bound AES-GCM timestamp/status/expiration audit; customer export disabled, creator evidence excluded. Owner's 7-year/5-year dissolution policy recorded separately, subject to qualified legal confirmation; no biometric templates.
 - [x] Hardened identity buckets (private, 10MB, allowlisted types), immutable fields/linkage, approval evidence checks, audited admin access, 60-second links, no-store responses and camera track/chunk cleanup. Server collection and uploads fail closed. Thirty checks passed; signed-in phone status readback confirmed pause/no upload controls and privileged cleanup denial, no page errors. Quick scans found no new issues; completed deep scan covers prior saved version only. Review/status/cleanup functions deployed; frontend not published.

@@ -3,7 +3,8 @@ import { allowedVaults } from "@/lib/customerPreference";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import ContentFilterMenu from "@/components/ContentFilterMenu";
 import { CATEGORY_LABELS, isCreatorCategory, type CreatorCategory } from "@/lib/creatorCategories";
-import { previewNeedsSignIn, startAdminDashboardPreview } from "@/lib/adminSession";
+import { previewNeedsSignIn } from "@/lib/adminSession";
+import CustomerExperience from "@/components/CustomerExperience";
 import { verifyEntryConsent } from "@/lib/ageConsent";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
@@ -233,6 +234,8 @@ const Index = () => {
         if (hydratedUserId !== userId) {
           hydratedUserId = userId;
           setCreatorFeed(false);
+          setActiveTab("home");
+          sessionStorage.removeItem(ACTIVE_TAB_KEY);
           setCreatorSetup(undefined);
           setAdaptivePreferences([]);
           setEditingPreference(false);
@@ -310,13 +313,7 @@ const Index = () => {
           </button>
         </div>
         <div className="pt-9">
-          <CreatorAnalyticsDashboard onBack={exitCreatorPreview} adminPreview onFeed={() => {
-            startAdminDashboardPreview("customer");
-            setCreatorFeed(true);
-            navigateToTab("home");
-            setSelectedCreator(null);
-            setShowSearch(false);
-          }} />
+          <CreatorAnalyticsDashboard onBack={exitCreatorPreview} adminPreview />
         </div>
       </div>
     );
@@ -345,69 +342,13 @@ const Index = () => {
           </button>
         </div>
         <div className="pt-9">
-          {showSearch ? (
-            <GlobalSearch
-              vault={previewVault}
-              adaptiveTags={adaptivePreferences}
-              onCreatorClick={(name) => { setSelectedCreator(name); setShowSearch(false); }}
-              onClose={() => setShowSearch(false)}
-            />
-          ) : selectedCreator ? (
-            <CreatorProfile creatorName={selectedCreator} onBack={() => setSelectedCreator(null)} />
-          ) : (
-            <>
-              {activeTab === "home" && (
-                <DiscoveryFeed
-                  onCreatorClick={(name) => setSelectedCreator(name)}
-                  vault={previewVault}
-                  adaptiveTags={adaptivePreferences}
-                  onSearch={() => setShowSearch(true)}
-                  hasVaultToggle={false}
-                  countryFilter={countryFilter}
-                  topOffset
-                  onLogoTripleTap={() => setAuthPreview(true)}
-                />
-              )}
-              {activeTab === "trending" && (
-                <TrendingPage
-                  onCreatorClick={(name) => setSelectedCreator(name)}
-                  vault={previewVault}
-                  hasVaultToggle={false}
-                  countryFilter={countryFilter}
-                />
-              )}
-              {activeTab === "vaults" && (
-                <MemberDashboard
-                  balance={tokenBalance}
-                  bitCents={bitCents}
-                  onBuyTokens={() => { void refreshTokenBalance(); }}
-                  vault={previewVault}
-                  onNavigateHome={() => navigateToTab("home")}
-                  onCreatorClick={(name) => setSelectedCreator(name)}
-                  onCountryFilter={() => setShowGlobe(true)}
-                  countryFilter={countryFilter}
-                />
-              )}
-              {activeTab === "profile" && (
-                <div className="mobile-scroll-shell flex flex-col">
-                  <div className="relative flex flex-1 flex-col items-center justify-center gap-4 px-4 py-16">
-                    <h2 className="text-xl font-bold text-foreground tracking-wider font-display">{t.profile}</h2>
-                    <ProfileIdentityEditor />
-                  </div>
-                  <LegalFooter />
-                </div>
-              )}
-            </>
-          )}
+          <CustomerExperience key="customer-preview" preview balance={tokenBalance} bitCents={bitCents}
+            preference={preference ?? [previewVault]} vault={previewVault} adaptiveTags={adaptivePreferences}
+            country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
+            onPreferences={() => setEditingPreference(true)} onSignOut={exitCustomerPreview}
+            lockedContent={editingPreference ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+              onCancel={() => setEditingPreference(false)} onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} /> : undefined} />
         </div>
-        <BottomNav active={activeTab} vault={previewVault} onNavigate={navigateToTab} />
-        {showGlobe && (
-          <GlobePicker
-            selected={countryFilter}
-            onSelect={setCountryFilter}
-            onClose={() => setShowGlobe(false)}
-          />
-        )}
       </div>
     );
   }
@@ -493,23 +434,22 @@ const Index = () => {
     );
   }
 
-  // Stop customers before preferences, discovery and every entry checkout.
-  if (role === "customer" && prelaunch) return <CustomerLaunchWaitlist />;
-
-  // Customer preference screen — goes directly to feed after selection
-  if (role === "customer" && (!preference || editingPreference)) {
-    return (
-      <CustomerPreference
-        initial={preference}
-        initialAdaptiveTags={adaptivePreferences}
-        onCancel={editingPreference ? () => setEditingPreference(false) : undefined}
-        onSelect={async (pref, tags) => {
-          await updateBrowsingPreferences(pref, tags);
-          setEditingPreference(false);
-          if (!hasSeenCoins) setShowKnowYourCoins(true);
-        }}
-      />
-    );
+  // Customers always enter on the globe; destinations retain the existing launch and entry checks.
+  if (role === "customer") {
+    const lockedContent = prelaunch ? <CustomerLaunchWaitlist />
+      : (!preference || editingPreference) ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+          onCancel={editingPreference ? () => setEditingPreference(false) : undefined}
+          onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} />
+      : entryPass.status === "loading" ? <div className="flex min-h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+      : entryPass.status !== "active" && !isAdminOverride ? <EntryPassGate onPurchased={() => void entryPass.refresh()} /> : undefined;
+    return <CustomerExperience key={authedUserId} balance={tokenBalance} bitCents={bitCents}
+      preference={preference ?? []} vault={vault ?? "women"} adaptiveTags={adaptivePreferences}
+      country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
+      onPreferences={() => setEditingPreference(true)} lockedContent={lockedContent} sharedCreator={savedCreator()}
+      onSignOut={() => {
+        void supabase.auth.signOut(); localStorage.removeItem(STORAGE_KEY);
+        setRole(null); setVault(null); setPreference(null); setEmail(""); setAuthedUserId(null); setRoleChosen(false);
+      }} />;
   }
 
   if (showKnowYourCoins) {
@@ -566,29 +506,6 @@ const Index = () => {
   const handleCreatorClick = (name: string) => setSelectedCreator(name);
   const handleBuyTokens = () => { void refreshTokenBalance(); };
 
-  // Vault Entry Pass: customers need an active $20/year pass before the teaser feed.
-  // Admins (override and CUSTOMER VIEW preview) and creators bypass the gate.
-  const needsEntryPass =
-    role === "customer" &&
-    roleChosen &&
-    entryPass.status === "none" &&
-    !isAdminOverride;
-
-  if (entryPass.status === "loading" && role === "customer" && roleChosen && !isAdminOverride) {
-    return (
-      <div className="min-h-[100dvh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-      </div>
-    );
-  }
-
-  if (needsEntryPass) {
-    return (
-      <div className="min-h-[100dvh] bg-background text-foreground">
-        <EntryPassGate onPurchased={() => void entryPass.refresh()} />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-[100dvh] overflow-x-hidden">
@@ -642,7 +559,6 @@ const Index = () => {
           preference={preference ?? undefined}
           onNavigateHome={() => navigateToTab("home")}
           onCreatorClick={handleCreatorClick}
-          onBrowsingPreferences={role === "customer" ? () => setEditingPreference(true) : undefined}
           onCountryFilter={() => setShowGlobe(true)}
           countryFilter={countryFilter}
           categoryFilters={role === "creator" ? <ContentFilterMenu value={allowedVaults(preference)} onChange={updateContentPreferences} /> : undefined}
