@@ -346,7 +346,7 @@ const Index = () => {
             preference={preference ?? [previewVault]} vault={previewVault} adaptiveTags={adaptivePreferences}
             country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
             onPreferences={() => setEditingPreference(true)} onSignOut={exitCustomerPreview}
-            lockedContent={editingPreference ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+            settingsContent={editingPreference ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
               onCancel={() => setEditingPreference(false)} onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} /> : undefined} />
         </div>
       </div>
@@ -445,7 +445,9 @@ const Index = () => {
     return <CustomerExperience key={authedUserId} balance={tokenBalance} bitCents={bitCents}
       preference={preference ?? []} vault={vault ?? "women"} adaptiveTags={adaptivePreferences}
       country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
-      onPreferences={() => setEditingPreference(true)} lockedContent={lockedContent} sharedCreator={savedCreator()}
+      onPreferences={() => setEditingPreference(true)} lockedContent={lockedContent} sharedCreator={savedCreator()} prelaunch={prelaunch}
+      settingsContent={editingPreference && !prelaunch ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+        onCancel={() => setEditingPreference(false)} onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} /> : undefined}
       onSignOut={() => {
         void supabase.auth.signOut(); localStorage.removeItem(STORAGE_KEY);
         setRole(null); setVault(null); setPreference(null); setEmail(""); setAuthedUserId(null); setRoleChosen(false);
@@ -480,7 +482,7 @@ const Index = () => {
     );
   }
 
-  // --- Customer flow: goes DIRECTLY to discovery feed ---
+  // Legacy creator browsing remains role-scoped; customers use the shared globe experience above.
   if (showSearch) {
     return (
       <GlobalSearch

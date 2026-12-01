@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLOBE_DESTINATIONS, orbitPositions } from "@/lib/globeMenu";
+import { GLOBE_DESTINATIONS, orbitPositions, isGlobeDestination, displayedGlobeRole } from "@/lib/globeMenu";
 
 describe("globe menu", () => {
   it("spaces icons equally around the globe", () => {
@@ -11,5 +11,22 @@ describe("globe menu", () => {
     const ids = GLOBE_DESTINATIONS.creator.map((d) => d.id);
     expect(ids).toEqual(expect.arrayContaining(["media", "drafts", "calendar", "requests", "verification"]));
     expect(ids.some((id) => id.includes("poke"))).toBe(false);
+  });
+  it("routes the seven customer destinations without creator-only sections", () => {
+    expect(GLOBE_DESTINATIONS.customer.map(item => item.id)).toEqual(["feed", "trending", "countries", "library", "requests", "profile", "settings"]);
+    expect(isGlobeDestination("customer", "verification")).toBe(false);
+    expect(isGlobeDestination("customer", "drafts")).toBe(false);
+    expect(isGlobeDestination("creator", "settings")).toBe(false);
+    expect(isGlobeDestination("creator", "verification")).toBe(true);
+  });
+  it("uses Customer View destinations even when the administrator account is a creator", () => {
+    expect(displayedGlobeRole("creator", false, true)).toBe("customer");
+  });
+  it("uses Creator View destinations even when the administrator account is a customer", () => {
+    expect(displayedGlobeRole("customer", true, false)).toBe("creator");
+  });
+  it("restores the account role after leaving previews", () => {
+    expect(displayedGlobeRole("customer", false, false)).toBe("customer");
+    expect(displayedGlobeRole(null, false, false)).toBeNull();
   });
 });

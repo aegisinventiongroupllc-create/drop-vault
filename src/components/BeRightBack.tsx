@@ -32,6 +32,7 @@ const BeRightBack = () => {
   const [creatorUrl, setCreatorUrl] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [role, setRole] = useState<GlobeRole | null>(null);
+  const menuRole = displayedGlobeRole(role, localStorage.getItem("dtt_admin_view_as_creator") === "1", localStorage.getItem("dtt_admin_view_as_customer") === "1");
   const qrTone = (signedIn && loadTheme().globe) || ENTRY_GLOBE.tone;
 
   // Creators only: look up their own share link for the corner-swipe QR.
@@ -44,8 +45,7 @@ const BeRightBack = () => {
       if (!id) return;
       const { data: pref } = await supabase.from("account_preferences").select("account_type").eq("user_id", id).maybeSingle();
       if (!active) return;
-      setRole(displayedGlobeRole(pref?.account_type === "creator" ? "creator" : pref?.account_type === "customer" ? "customer" : null,
-        localStorage.getItem("dtt_admin_view_as_creator") === "1", localStorage.getItem("dtt_admin_view_as_customer") === "1"));
+      setRole(pref?.account_type === "creator" ? "creator" : pref?.account_type === "customer" ? "customer" : null);
       if (pref?.account_type !== "creator") return;
       const { data: profile } = await supabase.from("profiles").select("display_name").eq("user_id", id).maybeSingle();
       if (active) setCreatorUrl(creatorShareUrl(profile?.display_name));
@@ -55,7 +55,7 @@ const BeRightBack = () => {
 
   // Swipe up-down twice in a bottom corner: globe becomes the QR code for 10 seconds.
   useEffect(() => {
-    if (!away || !creatorUrl) return;
+    if (!away || !creatorUrl || menuRole !== "creator") return;
     const swipe = createQrSwipe();
     let hide: number | undefined;
     const start = (e: TouchEvent) => { const t = e.touches[0]; swipe.start(t.clientX, t.clientY, window.innerWidth, window.innerHeight, Date.now()); };
@@ -69,7 +69,7 @@ const BeRightBack = () => {
     window.addEventListener("touchstart", start, { passive: true });
     window.addEventListener("touchmove", move, { passive: true });
     return () => { window.removeEventListener("touchstart", start); window.removeEventListener("touchmove", move); window.clearTimeout(hide); setShowQr(false); };
-  }, [away, creatorUrl]);
+  }, [away, creatorUrl, menuRole]);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -131,7 +131,7 @@ const BeRightBack = () => {
             </div>
           </div>
         ) : signedIn ? (
-          <GlobeOrbitMenu key={String(away)} role={role} tone={qrTone} size={220}
+          <GlobeOrbitMenu key={String(away)} role={menuRole} tone={qrTone} size={220}
             onPick={(id) => { lastTap.current = null; setAway(false); window.setTimeout(() => openGlobeDestination(id), 0); }}>
             <div className="relative inline-flex select-none globe-breathe" data-testid="personal-brb-globe">
               <MiniGlobe size={220} speed={0.15} lights backdrop={false} cameraDistance={3.8} />

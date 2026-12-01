@@ -52,7 +52,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
         return <div key={item.id} className="absolute left-1/2 top-1/2 z-20 w-[96px] motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-300"
           style={{ marginLeft: p.x - 48, marginTop: p.y - 24 }}>
           <Button type="button" variant="outline" size="icon" data-orbit-item aria-label={item.label} title={item.label} onClick={() => onPick(item.id)}
-            className="mx-auto flex h-12 w-12 rounded-full border-primary/60 bg-card/95 text-primary neon-glow-sm hover:bg-primary hover:text-primary-foreground">
+            className="mx-auto flex h-12 w-12 rounded-full border-primary/60 bg-card/95 text-foreground neon-glow-sm hover:bg-primary hover:text-primary-foreground">
             {Icon && <Icon className="h-5 w-5" />}
           </Button>
           <span className="pointer-events-none mt-1 block text-center text-[10px] font-bold leading-tight text-foreground">{item.label}</span>

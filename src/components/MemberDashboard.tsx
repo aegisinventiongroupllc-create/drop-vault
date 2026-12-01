@@ -1,4 +1,5 @@
 import NewsFeed from "@/components/NewsFeed";
+import { scheduledCustomerRequests } from "@/lib/customerRequestCalendar";
 import FoundingCreatorsBoard from "@/components/FoundingCreatorsBoard";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import CustomerPaymentInvitation from "@/components/CustomerPaymentInvitation";
@@ -266,7 +267,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
       {!section && <PersonalSkyBackdrop />}
       <CustomerPaymentInvitation />
       <div className="px-4 pt-4 pb-3 flex items-center justify-between">
-        <h1 className="text-lg font-bold text-foreground tracking-wider font-display">{libraryTitle}</h1>
+        <h1 className="text-lg font-bold text-foreground tracking-wider font-display">{activeTab === "requests" ? "MY REQUESTS" : activeTab === "messages" ? "MESSAGES" : libraryTitle}</h1>
         <WalletIndicator />
       </div>
 
@@ -389,12 +390,12 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
         <div className="px-4 space-y-3 flex-1">
           <section className="border-y border-border py-4" aria-label="Request calendar">
             <h2 className="mb-3 text-sm font-bold">UPCOMING DELIVERIES</h2>
-            {myRequests.filter(req => req.expires_at && req.status === "paid").sort((a, b) => Date.parse(a.expires_at ?? "") - Date.parse(b.expires_at ?? "")).map(req => (
+            {scheduledCustomerRequests(myRequests).map(req => (
               <div key={req.id} className="flex items-center justify-between gap-3 border-b border-border py-3 text-sm">
-                <span>Request delivery</span><time dateTime={req.expires_at ?? undefined}>{new Date(req.expires_at ?? "").toLocaleString()}</time>
+                <span>{req.creator_name ?? "Request delivery"}</span><time dateTime={req.fulfillment_deadline ?? undefined}>{new Date(req.fulfillment_deadline ?? "").toLocaleString()}</time>
               </div>
             ))}
-            {!myRequests.some(req => req.expires_at && req.status === "paid") && <p className="text-sm text-muted-foreground">No scheduled deliveries.</p>}
+            {scheduledCustomerRequests(myRequests).length === 0 && <p className="text-sm text-muted-foreground">No scheduled deliveries.</p>}
           </section>
           <p className="text-xs text-muted-foreground mb-2">Only you can see your requests.</p>
           {reqLoading ? (
@@ -488,7 +489,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
         </div>
       )}
 
-      <div className="px-4 py-4"><SuggestionBox role="customer" /></div>
+      {!section && <div className="px-4 py-4"><SuggestionBox role="customer" /></div>}
 
       <LegalFooter />
 

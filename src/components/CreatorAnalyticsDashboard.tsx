@@ -39,7 +39,7 @@ import CreatorEarningsBreakdown from "@/components/CreatorEarningsBreakdown";
 import LifetimeUpgradeStore from "@/components/LifetimeUpgradeStore";
 import CreatorLaunchCountdown from "@/components/CreatorLaunchCountdown";
 import CreatorVipInterest from "@/components/CreatorVipInterest";
-import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT } from "@/lib/globeMenu";
+import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestination } from "@/lib/globeMenu";
 import { useRevenueTerms } from "@/hooks/useRevenueTerms";
 import CreatorRequestsPanel from "@/components/CreatorRequestsPanel";
 import CreatorCalendar from "@/components/CreatorCalendar";
@@ -105,7 +105,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   const [reactionRevision, setReactionRevision] = useState(0);
   // Globe menu: the Be Right Back globe picks the section; sign-in starts on the globe.
   useEffect(() => {
-    const go = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (["feed", "overview", "verification", "requests", "media", "messages", "calendar", "drafts"].includes(id)) { setActiveSection((prev) => { if (prev !== id) setSectionHistory((h) => [...h.slice(-19), prev]); return id as Section; }); window.scrollTo({ top: 0 }); } };
+    const go = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (isGlobeDestination("creator", id)) { setActiveSection((prev) => { if (prev !== id) setSectionHistory((h) => [...h.slice(-19), prev]); return id as Section; }); window.scrollTo({ top: 0 }); } };
     window.addEventListener(GLOBE_NAV_EVENT, go);
     if (!adminPreview) window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
     return () => window.removeEventListener(GLOBE_NAV_EVENT, go);

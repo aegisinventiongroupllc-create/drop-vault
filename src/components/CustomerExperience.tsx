@@ -29,6 +29,8 @@ interface Props {
   onPreferences: () => void;
   onSignOut: () => void;
   sharedCreator?: string | null;
+  settingsContent?: ReactNode;
+  prelaunch?: boolean;
 }
 
 function Countries({ country, onCountry, vault, preference, adaptiveTags, onCreator }: Pick<Props, "country" | "onCountry" | "vault" | "preference" | "adaptiveTags"> & { onCreator: (name: string) => void }) {
@@ -47,12 +49,16 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   const [vaultSection, setVaultSection] = useState<"library" | "permanent">("library");
   const [requestSection, setRequestSection] = useState<"requests" | "messages">("requests");
   // The globe is navigation only. Prelaunch, preferences and verified entry still gate every destination.
-  if (props.lockedContent) return <>{props.lockedContent}</>;
+  if (id === "settings" && props.settingsContent) return <>{props.settingsContent}</>;
+  if (props.lockedContent && id !== "settings" && id !== "profile") return <>{props.lockedContent}</>;
   if (creator) return <CreatorProfile creatorName={creator} onBack={() => setCreator(null)} />;
   const dashboard = (section: "library" | "permanent" | "requests" | "messages") => <MemberDashboard
     section={section} balance={props.balance} bitCents={props.bitCents} onBuyTokens={props.onBuyTokens} vault={props.vault} preference={props.preference}
     onCreatorClick={setCreator} onNavigateHome={() => openGlobeDestination("countries")} countryFilter={props.country} />;
-  if (id === "feed" || id === "trending") return <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onOpenCreator={setCreator} />;
+  if (id === "feed" || id === "trending") return <>
+    {props.sharedCreator && <div className="px-4 pb-4"><Button variant="outline" onClick={() => setCreator(props.sharedCreator ?? null)}>VIEW @{props.sharedCreator}</Button></div>}
+    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onOpenCreator={setCreator} />
+  </>;
   if (id === "countries") return <Countries {...props} onCreator={setCreator} />;
   if (id === "library") return <>
     <div className="mb-4 flex gap-2 border-b border-border px-4 pb-3">
@@ -69,7 +75,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   if (id === "profile") return <div className="px-4"><ProfileIdentityEditor /><LegalFooter /></div>;
   return <div className="space-y-5 px-4">
     <DashboardColorPicker />
-    <Button variant="outline" className="w-full" onClick={props.onPreferences}>BROWSING PREFERENCES</Button>
+    <Button variant="outline" className="w-full" disabled={props.prelaunch} title={props.prelaunch ? "Browsing preferences open at launch" : undefined} onClick={props.onPreferences}>BROWSING PREFERENCES</Button>
     <Button variant="outline" className="w-full" onClick={() => openGlobeDestination("countries")}>COUNTRY · {props.country}</Button>
     <Button variant="outline" className="w-full" onClick={props.onSignOut}>{props.preview ? "EXIT TO ADMIN" : "LOG OUT"}</Button>
     <LegalFooter />
