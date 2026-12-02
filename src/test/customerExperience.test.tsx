@@ -26,20 +26,20 @@ afterEach(cleanup);
 describe("customer destination access boundaries", () => {
   it.each(["feed", "library", "requests"])("does not mount %s behind the existing entry or launch gate", id => {
     render(<CustomerExperience {...props} lockedContent={<div />} />);
-    fireEvent.click(screen.getByRole("button", { name: id, exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: id }));
     expect(screens.feed).not.toHaveBeenCalled();
     expect(screens.vault).not.toHaveBeenCalled();
   });
   it("keeps private settings reachable without opening paid content", () => {
     render(<CustomerExperience {...props} prelaunch lockedContent={<div />} />);
-    fireEvent.click(screen.getByRole("button", { name: "settings", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(screens.settings).toHaveBeenCalled();
     expect(screens.feed).not.toHaveBeenCalled();
     expect(screens.vault).not.toHaveBeenCalled();
   });
   it("routes requests directly into the customer request section", () => {
     render(<CustomerExperience {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "requests", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "requests" }));
     expect(screens.vault.mock.calls[0]?.[0].section).toBe("requests");
     expect(screens.feed).not.toHaveBeenCalled();
   });
