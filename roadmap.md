@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Customer globe entry and navigation consistency — November 30
-- [ ] Open the customer experience and Customer View on the pink galaxy/globe with seven role-correct destinations and sticky return headers.
-- [ ] Audit creator/customer/administrator preview navigation; preserve account, prelaunch, verification and payment gates.
-- [ ] Run focused routing tests and phone/desktop walkthroughs, check preview errors, and save changes without publishing.
+- [x] Open the customer experience and Customer View on the pink galaxy/globe with seven role-correct destinations and sticky return headers; requests show existing paid fulfillment deadlines, never agreement/access expiration dates.
+- [x] Customer/creator destinations share role-validated registries; creator FEED stays in Creator View, preview idle menus follow the displayed role, and account changes reset stale browsing state. Existing launch/paid-content checks remain; private profile/settings and sign-out stay reachable.
+- [x] 41 focused tests passed. Actual administrator account/code opened the portal; all seven Customer View destinations/returns passed at 390px and 1280px, reload returned to the bare globe, and eight creator destinations retained Creator View; no page errors/overflow. Only legal-consent receipt verification was simulated to avoid signing agreements for the owner. Mobile screenshots inspected; desktop screenshot was captured but temporary files were cleared before visual inspection. Preview build OK; not published.
+- [ ] Non-preview customer sign-in walkthrough remains unverified: available owner account is an administrator/creator, and final managed session restoration failed because the account service could not reach the database. No account roles, payment records or legal consents were changed.
 
 ## Sensitive identity safeguards and investor plan v4 — November 27
 - [x] Added customer-only immediate deletion/finalization and account-bound AES-GCM timestamp/status/expiration audit; customer export disabled, creator evidence excluded. Owner's 7-year/5-year dissolution policy recorded separately, subject to qualified legal confirmation; no biometric templates.
