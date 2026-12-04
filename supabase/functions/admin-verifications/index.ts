@@ -54,10 +54,10 @@ Deno.serve(async req => {
  const {data:profiles,error:profilesError}=ids.length?await service.from("profiles").select("user_id,email,display_name,country").in("user_id",ids):{data:[],error:null};
  if(profilesError)return json({error:"Account details unavailable"},500);
  const byId=new Map((profiles??[]).map(p=>[p.user_id,p]));
- const {data:faceRows,error:faceError}=body.audience === "creator" && data?.length ? await service.from("dtt_identity_reviews").select("id,creator_verification_id,face_video_path").in("creator_verification_id",data.map(row=>row.id)) : {data:[],error:null};
+ const {data:faceRows,error:faceError}=body.audience === "creator" && data?.length ? await service.from("dtt_identity_reviews").select("id,creator_verification_id,face_video_path,real_person_confirmed_at").in("creator_verification_id",data.map(row=>row.id)) : {data:[],error:null};
  if(faceError)return json({error:"Face-review records unavailable"},500);
  const faceMap=new Map((faceRows??[]).map(row=>[row.creator_verification_id,row]));
- return json({rows:(data??[]).map(row=>({...row,face_video_path:body.audience === "customer" ? row.face_video_path : faceMap.get(row.id)?.face_video_path,email:byId.get(row.user_id)?.email,display_name:row.creator_username??byId.get(row.user_id)?.display_name,country:row.country??byId.get(row.user_id)?.country})),total:count??0});
+ return json({rows:(data??[]).map(row=>({...row,face_video_path:body.audience === "customer" ? row.face_video_path : faceMap.get(row.id)?.face_video_path,real_person_confirmed_at:body.audience === "customer" ? null : faceMap.get(row.id)?.real_person_confirmed_at ?? null,email:byId.get(row.user_id)?.email,display_name:row.creator_username??byId.get(row.user_id)?.display_name,country:row.country??byId.get(row.user_id)?.country})),total:count??0});
  }
  if(body.action==="signed_urls") {
  const {data:row,error}=await service.from(body.audience === "customer" ? "dtt_identity_reviews" : "creator_verifications").select(body.audience === "customer" ? "user_id,document_bucket,id_front_path,id_back_path,selfie_path,face_video_path,audience" : "user_id,document_bucket,id_front_path,id_back_path,selfie_path").eq("id",body.id).single();

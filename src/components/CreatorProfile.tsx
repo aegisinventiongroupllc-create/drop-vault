@@ -30,6 +30,7 @@ import { spendableTokens } from "@/lib/accessEscrow";
 import AdaptiveTagBadges from "@/components/AdaptiveTagBadges";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import CreatorDebutBadge from "./CreatorDebutBadge";
+import IdVerifiedCreatorBadge from "./IdVerifiedCreatorBadge";
 import CreatorShareActions from "./CreatorShareActions";
 import { creatorNamePattern } from "@/lib/creatorSharing";
 
@@ -268,6 +269,7 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
             </div>
             <p className="text-sm text-muted-foreground mt-1">Content Creator</p>
             <AdaptiveTagBadges tags={adaptiveTags} />
+            <IdVerifiedCreatorBadge creatorId={creatorId} />
             <CreatorDebutBadge creatorId={creatorId} />
             <span aria-hidden="true" className="block h-2" />
           </div>

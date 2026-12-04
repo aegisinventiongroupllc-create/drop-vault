@@ -1805,6 +1805,7 @@ export type Database = {
           issuing_country: string
           legal_first_name: string
           legal_last_name: string
+          real_person_confirmed_at: string | null
           reviewed_at: string | null
           reviewer_id: string | null
           reviewer_notes: string | null
@@ -1835,6 +1836,7 @@ export type Database = {
           issuing_country: string
           legal_first_name: string
           legal_last_name?: string
+          real_person_confirmed_at?: string | null
           reviewed_at?: string | null
           reviewer_id?: string | null
           reviewer_notes?: string | null
@@ -1864,6 +1866,7 @@ export type Database = {
           issuing_country?: string
           legal_first_name?: string
           legal_last_name?: string
+          real_person_confirmed_at?: string | null
           reviewed_at?: string | null
           reviewer_id?: string | null
           reviewer_notes?: string | null
@@ -4001,23 +4004,42 @@ export type Database = {
         }
         Returns: string
       }
-      submit_dtt_identity: {
-        Args: {
-          _audience: string
-          _back: string
-          _consent: boolean
-          _country: string
-          _dob: string
-          _expires: string
-          _face: string
-          _front: string
-          _full_name: string
-          _number: string
-          _selfie: string
-          _type: string
-        }
-        Returns: string
-      }
+      submit_dtt_identity:
+        | {
+            Args: {
+              _audience: string
+              _back: string
+              _consent: boolean
+              _country: string
+              _dob: string
+              _expires: string
+              _face: string
+              _front: string
+              _full_name: string
+              _number: string
+              _selfie: string
+              _type: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _audience: string
+              _back: string
+              _consent: boolean
+              _country: string
+              _dob: string
+              _expires: string
+              _face: string
+              _front: string
+              _full_name: string
+              _number: string
+              _real_person: boolean
+              _selfie: string
+              _type: string
+            }
+            Returns: string
+          }
       token_bundle_total: { Args: { _tokens: number }; Returns: number }
       unlock_creator: {
         Args: { _creator_id: string }

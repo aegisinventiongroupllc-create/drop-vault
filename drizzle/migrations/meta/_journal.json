@@ -1002,6 +1002,20 @@
       "when": 1796396063795,
       "tag": "0142_top_fans_count_only_paid_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1796409446993,
+      "tag": "0143_creator_real_person_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1796409470659,
+      "tag": "0144_allow_one_time_real_person_stamp",
+      "breakpoints": true
     }
   ]
 }

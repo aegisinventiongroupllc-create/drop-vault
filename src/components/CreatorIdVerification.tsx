@@ -7,7 +7,9 @@ import IdentityDatePicker from "@/components/IdentityDatePicker";
 import { identityAge, validIdentityImage } from "@/lib/identityVerification";
 import SelfieCamera from "@/components/SelfieCamera";
 import { countryOptions } from "@/lib/countryOptions";
-import { canContinueVerification, DTT_VERIFICATION_STEPS } from "@/lib/dttVerificationSteps";
+import { canContinueVerification, canSubmitVerification, DTT_VERIFICATION_STEPS, REAL_PERSON_CONFIRMATION } from "@/lib/dttVerificationSteps";
+import { Checkbox } from "@/components/ui/checkbox";
+import IdVerifiedCreatorBadge from "./IdVerifiedCreatorBadge";
 import FaceReviewCapture from "./FaceReviewCapture";
 import { validFaceReview } from "@/lib/faceReview";
 
@@ -24,6 +26,7 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
   const [cameraOpen, setCameraOpen] = useState(false);
   const [faceVideo, setFaceVideo] = useState<File>();
   const [faceConsent, setFaceConsent] = useState(false);
+  const [realPerson, setRealPerson] = useState(false);
   const [expires, setExpires] = useState("");
   const [documentType, setDocumentType] = useState("drivers_license");
   const [issuingCountry, setIssuingCountry] = useState("");
@@ -81,6 +84,7 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
     if (!collectionReady) { toast.error("New identity submissions are paused while privacy safeguards are finalized."); return; }
     const age = identityAge(dob);
     if (name.trim().length < 2 || name.trim().length > 160 || age === null || age < 18 || !files.front || !files.back || !files.selfie || !validFaceReview(faceVideo) || !faceConsent || !expires || !/^[A-Z]{2}$/.test(issuingCountry) || !documentNumber.trim()) { toast.error("Complete the document details, three clear photos and private face check."); return; }
+    if (!canSubmitVerification(audience, realPerson)) { toast.error("Tick the real-person confirmation to submit."); return; }
     setBusy(true);
     const uploaded: string[] = [];
     const documentBucket = audience === "creator" ? "creator-2257-records" : "dtt-identity-review";
@@ -99,7 +103,7 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
       facePath = `${userId}/${crypto.randomUUID()}-face.${faceVideo.type === "video/mp4" ? "mp4" : "webm"}`;
       const faceUpload = await supabase.storage.from("dtt-identity-review").upload(facePath, faceVideo, { upsert: false, contentType: faceVideo.type });
       if (faceUpload.error) throw faceUpload.error;
-      const { error } = await supabase.rpc("submit_dtt_identity", { _audience: audience, _full_name: name.trim(), _dob: dob, _front: front, _back: back, _selfie: selfie, _face: facePath, _expires: expires, _type: documentType, _country: issuingCountry, _number: documentNumber.trim(), _consent: faceConsent });
+      const { error } = await supabase.rpc("submit_dtt_identity", { _audience: audience, _full_name: name.trim(), _dob: dob, _front: front, _back: back, _selfie: selfie, _face: facePath, _expires: expires, _type: documentType, _country: issuingCountry, _number: documentNumber.trim(), _consent: faceConsent, _real_person: audience === "creator" && realPerson });
       if (error) throw error;
       setStatus(expires < new Date().toISOString().slice(0,10) ? "flagged" : "pending"); setFiles({}); setFaceVideo(undefined); toast.success("Submitted for review");
     } catch (error) {
@@ -112,9 +116,9 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
     } finally { setBusy(false); }
   };
   const details = { name, dob, expires, issuingCountry, documentNumber };
-  const canContinue = canContinueVerification(step, details, files) && (step < 2 || (validFaceReview(faceVideo) && faceConsent));
+  const canContinue = canContinueVerification(step, details, files) && (step < 2 || (validFaceReview(faceVideo) && faceConsent)) && (step < 3 || canSubmitVerification(audience, realPerson));
   if (loading) return <p className="text-muted-foreground">Loading verification…</p>;
-  if (status === "approved") return <div className="border border-success rounded-md p-4"><h3 className="font-bold text-success">DTT Age Verification · Approved</h3><p className="text-sm text-muted-foreground">{audience === "customer" ? "Your adult identity was approved by DTT. You can now join the customer waiting list and receive your ticket." : "Your documents were approved by DTT. Content uploads are available subject to account requirements."}</p></div>;
+  if (status === "approved") return <div className="border border-success rounded-md p-4"><h3 className="font-bold text-success">DTT Age Verification · Approved</h3>{audience === "creator" && <div className="mb-2"><IdVerifiedCreatorBadge creatorId={userId} assumeVerified /><p className="mt-1 text-xs text-muted-foreground">This badge now shows on your public page.</p></div>}<p className="text-sm text-muted-foreground">{audience === "customer" ? "Your adult identity was approved by DTT. You can now join the customer waiting list and receive your ticket." : "Your documents were approved by DTT. Content uploads are available subject to account requirements."}</p></div>;
   if (!collectionReady && !["pending", "flagged"].includes(status)) return <section className="space-y-3 border-y border-border py-4"><h3 className="font-semibold">DTT Age Verification</h3><p className="text-sm text-muted-foreground">New identity submissions are paused while DTT finalizes private review and deletion safeguards. Please do not send ID photos by email.</p><Button variant="outline" onClick={() => window.dispatchEvent(new Event("focus"))}>CHECK AVAILABILITY</Button></section>;
   const nextAction = ["CONTINUE TO ID PHOTOS", "CONTINUE TO HOLDING PHOTO & FACE CHECK", "CONTINUE TO REVIEW"][step];
   const missingAction = step === 0
@@ -127,7 +131,9 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
           ? "Agree to the private face-video review, then record your video."
           : step === 2
             ? "Record the guided 12-second face video to continue."
-            : "";
+            : step === 3 && !canSubmitVerification(audience, realPerson)
+              ? "Tick the real-person confirmation above to submit."
+              : "";
 
   return <div className="space-y-4">
     <header className="space-y-3 rounded-lg border border-primary/30 bg-secondary/30 p-4">
@@ -188,6 +194,10 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
         {expires < new Date().toISOString().slice(0, 10) && <p role="alert" className="text-gold text-sm">This document has expired. Your submission will be flagged for further review.</p>}
         <p className="text-sm text-success">Private face-movement video included for human review.</p>
         <div className="border-y border-border py-3 space-y-1"><h5 className="font-semibold text-sm">DTT human review</h5><p className="text-sm text-muted-foreground">Your documents and silent face video are submitted privately to DTT. A reviewer checks readable ID details, age and face evidence before recording a decision. Head movements do not automatically prove identity or certified liveness. {audience === "creator" ? "Publishing also requires content-specific clearance for everyone shown." : "Approval allows a waiting-list ticket, not paid media access."}</p></div>
+        {audience === "creator" && <div className="space-y-2 rounded-lg border border-primary/40 bg-secondary/30 p-3">
+          <label htmlFor="real-person-confirmation" className="flex cursor-pointer items-start gap-3 text-sm text-foreground"><Checkbox id="real-person-confirmation" className="mt-0.5" checked={realPerson} onCheckedChange={value => setRealPerson(value === true)} /><span>{REAL_PERSON_CONFIRMATION}</span></label>
+          <p className="text-xs text-muted-foreground">Required. Once DTT approves your ID, your public page shows the ID-Verified Creator badge.</p>
+        </div>}
       </div>}
       <div className="sticky bottom-2 z-10 space-y-2 rounded-lg border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
         {!canContinue && missingAction && <p role="status" className="text-xs font-medium text-muted-foreground">{missingAction}</p>}

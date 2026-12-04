@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canContinueVerification } from "@/lib/dttVerificationSteps";
+import { canContinueVerification, canSubmitVerification } from "@/lib/dttVerificationSteps";
 
 const today = new Date("2026-11-04T13:04:00Z");
 const details = { name: "Test Adult", dob: "2008-11-04", expires: "2030-11-04", issuingCountry: "US", documentNumber: "example" };
@@ -16,4 +16,9 @@ describe("DTT verification steps", () => {
   });
   it("rejects impossible document dates", () => expect(canContinueVerification(0, { ...details, expires: "2030-02-30" }, {}, today)).toBe(false));
   it("allows expired evidence to be sent to human review without implying approval", () => expect(canContinueVerification(0, { ...details, expires: "2025-11-04" }, {}, today)).toBe(true));
+  it("requires creators to tick the real-person confirmation before submitting", () => {
+    expect(canSubmitVerification("creator", false)).toBe(false);
+    expect(canSubmitVerification("creator", true)).toBe(true);
+  });
+  it("does not ask customers for the creator real-person confirmation", () => expect(canSubmitVerification("customer", false)).toBe(true));
 });
