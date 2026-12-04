@@ -1,3 +1,4 @@
+import GlobePicker from "@/components/GlobePicker";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePersonalGlobe } from "@/lib/userTheme";
@@ -114,7 +115,7 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
   </section>;
 }
 
-export default function NewsFeed({ role, countryFilter, onOpenCreator, initialTab = "latest" }: { role: "creator" | "customer"; countryFilter?: string; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
+export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator, initialTab = "latest" }: { role: "creator" | "customer"; countryFilter?: string; onCountry?: (code: string) => void; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
   const { tone } = usePersonalGlobe();
   const [me, setMe] = useState<string | null>(null);
   const [category, setCategory] = useState<FeedCategory>(() => (localStorage.getItem("dtt_feed_category") as FeedCategory) || "women");
@@ -124,7 +125,10 @@ export default function NewsFeed({ role, countryFilter, onOpenCreator, initialTa
   const [offset, setOffset] = useState(0);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
-  const country = feedCountry(countryFilter);
+  // Tapping the country label opens the globe; the choice stays on this feed unless the page owns the country.
+  const [picked, setPicked] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const country = feedCountry(onCountry ? countryFilter : picked ?? countryFilter);
   useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMe(data.user?.id ?? null)); }, []);
   useEffect(() => { localStorage.setItem("dtt_feed_category", category); }, [category]);
   const load = useCallback(async (from: number) => {
@@ -140,8 +144,9 @@ export default function NewsFeed({ role, countryFilter, onOpenCreator, initialTa
   return <div className="mx-auto w-full max-w-xl space-y-4 px-4 pb-8" data-testid="news-feed">
     <div className="flex items-center justify-between">
       <h2 className="font-display text-lg font-bold tracking-wider text-foreground">NEWS FEED</h2>
-      <span className="text-xs font-bold text-muted-foreground">{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`}</span>
+      <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="rounded-full border px-3 py-1 text-xs font-bold text-foreground" style={{ borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` }}>{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`} ▾</button>
     </div>
+    {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
     <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="text-[11px] font-bold tracking-widest" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === category)?.label}`}</button>
     {showCats && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category page">
       {FEED_CATEGORIES.map(c => <button key={c.id} role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)} className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground" style={pill(category === c.id)}>{c.label}</button>)}

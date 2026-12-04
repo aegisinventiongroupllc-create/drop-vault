@@ -58,7 +58,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
     onCreatorClick={setCreator} onNavigateHome={() => openGlobeDestination("countries")} countryFilter={props.country} />;
   if (id === "feed" || id === "trending") return <>
     {props.sharedCreator && <div className="px-4 pb-4"><Button variant="outline" onClick={() => setCreator(props.sharedCreator ?? null)}>VIEW @{props.sharedCreator}</Button></div>}
-    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onOpenCreator={setCreator} />
+    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} />
   </>;
   if (id === "countries") return <Countries {...props} onCreator={setCreator} />;
   if (id === "library") return <>

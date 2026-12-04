@@ -4,6 +4,7 @@
 - [x] Small polish: rotating customer globe options, lifted low-contrast text, language pill default top-right, welcome-back popup switch.
 - [x] Creator globe pages: ten short pages (Feed, Media with Private Drafts, Custom Requests, Calendar, Messages, Verify ID, Profile & Look, Earnings with payout setup, My Page, Settings) under a sticky Back to Globe bar; Settings has welcome popup, lock/home screen, language and theme link.
 - [x] Admin portal tabs: Overview & Earnings, ID & Content Queue, Payouts & Requests, Legal & Activity Logs; every tool stays loaded, tab kept in the address. Signed-in admin look not yet done.
+- [x] Creator dashboard keeps only the big backdrop globe; admin Creator/Customer View use default pink; feed country label opens the globe (creators and customers). Not walked through signed-in in a browser.
 - [ ] "ID-Verified Creator" badge plus real-content checkbox; no "100% human / zero AI" guarantee. Customer date booking held (unpaid requests must not create deadlines).
 
 ## Customer globe entry and navigation consistency — November 30

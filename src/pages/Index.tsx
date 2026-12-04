@@ -1,4 +1,6 @@
 import AdminPinkBackdrop from "@/components/AdminPinkBackdrop";
+import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
+import { GlobeOverrideContext } from "@/lib/userTheme";
 import { allowedVaults } from "@/lib/customerPreference";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import ContentFilterMenu from "@/components/ContentFilterMenu";
@@ -304,7 +306,7 @@ const Index = () => {
   }
   if (adminCreatorPreview && verified && authReady) {
     return (
-      <div className="relative isolate min-h-[100dvh]">
+      <div className="dtt-admin-theme relative isolate min-h-[100dvh]">
         <AdminPinkBackdrop />
         <div className="fixed top-0 left-0 right-0 z-[70] bg-primary text-primary-foreground flex items-center justify-between px-4 py-2">
           <span className="text-[10px] font-bold tracking-widest">ADMIN PREVIEW — CREATOR VIEW</span>
@@ -313,7 +315,7 @@ const Index = () => {
           </button>
         </div>
         <div className="pt-9">
-          <CreatorAnalyticsDashboard onBack={exitCreatorPreview} adminPreview />
+          <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><CreatorAnalyticsDashboard onBack={exitCreatorPreview} adminPreview /></GlobeOverrideContext.Provider>
         </div>
       </div>
     );
@@ -333,7 +335,7 @@ const Index = () => {
   if (adminCustomerPreview && verified && authReady) {
     const previewVault = vault ?? "women";
     return (
-      <div className="relative isolate min-h-[100dvh] overflow-x-hidden">
+      <div className="dtt-admin-theme relative isolate min-h-[100dvh] overflow-x-hidden">
         <AdminPinkBackdrop />
         <div className="fixed top-0 left-0 right-0 z-[70] bg-primary text-primary-foreground flex items-center justify-between px-4 py-2">
           <span className="text-[10px] font-bold tracking-widest">ADMIN PREVIEW — CUSTOMER VIEW</span>
@@ -341,13 +343,14 @@ const Index = () => {
             EXIT TO ADMIN
           </button>
         </div>
-        <div className="pt-9">
+        <div className="pt-9"><GlobeOverrideContext.Provider value={ENTRY_GLOBE}>
           <CustomerExperience key="customer-preview" preview balance={tokenBalance} bitCents={bitCents}
             preference={preference ?? [previewVault]} vault={previewVault} adaptiveTags={adaptivePreferences}
             country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
             onPreferences={() => setEditingPreference(true)} onSignOut={exitCustomerPreview}
             settingsContent={editingPreference ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
               onCancel={() => setEditingPreference(false)} onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} /> : undefined} />
+        </GlobeOverrideContext.Provider>
         </div>
       </div>
     );
