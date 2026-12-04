@@ -3,7 +3,7 @@ export const BUNNY_HOST = 'vz-2138444b-8e3.b-cdn.net';
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const secret=(name:string)=>(globalThis as typeof globalThis & {Deno?:{env:{get:(name:string)=>string|undefined}}}).Deno?.env.get(name);
 export async function bunnyApi(path: string, method = 'GET', body?: unknown) {
-  const apiKey = secret('BUNNY_STREAM_LIBRARY_API_KEY');
+  const apiKey = secret('BUNNY_STREAM_API_KEY');
   if (!apiKey) throw new Error('Video upload configuration unavailable');
   const response = await fetch(`https://video.bunnycdn.com/library/${BUNNY_LIBRARY}${path}`, {
     method, headers: { AccessKey: apiKey, 'Content-Type': 'application/json' },
