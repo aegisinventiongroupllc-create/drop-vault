@@ -20,9 +20,11 @@ const loadPos = (): PickerPos | null => {
 };
 
 const MARGIN = 12;
+const DEFAULT_TOP = MARGIN;
 
 export default function SiteLanguagePicker() {
   const [duplicate, setDuplicate] = useState(false);
+  const [intro, setIntro] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [pos, setPos] = useState<PickerPos | null>(loadPos);
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
@@ -59,6 +61,7 @@ export default function SiteLanguagePicker() {
       const introVisible = Boolean(document.querySelector(".dtt-intro:not(.dtt-intro-out)"));
       const otherVisible = Array.from(document.querySelectorAll('[aria-label="Change language"]')).some((node) => !pillRef.current?.contains(node) && node instanceof HTMLElement && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
       setDuplicate(!introVisible && otherVisible);
+      setIntro(introVisible);
     };
     check();
     const observer = new MutationObserver(check);
@@ -71,13 +74,11 @@ export default function SiteLanguagePicker() {
     left: Math.min(Math.max(left, MARGIN), Math.max(MARGIN, viewport.w - size.w - MARGIN)),
     top: Math.min(Math.max(top, MARGIN), Math.max(MARGIN, viewport.h - size.h - MARGIN)),
   });
-  // Defaults chosen to overlap nothing: bottom-right corner; above the nav bar when signed in.
+  // Default: top-right corner, clear of page titles, buttons, inputs and the bottom navigation.
+  // The opening screen keeps the bottom-right corner so the launch countdown stays uncovered.
   const anchored = pos
     ? clamp(pos.fx * viewport.w, pos.fy * viewport.h)
-    : clamp(
-        viewport.w - size.w - MARGIN,
-        signedIn ? viewport.h - size.h - 96 : viewport.h - size.h - MARGIN,
-      );
+    : clamp(viewport.w - size.w - MARGIN, intro ? viewport.h - size.h - MARGIN : DEFAULT_TOP);
   const openAbove = anchored.top + size.h + 320 > viewport.h;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { loadTheme, welcomePopupEnabled } from "@/lib/userTheme";
 import { AWAY_MINIMUM_MS, EARNING_FIELDS, summarizeCreatorEarnings, type CreatorEarning } from "@/lib/creatorWelcomeBack";
 
 export function useCreatorWelcomeBack(userId: string | null, enabled: boolean) {
@@ -22,6 +23,7 @@ export function useCreatorWelcomeBack(userId: string | null, enabled: boolean) {
     };
     const welcome = async (since: number | null) => {
       if (busy) return;
+      if (!welcomePopupEnabled(loadTheme())) { save(); return; }
       busy = true;
       const until = Date.now();
       try {

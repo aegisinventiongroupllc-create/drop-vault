@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 export type ThemeKey = "primary" | "background" | "card" | "outline" | "foreground" | "globe" | "globeBorder" | "galaxy";
 export type StarStyle = "living" | "deepfield" | "milkyway" | "cluster" | "blueMeteor" | "crescent" | "cosmicGold" | "violetWorld" | "celestialStorm" | "goldenMoon";
 export const DEFAULT_STAR_STYLE: StarStyle = "cluster";
-export type UserTheme = Partial<Record<ThemeKey, string>> & { globeNeon?: boolean; globeBorderNeon?: boolean; starStyle?: StarStyle; brbStyle?: StarStyle; brbTone?: string; dashboardSky?: boolean; dashboardStars?: boolean; dashboardStarTone?: string };
+export type UserTheme = Partial<Record<ThemeKey, string>> & { globeNeon?: boolean; globeBorderNeon?: boolean; starStyle?: StarStyle; brbStyle?: StarStyle; brbTone?: string; dashboardSky?: boolean; dashboardStars?: boolean; dashboardStarTone?: string; welcomePopup?: boolean };
 
 export const STAR_STYLES: { id: StarStyle; label: string }[] = [
   { id: "living", label: "Living stars" },
@@ -67,7 +67,22 @@ export function validateTheme(t: unknown): UserTheme {
   if (typeof values.dashboardSky === "boolean") out.dashboardSky = values.dashboardSky;
   if (typeof values.dashboardStars === "boolean") out.dashboardStars = values.dashboardStars;
   if (typeof values.dashboardStarTone === "string" && HEX.test(values.dashboardStarTone)) out.dashboardStarTone = values.dashboardStarTone;
+  if (typeof values.welcomePopup === "boolean") out.welcomePopup = values.welcomePopup;
   return out;
+}
+
+/** The creator welcome-back popup shows unless its owner switched it off. */
+export function welcomePopupEnabled(theme: UserTheme): boolean {
+  return validateTheme(theme).welcomePopup !== false;
+}
+
+/** Text and highlight tones chosen too dark for a dark page are lifted on screen only; the saved color is unchanged. */
+export function readableOnDark(hsl: string, backgroundHsl?: string): string {
+  const lightness = (value?: string) => Number(value?.match(/(\d+)%$/)?.[1] ?? NaN);
+  const background = lightness(backgroundHsl);
+  if (background >= 40) return hsl;
+  const own = lightness(hsl);
+  return own < 55 ? hsl.replace(/\d+%$/, "60%") : hsl;
 }
 
 export function loadTheme(): UserTheme {
@@ -88,8 +103,10 @@ export function applyTheme(theme: UserTheme = loadTheme()) {
   root.toggleAttribute("data-dashboard-outline", true);
   for (const p of THEME_PARTS) {
     const v = appearance[p.key];
+    const legible = p.key === "primary" || p.key === "foreground";
+    const background = appearance.background && HEX.test(appearance.background) ? hexToHsl(appearance.background) : "0 0% 0%";
     for (const cssVar of p.vars) {
-      if (v && HEX.test(v)) root.style.setProperty(cssVar, hexToHsl(v));
+      if (v && HEX.test(v)) root.style.setProperty(cssVar, legible ? readableOnDark(hexToHsl(v), background) : hexToHsl(v));
       else root.style.removeProperty(cssVar);
     }
   }

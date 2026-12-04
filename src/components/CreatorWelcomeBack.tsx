@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import WelcomePopupSwitch from "@/components/WelcomePopupSwitch";
 import coinImage from "@/assets/dtt-reward-coin.png";
 
 const COINS = Array.from({ length: 28 }, (_, index) => ({
@@ -107,6 +108,9 @@ export default function CreatorWelcomeBack({ summary, onDismiss, onAnalytics, pr
           <Button variant="ghost" size="sm" className="mt-3 text-xs text-muted-foreground" aria-pressed={sound} onClick={() => void toggleSound()}>
             Sound {sound ? "on" : "off"}
           </Button>
+          <div className="mt-4 w-full border-t border-border pt-4 text-left">
+            <WelcomePopupSwitch label="Show this popup on login" hint="Switch off for “Don't show again”. Turn it back on in your profile." />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

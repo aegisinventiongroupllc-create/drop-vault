@@ -1,5 +1,11 @@
 # Roadmap
 
+## Owner's notes (December 4) — build order
+- [x] Small polish: rotating customer globe options, lifted low-contrast text, language pill default top-right, welcome-back popup switch.
+- [ ] Creator globe pages: add Profile & Look, My Page, Earnings (not "Payouts" until live) and Settings; fold Drafts into Media; short pages with Back to Globe. Settings for both roles: welcome popup, lock/home screen, theme & galaxy, language.
+- [ ] Admin portal tabs (end of the owner's tab list was cut off in the screenshots; ask for it).
+- [ ] "ID-Verified Creator" badge plus real-content checkbox; no "100% human / zero AI" guarantee. Customer date booking held (unpaid requests must not create deadlines).
+
 ## Customer globe entry and navigation consistency — November 30
 - [x] Open the customer experience and Customer View on the pink galaxy/globe with seven role-correct destinations and sticky return headers; requests show existing paid fulfillment deadlines, never agreement/access expiration dates.
 - [x] Customer/creator destinations share role-validated registries; creator FEED stays in Creator View, preview idle menus follow the displayed role, and account changes reset stale browsing state. Existing launch/paid-content checks remain; private profile/settings and sign-out stay reachable.

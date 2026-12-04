@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_STAR_STYLE, activeTheme, loadTheme, previewTheme, resolveIdleBillboardTheme, resolveIdleSky, saveTheme, validateTheme } from "@/lib/userTheme";
+import { DEFAULT_STAR_STYLE, activeTheme, loadTheme, previewTheme, resolveIdleBillboardTheme, resolveIdleSky, saveTheme, validateTheme, welcomePopupEnabled, readableOnDark } from "@/lib/userTheme";
 
 describe("personal globe preferences", () => {
   it("persists the exact box outline wheel color separately from fills and highlights", () => {
@@ -82,5 +82,16 @@ describe("personal globe preferences", () => {
   it("accepts neon mode only as an explicit boolean", () => {
     expect(validateTheme({ globeNeon: "true" }).globeNeon).toBeUndefined();
     expect(validateTheme({ globeNeon: false }).globeNeon).toBe(false);
+  });
+  it("shows the welcome-back popup by default and only hides it after the creator switches it off", () => {
+    expect(welcomePopupEnabled({})).toBe(true);
+    expect(welcomePopupEnabled({ welcomePopup: false })).toBe(false);
+    expect(welcomePopupEnabled({ welcomePopup: true })).toBe(true);
+    expect(validateTheme({ welcomePopup: "no" }).welcomePopup).toBeUndefined();
+  });
+  it("lifts dark text and highlight colors on dark pages without touching bright or light-page choices", () => {
+    expect(readableOnDark("220 80% 20%", "0 0% 0%")).toBe("220 80% 60%");
+    expect(readableOnDark("330 100% 59%", "0 0% 0%")).toBe("330 100% 59%");
+    expect(readableOnDark("220 80% 20%", "0 0% 95%")).toBe("220 80% 20%");
   });
 });

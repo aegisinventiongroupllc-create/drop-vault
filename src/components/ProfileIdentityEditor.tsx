@@ -1,4 +1,5 @@
 import VipBackdrop from "@/components/VipBackdrop";
+import WelcomePopupSwitch from "@/components/WelcomePopupSwitch";
 import DashboardColorPicker, { type DashboardColorPickerHandle } from "@/components/DashboardColorPicker";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2 } from "lucide-react";
@@ -317,6 +318,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
       </div>}
 
       <DashboardColorPicker ref={colorPicker} />
+      {isCreator && <div className="dtt-panel p-3"><WelcomePopupSwitch label="Show Welcome Back popup on login" /></div>}
 
       {isCreator && (
       <div className="space-y-3 rounded-lg border border-border bg-card/50 p-3 text-left sm:p-4">

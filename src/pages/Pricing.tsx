@@ -29,13 +29,13 @@ const Pricing = () => (
 
       <header className="space-y-2 text-center">
         <h1 className="font-display text-2xl font-bold tracking-wider">PRICING</h1>
-        <p className="text-sm text-muted-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
+        <p className="text-base text-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
       </header>
 
       <section className="rounded-2xl border-2 border-primary neon-glow-sm bg-card p-5 space-y-2">
-        <p className="text-[10px] font-bold tracking-widest text-gold">VAULT ENTRY PASS</p>
-        <p className="text-3xl font-bold text-primary">$20<span className="text-xs text-muted-foreground"> / YEAR</span></p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs font-bold tracking-widest text-gold">VAULT ENTRY PASS</p>
+        <p className="text-3xl font-bold text-primary">$20<span className="text-sm text-foreground"> / YEAR</span></p>
+        <p className="text-sm text-foreground">
           Required annual entry to the teaser feed and discovery floor. Bit-Tokens to unlock creators are sold separately below.
         </p>
       </section>
@@ -44,7 +44,7 @@ const Pricing = () => (
         {plans.map((p) => (
           <div key={p.name} className={`relative rounded-2xl border-2 p-5 bg-card ${p.best ? "border-primary neon-glow-sm" : "border-border"}`}>
             {p.best && <span className="absolute top-0 right-0 rounded-bl-lg bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">BEST VALUE</span>}
-        <p className="font-semibold">{p.name}</p>
+        <p className="text-base font-semibold text-foreground">{p.name}</p>
             <p className="mt-2 text-3xl font-bold text-primary">${p.price}</p>
           </div>
         ))}

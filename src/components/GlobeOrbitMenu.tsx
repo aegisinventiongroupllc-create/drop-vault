@@ -6,7 +6,7 @@ import { GLOBE_DESTINATIONS, orbitPositions, type GlobeRole } from "@/lib/globeM
 const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings };
 interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void }
 
-/** Customer destinations use a stable circular ring; creator destinations retain their draggable orbit. */
+/** Both roles rotate slowly and can be dragged; customers use a circular ring, creators a tilted orbit. */
 const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
   const [open, setOpen] = useState(false);
   const [rotation, setRotation] = useState(-Math.PI / 2);
@@ -21,7 +21,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
     return () => window.removeEventListener("resize", resize);
   }, []);
   useEffect(() => {
-    if (!open || ring || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
       if (!drag.current) setRotation(r => r - (now - prev) * 0.00025);
@@ -29,13 +29,13 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [open, ring]);
+  }, [open]);
   const radiusX = ring ? Math.min(220, width / 2 - 60) : Math.min(size * 0.78, width / 2 - 36);
   const positions = orbitPositions(items.length, rotation, radiusX, ring ? radiusX : size * 0.32);
   return (
     <div className={ring ? "relative flex h-[420px] w-full max-w-[560px] items-center justify-center sm:h-[560px]" : "relative"} data-idle-interactive
       onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
-      onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open && !ring) setRotation(d.r - dx / 110); }}
+      onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open) setRotation(d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
       onPointerUp={e => {
         const d = drag.current; drag.current = null;
