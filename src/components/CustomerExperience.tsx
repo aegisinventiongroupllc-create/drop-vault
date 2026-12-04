@@ -1,3 +1,4 @@
+import LanguageToggle from "@/components/LanguageToggle";
 import { useState, type ReactNode } from "react";
 import CustomerGlobeHub from "@/components/CustomerGlobeHub";
 import NewsFeed from "@/components/NewsFeed";
@@ -75,6 +76,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   if (id === "profile") return <div className="px-4"><ProfileIdentityEditor /><LegalFooter /></div>;
   return <div className="space-y-5 px-4">
     <DashboardColorPicker />
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"><h2 className="text-base font-semibold text-foreground">Language Preferences</h2><LanguageToggle /></div>
     <Button variant="outline" className="w-full" disabled={props.prelaunch} title={props.prelaunch ? "Browsing preferences open at launch" : undefined} onClick={props.onPreferences}>BROWSING PREFERENCES</Button>
     <Button variant="outline" className="w-full" onClick={() => openGlobeDestination("countries")}>COUNTRY · {props.country}</Button>
     <Button variant="outline" className="w-full" onClick={props.onSignOut}>{props.preview ? "EXIT TO ADMIN" : "LOG OUT"}</Button>

@@ -7,16 +7,21 @@ describe("globe menu", () => {
     const gaps = p.slice(1).map((q, i) => q.angle - p[i].angle);
     gaps.forEach((g) => expect(g).toBeCloseTo(Math.PI / 3));
   });
-  it("creator globe offers media, drafts, calendar, requests and verify; no founder poke", () => {
+  it("creator globe offers ten short pages with drafts folded into media and no founder poke", () => {
     const ids = GLOBE_DESTINATIONS.creator.map((d) => d.id);
-    expect(ids).toEqual(expect.arrayContaining(["media", "drafts", "calendar", "requests", "verification"]));
+    expect(ids).toEqual(["feed", "media", "requests", "calendar", "messages", "verification", "profile", "overview", "mypage", "settings"]);
+    expect(ids).not.toContain("drafts");
     expect(ids.some((id) => id.includes("poke"))).toBe(false);
+  });
+  it("calls creator money Earnings, not Payouts, until payouts are live", () => {
+    expect(GLOBE_DESTINATIONS.creator.find((d) => d.id === "overview")?.label).toBe("EARNINGS");
+    expect(GLOBE_DESTINATIONS.creator.some((d) => /PAYOUT/i.test(d.label))).toBe(false);
   });
   it("routes the seven customer destinations without creator-only sections", () => {
     expect(GLOBE_DESTINATIONS.customer.map(item => item.id)).toEqual(["feed", "trending", "countries", "library", "requests", "profile", "settings"]);
     expect(isGlobeDestination("customer", "verification")).toBe(false);
     expect(isGlobeDestination("customer", "drafts")).toBe(false);
-    expect(isGlobeDestination("creator", "settings")).toBe(false);
+    expect(isGlobeDestination("creator", "countries")).toBe(false);
     expect(isGlobeDestination("creator", "verification")).toBe(true);
   });
   it("uses Customer View destinations even when the administrator account is a creator", () => {

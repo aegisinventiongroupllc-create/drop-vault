@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import LanguageToggle from "@/components/LanguageToggle";
 
@@ -20,11 +21,13 @@ const loadPos = (): PickerPos | null => {
 };
 
 const MARGIN = 12;
-const DEFAULT_TOP = MARGIN;
+const DEFAULT_TOP = 48; // clears the administrator preview banner
 
 export default function SiteLanguagePicker() {
   const [duplicate, setDuplicate] = useState(false);
   const [intro, setIntro] = useState(false);
+  // Administrator pages keep the corner by their title free.
+  const adminRoute = useLocation().pathname.startsWith("/admin");
   const [signedIn, setSignedIn] = useState(false);
   const [pos, setPos] = useState<PickerPos | null>(loadPos);
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
@@ -78,7 +81,7 @@ export default function SiteLanguagePicker() {
   // The opening screen keeps the bottom-right corner so the launch countdown stays uncovered.
   const anchored = pos
     ? clamp(pos.fx * viewport.w, pos.fy * viewport.h)
-    : clamp(viewport.w - size.w - MARGIN, intro ? viewport.h - size.h - MARGIN : DEFAULT_TOP);
+    : clamp(viewport.w - size.w - MARGIN, intro || adminRoute ? viewport.h - size.h - MARGIN : DEFAULT_TOP);
   const openAbove = anchored.top + size.h + 320 > viewport.h;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

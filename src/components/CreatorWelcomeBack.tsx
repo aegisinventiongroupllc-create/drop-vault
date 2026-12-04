@@ -109,7 +109,7 @@ export default function CreatorWelcomeBack({ summary, onDismiss, onAnalytics, pr
             Sound {sound ? "on" : "off"}
           </Button>
           <div className="mt-4 w-full border-t border-border pt-4 text-left">
-            <WelcomePopupSwitch label="Show this popup on login" hint="Switch off for “Don't show again”. Turn it back on in your profile." />
+            <WelcomePopupSwitch label="Show this popup on login" hint="Switch off for “Don't show again”. Turn it back on in Settings." />
           </div>
         </div>
       </DialogContent>

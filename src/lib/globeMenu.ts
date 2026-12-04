@@ -8,12 +8,14 @@ export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
   creator: [
     { id: "feed", label: "FEED", icon: "feed" },
     { id: "media", label: "MEDIA", icon: "flame" },
-    { id: "drafts", label: "DRAFTS", icon: "drafts" },
+    { id: "requests", label: "CUSTOM REQUESTS", icon: "requests" },
     { id: "calendar", label: "CALENDAR", icon: "calendar" },
-    { id: "requests", label: "REQUESTS", icon: "requests" },
-    { id: "verification", label: "VERIFY", icon: "verify" },
-    { id: "overview", label: "ANALYTICS", icon: "analytics" },
     { id: "messages", label: "MESSAGES", icon: "messages" },
+    { id: "verification", label: "VERIFY ID", icon: "verify" },
+    { id: "profile", label: "PROFILE & LOOK", icon: "profile" },
+    { id: "overview", label: "EARNINGS", icon: "analytics" },
+    { id: "mypage", label: "MY PAGE", icon: "eye" },
+    { id: "settings", label: "SETTINGS", icon: "settings" },
   ],
   customer: [
     { id: "feed", label: "LIVE FEED", icon: "feed" },

@@ -39,6 +39,9 @@ import CreatorEarningsBreakdown from "@/components/CreatorEarningsBreakdown";
 import LifetimeUpgradeStore from "@/components/LifetimeUpgradeStore";
 import CreatorLaunchCountdown from "@/components/CreatorLaunchCountdown";
 import CreatorVipInterest from "@/components/CreatorVipInterest";
+import WelcomePopupSwitch from "@/components/WelcomePopupSwitch";
+import LockScreenWallpaper from "@/components/LockScreenWallpaper";
+import LanguageToggle from "@/components/LanguageToggle";
 import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestination } from "@/lib/globeMenu";
 import { useRevenueTerms } from "@/hooks/useRevenueTerms";
 import CreatorRequestsPanel from "@/components/CreatorRequestsPanel";
@@ -66,7 +69,8 @@ const VAULT_CONTENT: { id: string; type: "video" | "photo"; title: string; views
 // Real follower list — empty at launch
 const FOLLOWERS_LIST: string[] = [];
 
-type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts";
+type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts" | "profile" | "settings" | "mypage";
+const SECTION_TITLES: Record<Section, string> = { feed: "FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
 
 const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSignInPreview }: { onBack: () => void; adminPreview?: boolean; onFeed?: () => void; onSignInPreview?: () => void }) => {
   const [showMyPage, setShowMyPage] = useState(false);
@@ -630,10 +634,11 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       </div>
 
       {/* Destinations live on the globe menu */}
-      <div className="flex items-center justify-between gap-2 px-4 mb-4">
-        <button onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; if (prev) { setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); } else window.dispatchEvent(new Event(GLOBE_OPEN_EVENT)); }} aria-label="Go back" className="rounded-full border border-border bg-card px-4 py-2 text-xs font-bold tracking-widest text-foreground">BACK</button>
-        <span className="text-xs font-black tracking-[0.3em] text-primary">{sections.find((s) => s.id === activeSection)?.label ?? "MESSAGES"}</span>
-        <button onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))} className="rounded-full border border-primary/40 bg-primary/15 px-4 py-2 text-xs font-bold tracking-widest text-primary">OPEN GLOBE MENU</button>
+      <div className={`sticky ${adminPreview ? "top-9" : "top-0"} z-30 mb-4 flex flex-wrap items-center justify-start gap-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md`}>
+        <Button variant="ghost" className="h-10 gap-2 px-0 text-sm font-bold" onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
+        {sectionHistory.length > 0 && <Button variant="outline" size="sm" aria-label="Go back" onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); }}>PREVIOUS</Button>}
+        <div className="ml-auto"><LanguageToggle /></div>
+        <h2 className="w-full text-sm font-bold leading-snug text-primary">{SECTION_TITLES[activeSection]}</h2>
       </div>
 
       {!adminPreview && activeSection === "overview" && <CreatorVipInterest creatorId={authUserId} />}
@@ -804,8 +809,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         </div>
       )}
 
-      {/* Verification Center */}
-      {activeSection === "verification" && (
+      {/* Profile & Look */}
+      {activeSection === "profile" && (
         <div className="px-4 space-y-4">
           {/* Profile Info — required before going live */}
           <div className="bg-card border border-border rounded-xl p-4">
@@ -823,7 +828,12 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
               <CreatorBackdropPicker />
             </div>
           )}
+        </div>
+      )}
 
+      {/* Verification Center */}
+      {activeSection === "verification" && (
+        <div className="px-4 space-y-4">
           {/* ID Verification — manual KYC */}
           <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
@@ -838,8 +848,15 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
             )}
           </div>
 
-          {/* Payout Wallet Address (LTC) */}
           {authUserId && <CreatorParticipants userId={authUserId} />}
+          <CreatorConsentWithdrawal />
+        </div>
+      )}
+
+      {/* Payout setup lives with earnings */}
+      {activeSection === "overview" && (
+        <div className="mt-4 px-4 space-y-4">
+          {/* Payout Wallet Address (LTC) */}
           <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <CreditCard className="w-5 h-5 text-primary" />
@@ -850,9 +867,40 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
             </div>
           </div>
           <CreatorPayoutMethod />
-          <CreatorConsentWithdrawal />
         </div>
       )}
+
+      {/* Settings */}
+      {activeSection === "settings" && (
+        <div className="px-4 space-y-4">
+          <div className="bg-card border border-border rounded-xl p-4"><WelcomePopupSwitch label="Show Welcome Back popup on login" /></div>
+          <div className="bg-card border border-border rounded-xl p-4 space-y-3">
+            <h3 className="text-base font-semibold text-foreground">Add to Lock/Home Screen</h3>
+            <LockScreenWallpaper />
+          </div>
+          <div className="bg-card border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-semibold text-foreground">Language Preferences</h3>
+            <LanguageToggle />
+          </div>
+          <Button variant="outline" className="w-full h-auto min-h-11 whitespace-normal" onClick={() => { setActiveSection("profile"); window.scrollTo({ top: 0 }); }}>THEME & GALAXY CUSTOMIZATION</Button>
+          <Button variant="outline" className="w-full" onClick={handleLogout}>LOG OUT</Button>
+        </div>
+      )}
+
+      {/* My Page — how customers see this creator */}
+      {activeSection === "mypage" && (profileUsername ? (
+        <div className="fixed inset-0 z-[80] overflow-y-auto bg-background">
+          <CreatorProfile creatorName={profileUsername} onBack={() => { setActiveSection("profile"); window.dispatchEvent(new Event(GLOBE_OPEN_EVENT)); }} />
+        </div>
+      ) : (
+        <div className="px-4">
+          <div className="bg-card border border-border rounded-xl p-4 space-y-3">
+            <p className="text-sm text-foreground">Set your display name in Profile & Look first, then you can preview your page.</p>
+            <Button className="w-full" onClick={() => setActiveSection("profile")}>OPEN PROFILE & LOOK</Button>
+          </div>
+        </div>
+      ))}
+
 
       {/* Request Vault — Creator Response */}
       {activeSection === "requests" && (
@@ -866,6 +914,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       {/* Media Manager — Simplified 3-step Upload */}
       {activeSection === "media" && (
         <div className="px-4 space-y-6">
+          <Button variant="outline" className="w-full" onClick={() => { setActiveSection("drafts"); window.scrollTo({ top: 0 }); }}>PRIVATE DRAFTS</Button>
           <div className="border-b border-primary/40 pb-4">
             <p className="text-sm text-primary font-bold leading-relaxed">{ct.teaser_tip}</p>
           </div>
