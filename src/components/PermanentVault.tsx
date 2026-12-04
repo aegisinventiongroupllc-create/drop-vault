@@ -35,7 +35,7 @@ export default function PermanentVault({ preference }: { preference?: CustomerPr
       setError(""); setMore(!!data.has_more);
       setItems((prev) => (offset === 0 ? filtered : [...prev.filter((p) => !filtered.some(i => i.id === p.id)), ...filtered]));
       // Refresh links before they expire.
-      timer = setTimeout(() => { if (offset === 0) void load(); else { setItems([]); setOffset(0); } }, Math.max(30, (Number(data.link_seconds) || 300) - 30) * 1000);
+      timer = setTimeout(() => { if (offset === 0) void load(); else { setItems([]); setOffset(0); } }, Math.max(30, (Number(data.link_seconds) || 60) - 30) * 1000);
     };
     void load();
     return () => { cancel = true; clearTimeout(timer); };

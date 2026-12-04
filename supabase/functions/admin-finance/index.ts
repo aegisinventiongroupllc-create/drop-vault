@@ -32,6 +32,14 @@ Deno.serve(async (req) => {
       : { data: false };
     if (isAdmin !== true) return json({ error: "Unauthorized" }, 401);
 
+    // Second factor: financial and personal records also need the dashboard code,
+    // so a signed-in administrator account alone never opens them.
+    const expectedCode = Deno.env.get("ADMIN_PASSCODE") ?? "";
+    const suppliedCode = (req.headers.get("x-admin-passcode") ?? "").trim();
+    if (!expectedCode || !suppliedCode || suppliedCode !== expectedCode) {
+      return json({ error: "Dashboard code required", needs_code: true }, 403);
+    }
+
     const body = await req.json().catch(() => ({}));
     const action = body?.action as string;
 

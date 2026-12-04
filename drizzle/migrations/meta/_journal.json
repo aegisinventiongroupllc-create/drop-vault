@@ -1016,6 +1016,13 @@
       "when": 1796409470659,
       "tag": "0144_allow_one_time_real_person_stamp",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1796415251984,
+      "tag": "0145_admin_cannot_lift_own_ban",
+      "breakpoints": true
     }
   ]
 }

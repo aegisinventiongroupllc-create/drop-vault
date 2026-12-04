@@ -18,9 +18,14 @@ describe("admin access failure handling", () => {
     expect(isAdminSignInShortcut("login", "052417")).toBe(true);
     expect(isAdminSignInShortcut("signup", "052417")).toBe(false);
     expect(isAdminSignInShortcut("forgot", "052417")).toBe(false);
+    // A signed-in administrator without the dashboard code is sent to enter it.
+    expect(await adminLoginDestination("login", "052417")).toBe("/admin-access");
+    sessionStorage.setItem("dtt_admin_passcode", "7654321");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) }));
     expect(await adminLoginDestination("login", "052417")).toBe("/admin-portal");
     getSession.mockResolvedValueOnce({ data: { session: null } });
     expect(await adminLoginDestination("login", "052417")).toBe("/admin-access");
+    sessionStorage.setItem("dtt_admin_passcode", "7654321");
     hasRole.mockResolvedValueOnce({ data: false, error: null });
     expect(await adminLoginDestination("login", "052417")).toBe("/admin-access");
     expect(sessionStorage.getItem(ADMIN_SESSION_KEY)).toBeNull();

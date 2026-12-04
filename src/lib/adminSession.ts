@@ -24,7 +24,7 @@ export function isAdminSignInShortcut(mode: string, value: string): boolean {
 /** Shortcuts reuse verified staff sessions; they never authorize a visitor. */
 export async function adminLoginDestination(mode: string, value: string): Promise<string | null> {
   if (!isAdminSignInShortcut(mode, value) && !isAdminAccessCode(mode, value)) return null;
-  if (await ensureAdminAccountSession()) return "/admin-portal";
+  if (await ensureAdminDashboardAccess()) return "/admin-portal";
   return "/admin-access";
 }
 
@@ -108,6 +108,12 @@ export async function ensureAdminAccountSession(): Promise<boolean> {
   return verifyAdminPasscode(getAdminPasscode());
 }
 
+/** The dashboard needs both an administrator account and a server-verified dashboard code. */
+export async function ensureAdminDashboardAccess(): Promise<boolean> {
+  const code = getAdminPasscode();
+  return code ? verifyAdminPasscode(code) : false;
+}
+
 export function getAdminPasscode(): string {
   try {
     return sessionStorage.getItem(ADMIN_PASSCODE_KEY) ?? "";
@@ -133,4 +139,9 @@ export async function adminRequestHeaders(): Promise<Record<string, string>> {
     apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
   };
+}
+
+/** Finance and account records also need the dashboard code the server re-checks on every call. */
+export async function adminFinanceHeaders(): Promise<Record<string, string>> {
+  return { ...(await adminRequestHeaders()), "x-admin-passcode": getAdminPasscode() };
 }

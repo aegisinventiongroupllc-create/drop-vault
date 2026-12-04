@@ -19,7 +19,7 @@ import { toast } from "@/hooks/use-toast";
 import AdminVerifications from "@/components/AdminVerifications";
 import AdminCreatorDetail from "@/components/AdminCreatorDetail";
 
-import { getAdminPasscode, startAdminDashboardPreview, ensureAdminAccountSession } from "@/lib/adminSession";
+import { getAdminPasscode, startAdminDashboardPreview, ensureAdminDashboardAccess } from "@/lib/adminSession";
 
 const ADMIN_ENTRY_PATH = "/admin-access";
 
@@ -168,7 +168,7 @@ const AdminPortal = () => {
   useEffect(() => {
     let active = true;
     setAccessReady(false); setAccessError(false);
-    void ensureAdminAccountSession().then(ok => {
+    void ensureAdminDashboardAccess().then(ok => {
       if (active && !ok) { navigate(ADMIN_ENTRY_PATH, { replace: true }); return; }
       if (active) { setAuthed(ok); setAccessError(!ok); setAccessReady(true); }
     }).catch(() => { if (active) { setAccessError(true); setAccessReady(true); } });

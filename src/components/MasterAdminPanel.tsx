@@ -27,7 +27,7 @@ import {
 } from "@/lib/paymentSplit";
 
 import {
-  ADMIN_OVERRIDE_KEY, ADMIN_PASSCODE_KEY, getAdminPasscode, adminRequestHeaders, verifyAdminPasscode,
+  ADMIN_OVERRIDE_KEY, ADMIN_PASSCODE_KEY, getAdminPasscode, adminRequestHeaders, adminFinanceHeaders, verifyAdminPasscode,
 } from "@/lib/adminSession";
 
 export { ADMIN_OVERRIDE_KEY, ADMIN_PASSCODE_KEY };
@@ -113,7 +113,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
     const res = await fetch(`https://${projectId}.supabase.co/functions/v1/admin-finance`, {
       method: "POST",
-      headers: await adminRequestHeaders(),
+      headers: await adminFinanceHeaders(),
       body: JSON.stringify(payload),
     });
     return await res.json();
