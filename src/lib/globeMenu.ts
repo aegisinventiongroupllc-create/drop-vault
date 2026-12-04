@@ -47,6 +47,13 @@ export function orbitPositions(count: number, rotation: number, radiusX: number,
   });
 }
 
+/** How visible an option is: 1 in front or beside the globe, 0 while it passes behind the globe's disc. */
+export function orbitVisibility(p: { x: number; y: number; depth: number }, globeRadius: number): number {
+  if (p.depth >= 0) return 1;
+  const clear = Math.max(0, Math.min(1, (Math.hypot(p.x, p.y) - (globeRadius + 6)) / 28));
+  return 1 - (1 - clear) * Math.min(1, -p.depth * 4);
+}
+
 /** Ask an open dashboard to show a section. */
 export function openGlobeDestination(id: string) {
   window.dispatchEvent(new CustomEvent(GLOBE_NAV_EVENT, { detail: id }));

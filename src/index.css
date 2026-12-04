@@ -255,6 +255,12 @@
 .reward-main-coin { animation: reward-coin-slow-spin 12s cubic-bezier(.35, 0, .25, 1) both; }
 @keyframes reward-coin-slow-spin { from { transform: perspective(700px) rotateY(0deg); } to { transform: perspective(700px) rotateY(720deg); } }
 @media (prefers-reduced-motion: reduce) { .reward-main-coin { animation: none; } }
+.orbit-pulse { animation: orbit-pulse 2.2s ease-in-out infinite; }
+@keyframes orbit-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 8px hsl(var(--primary) / .55); }
+  50% { transform: scale(1.1); box-shadow: 0 0 18px hsl(var(--primary) / .95), 0 0 34px hsl(var(--primary) / .45); }
+}
+@media (prefers-reduced-motion: reduce) { .orbit-pulse { animation: none; } }
 .dtt-qr-frame { background: hsl(var(--qr-surface)); border: 2px solid hsl(var(--primary)); animation: dtt-qr-pulse 2.4s ease-in-out infinite; }
 .dtt-qr-frame svg { display: block; max-width: 100%; height: auto; }
 @keyframes dtt-qr-pulse { 0%, 100% { box-shadow: var(--qr-glow-rest); } 50% { box-shadow: var(--qr-glow-peak); } }

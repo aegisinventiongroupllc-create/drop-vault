@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLOBE_DESTINATIONS, orbitPositions, isGlobeDestination, displayedGlobeRole } from "@/lib/globeMenu";
+import { GLOBE_DESTINATIONS, orbitPositions, isGlobeDestination, displayedGlobeRole, orbitVisibility } from "@/lib/globeMenu";
 
 describe("globe menu", () => {
   it("spaces icons equally around the globe", () => {
@@ -33,5 +33,13 @@ describe("globe menu", () => {
   it("restores the account role after leaving previews", () => {
     expect(displayedGlobeRole("customer", false, false)).toBe("customer");
     expect(displayedGlobeRole(null, false, false)).toBeNull();
+  });
+  it("hides an option while it passes behind the globe and shows it in front or beside", () => {
+    // Behind the globe's disc: invisible.
+    expect(orbitVisibility({ x: 0, y: -75, depth: -1 }, 110)).toBe(0);
+    // Same spot on the near side: fully visible.
+    expect(orbitVisibility({ x: 0, y: 75, depth: 1 }, 110)).toBe(1);
+    // On the far side but clear of the disc: fully visible.
+    expect(orbitVisibility({ x: 170, y: -20, depth: -0.3 }, 110)).toBe(1);
   });
 });
