@@ -1,4 +1,5 @@
 # Shared security rules
+- Bunny library and delivery host must refer to the same owner-confirmed library; verify protected playback before readiness claims. Why: replacing a library does not transfer its host or signing settings.
 - Customer cleanup signs no media, accepts only server-selected customer paths, encrypts minimal account-bound decisions, and finalizes only after Storage deletion; never targets creator records. Why: retries must not expose identity or erase statutory evidence.
 - Admin-code login is complete only after account-token exchange and server-role verification; old code tabs restore that session before private views mount. Why: avoid a second account login without allowing passcode-only identity access.
 - Signup notices use verified auth events or authenticated account IDs, server-read milestones and per-account/event email idempotency; browser problems are allowlisted and labeled unverified, with no raw error data; sending never gates signup. Why: prevent spoofed identities, repeated notices and false success reports.

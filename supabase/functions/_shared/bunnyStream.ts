@@ -1,5 +1,5 @@
-export const BUNNY_LIBRARY = 799618;
-export const BUNNY_HOST = 'vz-2138444b-8e3.b-cdn.net';
+export const BUNNY_LIBRARY = 832174;
+export const BUNNY_HOST = 'vz-befb059d-6a7.b-cdn.net';
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const secret=(name:string)=>(globalThis as typeof globalThis & {Deno?:{env:{get:(name:string)=>string|undefined}}}).Deno?.env.get(name);
 export async function bunnyApi(path: string, method = 'GET', body?: unknown) {
