@@ -995,6 +995,13 @@
       "when": 1795746783039,
       "tag": "0141_minimal_encrypted_customer_age_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1796396063795,
+      "tag": "0142_top_fans_count_only_paid_requests",
+      "breakpoints": true
     }
   ]
 }

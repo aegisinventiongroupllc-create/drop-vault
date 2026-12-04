@@ -38,6 +38,12 @@ describe.skipIf(!db)("selected security fixes", () => {
       expect((await sql`SELECT * FROM pg_temp.get_top_fans(${owner})`)[0].fan_id).toBe(fan);
       await sql`SELECT set_config('test.actor','',true)`;
       expect(await sql`SELECT * FROM pg_temp.get_top_fans(${owner})`).toHaveLength(0);
+      // An agreed but unpaid request is not spending; only verified payment counts.
+      await sql`INSERT INTO custom_requests VALUES(${outsider},${owner},5000,'accepted')`;
+      await sql`SELECT set_config('test.actor',${owner},true)`;
+      expect((await sql`SELECT * FROM pg_temp.get_top_fans(${owner})`).map(r=>r.fan_id)).toEqual([fan]);
+      await sql`UPDATE custom_requests SET status='paid'`;
+      expect((await sql`SELECT * FROM pg_temp.get_top_fans(${owner})`)[0].fan_id).toBe(outsider);
     });
   });
 
