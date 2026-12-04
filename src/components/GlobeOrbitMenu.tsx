@@ -6,7 +6,7 @@ import { GLOBE_DESTINATIONS, orbitPositions, type GlobeRole } from "@/lib/globeM
 const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings, eye: Eye };
 interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void }
 
-/** Both roles rotate slowly and can be dragged; customers use a circular ring, creators a tilted orbit. */
+/** Options travel a tilted orbit around the globe for both roles: near ones large and bright, far ones small and dim; swipe left or right to spin them. */
 const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
   const [open, setOpen] = useState(false);
   const [rotation, setRotation] = useState(-Math.PI / 2);
@@ -14,7 +14,6 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastTap = useRef(0);
   const items = role ? GLOBE_DESTINATIONS[role] : [];
-  const ring = role === "customer";
   useEffect(() => {
     const resize = () => setWidth(window.innerWidth);
     window.addEventListener("resize", resize);
@@ -30,10 +29,10 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [open]);
-  const radiusX = ring ? Math.min(220, width / 2 - 60) : Math.min(size * 0.78, width / 2 - 36);
-  const positions = orbitPositions(items.length, rotation, radiusX, ring ? radiusX : size * (items.length > 8 ? 0.45 : 0.32));
+  const radiusX = Math.min(size * 0.82, width / 2 - 54);
+  const positions = orbitPositions(items.length, rotation, radiusX, size * (items.length > 8 ? 0.42 : 0.34));
   return (
-    <div className={ring ? "relative flex h-[420px] w-full max-w-[560px] items-center justify-center sm:h-[560px]" : "relative"} data-idle-interactive
+    <div className="relative" data-idle-interactive style={{ touchAction: open ? "none" : undefined }}
       onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open) setRotation(d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
@@ -49,8 +48,8 @@ const GlobeOrbitMenu = ({ role, size, children, onPick }: Props) => {
       </Button>
       {open && positions.map((p, i) => {
         const item = items[i]; const Icon = ICONS[item.icon];
-        return <div key={item.id} className="absolute left-1/2 top-1/2 z-20 w-[96px] motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-300"
-          style={{ marginLeft: p.x - 48, marginTop: p.y - 24 }}>
+        return <div key={item.id} className="absolute left-1/2 top-1/2 w-[96px] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
+          style={{ marginLeft: p.x - 48, marginTop: p.y - 24, zIndex: 20 + Math.round((p.depth + 1) * 10), opacity: 0.55 + (p.depth + 1) * 0.225, transform: `scale(${0.7 + (p.depth + 1) * 0.2})`, willChange: "transform" }}>
           <Button type="button" variant="outline" size="icon" data-orbit-item aria-label={item.label} title={item.label} onClick={() => onPick(item.id)}
             className="mx-auto flex h-12 w-12 rounded-full border-primary/60 bg-card/95 text-foreground neon-glow-sm hover:bg-primary hover:text-primary-foreground">
             {Icon && <Icon className="h-5 w-5" />}
