@@ -18,6 +18,8 @@ export const getAutoLang = (): string | null => localStorage.getItem(KEY);
 export const setAutoLang = (lang: string | null) => {
   if (lang) localStorage.setItem(KEY, lang);
   else localStorage.removeItem(KEY);
+  // Mark the pick so a signed-in account stores it (see accountLanguage.LANGUAGE_PENDING_KEY).
+  localStorage.setItem("dtt_lang_pending", "1");
   // Clear any leftover cookie from the old third-party widget.
   document.cookie = "googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT";
   beginLanguageTransition();

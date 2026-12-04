@@ -1023,6 +1023,13 @@
       "when": 1796415251984,
       "tag": "0145_admin_cannot_lift_own_ban",
       "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1796417040904,
+      "tag": "0146_profile_preferred_language",
+      "breakpoints": true
     }
   ]
 }

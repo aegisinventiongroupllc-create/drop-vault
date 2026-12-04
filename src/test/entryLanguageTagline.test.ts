@@ -7,6 +7,7 @@ import {
   introTaglines,
   introAdultLabels,
 } from '@/components/LaunchIntro';
+import { EXTRA_LANGUAGES } from '@/lib/siteTranslate';
 
 const LANGS = Object.keys(INTRO_CAPTIONS);
 
@@ -30,9 +31,17 @@ describe('intro tagline and 18+ label in every offered language', () => {
     });
   }
 
+  it('gives every language in the language menu its own opening wording, never English', () => {
+    for (const code of ['es', 'pt', 'fr', ...Object.keys(EXTRA_LANGUAGES)]) {
+      expect(introCaptions(code), code).not.toBe(INTRO_CAPTIONS.en);
+      expect(introTaglines(code), code).not.toBe(INTRO_TAGLINES.en);
+      expect(introAdultLabels(code), code).not.toBe(INTRO_ADULT.en);
+    }
+  });
+
   it('falls back to English for unknown languages', () => {
-    expect(introTaglines('ja-JP')).toBe(INTRO_TAGLINES.en);
-    expect(introAdultLabels('ja-JP')).toBe(INTRO_ADULT.en);
-    expect(introCaptions('ja-JP')).toBe(INTRO_CAPTIONS.en);
+    expect(introTaglines('xx-XX')).toBe(INTRO_TAGLINES.en);
+    expect(introAdultLabels('xx-XX')).toBe(INTRO_ADULT.en);
+    expect(introCaptions('xx-XX')).toBe(INTRO_CAPTIONS.en);
   });
 });

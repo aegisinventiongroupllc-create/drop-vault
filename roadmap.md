@@ -1,5 +1,15 @@
 # Roadmap
 
+## Pre-launch readiness audit (owner request, December 4) — one area at a time
+- [x] 1. Language and legal text. Checked 20 public screens (opening, 18+ entry, 12 legal pop-ups, founding, pricing, reset, verify email, entry pass, not-found, admin sign-in) in all 36 menu languages signed out, and all 17 customer/creator globe pages signed in (German, Swahili re-checked after fixes). Fixed: ~170 public/legal passages per language that stayed English, 20 languages with an English opening screen (Filipino key mismatch included), slow first-visit translation of signed-in pages (pre-translated into all 35 languages), and language now saved to the account and applied on other devices. Left as is: acronyms, addresses, brand and country names. Not checked for language yet: purchase/tip/request pop-ups (areas 4–5). Translations are automatic, not lawyer-reviewed.
+- [ ] Eight older tests fail for reasons outside area 1 (waiting-list, account-choice and purchase screens' test setup; one live entry-price permission check) — review in areas 2 and 4.
+- [ ] 2. Every button and navigation link, customer and creator sides, including phone touch targets.
+- [ ] 3. Media upload and playback: avatars and covers, teasers with watermark, full one-hour videos.
+- [ ] 4. Purchase and token run: token purchase with fee and non-refundable terms, 14-day unlock and countdown, creator ledger split, tipping, LTC payout request.
+- [ ] 5. Customer-to-creator communication: custom requests, ranking, accept/decline, messages, delivery.
+- [ ] 6. Verification and security gates: 18+ gate, creator ID review, country rules.
+- [ ] Final pass/fail report covering all six areas, what was fixed, and what needs the owner's live Bunny or TryBit credentials.
+
 ## Owner's notes (December 4) — build order
 - [x] Small polish: rotating customer globe options, lifted low-contrast text, language pill default top-right, welcome-back popup switch.
 - [x] Creator globe pages: ten short pages (Feed, Media with Private Drafts, Custom Requests, Calendar, Messages, Verify ID, Profile & Look, Earnings with payout setup, My Page, Settings) under a sticky Back to Globe bar; Settings has welcome popup, lock/home screen, language and theme link.

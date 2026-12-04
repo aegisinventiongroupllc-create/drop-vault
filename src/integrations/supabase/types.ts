@@ -2524,6 +2524,7 @@ export type Database = {
           is_verified: boolean
           legal_first_name: string | null
           legal_last_name: string | null
+          preferred_language: string | null
           role: string
           role_chosen: boolean
           tags: string[]
@@ -2551,6 +2552,7 @@ export type Database = {
           is_verified?: boolean
           legal_first_name?: string | null
           legal_last_name?: string | null
+          preferred_language?: string | null
           role?: string
           role_chosen?: boolean
           tags?: string[]
@@ -2577,6 +2579,7 @@ export type Database = {
           is_verified?: boolean
           legal_first_name?: string | null
           legal_last_name?: string | null
+          preferred_language?: string | null
           role?: string
           role_chosen?: boolean
           tags?: string[]

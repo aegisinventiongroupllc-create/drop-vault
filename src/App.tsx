@@ -1,4 +1,5 @@
 import AutoTranslator from "@/components/AutoTranslator";
+import AccountLanguageSync from "@/components/AccountLanguageSync";
 import LanguageTransition from "@/components/LanguageTransition";
 import SiteLanguagePicker from "@/components/SiteLanguagePicker";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -48,6 +49,7 @@ const App = () => (
           <BrowserRouter>
             <AppUpdateWatcher />
             <AutoTranslator />
+            <AccountLanguageSync />
             <LanguageTransition />
             <SiteLanguagePicker />
             <Routes>
