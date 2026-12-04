@@ -108,7 +108,7 @@ export default function FoundingCreators() {
         <p className="mt-8 text-sm leading-relaxed text-muted-foreground">Launching January 1, 2027 at midnight in New York. Start your free private creator setup now while we get payments and payouts ready for launch. Sales will open after payment approval and final checks; publishing also requires identity and content clearance.</p>
         <div className="mt-8 flex flex-col items-start gap-4">
           <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>START FREE CREATOR SETUP</Link></Button>
-          <p className="text-sm text-muted-foreground">Questions or feedback? <a className="break-all text-primary underline" href="mailto:dropthatthingmedia@gmail.com">dropthatthingmedia@gmail.com</a></p>
+          <p className="text-sm text-muted-foreground">Questions or feedback? <a className="break-all text-primary underline" href="mailto:admin@dttmediallc.com">admin@dttmediallc.com</a></p>
           <p role="status" className="text-sm text-primary">{shareStatus}</p>
           <a href={FOUNDING_INVITATION_URL} translate="no" className="notranslate break-all text-xs text-muted-foreground">{FOUNDING_INVITATION_URL}</a>
         </div>

@@ -74,7 +74,7 @@ export async function createCustomerTicketImage(ticket: CustomerWaitlistTicket, 
   y = wrap("Free waiting-list membership. Not an invoice, payment or access pass. Non-transferable; no payment is due today.", y + 18, 25);
   wrap("Payments are being prepared for launch. Keep this receipt for your records; your offer stays saved in DTT.", y + 10, 25);
   text("dropthatthing.com", 90, 1456, 32, "--consent-pink", 600);
-  text("Support: dropthatthingmedia@gmail.com", 90, 1505, 23);
+  text("Support: admin@dttmediallc.com", 90, 1505, 23);
   ctx.strokeStyle = color("--consent-pink", .7); ctx.lineWidth = 2; ctx.strokeRect(24, 24, 1032, 1512);
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Ticket image unavailable")), "image/png"));
 }

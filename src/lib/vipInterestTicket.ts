@@ -13,5 +13,5 @@ export function vipInterestTicketText(entry: VipInterestEntry): string {
     "This is a free waiting-list receipt, not a guaranteed reservation, invoice, payment or active VIP pass.",
     "VIP benefits require an available pass and verified payment. No payment is due now.",
     "Payment invitations and the one-hour deadline are not active.",
-    "https://dropthatthing.com", "Support: dropthatthingmedia@gmail.com"].join("\n");
+    "https://dropthatthing.com", "Support: admin@dttmediallc.com"].join("\n");
 }

@@ -53,7 +53,7 @@ const LegalFooter = () => {
           Bit-Token purchases with cryptocurrency and debit/credit cards are being prepared for launch. Creator payouts are planned through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval and country availability. Free private creator setup is open now.
         </p>
         <p className="text-[10px] text-muted-foreground/60 leading-relaxed mt-1">
-          <span className="notranslate" translate="no">Drop That Thing™ · DTT™</span> is operated by DTT Media LLC · Registered in the United States · Support: <a href="mailto:dropthatthingmedia@gmail.com" className="text-primary hover:underline">dropthatthingmedia@gmail.com</a>
+          <span className="notranslate" translate="no">Drop That Thing™ · DTT™</span> is operated by DTT Media LLC · Registered in the United States · Support: <a href="mailto:admin@dttmediallc.com" className="text-primary hover:underline">admin@dttmediallc.com</a>
         </p>
         <p className="mt-3 text-xs leading-relaxed text-foreground/80">
           Investor, partnership &amp; DTT Space City advertising inquiries: <a href="mailto:admin@dttmediallc.com" translate="no" className="notranslate block sm:inline text-primary hover:underline">admin@dttmediallc.com</a>

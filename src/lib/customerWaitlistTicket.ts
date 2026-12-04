@@ -19,5 +19,5 @@ export function ticketDownloadText(ticket: CustomerWaitlistTicket): string {
     "For DTT’s global twerking feed when customer viewing opens. Paid creator libraries require separate Bit-Tokens.",
     "Waiting-list membership is free. This ticket is not an invoice, payment, or access pass and is not transferable.",
     "Payments remain closed until launch and approved payment readiness. No payment is due today.",
-    "https://dropthatthing.com", "Support: dropthatthingmedia@gmail.com"].join("\n");
+    "https://dropthatthing.com", "Support: admin@dttmediallc.com"].join("\n");
 }
