@@ -3,7 +3,7 @@
 ## Owner's notes (December 4) — build order
 - [x] Small polish: rotating customer globe options, lifted low-contrast text, language pill default top-right, welcome-back popup switch.
 - [ ] Creator globe pages: add Profile & Look, My Page, Earnings (not "Payouts" until live) and Settings; fold Drafts into Media; short pages with Back to Globe. Settings for both roles: welcome popup, lock/home screen, theme & galaxy, language.
-- [ ] Admin portal tabs (end of the owner's tab list was cut off in the screenshots; ask for it).
+- [x] Admin portal tabs: Overview & Earnings, ID & Content Queue, Payouts & Requests, Legal & Activity Logs; every tool stays loaded, tab kept in the address. Signed-in admin look not yet done.
 - [ ] "ID-Verified Creator" badge plus real-content checkbox; no "100% human / zero AI" guarantee. Customer date booking held (unpaid requests must not create deadlines).
 
 ## Customer globe entry and navigation consistency — November 30

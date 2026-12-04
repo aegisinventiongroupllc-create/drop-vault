@@ -1,0 +1,1 @@
+- AdminPortal tabs (lib/adminTabs, ?tab=) only show/hide panels that stay mounted. Why: reorganising must not change loading, realtime refresh or any admin action.

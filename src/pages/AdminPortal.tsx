@@ -6,9 +6,10 @@ import AdminFoundingCreators from "@/components/AdminFoundingCreators";
 import AdminYearEndAwards from "@/components/AdminYearEndAwards";
 import AdminFinanceBreakdown, { type FinanceCategory } from "@/components/AdminFinanceBreakdown";
 import { useEffect, useState } from "react";
+import { ADMIN_TABS, adminTabFrom, type AdminTab } from "@/lib/adminTabs";
 import TopCreatorsBoard from "@/components/TopCreatorsBoard";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -73,6 +74,9 @@ interface Stats {
 
 const AdminPortal = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = adminTabFrom(searchParams.get("tab"));
+  const setTab = (id: AdminTab) => { setSearchParams((prev) => { const next = new URLSearchParams(prev); next.set("tab", id); return next; }, { replace: true }); window.scrollTo({ top: 0 }); };
   const [countrySection, setCountrySection] = useState<"countries" | "founding" | "yearend" | "waitlist" | null>(null);
   const [authed, setAuthed] = useState(false);
   const [accessReady, setAccessReady] = useState(false);
@@ -406,6 +410,12 @@ const AdminPortal = () => {
             </div>
           </div>
 
+          <nav role="tablist" aria-label="Admin sections" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(Object.keys(ADMIN_TABS) as AdminTab[]).map((id) => (
+              <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? "default" : "outline"} className="h-auto min-h-11 whitespace-normal px-2 text-xs font-bold" onClick={() => setTab(id)}>{ADMIN_TABS[id]}</Button>
+            ))}
+          </nav>
+          <div role="tabpanel" aria-label={ADMIN_TABS.overview} className={tab === "overview" ? "space-y-4" : "hidden"}>
           <nav aria-label="Country administration" className="flex flex-wrap gap-2">
             <Button variant={countrySection === null ? "default" : "outline"} onClick={() => setCountrySection(null)}>OVERVIEW</Button>
             <Button variant={countrySection === "countries" ? "default" : "outline"} onClick={() => setCountrySection("countries")}>COUNTRIES</Button>
@@ -436,12 +446,16 @@ const AdminPortal = () => {
             </Card>
           </div>
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.queue} className={tab === "queue" ? "space-y-4" : "hidden"}>
           {/* Creator ID Verifications */}
           <Card className="p-4">
             <Button variant="outline" className="mb-4" onClick={() => navigate("/admin/verifications")}>OPEN VERIFICATION RECORDS</Button>
             <AdminVerifications />
           </Card>
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.overview} className={tab === "overview" ? "space-y-4" : "hidden"}>
           {/* Revenue split */}
           <Card className="p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -504,6 +518,8 @@ const AdminPortal = () => {
             </p>
           </Card>
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.payouts} className={tab === "payouts" ? "space-y-4" : "hidden"}>
           {/* Payout Management */}
           <Card className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-3">
@@ -592,6 +608,8 @@ const AdminPortal = () => {
           </Card>
 
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.queue} className={tab === "queue" ? "space-y-4" : "hidden"}>
           {/* Content Moderation */}
           <Card className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-3">
@@ -644,8 +662,12 @@ const AdminPortal = () => {
             )}
           </Card>
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.overview} className={tab === "overview" ? "space-y-4" : "hidden"}>
           <TopCreatorsBoard callFinance={callFinance} />
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.logs} className={tab === "logs" ? "space-y-4" : "hidden"}>
           {/* Legal Consent Audit Trail */}
           <Card className="p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -816,6 +838,7 @@ const AdminPortal = () => {
             )}
           </Card>
 
+          </div>
           <p className="text-[10px] text-muted-foreground/50 text-center">
             Real-time. Auto-refreshes on database changes.
           </p>
