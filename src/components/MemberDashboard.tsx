@@ -231,14 +231,15 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
         </p>
 
         {/* Autopay toggle */}
-        <div className="flex items-center gap-1.5 mt-0.5">
+        <label className="-mx-2 flex min-h-11 cursor-pointer items-center gap-1.5 px-2">
           <span className={`text-[8px] font-bold tracking-wider ${isAutoOn ? "text-primary" : "text-muted-foreground"}`}>AUTOPAY</span>
           <Switch
             checked={isAutoOn}
             onCheckedChange={() => toggleAutorenew(unlock.creatorId, unlock.creatorName)}
+            aria-label={`Autopay for ${unlock.creatorName}`}
             className="scale-50 -my-2"
           />
-        </div>
+        </label>
 
         {/* Support button */}
         <button

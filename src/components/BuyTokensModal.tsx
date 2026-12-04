@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, CheckCircle2, ExternalLink } from "lucide-react";
@@ -197,8 +198,9 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-md flex items-end sm:items-center justify-center overscroll-contain">
+  // Rendered on the page body, above sticky page bars, so BACK and Pricing at its top stay reachable.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={isRequest ? "Request payment" : "Buy Bit-Tokens"} className="fixed inset-0 z-[150] bg-background/80 backdrop-blur-md flex items-end sm:items-center justify-center overscroll-contain">
       <div className="w-full max-w-md bg-card border border-border rounded-t-2xl sm:rounded-2xl max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-between gap-2 p-4 border-b border-border">
           <Button type="button" variant="ghost" size="sm" className="shrink-0 gap-2 px-2" onClick={onClose}>
@@ -466,7 +468,8 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
