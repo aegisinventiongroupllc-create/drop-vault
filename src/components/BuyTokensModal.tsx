@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, CheckCircle2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -205,7 +206,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
             BACK
           </Button>
           <h2 className="min-w-0 text-center text-sm font-bold text-foreground font-display tracking-wider">{isRequest ? "REQUEST PAYMENT" : isEntryPass ? "VAULT ENTRY PASS" : "BUY COINS"}</h2>
-          <a href="/pricing" className="text-[10px] font-semibold uppercase text-primary underline">Pricing</a>
+          <Link to="/pricing" className="tap-target relative text-[10px] font-semibold uppercase text-primary underline">Pricing</Link>
         </div>
 
         {step === "select" && isEntryPass && (

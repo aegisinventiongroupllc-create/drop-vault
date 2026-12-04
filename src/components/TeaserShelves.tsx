@@ -78,7 +78,7 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
       </div>}
     </div>
     <h3 className="mt-2 truncate text-sm font-semibold" translate="no">{item.title}</h3>
-    <Button variant="link" className="h-auto max-w-full justify-start truncate p-0 text-xs text-muted-foreground" onClick={() => onCreatorClick(item.creator)}><span translate="no" className="truncate">@{item.creator}</span></Button>
+    <Button variant="link" className="h-auto min-h-11 max-w-full justify-start truncate px-0 py-2 text-xs text-muted-foreground" onClick={() => onCreatorClick(item.creator)}><span translate="no" className="truncate">@{item.creator}</span></Button>
   </article>;
 }
 
@@ -113,7 +113,7 @@ export default function TeaserShelves({ items, viewerId, scope, market, marketLa
       <div><h2 className="font-display text-xl font-bold text-foreground">CREATOR DISCOVERY</h2><p className="mt-1 text-sm text-muted-foreground">{marketLabel}</p></div>
       {filters}
       {rows.map((row, index) => <section key={row.title} aria-label={row.title}>
-        <h2 className="mb-3 text-base font-semibold text-foreground">{row.title}</h2>
+        <h2 className="mb-3 text-base font-semibold text-foreground">{row.title.replace(/-/g, " ").replace(/^[a-z]/, letter => letter.toUpperCase())}</h2>
         <div data-shelf={row.title} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3" onScroll={event => { positions.current.rows[row.title] = event.currentTarget.scrollLeft; save(); }}>
           {row.items.map(item => <ShelfTeaser key={item.id} item={item} active={active === `${row.title}:${item.id}`} onPlay={() => setActive(`${row.title}:${item.id}`)} onCreatorClick={() => openCreator(item)} unlocked={!!item.creatorId && (unlocked.has(item.creatorId) || viewerId === item.creatorId)} />)}
           {!row.items.length && Array.from({ length: 5 }, (_, slot) => <article key={slot} className="w-44 shrink-0 snap-start sm:w-56">

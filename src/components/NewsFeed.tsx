@@ -144,15 +144,15 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   return <div className="mx-auto w-full max-w-xl space-y-4 px-4 pb-8" data-testid="news-feed">
     <div className="flex items-center justify-between">
       <h2 className="font-display text-lg font-bold tracking-wider text-foreground">NEWS FEED</h2>
-      <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="rounded-full border px-3 py-1 text-xs font-bold text-foreground" style={{ borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` }}>{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`} ▾</button>
+      <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary/60" style={{ borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` }}>{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`} ▾</button>
     </div>
     {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
-    <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="text-[11px] font-bold tracking-widest" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === category)?.label}`}</button>
+    <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="tap-target relative -my-1 py-2 text-left text-[11px] font-bold tracking-widest hover:underline" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === category)?.label}`}</button>
     {showCats && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category page">
-      {FEED_CATEGORIES.map(c => <button key={c.id} role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)} className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground" style={pill(category === c.id)}>{c.label}</button>)}
+      {FEED_CATEGORIES.map(c => <button key={c.id} role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)} className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground hover:bg-secondary/60" style={pill(category === c.id)}>{c.label}</button>)}
     </div>}
-    <div className="flex gap-4 text-xs font-bold tracking-widest" role="tablist" aria-label="Feed order">
-      {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={tab === t ? "underline underline-offset-4" : "text-muted-foreground"} style={tab === t ? { color: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
+    <div className="-my-2 flex gap-4 text-xs font-bold tracking-widest" role="tablist" aria-label="Feed order">
+      {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 py-3 ${tab === t ? "underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
     </div>
     {role === "creator" && me && <Composer me={me} tone={tone} onPosted={() => void load(0)} />}
     {posts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onTip={n => onOpenCreator?.(n)} onUnlock={n => onOpenCreator?.(n)} />)}

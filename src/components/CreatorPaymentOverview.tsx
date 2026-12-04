@@ -2,7 +2,7 @@ import { REFUND_SUMMARY, DISPUTE_SUMMARY, CHARGEBACK_EARNINGS } from "@/componen
 
 const CreatorPaymentOverview = () => (
   <section aria-labelledby="creator-payment-heading" className="w-full border-b border-border bg-secondary/20">
-    <div className="mx-auto max-w-3xl px-6 py-8 sm:py-10">
+    <div className="mx-auto max-w-3xl px-6 pb-8 pt-16 sm:py-10">
       <p className="mb-2 text-xs font-bold uppercase text-primary">DTT™ · Creator payments</p>
       <h2 id="creator-payment-heading" className="font-display text-2xl font-bold text-foreground">How creators get paid</h2>
       <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">

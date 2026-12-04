@@ -23,7 +23,7 @@ export default function LivingProfileBackdrop({ image, alt = "" }: { image?: str
       <div className="living-backdrop-particles absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
         {Array.from({ length: 10 }, (_, index) => <i key={index} className={`living-particle living-particle-${index}`} />)}
       </div>
-      <Button variant="secondary" size="icon" className="living-backdrop-control absolute bottom-2 right-2 z-10 h-7 w-7 bg-background/70 text-foreground" aria-label={paused ? "Play backdrop motion" : "Pause backdrop motion"} title={paused ? "Play backdrop motion" : "Pause backdrop motion"} onClick={() => setPaused(value => !value)}>
+      <Button variant="secondary" size="icon" className="living-backdrop-control tap-target absolute bottom-2 right-2 z-10 h-7 w-7 bg-background/70 text-foreground" aria-label={paused ? "Play backdrop motion" : "Pause backdrop motion"} title={paused ? "Play backdrop motion" : "Pause backdrop motion"} onClick={() => setPaused(value => !value)}>
         {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
       </Button>
     </>}

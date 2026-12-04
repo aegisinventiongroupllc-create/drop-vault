@@ -526,3 +526,14 @@ html[data-dashboard-outline] .dtt-dashboard .dtt-panel:not(button, label, .fixed
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
 /* Thin dark line exactly on the default globe's edge; pulses with it. */
+
+/* Touch targets: keep a control's look but give fingers at least a 44px area. The control must be positioned (relative/absolute/fixed). */
+@layer utilities {
+  .tap-target::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}
+/* Every button and link answers a press, on touch screens too. */
+@layer base {
+  button, a, [role="button"], [role="tab"] { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled):active, a[href]:active, [role="button"]:not([aria-disabled="true"]):active, [role="tab"]:active { filter: brightness(1.25); }
+  @media (prefers-reduced-motion: no-preference) { button, a, [role="button"], [role="tab"] { transition-property: color, background-color, border-color, opacity, filter, box-shadow, transform; transition-duration: 120ms; } }
+}

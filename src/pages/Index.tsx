@@ -310,7 +310,7 @@ const Index = () => {
         <AdminPinkBackdrop />
         <div className="fixed top-0 left-0 right-0 z-[70] bg-primary text-primary-foreground flex items-center justify-between px-4 py-2">
           <span className="text-[10px] font-bold tracking-widest">ADMIN PREVIEW — CREATOR VIEW</span>
-          <button onClick={exitCreatorPreview} className="text-[10px] font-bold tracking-widest underline">
+          <button onClick={exitCreatorPreview} className="tap-target relative text-[10px] font-bold tracking-widest underline">
             EXIT TO ADMIN
           </button>
         </div>
@@ -339,7 +339,7 @@ const Index = () => {
         <AdminPinkBackdrop />
         <div className="fixed top-0 left-0 right-0 z-[70] bg-primary text-primary-foreground flex items-center justify-between px-4 py-2">
           <span className="text-[10px] font-bold tracking-widest">ADMIN PREVIEW — CUSTOMER VIEW</span>
-          <button onClick={exitCustomerPreview} className="text-[10px] font-bold tracking-widest underline">
+          <button onClick={exitCustomerPreview} className="tap-target relative text-[10px] font-bold tracking-widest underline">
             EXIT TO ADMIN
           </button>
         </div>

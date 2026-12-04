@@ -33,12 +33,12 @@ const LegalFooter = () => {
     <>
       <footer className="pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
         <DttShareQr />
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mb-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0 mb-2">
           {links.map((l, i) => (
-            <span key={l.id} className="flex items-center gap-3">
+            <span key={l.id} className="flex items-center gap-2">
               <button
                 onClick={() => setView(l.id)}
-                className="text-[10px] text-muted-foreground/70 hover:text-primary transition-colors"
+                className="inline-flex min-h-11 items-center px-1.5 text-[11px] text-muted-foreground/80 underline-offset-4 hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline sm:min-h-8"
               >
                 {l.label}
               </button>
@@ -53,10 +53,10 @@ const LegalFooter = () => {
           Bit-Token purchases with cryptocurrency and debit/credit cards are being prepared for launch. Creator payouts are planned through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval and country availability. Free private creator setup is open now.
         </p>
         <p className="text-[10px] text-muted-foreground/60 leading-relaxed mt-1">
-          <span className="notranslate" translate="no">Drop That Thing™ · DTT™</span> is operated by DTT Media LLC · Registered in the United States · Support: <a href="mailto:admin@dttmediallc.com" className="text-primary hover:underline">admin@dttmediallc.com</a>
+          <span className="notranslate" translate="no">Drop That Thing™ · DTT™</span> is operated by DTT Media LLC · Registered in the United States · Support: <a href="mailto:admin@dttmediallc.com" className="tap-target relative inline-block py-1 text-primary hover:underline">admin@dttmediallc.com</a>
         </p>
         <p className="mt-3 text-xs leading-relaxed text-foreground/80">
-          Investor, partnership &amp; DTT Space City advertising inquiries: <a href="mailto:admin@dttmediallc.com" translate="no" className="notranslate block sm:inline text-primary hover:underline">admin@dttmediallc.com</a>
+          Investor, partnership &amp; DTT Space City advertising inquiries: <a href="mailto:admin@dttmediallc.com" translate="no" className="notranslate block py-2.5 sm:inline sm:py-0 text-primary hover:underline">admin@dttmediallc.com</a>
         </p>
       </footer>
 

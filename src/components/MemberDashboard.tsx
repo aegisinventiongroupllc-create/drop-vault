@@ -13,6 +13,7 @@ import { CATEGORY_LABELS, isCreatorCategory } from "@/lib/creatorCategories";
 import SuggestionBox from "@/components/SuggestionBox";
 import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT } from "@/lib/globeMenu";
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { Bell, RefreshCw, Compass, Heart, Vault } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -313,7 +314,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
         <Button variant="neon" className="mt-4 w-full" onClick={() => setShowBuyModal(true)}>
           FILL YOUR VAULT
         </Button>
-        <a href="/pricing" className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-primary underline">See pricing</a>
+        <Link to="/pricing" className="mt-1 inline-flex min-h-11 items-center px-2 text-xs font-semibold uppercase tracking-wider text-primary underline">See pricing</Link>
       </div>}
 
       {/* Top-up history */}

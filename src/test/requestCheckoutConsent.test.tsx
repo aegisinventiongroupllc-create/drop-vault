@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BuyTokensModal from "@/components/BuyTokensModal";
 
@@ -21,7 +22,7 @@ describe("accepted request checkout", () => {
     mocks.insert.mockResolvedValue({ error: null });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ip: "unknown" }))));
     vi.spyOn(window, "open").mockReturnValue(null);
-    await act(async () => { render(<BuyTokensModal mode="custom_request" request={{ id: "request-123", amountUsd: 500 }} onClose={() => {}} onPurchase={() => {}} />); });
+    await act(async () => { render(<MemoryRouter><BuyTokensModal mode="custom_request" request={{ id: "request-123", amountUsd: 500 }} onClose={() => {}} onPurchase={() => {}} /></MemoryRouter>); });
     const pay = screen.getByRole("button", { name: "GENERATE PAYMENT — $505" });
     expect(pay).toBeDisabled();
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
@@ -34,7 +35,7 @@ describe("accepted request checkout", () => {
 
   it("does not create an invoice when the provider is unavailable", async () => {
     mocks.invoke.mockReset().mockResolvedValue({ data: { enabled: false } });
-    await act(async () => { render(<BuyTokensModal mode="custom_request" request={{ id: "request-123", amountUsd: 20 }} onClose={() => {}} onPurchase={() => {}} />); });
+    await act(async () => { render(<MemoryRouter><BuyTokensModal mode="custom_request" request={{ id: "request-123", amountUsd: 20 }} onClose={() => {}} onPurchase={() => {}} /></MemoryRouter>); });
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     fireEvent.click(screen.getByRole("button", { name: "CHECKOUT UNAVAILABLE" }));

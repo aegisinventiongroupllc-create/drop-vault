@@ -1,4 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MemberDashboard from "@/components/MemberDashboard";
 
@@ -21,10 +22,10 @@ afterEach(cleanup);
 
 describe("customer dashboard category rendering", () => {
   it("does not crash when the customer has explicitly unchecked every category", () => {
-    expect(() => render(<MemberDashboard balance={0} preference={[]} onBuyTokens={() => {}} />)).not.toThrow();
+    expect(() => render(<MemoryRouter><MemberDashboard balance={0} preference={[]} onBuyTokens={() => {}} /></MemoryRouter>)).not.toThrow();
   });
   it("does not crash when all stored category entries are invalid", () => {
     const preference = JSON.parse('["unknown-category"]');
-    expect(() => render(<MemberDashboard balance={0} preference={preference} onBuyTokens={() => {}} />)).not.toThrow();
+    expect(() => render(<MemoryRouter><MemberDashboard balance={0} preference={preference} onBuyTokens={() => {}} /></MemoryRouter>)).not.toThrow();
   });
 });

@@ -4,9 +4,12 @@ import CustomerLaunchWaitlist from "@/components/CustomerLaunchWaitlist";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), getUser: vi.fn(), invoke: vi.fn(), create: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc, auth: { getUser: mocks.getUser, signOut: vi.fn() }, functions: { invoke: mocks.invoke } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc, auth: { getUser: mocks.getUser, getSession: vi.fn().mockResolvedValue({ data: { session: { user: { id: "12345678-1234-1234-1234-123456789abc" } } } }), signOut: vi.fn() }, functions: { invoke: mocks.invoke } } }));
 vi.mock("@/lib/customerTicketImage", () => ({ createCustomerTicketImage: mocks.create, saveCustomerTicketImage: vi.fn() }));
 vi.mock("@/components/CreatorLaunchCountdown", () => ({ default: () => null }));
+// Identity review is covered by its own tests; here an approval simply unlocks joining.
+vi.mock("@/components/CreatorIdVerification", () => ({ default: ({ onApproved }: { onApproved: () => void }) => <button onClick={onApproved}>APPROVE IDENTITY</button> }));
+vi.mock("@/components/LockScreenWallpaper", () => ({ default: () => null }));
 vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/DttFutureAnnouncement", () => ({ default: () => null }));
 vi.mock("@/components/LegalFooter", () => ({ default: () => null }));
@@ -24,18 +27,26 @@ afterEach(cleanup);
 
 describe("customer waiting-list recovery and updates", () => {
   it("retries a failed status read before allowing a join", async () => {
-    mocks.rpc.mockResolvedValueOnce({ data: null, error: new Error("Offline") }).mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: saved, error: null });
+    let statusReads = 0;
+    mocks.rpc.mockImplementation(async (fn: string, args?: { _action?: string }) => {
+      if (fn !== "my_customer_launch_waitlist") return { data: null, error: null };
+      if (args?._action === "status") return ++statusReads === 1 ? { data: null, error: new Error("Offline") } : { data: null, error: null };
+      return { data: saved, error: null };
+    });
     render(<CustomerLaunchWaitlist />);
     fireEvent.change(screen.getByLabelText("Your country"), { target: { value: "US" } });
     fireEvent.click(await screen.findByRole("button", { name: "RETRY WAITING LIST" }));
+    // Joining stays locked until the adult-identity approval is recorded.
+    fireEvent.click(await screen.findByRole("button", { name: "APPROVE IDENTITY" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "JOIN FREE & GET MY DTT TICKET" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "JOIN FREE & GET MY DTT TICKET" }));
     await screen.findByRole("dialog");
-    expect(mocks.rpc.mock.calls.map(call => call[1]._action)).toEqual(["status", "status", "join"]);
+    expect(mocks.rpc.mock.calls.filter(call => call[0] === "my_customer_launch_waitlist").map(call => call[1]._action)).toEqual(["status", "status", "status", "join"]);
     expect(mocks.rpc).toHaveBeenLastCalledWith("my_customer_launch_waitlist", { _action: "join", _country: "US", _language: "en" });
   });
   it("only saves changed countries and does not celebrate an existing membership", async () => {
-    mocks.rpc.mockResolvedValueOnce({ data: saved, error: null }).mockResolvedValueOnce({ data: { ...saved, country: "CA" }, error: null });
+    mocks.rpc.mockImplementation(async (fn: string, args?: { _action?: string }) => fn !== "my_customer_launch_waitlist" ? { data: null, error: null }
+      : { data: args?._action === "join" ? { ...saved, country: "CA" } : saved, error: null });
     render(<CustomerLaunchWaitlist />);
     await waitFor(() => expect(screen.getByLabelText("Saved country")).toHaveValue("US"));
     expect(screen.getByRole("button", { name: "UPDATE MY COUNTRY" })).toBeDisabled();

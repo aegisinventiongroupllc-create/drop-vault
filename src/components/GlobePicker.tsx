@@ -229,7 +229,7 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header with search bar */}
       <div className="px-4 pt-4 pb-2 flex items-center gap-3">
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground active:scale-95 transition-all" aria-label="Close">
+        <button onClick={onClose} className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary/60 hover:text-foreground active:scale-95 transition-all" aria-label="Close">
           <X className="w-5 h-5" />
         </button>
         {viewOnly ? (

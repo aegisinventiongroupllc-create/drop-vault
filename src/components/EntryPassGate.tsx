@@ -7,7 +7,7 @@ import EntryPassGlobe from "@/components/EntryPassGlobe";
 import { ENTRY_SUMMARY } from "@/i18n/entryCatalog";
 import { useCustomerEntryOffer } from "@/hooks/useCustomerEntryOffer";
 import { customerPrelaunch } from "@/lib/customerLaunch";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import CustomerPaymentInvitation from "./CustomerPaymentInvitation";
 
 const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
@@ -76,9 +76,9 @@ const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
           {`GET MY ENTRY PASS — $${price}`}
         </Button>
 
-        <a href="/pricing" className="block text-[11px] font-semibold uppercase text-primary underline">
+        <Link to="/pricing" className="block py-3 text-[11px] font-semibold uppercase text-primary underline">
           SEE FULL PRICING
-        </a>
+        </Link>
 
         <p className="text-[10px] text-muted-foreground leading-relaxed">
           The pass is an immediate digital license — all sales final once activated. Questions? admin@dttmediallc.com

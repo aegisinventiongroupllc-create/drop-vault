@@ -254,7 +254,7 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
           <LivingProfileBackdrop image={profileBackdrop} />
           <div className="absolute inset-0 bg-background/30 pointer-events-none" />
           <div className="absolute top-3 left-3 right-3 flex justify-between items-center z-10">
-            <Button variant="ghost" size="icon" aria-label="Back from creator library" title="Back" onClick={onBack} className="w-9 h-9 rounded-full bg-background/60 backdrop-blur flex items-center justify-center text-foreground">
+            <Button variant="ghost" size="icon" aria-label="Back from creator library" title="Back" onClick={onBack} className="h-11 w-11 rounded-full bg-background/60 backdrop-blur flex items-center justify-center text-foreground">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <WalletIndicator />
