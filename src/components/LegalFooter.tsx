@@ -7,32 +7,40 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { REFUND_SUMMARY, DISPUTE_SUMMARY, CHARGEBACK_EARNINGS } from "@/components/RefundDisputeNotice";
+import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
+import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 
 type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "restricted" | "dmca" | "about" | "rules";
+
+const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; icon: string }[] = [
+  { id: "about", label: "About DTT™", icon: "about" },
+  { id: "rules", label: "Creator & Purchase Rules", icon: "rules" },
+  { id: "tos", label: "Terms of Service", icon: "document" },
+  { id: "privacy", label: "Privacy Policy", icon: "privacy" },
+  { id: "refund", label: "Refund Policy", icon: "refund" },
+  { id: "aml", label: "AML / KYC", icon: "aml" },
+  { id: "risk", label: "Risk Disclosure", icon: "risk" },
+  { id: "restricted", label: "Restricted Countries", icon: "countries" },
+  { id: "complaints", label: "Complaints", icon: "complaints" },
+  { id: "2257", label: "18 U.S.C. § 2257", icon: "records" },
+  { id: "dmca", label: "DMCA / Content Removal", icon: "copyright" },
+  { id: "contact", label: "Contact", icon: "contact" },
+];
 
 const LegalFooter = () => {
   const [view, setView] = useState<LegalView>(null);
   const close = () => setView(null);
-
-  const links: { id: Exclude<LegalView, null>; label: string }[] = [
-    { id: "about", label: "About DTT™" },
-    { id: "rules", label: "Creator & Purchase Rules" },
-    { id: "tos", label: "Terms of Service" },
-    { id: "privacy", label: "Privacy Policy" },
-    { id: "refund", label: "Refund Policy" },
-    { id: "aml", label: "AML / KYC" },
-    { id: "risk", label: "Risk Disclosure" },
-    { id: "restricted", label: "Restricted Countries" },
-    { id: "complaints", label: "Complaints" },
-    { id: "2257", label: "18 U.S.C. § 2257" },
-    { id: "dmca", label: "DMCA / Content Removal" },
-    { id: "contact", label: "Contact" },
-  ];
+  const links = LEGAL_LINKS;
 
   return (
     <>
       <footer className="pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
         <DttShareQr />
+        <div className="relative mx-auto flex h-60 w-full items-center justify-center sm:h-64">
+          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
+            <EntryPassGlobe size={128} solid bright />
+          </GlobeOrbitMenu>
+        </div>
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0 mb-2">
           {links.map((l, i) => (
             <span key={l.id} className="flex items-center gap-2">
