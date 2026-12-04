@@ -1,5 +1,5 @@
 import { PURCHASE_ACCESS_NOTICE } from "@/components/PurchaseAccessNotice";
-import { signTeaser, signTeasers } from "@/lib/teaserUrls";
+import { signTeaser, signTeasers, TEASER_REFRESH_MS } from "@/lib/teaserUrls";
 import ProtectedVideo from "@/components/ProtectedVideo";
 import { useState, useEffect, useRef, useCallback, memo } from "react";
 import { Heart, MessageCircle, Share2, Lock, Volume2, VolumeX, X, Send, Eye } from "lucide-react";
@@ -95,7 +95,7 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
       if (!cancelled) setPlaybackUrl(error ? undefined : data?.signedUrl);
     };
     void refresh();
-    const timer = setInterval(() => void refresh(), 240 * 1000);
+    const timer = setInterval(() => void refresh(), TEASER_REFRESH_MS);
     return () => {cancelled=true;clearInterval(timer);};
   }, [isVisible, video.storagePath]);
 

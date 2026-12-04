@@ -1,5 +1,5 @@
 import { PurchaseAccessNotice } from "@/components/PurchaseAccessNotice";
-import { signTeaser, signTeasers } from "@/lib/teaserUrls";
+import { signTeaser, TEASER_REFRESH_MS } from "@/lib/teaserUrls";
 import ProtectedVideo from "@/components/ProtectedVideo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PortraitCoinToss from "@/components/PortraitCoinToss";
@@ -58,14 +58,18 @@ export default function CreatorTeaserAvatar({ creatorId, creatorName, avatarConf
     setUrl(null); setFull(false); setGate(false); setFailed(false);
     if (!creatorId) return;
     let cancel = false;
-    (async () => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const refresh = async () => {
       const { data } = await supabase.rpc("get_active_teasers");
       const selected = data?.find(item => item.creator_id === creatorId);
-      if (!selected?.storage_path || selected.media_type !== "video") return;
+      if (cancel) return;
+      if (!selected?.storage_path || selected.media_type !== "video") { setUrl(null); return; }
       const { data: s } = await signTeaser(selected.storage_path);
       if (!cancel) setUrl(s?.signedUrl ?? null);
-    })();
-    return () => { cancel = true; };
+    };
+    void refresh();
+    timer = setInterval(() => void refresh(), TEASER_REFRESH_MS);
+    return () => { cancel = true; clearInterval(timer); };
   }, [creatorId]);
 
   useEffect(() => { if (unlocked && gate && !tossing) { setGate(false); fullRef.current?.play().catch(() => {}); } }, [unlocked, gate, tossing]);

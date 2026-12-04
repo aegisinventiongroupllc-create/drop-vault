@@ -145,41 +145,43 @@ const FacialHair = ({ style, color }: { style: AvatarFacialHair; color: string }
   return <path d="M32 61 Q37 74 42 78 L50 87 L58 78 Q65 74 68 61 Q63 72 57 70 Q50 76 43 70 Q37 72 32 61Z" className={color} />;
 };
 
-const portraitCache = new Map<string, string>();
-const creatorPhotoCache = new Map<string, string>();
-
 const ProfileAvatar = ({ config, className, label, previewUrl, creatorPhotoPath }: { config?: unknown; className?: string; label?: string; previewUrl?: string; creatorPhotoPath?: string | null }) => {
   const avatar = parseAvatarConfig(config);
-  const [portraitUrl, setPortraitUrl] = useState(previewUrl ?? (avatar.portraitPath ? portraitCache.get(avatar.portraitPath) : undefined));
-  const [creatorPhotoUrl, setCreatorPhotoUrl] = useState(creatorPhotoPath ? creatorPhotoCache.get(creatorPhotoPath) : undefined);
+  const [portraitUrl, setPortraitUrl] = useState(previewUrl);
+  const [creatorPhotoUrl, setCreatorPhotoUrl] = useState<string>();
   const skin = skinClasses[avatar.skinTone];
   const hair = hairClasses[avatar.hairColor];
   useEffect(() => {
+    setPortraitUrl(undefined);
     if (previewUrl) { setPortraitUrl(previewUrl); return; }
-    if (!avatar.portraitPath) { setPortraitUrl(undefined); return; }
-    const cached = portraitCache.get(avatar.portraitPath);
-    if (cached) { setPortraitUrl(cached); return; }
+    const path = avatar.portraitPath;
+    if (!path) return;
     let active = true;
-    void supabase.storage.from("profile-avatars").createSignedUrl(avatar.portraitPath, 3600).then(({ data }) => {
-      if (!active || !data?.signedUrl) return;
-      portraitCache.set(avatar.portraitPath as string, data.signedUrl);
-      setPortraitUrl(data.signedUrl);
-    });
-    return () => { active = false; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      try {
+        const { data, error } = await supabase.storage.from("profile-avatars").createSignedUrl(path, 3600);
+        if (active) setPortraitUrl(error ? undefined : data?.signedUrl);
+      } catch { if (active) setPortraitUrl(undefined); }
+      if (active) timer = setTimeout(() => void refresh(), 3500000);
+    };
+    void refresh();
+    return () => { active = false; clearTimeout(timer); };
   }, [avatar.portraitPath, previewUrl]);
   useEffect(() => {
     setCreatorPhotoUrl(undefined);
     if (!creatorPhotoPath) { setCreatorPhotoUrl(undefined); return; }
-    const cached = creatorPhotoCache.get(creatorPhotoPath);
-    if (cached) { setCreatorPhotoUrl(cached); return; }
     let active = true;
-    void supabase.storage.from("creator-profile-photos").createSignedUrl(creatorPhotoPath, 60).then(({ data }) => {
-      if (!active || !data?.signedUrl) return;
-      creatorPhotoCache.set(creatorPhotoPath, data.signedUrl);
-      setTimeout(() => creatorPhotoCache.delete(creatorPhotoPath), 50000);
-      setCreatorPhotoUrl(data.signedUrl);
-    });
-    return () => { active = false; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      try {
+        const { data, error } = await supabase.storage.from("creator-profile-photos").createSignedUrl(creatorPhotoPath, 60);
+        if (active) setCreatorPhotoUrl(error ? undefined : data?.signedUrl);
+      } catch { if (active) setCreatorPhotoUrl(undefined); }
+      if (active) timer = setTimeout(() => void refresh(), 50000);
+    };
+    void refresh();
+    return () => { active = false; clearTimeout(timer); };
   }, [creatorPhotoPath]);
   const visibleImage = creatorPhotoUrl ?? (avatar.useDttIcon && !previewUrl ? undefined : portraitUrl);
   if (!visibleImage) {

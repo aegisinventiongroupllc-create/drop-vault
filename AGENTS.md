@@ -33,6 +33,7 @@
 - Dashboard twinkling stars use separate validated ui_theme opt-in and tone with bounded canvas particles and reduced-motion support. Why: private dashboard effects must not replace globe/idle defaults or flash the whole screen.
 - Only receipt-verified service mark_custom_request_paid sets paid; block other paid/completed moves. Creator-owned calendar plans/reminders never change deadlines; agreements await payment, which starts 48-hour delivery. Why: plans cannot authorize access.
 - Page search/media reads; refresh authorized links no later than access expiry. Why: bound downloads and prevent stale access.
+- Portrait displays and creator photo galleries renew temporary links before expiry without permanent URL caches and discard superseded account reads. Why: long visits and account changes must not reuse expired or stale private portrait links.
 - Shared resumable uploads accept already-watermarked files; failed registration cleans staging or reports failure. Why: interruptions cannot silently succeed.
 - Recover via Cloud exports plus separate Storage downloads; rehearse only in isolation; media vendors need written content approval. Why: snapshots omit files.
 - Subdirectories have their own AGENTS.md; read it before changing files there.

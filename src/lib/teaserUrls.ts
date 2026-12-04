@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+export const TEASER_REFRESH_MS = 50000;
 export async function signTeasers(paths:string[]):Promise<{data:{path:string;signedUrl:string}[];error:Error|null}>{
  if(!paths.length)return {data:[],error:null};
  const rows:{path:string;signedUrl:string}[]=[];

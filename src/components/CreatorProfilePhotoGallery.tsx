@@ -15,21 +15,23 @@ type CreatorPhoto = {
   created_at: string;
 };
 
-const signedUrlCache = new Map<string, string>();
-
 const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepareDrafts, onActiveChange }: { creatorId: string; uploadAllowed?: boolean; onPrepareDrafts?: () => void; onActiveChange?: (path?: string) => void }) => {
   const [photos, setPhotos] = useState<CreatorPhoto[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const loadVersion = useRef(0);
 
   const loadPhotos = async () => {
+    const version = ++loadVersion.current;
     const { data, error } = await supabase
       .from("creator_profile_photos")
       .select("id, storage_path, is_active, created_at")
       .eq("creator_id", creatorId)
       .order("created_at", { ascending: false });
+    if (version !== loadVersion.current) return;
     if (error) {
+      setUrls({});
       toast({ title: "Couldn't load profile photos", description: error.message, variant: "destructive" });
       return;
     }
@@ -38,18 +40,20 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
     onActiveChange?.(rows.find((photo) => photo.is_active)?.storage_path);
     const nextUrls: Record<string, string> = {};
     await Promise.all(rows.map(async (photo) => {
-      const cached = signedUrlCache.get(photo.storage_path);
-      if (cached) { nextUrls[photo.id] = cached; return; }
       const { data: signed } = await supabase.storage.from("creator-profile-photos").createSignedUrl(photo.storage_path, 60);
       if (signed?.signedUrl) {
-        signedUrlCache.set(photo.storage_path, signed.signedUrl);
         nextUrls[photo.id] = signed.signedUrl;
       }
     }));
-    setUrls(nextUrls);
+    if (version === loadVersion.current) setUrls(nextUrls);
   };
 
-  useEffect(() => { void loadPhotos(); }, [creatorId]);
+  useEffect(() => {
+    setPhotos([]); setUrls({});
+    void loadPhotos();
+    const timer = setInterval(() => void loadPhotos(), 50000);
+    return () => { clearInterval(timer); loadVersion.current++; };
+  }, [creatorId]);
 
   const uploadPhoto = async (file: File) => {
     if (!uploadAllowed) return;
@@ -116,7 +120,6 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
     await supabase.storage.from("creator-profile-photos").remove([photo.storage_path]);
     const remaining = photos.filter((item) => item.id !== photo.id);
     if (photo.is_active && remaining[0]) await supabase.rpc("set_active_creator_profile_photo", { _photo_id: remaining[0].id });
-    signedUrlCache.delete(photo.storage_path);
     await loadPhotos();
     window.dispatchEvent(new Event("dtt-creator-photo-changed"));
     toast({ title: "Photo deleted" });

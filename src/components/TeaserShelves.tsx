@@ -1,4 +1,4 @@
-import { signTeaser, signTeasers } from "@/lib/teaserUrls";
+import { signTeaser, signTeasers, TEASER_REFRESH_MS } from "@/lib/teaserUrls";
 import ProtectedVideo from "@/components/ProtectedVideo";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,10 +25,10 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
     let cancelled = false;
     const refresh = async () => {
       const { data, error: signingError } = await signTeaser(item.storagePath ?? "");
-      if (!cancelled) { if (data?.signedUrl && !signingError) setUrl(data.signedUrl); else setError(true); }
+      if (!cancelled) { if (data?.signedUrl && !signingError) { setUrl(data.signedUrl); setError(false); } else { setUrl(undefined); setError(true); } }
     };
     void refresh();
-    const timer = setInterval(() => void refresh(), 240 * 1000);
+    const timer = setInterval(() => void refresh(), TEASER_REFRESH_MS);
     return () => { cancelled = true; clearInterval(timer); };
   }, [active, item.storagePath]);
   useEffect(() => {
