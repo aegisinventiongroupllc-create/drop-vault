@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import NeonCountryFlag from "@/components/NeonCountryFlag";
 import { countryFlag } from "@/lib/countryOptions";
 import { countryName } from "@/lib/siteTranslate";
 import { canCatchStars, loadShootingStars, pickStar, STAR_COPY, visitorCountry, type ShootingStar } from "@/lib/shootingStars";
@@ -45,7 +46,7 @@ export default function ShootingStarCatch() {
         <DialogTitle className="text-center">{STAR_COPY.caught}</DialogTitle>
         {loading && <p role="status" className="py-10 text-2xl text-primary" aria-label="Loading">✦</p>}
         {!loading && !star && <>
-          {home && <p className="notranslate pt-4 text-center text-7xl leading-none drop-shadow-[0_0_18px_hsl(var(--primary)/0.6)]" translate="no" data-testid="star-country-flag" role="img" aria-label={countryName(home, home)}>{countryFlag(home)}</p>}
+          {home && <NeonCountryFlag code={home} label={countryName(home, home)} />}
           {home && <p className="text-center text-sm font-bold text-foreground">{countryName(home, home)}</p>}
           <DialogDescription className={home ? "pb-4 text-center" : "py-6 text-center"}>{STAR_COPY.none}</DialogDescription>
         </>}
