@@ -1,5 +1,10 @@
 # Roadmap
 
+## Selected security findings — December 5
+- [x] Remove rejected payment-notification IP addresses from logs; retain the rejection and generic diagnostic.
+- [x] Review creator-set request pricing against the approved dollar-menu rules; preserve intentional creator pricing.
+- [ ] Six selected temporary-media-link findings: immediate revocation requires owner approval for changing photo/video delivery; existing links expire after 60 seconds, five minutes for star photos, or one hour for admin teaser previews.
+
 ## New Year ball drop — December 5
 - [x] Countdown numerals and words follow the picked language on every countdown.
 - [x] Ball drop for the last ten seconds, then pink-only fireworks with a grand finale at New York midnight; owner-only preview button in the admin dashboard so the show can be edited before anyone else sees it. Rehearsed at phone size in the test browser; the admin button itself was not pressed signed in as the owner. Awaiting the owner's edits; no sound yet.

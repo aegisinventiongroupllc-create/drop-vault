@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   if (!CCBILL_RANGES.some((r) => ip.startsWith(r))) {
-    console.warn("ccbill webhook rejected ip", ip);
+    console.warn("ccbill webhook rejected: source not allowed");
     return ok({ error: "forbidden" }, 403);
   }
 
