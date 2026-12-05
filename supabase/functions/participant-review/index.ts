@@ -1,14 +1,28 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { adultAtRecording, PARTICIPANT_CONSENT } from "../_shared/participantRules.ts";
+import { gateDenied, gateToken, readGateToken, streamPrivateObject } from "../_shared/mediaGate.ts";
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {status,headers:{...corsHeaders,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
 const hash = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(v=>v.toString(16).padStart(2,'0')).join('');
+const REVIEW_BUCKETS=['participant-evidence','identity-documents','id-verifications','creator-2257-records','vault','teasers','creator-profile-photos','profile-backdrops','request-deliveries'];
+const REVIEW_LINK_SECONDS=300;
 Deno.serve(async req => {
  if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
+ const url=Deno.env.get('SUPABASE_URL'), key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+ if(req.method==='GET'||req.method==='HEAD'){
+  // Checked review file: the administrator role is read again for every request, so removing it stops access at once.
+  try{
+   if(!url||!key)return gateDenied(503);
+   const claims=await readGateToken(new URL(req.url).searchParams.get('t'),key);
+   if(!claims||!REVIEW_BUCKETS.includes(claims.b))return gateDenied();
+   const {data:role,error}=await createClient(url,key).from('user_roles').select('role').eq('user_id',claims.u).eq('role','admin').maybeSingle();
+   if(error||!role)return gateDenied();
+   return await streamPrivateObject(req,url,key,claims.b,claims.p);
+  }catch{return gateDenied(503);}
+ }
  if(req.method!=='POST') return json({error:'Method not allowed'},405);
  try {
-  const url=Deno.env.get('SUPABASE_URL'), key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if(!url||!key)return json({error:'Unavailable'},503);
   const db=createClient(url,key); const body=await req.json();
   const check = (result: {error: unknown}) => {if(result.error)throw new Error('Unable to save private review record');};
@@ -98,17 +112,20 @@ Deno.serve(async req => {
    if(!admin)return json({error:'Administrator required'},403);
    const table=body.kind==='participant'?'content_participants':'content_manifests';const {data:r}=await db.from(table).select('*').eq('id',body.id).single();if(!r)throw new Error('Record unavailable');
    check(await db.from('activity_logs').insert({user_id:uid,user_role:'admin',action_type:'participant_evidence_view',action_detail:'Opened private participant or content evidence',metadata:{record_id:r.id,kind:body.kind==='participant'?'participant':'content'},activity_date:new Date().toISOString().slice(0,10)}));
+   const until=Math.floor(Date.now()/1000)+REVIEW_LINK_SECONDS;
+   const link=async(bucket:string,path:string)=>{if(!REVIEW_BUCKETS.includes(bucket)||typeof path!=='string'||path.includes('..'))throw new Error('Record unavailable');return {path,signedUrl:`${url}/functions/v1/participant-review?t=${await gateToken({u:uid,b:bucket,p:path,e:until},key)}`};};
+   const links=(bucket:string,paths:string[])=>Promise.all(paths.map(path=>link(bucket,path)));
    const paths=body.kind==='participant'?[r.id_path,r.selfie_path]:[r.production_evidence_path,r.rights_evidence_path];
-   if(body.kind==='participant'&&r.linked_user_id){const {data:v}=await db.from('creator_verifications').select('id_front_path,id_back_path,selfie_path,document_bucket').eq('user_id',r.linked_user_id).order('submitted_at',{ascending:false}).order('id',{ascending:false}).limit(1).maybeSingle();if(v){const signed=await db.storage.from(v.document_bucket).createSignedUrls([v.id_front_path,v.id_back_path,v.selfie_path].filter(Boolean),60);check(signed);return json({documents:signed.data});}}
+   if(body.kind==='participant'&&r.linked_user_id){const {data:v}=await db.from('creator_verifications').select('id_front_path,id_back_path,selfie_path,document_bucket').eq('user_id',r.linked_user_id).order('submitted_at',{ascending:false}).order('id',{ascending:false}).limit(1).maybeSingle();if(v)return json({documents:await links(v.document_bucket,[v.id_front_path,v.id_back_path,v.selfie_path].filter(Boolean))});}
    const consentResult=body.kind==='content'?await db.from('participant_consents').select('*').eq('manifest_id',r.id):{data:[],error:null};check(consentResult);const consents=consentResult.data;
    const evidence=[...paths,...(consents??[]).map(c=>c.release_path)].filter(Boolean);
    let participantDetails=[];
    if(body.kind==='content'&&r.participant_ids.length){const {data:ps}=await db.from('content_participants').select('id,label,legal_name,date_of_birth,status,id_path,selfie_path,linked_user_id').in('id',r.participant_ids);participantDetails=ps??[];for(const p of participantDetails){if(p.id_path)evidence.push(p.id_path);if(p.selfie_path)evidence.push(p.selfie_path);}}
-   const signed=await db.storage.from('participant-evidence').createSignedUrls(evidence,60);check(signed);
-   const media=body.kind==='content'?await db.storage.from(r.bucket).createSignedUrl(r.storage_path,60):{data:null};
+   const signed=await links('participant-evidence',evidence);
+   const media=body.kind==='content'?(await link(r.bucket,r.storage_path)).signedUrl:undefined;
    const {data:uploader}=body.kind==='content'?await db.from('creator_verifications').select('legal_first_name,legal_last_name,date_of_birth,id_front_path,id_back_path,selfie_path,document_bucket').eq('user_id',r.creator_id).order('submitted_at',{ascending:false}).order('id',{ascending:false}).limit(1).maybeSingle():{data:null};
-   const uploaderDocs=uploader?await db.storage.from(uploader.document_bucket).createSignedUrls([uploader.id_front_path,uploader.id_back_path,uploader.selfie_path].filter(Boolean),60):{data:[],error:null};check(uploaderDocs);
-   return json({documents:[...(signed.data??[]),...(uploaderDocs.data??[])],media:media.data?.signedUrl,consents,participants:participantDetails.map(({id_path,selfie_path,...p})=>p),uploader:uploader?{name:[uploader.legal_first_name,uploader.legal_last_name].join(' '),dob:uploader.date_of_birth}:null});
+   const uploaderDocs=uploader?await links(uploader.document_bucket,[uploader.id_front_path,uploader.id_back_path,uploader.selfie_path].filter(Boolean)):[];
+   return json({documents:[...signed,...uploaderDocs],media,consents,participants:participantDetails.map(({id_path,selfie_path,...p})=>p),uploader:uploader?{name:[uploader.legal_first_name,uploader.legal_last_name].join(' '),dob:uploader.date_of_birth}:null});
   }
   if(body.action==='decide'){
    if(!admin)return json({error:'Administrator required'},403);

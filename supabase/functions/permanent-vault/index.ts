@@ -1,14 +1,31 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { deliveryUrl } from '../_shared/bunnyStream.ts';
+import { gateDenied, gateExpiry, gateToken, readGateToken, streamPrivateObject } from '../_shared/mediaGate.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-// Lists the signed-in customer's permanently purchased videos with short-lived links.
+// Lists the signed-in customer's permanently purchased videos. Stored files play through a checked
+// link: every request for a piece of the file re-verifies the lock, the purchase and the clearance.
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
+    if (req.method === "GET" || req.method === "HEAD") {
+      const url = Deno.env.get("SUPABASE_URL")!, key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const claims = await readGateToken(new URL(req.url).searchParams.get("t"), key);
+      if (!claims || claims.b !== "vault" || !claims.r) return gateDenied();
+      const db = createClient(url, key);
+      const [ban, owned, media, cleared] = await Promise.all([
+        db.from("account_bans").select("user_id").eq("user_id", claims.u).maybeSingle(),
+        db.from("user_permanent_library").select("video_id").eq("customer_id", claims.u).eq("video_id", claims.r).maybeSingle(),
+        db.from("creator_media").select("creator_id, storage_path").eq("id", claims.r).eq("bucket", "vault").maybeSingle(),
+        db.rpc("content_is_cleared", { _bucket: "vault", _path: claims.p }),
+      ]);
+      if (ban.error || ban.data || owned.error || !owned.data || media.error || media.data?.storage_path !== claims.p
+        || !claims.p.startsWith(`${media.data.creator_id}/`) || cleared.error || cleared.data !== true) return gateDenied();
+      return await streamPrivateObject(req, url, key, "vault", claims.p);
+    }
     const auth = req.headers.get("Authorization") ?? "";
     if (!auth.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -37,10 +54,9 @@ Deno.serve(async (req) => {
     const paths = [...byId.values()].map((m) => m.storage_path);
     const urls: Record<string, string> = {};
     if (paths.length) {
-      const { data: signed, error: sErr } = await admin.storage.from("vault").createSignedUrls(paths, 60);
-      if (sErr) return json({ error: "Playback temporarily unavailable" }, 503);
-      signed?.forEach((s: any, i: number) => { if (s.signedUrl) urls[paths[i]] = s.signedUrl; });
-      await Promise.all(paths.map(async path=>{try{const url=await deliveryUrl(admin,'vault',path,60);if(url)urls[path]=url;}catch{delete urls[path];}}));
+      const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, gate = `${Deno.env.get("SUPABASE_URL")}/functions/v1/permanent-vault`, until = gateExpiry(6 * 3600);
+      await Promise.all([...byId.values()].map(async m => { urls[m.storage_path] = `${gate}?t=${await gateToken({ u: uid, b: "vault", p: m.storage_path, r: m.id, e: until }, key)}`; }));
+      await Promise.all(paths.map(async path=>{try{const url=await deliveryUrl(admin,'vault',path,60);if(url)urls[path]=url;}catch{/* keep the checked link to the stored file */}}));
     }
     const items = page.flatMap((r) => {
       const m = byId.get(r.video_id);

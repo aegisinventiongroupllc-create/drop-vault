@@ -11,3 +11,9 @@ project_id = "qptebakrgbjoxdlatloa"
 
   [functions.shooting-stars]
     verify_jwt = false
+
+  [functions.permanent-vault]
+    verify_jwt = false
+
+  [functions.participant-review]
+    verify_jwt = false
