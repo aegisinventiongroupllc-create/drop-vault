@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } } }));
 import ShootingStarCatch from "@/components/ShootingStarCatch";
-import { forgetShootingStars, parseStars, pickStar, STAR_COPY, visitorCountryHint } from "@/lib/shootingStars";
+import { forgetShootingStars, parseStars, pickStar, rememberVisitorCountry, STAR_COPY, visitorCountryHint } from "@/lib/shootingStars";
 import { savedUiTranslations } from "@/lib/uiTranslation";
 import publicCatalog from "@/i18n/publicCatalog.json";
 
@@ -54,6 +54,16 @@ describe("shooting stars", () => {
     fireEvent.pointerDown(screen.getAllByRole("button", { name: STAR_COPY.still })[0]);
     await waitFor(() => expect(screen.getByText(STAR_COPY.none)).toBeTruthy());
     expect(screen.queryByTestId("caught-star-photo")).toBeNull();
+  });
+  it("shows the flag of the country the device is in while the first stars are still being chosen", async () => {
+    localStorage.setItem("dtt_age_consent_receipt", "receipt");
+    rememberVisitorCountry("jp");
+    invoke.mockResolvedValue({ data: { stars: [] }, error: null });
+    view();
+    fireEvent.pointerDown(screen.getAllByRole("button", { name: STAR_COPY.still })[0]);
+    await waitFor(() => expect(screen.getByTestId("star-country-flag").textContent).toBe("🇯🇵"));
+    expect(screen.getByText(STAR_COPY.none)).toBeTruthy();
+    rememberVisitorCountry(null);
   });
   it("has every shooting-star line saved in every menu language", () => {
     for (const language of Object.keys(publicCatalog).filter(code => code !== "en")) {

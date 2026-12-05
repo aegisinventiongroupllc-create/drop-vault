@@ -25,6 +25,14 @@ export function visitorCountryHint(language = typeof navigator === "undefined" ?
   return region ? region.toUpperCase() : undefined;
 }
 
+let located: string | undefined;
+/** The region check already knows where the device is; kept in memory for this visit only, never stored. */
+export function rememberVisitorCountry(code?: string | null): void {
+  located = code && /^[A-Za-z]{2}$/.test(code) ? code.toUpperCase() : undefined;
+}
+/** Where the device is when known, otherwise the region of its language. */
+export const visitorCountry = (): string | undefined => located ?? visitorCountryHint();
+
 export function parseStars(payload: unknown): ShootingStar[] {
   const rows = (payload as { stars?: unknown })?.stars;
   if (!Array.isArray(rows)) return [];
@@ -50,7 +58,7 @@ const KEEP_MS = 4 * 60 * 1000; // picture links last five minutes
 let cache: { at: number; stars: ShootingStar[] } | undefined;
 export async function loadShootingStars(now = Date.now()): Promise<ShootingStar[]> {
   if (cache && now - cache.at < KEEP_MS) return cache.stars;
-  const country = visitorCountryHint();
+  const country = visitorCountry();
   const { data, error } = await supabase.functions.invoke("shooting-stars", { body: country ? { country } : {} });
   if (error) throw error;
   cache = { at: now, stars: parseStars(data) };

@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Shooting stars — December 5
+- [x] Show the visitor's own country flag in the "still picking the first stars" message after a catch.
+- [x] Footer stars redrawn as bright meteors (white-hot flared head, long tapering glowing tail) and sped up to a game pace: five staggered passes of about three seconds each with a taller tap area.
 - [x] Footer invitation line in all 36 languages, catchable stars (only after the 18+ entry confirmation on the device), picture-only pop-up leading to the normal creator link, admin SHOOTING STARS picker. Phone catch-and-open verified with a stand-in creator; no real creator is picked yet, and the admin picker was not opened signed in as the owner.
 
 ## Worldwide opening — December 5

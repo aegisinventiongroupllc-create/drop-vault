@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Globe } from "lucide-react";
 import { isBlockedCountry } from "@/lib/restrictedCountries";
+import { rememberVisitorCountry } from "@/lib/shootingStars";
 import LegalFooter, { SANCTIONS_NOTICE } from "@/components/LegalFooter";
 
 type GeoState =
@@ -44,6 +45,7 @@ const GeoGate = ({ children }: { children: ReactNode }) => {
     let cancelled = false;
     (async () => {
       const code = await fetchCountry();
+      if (!cancelled) rememberVisitorCountry(code);
       if (!cancelled && code && isBlockedCountry(code)) setState({ status: "blocked", country: code });
     })();
     return () => { cancelled = true; };
