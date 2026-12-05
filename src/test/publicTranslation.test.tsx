@@ -24,6 +24,14 @@ describe('public translations without paid AI or account access', () => {
       expect(translation).toContain('365');
     }
   });
+  it('keeps the shortened public crypto-payment wording translated in every offered language', () => {
+    const source = 'We’re preparing TryBit crypto payments for launch. Live payments will open after approval and final checks. Free creator setup is open now; paid access and credits activate only after verified payment.';
+    for (const lang of ['es', 'pt', 'fr', ...Object.keys(EXTRA_LANGUAGES)]) {
+      const translation = savedUiTranslations(lang.toLowerCase())[source];
+      expect(translation, lang).toBeTruthy();
+      expect(translation, lang).not.toBe(source);
+    }
+  });
   it('translates public legal paragraphs without sending them or private input to AI', async () => {
     localStorage.setItem('dtt_auto_lang', 'ar');
     const dict = savedUiTranslations('ar');

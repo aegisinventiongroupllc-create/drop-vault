@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CustomerLaunchWaitlist from "@/components/CustomerLaunchWaitlist";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
+import { selectableCountries } from "@/lib/countryOptions";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), getUser: vi.fn(), invoke: vi.fn(), create: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc, auth: { getUser: mocks.getUser, getSession: vi.fn().mockResolvedValue({ data: { session: { user: { id: "12345678-1234-1234-1234-123456789abc" } } } }), signOut: vi.fn() }, functions: { invoke: mocks.invoke } } }));
@@ -43,6 +44,15 @@ describe("customer waiting-list recovery and updates", () => {
     await screen.findByRole("dialog");
     expect(mocks.rpc.mock.calls.filter(call => call[0] === "my_customer_launch_waitlist").map(call => call[1]._action)).toEqual(["status", "status", "status", "join"]);
     expect(mocks.rpc).toHaveBeenLastCalledWith("my_customer_launch_waitlist", { _action: "join", _country: "US", _language: "en" });
+  });
+  it("lists every available ID country in the customer picker", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    render(<CustomerLaunchWaitlist />);
+    const select = await screen.findByLabelText("Your country") as HTMLSelectElement;
+    const values = Array.from(select.options).map((option) => option.value).filter(Boolean);
+    expect(values).toEqual(selectableCountries().map((country) => country.code));
+    expect(values).toEqual(expect.arrayContaining(["JP", "ZA", "IN", "NG", "KE", "BR"]));
+    expect(values).not.toEqual(expect.arrayContaining(["CU", "IR", "KP", "SY"]));
   });
   it("only saves changed countries and does not celebrate an existing membership", async () => {
     mocks.rpc.mockImplementation(async (fn: string, args?: { _action?: string }) => fn !== "my_customer_launch_waitlist" ? { data: null, error: null }

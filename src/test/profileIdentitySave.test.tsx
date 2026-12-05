@@ -17,14 +17,24 @@ vi.mock("@/components/ProfileBackdropPicker", () => ({ default: () => null }));
 vi.mock("@/hooks/useProfileBackdrop", () => ({ useProfileBackdrop: () => undefined }));
 vi.mock("@/components/DttColorWheel", () => ({ default: () => null }));
 vi.mock("@/components/SelfieCamera", () => ({ default: () => null }));
+vi.mock("@/components/CreatorCategorySetting", () => ({ default: () => null }));
 vi.mock("@/lib/avatarDraft", () => ({ readPortraitDraft: async () => null, clearPortraitDraft: async () => {}, savePortraitDraft: async () => {} }));
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
+import { selectableCountries } from "@/lib/countryOptions";
 
 describe("independent galaxy and identity saving", () => {
   beforeEach(() => {
     vi.clearAllMocks(); sessionStorage.clear();
     mocks.galaxySave.mockResolvedValue(true);
     Element.prototype.scrollIntoView = vi.fn();
+  });
+  it("offers the full available country list in the creator profile", async () => {
+    render(<ProfileIdentityEditor creator />);
+    const select = await screen.findByLabelText("Your country") as HTMLSelectElement;
+    const values = Array.from(select.options).map((option) => option.value);
+    expect(values).toEqual(selectableCountries(true).map((country) => country.code));
+    expect(values).toEqual(expect.arrayContaining(["GLOBAL", "JP", "ZA", "IN", "NG", "KE", "BR"]));
+    expect(values).not.toEqual(expect.arrayContaining(["CU", "IR", "KP", "SY"]));
   });
   it("saves galaxy changes without requiring an untouched empty handle or updating identity", async () => {
     render(<ProfileIdentityEditor />);

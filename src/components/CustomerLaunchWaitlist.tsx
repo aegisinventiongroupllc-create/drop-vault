@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { COUNTRIES } from "@/components/GlobalPassport";
-import { isBlockedCountry } from "@/lib/restrictedCountries";
+import { COUNTRIES, selectableCountries } from "@/lib/countryOptions";
+import { countryName } from "@/lib/siteTranslate";
 import CreatorLaunchCountdown from "./CreatorLaunchCountdown";
 import DttFutureAnnouncement from "./DttFutureAnnouncement";
 import LegalFooter from "./LegalFooter";
@@ -142,7 +142,7 @@ export default function CustomerLaunchWaitlist() {
       <label htmlFor="waitlist-country" className="mb-2 block text-left text-sm">{joined ? "Saved country" : "Your country"}</label>
       <select id="waitlist-country" value={country} onChange={e => setCountry(e.target.value)} className="h-12 w-full rounded-lg border border-border bg-background px-3 text-foreground">
         <option value="">Select your country</option>
-        {COUNTRIES.filter(c => c.code !== "GLOBAL" && !isBlockedCountry(c.code)).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+        {selectableCountries().map(c => <option key={c.code} value={c.code}>{countryName(c.code, c.name)}</option>)}
       </select>
       <p className="my-3 text-left text-xs text-foreground/70">Your account, country, language, joining date and identity evidence stay private to you and authorized DTT administrators. Addresses printed on ID documents are not published.</p>
       {error && <p role="alert" className="my-3 text-sm text-destructive">{error}</p>}

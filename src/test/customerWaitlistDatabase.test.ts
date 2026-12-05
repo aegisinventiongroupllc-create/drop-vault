@@ -37,12 +37,25 @@ describe.skipIf(!db)("customer waiting-list database", () => {
       const [renewal] = await sql`SELECT pg_temp.customer_entry_price(current_setting('test.user')::uuid) AS price`; expect(Number(renewal.price)).toBe(10);
     });
   });
+  it("accepts every newly listed market and rejects invalid or sanctioned countries", async () => {
+    if (!db) throw Error("Database required");
+    await db.begin(async sql => {
+      await fixture(sql);
+      for (const country of ["JP", "ZA", "IN", "NG", "KE", "BR"]) {
+        const [saved] = await sql`SELECT pg_temp.my_customer_launch_waitlist('join',${country},'en') AS r`;
+        expect(saved.r.country).toBe(country);
+      }
+      for (const country of ["ZZ", "CU", "IR", "KP", "SY"]) {
+        await expect(sql.savepoint(tx => tx`SELECT pg_temp.my_customer_launch_waitlist('join',${country},'en')`)).rejects.toThrow();
+      }
+    });
+  });
   it("denies creator joining and non-admin reading and rejects unsupported countries", async () => {
     if (!db) throw Error("Database required");
     await db.begin(async sql => {
       await fixture(sql);
       await expect(sql.savepoint(tx => tx`SELECT pg_temp.admin_customer_launch_waitlist()`)).rejects.toThrow("Administrator account required");
-      await expect(sql.savepoint(tx => tx`SELECT pg_temp.my_customer_launch_waitlist('join','JP','en')`)).rejects.toThrow();
+      await expect(sql.savepoint(tx => tx`SELECT pg_temp.my_customer_launch_waitlist('join','ZZ','en')`)).rejects.toThrow();
       await sql`SELECT set_config('test.role','creator',true)`;
       await expect(sql.savepoint(tx => tx`SELECT pg_temp.my_customer_launch_waitlist('join','US','en')`)).rejects.toThrow("Customer account required");
       await sql`SELECT set_config('test.role','admin',true)`;

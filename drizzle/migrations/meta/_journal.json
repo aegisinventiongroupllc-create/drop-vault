@@ -1030,6 +1030,13 @@
       "when": 1796417040904,
       "tag": "0146_profile_preferred_language",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1796435064920,
+      "tag": "0147_open_waiting_list_country_choices",
+      "breakpoints": true
     }
   ]
 }

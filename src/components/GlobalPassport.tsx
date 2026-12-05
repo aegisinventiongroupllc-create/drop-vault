@@ -1,30 +1,13 @@
 import { useState } from "react";
 import { Globe, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { COUNTRIES, selectableCountries } from "@/lib/countryOptions";
+import { countryName } from "@/lib/siteTranslate";
 
-export interface Country {
-  code: string;
-  name: string;
-  flag: string;
-}
+export { COUNTRIES } from "@/lib/countryOptions";
+export type { Country } from "@/lib/countryOptions";
 
-export const COUNTRIES: Country[] = [
-  { code: "GLOBAL", name: "Worldwide", flag: "🌍" },
-  { code: "US", name: "United States", flag: "🇺🇸" },
-  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
-  { code: "CA", name: "Canada", flag: "🇨🇦" },
-  { code: "AU", name: "Australia", flag: "🇦🇺" },
-  { code: "BR", name: "Brazil", flag: "🇧🇷" },
-  { code: "MX", name: "Mexico", flag: "🇲🇽" },
-  { code: "DE", name: "Germany", flag: "🇩🇪" },
-  { code: "FR", name: "France", flag: "🇫🇷" },
-  { code: "ES", name: "Spain", flag: "🇪🇸" },
-  { code: "IT", name: "Italy", flag: "🇮🇹" },
-  { code: "IN", name: "India", flag: "🇮🇳" },
-  { code: "CO", name: "Colombia", flag: "🇨🇴" },
-  { code: "AR", name: "Argentina", flag: "🇦🇷" },
-  { code: "PT", name: "Portugal", flag: "🇵🇹" },
-];
+const PASSPORT_COUNTRIES = selectableCountries(true);
 
 interface GlobalPassportProps {
   selected: string;
@@ -55,7 +38,7 @@ const GlobalPassport = ({ selected, onSelect }: GlobalPassportProps) => {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute top-full mt-1 right-0 z-50 bg-card border border-border rounded-xl shadow-2xl w-56 max-h-72 overflow-y-auto scrollbar-hide">
-            {COUNTRIES.map((country) => (
+            {PASSPORT_COUNTRIES.map((country) => (
               <button
                 key={country.code}
                 onClick={() => handleSelect(country.code)}
@@ -64,7 +47,7 @@ const GlobalPassport = ({ selected, onSelect }: GlobalPassportProps) => {
                 }`}
               >
                 <span className="text-base">{country.flag}</span>
-                <span className="font-medium">{country.name}</span>
+                <span className="font-medium">{country.code === "GLOBAL" ? country.name : countryName(country.code, country.name)}</span>
               </button>
             ))}
           </div>

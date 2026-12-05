@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { foundingCountries, foundingSlots } from "@/lib/foundingCreators";
 import { isBlockedCountry } from "@/lib/restrictedCountries";
+import { countryOptions, selectableCountries } from "@/lib/countryOptions";
 
 describe("per-country founding slots", () => {
   it("keeps five places when a country has no creators", () => {
@@ -33,6 +34,13 @@ describe("per-country founding slots", () => {
     for (const code of ["ZA", "JP", "IN", "NG", "KE", "RU"]) expect(isBlockedCountry(code)).toBe(false);
     for (const code of ["CU", "IR", "KP", "SY"]) expect(isBlockedCountry(code)).toBe(true);
     expect(foundingCountries().map((c) => c.code)).toContain("IN");
+  });
+  it("offers every ID-list country except the four sanctioned regions", () => {
+    const expected = countryOptions().filter((country) => !isBlockedCountry(country.code)).map((country) => country.code);
+    expect(foundingCountries().map((country) => country.code)).toEqual(expected);
+    expect(selectableCountries().map((country) => country.code)).toEqual(expected);
+    expect(expected).toEqual(expect.arrayContaining(["US", "ZA", "JP", "IN", "NG", "KE", "RU", "BR"]));
+    expect(expected).not.toEqual(expect.arrayContaining(["CU", "IR", "KP", "SY"]));
   });
   it("does not offer Worldwide founding awards", () => {
     const codes = foundingCountries().map((c) => c.code);

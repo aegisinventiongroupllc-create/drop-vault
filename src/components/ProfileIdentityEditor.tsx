@@ -16,7 +16,8 @@ import DttColorWheel from "@/components/DttColorWheel";
 import ProfileAvatar, {
   DEFAULT_AVATAR, parseAvatarConfig, type AvatarConfig,
 } from "@/components/ProfileAvatar";
-import { COUNTRIES } from "@/components/GlobalPassport";
+import { selectableCountries } from "@/lib/countryOptions";
+import { countryName } from "@/lib/siteTranslate";
 import { parseCreatorBackdrop } from "@/lib/creatorBackdrop";
 import ProfileBackdropPicker from "@/components/ProfileBackdropPicker";
 import { useProfileBackdrop } from "@/hooks/useProfileBackdrop";
@@ -26,6 +27,7 @@ import CreatorCategorySetting from "@/components/CreatorCategorySetting";
 const HANDLE_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_.]{2,23}$/;
 
 const DRAFT_KEY = "dtt_avatar_draft";
+const PROFILE_COUNTRIES = selectableCountries(true);
 
 const readDraft = (): { handle?: string; avatar?: AvatarConfig } | null => {
   try {
@@ -330,8 +332,8 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
             onChange={(e) => { dirty.current = true; setCountry(e.target.value); }}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
-            {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>{c.flag} {c.name}</option>
+            {PROFILE_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.flag} {c.code === "GLOBAL" ? c.name : countryName(c.code, c.name)}</option>
             ))}
           </select>
           <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
