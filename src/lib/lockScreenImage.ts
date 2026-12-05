@@ -13,7 +13,7 @@ export async function saveLockScreenImage(blob: Blob): Promise<void> {
   const video = blob.type === "video/mp4";
   const file = new File([blob], `DTT-galaxy-lock-screen.${video ? "mp4" : "png"}`, { type: blob.type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "DTT lock screen" }); return; }
+    try { await navigator.share({ files: [file], title: "Drop That Thing™ lock screen" }); return; }
     catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
   }
   const url = URL.createObjectURL(blob);

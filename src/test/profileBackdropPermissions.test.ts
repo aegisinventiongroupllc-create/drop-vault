@@ -13,11 +13,11 @@ describe.skipIf(!db)("profile backdrop authorization", () => {
     if (!db) throw Error("Database required");
     await expect(db`SELECT public.set_my_profile_backdrop('spring',NULL)`).rejects.toThrow(/Sign in required|permission denied for function/);
   });
-  it("keeps images private and capped at 5 MB", async () => {
+  it("keeps backdrops private and capped at 15 MB", async () => {
     if (!db) throw Error("Database required");
     const rows = await db`SELECT public,file_size_limit FROM storage.buckets WHERE id='profile-backdrops'`;
     expect(rows[0].public).toBe(false);
-    expect(Number(rows[0].file_size_limit)).toBe(5242880);
+    expect(Number(rows[0].file_size_limit)).toBe(15728640);
   });
   it("denies anonymous backdrop change permissions", async () => {
     if (!db) throw Error("Database required");

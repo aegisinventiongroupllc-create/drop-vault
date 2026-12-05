@@ -1037,6 +1037,13 @@
       "when": 1796435064920,
       "tag": "0147_open_waiting_list_country_choices",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1796436090288,
+      "tag": "0148_allow_video_profile_backdrops",
+      "breakpoints": true
     }
   ]
 }

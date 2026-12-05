@@ -76,7 +76,26 @@ async function videoSize(file: File): Promise<{ width: number; height: number }>
 
 let processingVideo = false;
 
-async function videoWithMark(file: File, progress?: WatermarkProgress): Promise<File> {
+/** Backdrop clips are trimmed, shrunk and silenced so they stay small; creator clips always carry the mark. */
+export const BACKDROP_VIDEO = { seconds: 15, longestSide: 1280 } as const;
+type VideoOptions = { mark?: boolean; backdrop?: boolean };
+
+export function videoEncodeArgs(input: string, { mark = true, backdrop = false }: VideoOptions = {}): string[] {
+  const scale = backdrop
+    ? `scale=w='min(iw,${BACKDROP_VIDEO.longestSide})':h='min(ih,${BACKDROP_VIDEO.longestSide})':force_original_aspect_ratio=decrease:force_divisible_by=2`
+    : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
+  return [
+    ...(backdrop ? ["-t", String(BACKDROP_VIDEO.seconds)] : []), "-i", input, ...(mark ? ["-i", "dtt.png"] : []),
+    "-filter_complex_threads", "1",
+    "-filter_complex", `${mark ? "[0:v:0][1:v:0]overlay=0:0:format=auto," : "[0:v:0]"}${scale},format=yuv420p[v]`,
+    "-map", "[v]", ...(backdrop ? ["-an", "-map_metadata", "-1", "-r", "30"] : ["-map", "0:a?"]),
+    "-c:v", "libx264", "-preset", "ultrafast", "-crf", backdrop ? "28" : "23", "-threads", "1",
+    ...(backdrop ? [] : ["-c:a", "aac", "-b:a", "128k"]), "-movflags", "+faststart", "output.mp4",
+  ];
+}
+
+async function videoWithMark(file: File, progress?: WatermarkProgress, options: VideoOptions = {}): Promise<File> {
+  const mark = options.mark !== false;
   if (processingVideo) throw new Error("Please wait for your other video to finish.");
   if (file.size > 512 * 1024 * 1024) throw new Error("This video is too large to watermark on this device. Please use a file under 512 MB.");
   processingVideo = true;
@@ -91,23 +110,18 @@ async function videoWithMark(file: File, progress?: WatermarkProgress): Promise<
     canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Your browser couldn't process this video.");
-    paintMark(context, width, height);
-    const watermark = await canvasBlob(canvas, "image/png");
+    if (mark) paintMark(context, width, height);
+    const watermark = mark ? await canvasBlob(canvas, "image/png") : null;
     await encoder.load({ coreURL, wasmURL, classWorkerURL });
     encoder.on("progress", ({ progress: fraction }) => {
       const percent = Math.min(94, Math.max(2, Math.round(fraction * 90)));
-      progress?.(`Adding DTT to your video… ${percent}% — keep this page open.`, percent);
+      progress?.(`${options.backdrop ? "Making your live backdrop" : "Adding DTT to your video"}… ${percent}% — keep this page open.`, percent);
     });
     const extension = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "mp4";
     const input = `input.${extension}`;
     await encoder.writeFile(input, new Uint8Array(await file.arrayBuffer()));
-    await encoder.writeFile("dtt.png", new Uint8Array(await watermark.arrayBuffer()));
-    const code = await encoder.exec([
-      "-i", input, "-i", "dtt.png", "-filter_complex_threads", "1",
-      "-filter_complex", "[0:v:0][1:v:0]overlay=0:0:format=auto,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[v]",
-      "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast",
-      "-crf", "23", "-threads", "1", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "output.mp4",
-    ]);
+    if (watermark) await encoder.writeFile("dtt.png", new Uint8Array(await watermark.arrayBuffer()));
+    const code = await encoder.exec(videoEncodeArgs(input, options));
     if (code !== 0) throw new Error("Couldn't add DTT to this video. Try a smaller MP4 file. Nothing was uploaded.");
     const output = await encoder.readFile("output.mp4");
     if (!(output instanceof Uint8Array) || output.byteLength === 0) throw new Error("Couldn't save the watermarked video.");
@@ -125,4 +139,8 @@ export async function watermarkCreatorMedia(file: File, progress?: WatermarkProg
   if (file.type.startsWith("image/")) return imageWithMark(file, progress);
   if (file.type.startsWith("video/")) return videoWithMark(file, progress);
   throw new Error("Choose a photo or video to add DTT branding.");
+}
+/** Short silent backdrop clip. Creator clips are branded by the same encoder; a failure never falls back to the original. */
+export async function prepareBackdropVideo(file: File, creator: boolean, progress?: WatermarkProgress): Promise<File> {
+  return videoWithMark(file, progress, { mark: creator, backdrop: true });
 }

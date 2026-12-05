@@ -251,7 +251,7 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
       {/* Header — backdrop now runs down to right above the heart row */}
       <div className="relative">
         <div className="relative overflow-hidden bg-card">
-          <LivingProfileBackdrop image={profileBackdrop} />
+          <LivingProfileBackdrop image={profileBackdrop.src} video={profileBackdrop.video} />
           <div className="absolute inset-0 bg-background/30 pointer-events-none" />
           <div className="absolute top-3 left-3 right-3 flex justify-between items-center z-10">
             <Button variant="ghost" size="icon" aria-label="Back from creator library" title="Back" onClick={onBack} className="h-11 w-11 rounded-full bg-background/60 backdrop-blur flex items-center justify-center text-foreground">

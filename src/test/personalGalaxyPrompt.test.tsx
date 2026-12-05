@@ -11,7 +11,7 @@ const save = (theme: object, owner: string | null = "member-1") => {
   if (owner) localStorage.setItem("dtt_user_theme_owner", owner);
   act(() => { window.dispatchEvent(new Event("dtt-theme")); vi.advanceTimersByTime(GALAXY_PROMPT_DELAY_MS); });
 };
-const title = () => screen.queryByText("Your galaxy is saved");
+const title = () => screen.queryByText("Your new look is saved");
 
 beforeEach(() => {
   localStorage.clear(); vi.useFakeTimers();
@@ -35,19 +35,41 @@ describe("personal galaxy offer", () => {
     render(<PersonalGalaxyPrompt />); save({ galaxy: "#3366ff" }, null);
     expect(title()).toBeNull();
   });
-  it("offers home screen and lock-screen reel once after a member saves their own galaxy", () => {
+  it("offers home screen and lock-screen reel after a member saves their own galaxy", () => {
     const install = vi.fn(); window.addEventListener("dtt-install-app", install);
     render(<PersonalGalaxyPrompt />); save({ galaxy: "#3366ff" });
     expect(title()).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "ADD DTT TO MY HOME SCREEN" }));
     expect(install).toHaveBeenCalledOnce();
     window.removeEventListener("dtt-install-app", install);
-    save({ galaxy: "#22cc88" });
-    expect(title()).toBeNull();
   });
   it("opens the spinning lock-screen maker", () => {
     render(<PersonalGalaxyPrompt />); save({ globe: "#3366ff" });
     fireEvent.click(screen.getByRole("button", { name: "CREATE MY SPINNING LOCK SCREEN" }));
     expect(screen.getByText("reel maker")).toBeTruthy();
+  });
+  it("comes back every time the saved color or background changes, but not on a reload", () => {
+    const view = render(<PersonalGalaxyPrompt />); save({ galaxy: "#3366ff" });
+    fireEvent.click(screen.getByRole("button", { name: "NOT NOW" }));
+    expect(title()).toBeNull();
+    save({ galaxy: "#3366ff" });
+    expect(title()).toBeNull();
+    view.unmount(); render(<PersonalGalaxyPrompt />);
+    act(() => { vi.advanceTimersByTime(GALAXY_PROMPT_DELAY_MS); });
+    expect(title()).toBeNull();
+    save({ galaxy: "#22cc88" });
+    expect(title()).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "NOT NOW" }));
+    save({ galaxy: "#22cc88", starStyle: "milkyway" });
+    expect(title()).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "NOT NOW" }));
+    save({ galaxy: "#22cc88", starStyle: "milkyway", globe: "#ffcc00" });
+    expect(title()).toBeTruthy();
+  });
+  it("does not return once the member goes back to the default pink look", () => {
+    render(<PersonalGalaxyPrompt />); save({ galaxy: "#3366ff" });
+    fireEvent.click(screen.getByRole("button", { name: "NOT NOW" }));
+    save({});
+    expect(title()).toBeNull();
   });
 });

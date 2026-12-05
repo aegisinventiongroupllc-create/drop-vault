@@ -7,8 +7,9 @@ import autumn from "@/assets/backdrops/autumn.jpg";
 import winter from "@/assets/backdrops/winter.jpg";
 import satin from "@/assets/backdrops/satin.jpg";
 import { supabase } from "@/integrations/supabase/client";
-import { watermarkCreatorMedia } from "@/lib/mediaWatermark";
+import { prepareBackdropVideo, watermarkCreatorMedia, type WatermarkProgress } from "@/lib/mediaWatermark";
 
+/** Earlier bundled designs: no longer offered, kept only so members who saved one still see it. */
 export const PROFILE_BACKDROPS = [
   { id: "beach", label: "Palm beach", category: "Nature", season: "Summer", tags: "ocean tropical travel holiday", image: beach },
   { id: "gaming", label: "Neon gaming", category: "Gaming", season: "Any", tags: "games neon cyber tech", image: gaming },
@@ -19,10 +20,6 @@ export const PROFILE_BACKDROPS = [
   { id: "winter", label: "Winter escape", category: "Nature", season: "Winter", tags: "snow mountains forest holiday", image: winter },
   { id: "satin", label: "Ruby & gold", category: "Luxury", season: "Any", tags: "satin silk romantic elegant fabric", image: satin },
 ] as const;
-export function searchProfileBackdrops(query: string, category = "All", season = "All") {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return PROFILE_BACKDROPS.filter(item => (category === "All" || item.category === category) && (season === "All" || item.season === season) && words.every(word => `${item.label} ${item.category} ${item.season} ${item.tags}`.toLowerCase().includes(word)));
-}
 export function profileBackdropImage(id: unknown) {
   return PROFILE_BACKDROPS.find(item => item.id === id)?.image;
 }
@@ -31,7 +28,23 @@ export function validateBackdropFile(file: Pick<File, "type" | "size">) {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image. SVG and animated files are not accepted.");
   if (file.size <= 0 || file.size > BACKDROP_MAX_BYTES) throw new Error("Choose an image no larger than 5 MB.");
 }
-export async function prepareBackdrop(file: File, creator: boolean): Promise<File> {
+export const BACKDROP_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+export const BACKDROP_VIDEO_SOURCE_MAX_BYTES = 200 * 1024 * 1024;
+export const BACKDROP_VIDEO_MAX_BYTES = 15 * 1024 * 1024;
+export const BACKDROP_ACCEPT = ["image/jpeg", "image/png", "image/webp", ...BACKDROP_VIDEO_TYPES].join(",");
+export const isBackdropVideoPath = (path?: string | null) => !!path && path.endsWith(".mp4");
+export function validateBackdropVideo(file: Pick<File, "type" | "size">) {
+  if (!BACKDROP_VIDEO_TYPES.includes(file.type)) throw new Error("Choose an MP4, MOV or WebM video.");
+  if (file.size <= 0 || file.size > BACKDROP_VIDEO_SOURCE_MAX_BYTES) throw new Error("Choose a video no larger than 200 MB.");
+}
+/** A photo stays a still JPEG; a video becomes a short silent clip. Only the processed file may be uploaded. */
+export async function prepareBackdrop(file: File, creator: boolean, progress?: WatermarkProgress): Promise<File> {
+  if (file.type.startsWith("video/")) {
+    validateBackdropVideo(file);
+    const clip = await prepareBackdropVideo(file, creator, progress);
+    if (clip.type !== "video/mp4" || clip.size <= 0 || clip.size > BACKDROP_VIDEO_MAX_BYTES) throw new Error("This video is too detailed for a backdrop. Try a shorter or simpler clip. Nothing was uploaded.");
+    return clip;
+  }
   validateBackdropFile(file);
   const bitmap = await createImageBitmap(file);
   try {

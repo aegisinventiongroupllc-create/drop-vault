@@ -49,7 +49,7 @@
 - Fullscreen teasers portal into document.body. Why: transformed avatars otherwise confine playback.
 - Admin previews require an account session for media, never just a passcode. Normal login clears previews; account changes reset navigation. Why: protect media and prevent wrong dashboards.
 - Dormant idle ships keep validated themes, reduced motion and inquiry links, no external ads. Why: safe reuse, no booked-sponsor claims.
-- Profile backdrops: server-owned choices/private uploads; selected creator files member-readable; re-encode, gate/brand creator uploads. Shared bundled motion stays behind portraits, pauses offscreen, honors reduced motion; uploads stay still. Why: privacy and bounded bandwidth.
+- Profile backdrops: no example gallery; one owner photo (re-encoded JPEG) or video (shared encoder: short silent capped clip, creator-branded); server checks path/type/size. Clips load once as blobs, pause offscreen/reduced motion. Why: privacy, bounded bandwidth.
 - Tip/request dialogs use body portals and bounded scrolling. Why: keep controls above navigation.
 - VIP inventory reads require the server-verified creator role; inventory writes remain service-only. Why: dashboard previews must not expose counter records publicly.
 - Revenue details/VIP store render once in Analytics; terms use scoped RPCs; triggers fix unpaid shares/freeze paid earnings. Why: no duplicate rules or client-authorized payouts.

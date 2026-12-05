@@ -1,21 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { profileBackdropImage, searchProfileBackdrops, validateBackdropFile } from "@/lib/profileBackdrops";
+vi.mock("@/lib/mediaWatermark", () => ({ prepareBackdropVideo: vi.fn(), watermarkCreatorMedia: vi.fn() }));
+import { isBackdropVideoPath, profileBackdropImage, validateBackdropFile, validateBackdropVideo } from "@/lib/profileBackdrops";
 describe("profile backdrop rules", () => {
-  it("finds interest designs rather than forcing galaxies", () => {
-    expect(searchProfileBackdrops("gaming").map(item => item.id)).toEqual(["gaming"]);
-    expect(searchProfileBackdrops("flowers").map(item => item.id)).toEqual(["spring"]);
-  });
-  it("offers matching designs for every season", () => {
-    for (const [season, id] of [["Spring", "spring"], ["Summer", "summer"], ["Autumn", "autumn"], ["Winter", "winter"]]) {
-      expect(searchProfileBackdrops("", "All", season).map(item => item.id)).toContain(id);
-    }
-    expect(searchProfileBackdrops("gaming", "All", "Winter")).toEqual([]);
-  });
-  it("combines category and search filters", () => {
-    expect(searchProfileBackdrops("forest", "Nature", "Winter").map(item => item.id)).toEqual(["winter"]);
-    expect(searchProfileBackdrops("gaming", "Cars")).toEqual([]);
-  });
   it("never resolves remote URLs as designs", () => {
     expect(profileBackdropImage("https://example.com/track.jpg")).toBeUndefined();
     expect(profileBackdropImage("javascript:alert(1)")).toBeUndefined();
@@ -30,5 +17,16 @@ describe("profile backdrop rules", () => {
     expect(() => validateBackdropFile({ type: "image/jpeg", size: 0 })).toThrow();
     expect(() => validateBackdropFile({ type: "image/jpeg", size: 5242881 })).toThrow();
     expect(() => validateBackdropFile({ type: "image/jpeg", size: 5242880 })).not.toThrow();
+  });
+  it("accepts phone videos up to 200 MB for a live backdrop and nothing else", () => {
+    for (const type of ["video/mp4", "video/quicktime", "video/webm"]) expect(() => validateBackdropVideo({ type, size: 200 * 1024 * 1024 })).not.toThrow();
+    expect(() => validateBackdropVideo({ type: "video/mp4", size: 200 * 1024 * 1024 + 1 })).toThrow();
+    expect(() => validateBackdropVideo({ type: "video/x-matroska", size: 10 })).toThrow();
+    expect(() => validateBackdropVideo({ type: "video/mp4", size: 0 })).toThrow();
+  });
+  it("treats only saved MP4 uploads as live backdrops", () => {
+    expect(isBackdropVideoPath("a/backdrop-1.mp4")).toBe(true);
+    expect(isBackdropVideoPath("a/backdrop-1.jpg")).toBe(false);
+    expect(isBackdropVideoPath(null)).toBe(false);
   });
 });

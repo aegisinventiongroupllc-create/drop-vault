@@ -223,7 +223,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   return (
     <section className={compact ? "dtt-dashboard space-y-5" : "dtt-dashboard w-full max-w-md space-y-5"}>
       <div className="relative flex items-center gap-5 overflow-hidden border-b border-border bg-background/95 py-3 backdrop-blur">
-        <LivingProfileBackdrop image={profileBackdrop} />
+        <LivingProfileBackdrop image={profileBackdrop.src} video={profileBackdrop.video} />
         <div className="absolute inset-0 bg-background/50 pointer-events-none" />
         <div className="relative z-10 shrink-0 p-1">
           <ProfileAvatar config={avatar} previewUrl={portraitPreview} className={`dtt-photo-pop h-28 w-28 border-[3px] border-primary transition-all duration-200 sm:h-32 sm:w-32 ${processingPhoto && portraitPreview ? "blur-[2px]" : ""}`} label={handle || "Your"} />

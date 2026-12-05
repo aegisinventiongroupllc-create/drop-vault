@@ -14,7 +14,7 @@ vi.mock("@/components/DashboardColorPicker", async () => {
 vi.mock("@/components/VipBackdrop", () => ({ default: () => null }));
 vi.mock("@/components/LivingProfileBackdrop", () => ({ default: () => null }));
 vi.mock("@/components/ProfileBackdropPicker", () => ({ default: () => null }));
-vi.mock("@/hooks/useProfileBackdrop", () => ({ useProfileBackdrop: () => undefined }));
+vi.mock("@/hooks/useProfileBackdrop", () => ({ useProfileBackdrop: () => ({ src: "", video: false }) }));
 vi.mock("@/components/DttColorWheel", () => ({ default: () => null }));
 vi.mock("@/components/SelfieCamera", () => ({ default: () => null }));
 vi.mock("@/components/CreatorCategorySetting", () => ({ default: () => null }));
