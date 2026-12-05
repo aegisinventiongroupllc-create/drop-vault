@@ -61,7 +61,7 @@ describe("shooting stars", () => {
     invoke.mockResolvedValue({ data: { stars: [] }, error: null });
     view();
     fireEvent.pointerDown(screen.getAllByRole("button", { name: STAR_COPY.still })[0]);
-    await waitFor(() => expect(screen.getByTestId("star-country-flag").querySelector("img")?.getAttribute("src")).toContain("jp.svg"));
+    await waitFor(() => expect(screen.getByTestId("star-country-flag").querySelector("[data-flag-art]")?.getAttribute("data-flag-art")).toContain("jp.svg"));
     expect(screen.getByTestId("star-country-flag").textContent).toContain("DTT");
     expect(screen.getByText(STAR_COPY.none)).toBeTruthy();
     rememberVisitorCountry(null);
