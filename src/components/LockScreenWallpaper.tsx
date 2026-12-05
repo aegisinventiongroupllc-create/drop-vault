@@ -8,8 +8,8 @@ import { createLockScreenVideo, WALLPAPER_VIDEO } from "@/lib/lockScreenVideo";
 import { loadTheme, resolveIdleSky, GlobeOverrideContext } from "@/lib/userTheme";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 
-export default function LockScreenWallpaper() {
-  const [open, setOpen] = useState(false);
+export default function LockScreenWallpaper({ startOpen = false, hideTrigger = false, onClosed }: { startOpen?: boolean; hideTrigger?: boolean; onClosed?: () => void } = {}) {
+  const [open, setOpen] = useState(startOpen);
   const [snapshot, setSnapshot] = useState(Date.now);
   const [theme, setTheme] = useState(loadTheme);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -56,8 +56,8 @@ export default function LockScreenWallpaper() {
     finally { setRecording(false); }
   };
   return <>
-    <Button variant="outline" type="button" className="h-auto min-h-11 w-full whitespace-normal text-xs" onClick={() => { setTheme(loadTheme()); setSnapshot(Date.now()); setVideo(null); setOpen(true); }}>ADD TO LOCK SCREEN</Button>
-    <Dialog open={open} onOpenChange={value => { if (!value) recordingAbort.current?.abort(); setOpen(value); }}>
+    {!hideTrigger && <Button variant="outline" type="button" className="h-auto min-h-11 w-full whitespace-normal text-xs" onClick={() => { setTheme(loadTheme()); setSnapshot(Date.now()); setVideo(null); setOpen(true); }}>ADD TO LOCK SCREEN</Button>}
+    <Dialog open={open} onOpenChange={value => { if (!value) recordingAbort.current?.abort(); setOpen(value); if (!value) onClosed?.(); }}>
       <DialogContent data-idle-interactive className="flex max-h-[85dvh] w-[calc(100%-2rem)] max-w-sm flex-col overflow-y-auto [&>*]:shrink-0">
         <DialogTitle>My DTT lock screen</DialogTitle>
         <DialogDescription>Your own Be Right Back galaxy and spinning globe — no words. When it’s ready, tap ADD TO LOCK SCREEN and choose “Set as wallpaper” (or save to Gallery, then ⋮ → Set as wallpaper → Lock screen).</DialogDescription>

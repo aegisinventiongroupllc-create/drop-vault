@@ -11,6 +11,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const INSTALL_KEY = "dtt_pwa_installed";
+export const INSTALL_REQUEST_EVENT = "dtt-install-app";
 
 const PWAInstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -80,6 +81,15 @@ const PWAInstallPrompt = () => {
       setDeferredPrompt(null);
     }
   };
+
+  // Other screens (the personal-galaxy pop-up) ask for the same install step.
+  const installRef = useRef(handleInstall);
+  installRef.current = handleInstall;
+  useEffect(() => {
+    const request = () => void installRef.current().catch(() => toast.error("Installation could not open. Please try again."));
+    window.addEventListener(INSTALL_REQUEST_EVENT, request);
+    return () => window.removeEventListener(INSTALL_REQUEST_EVENT, request);
+  }, []);
 
   const handleDismiss = () => {
     setVisible(false);

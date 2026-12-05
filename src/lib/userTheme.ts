@@ -158,6 +158,17 @@ export function hasPersonalGlobe(theme: UserTheme): boolean {
   return !!safe.globe || !!safe.globeBorder || safe.globeNeon === true || safe.globeBorderNeon === true;
 }
 
+/** True once a member has saved a globe color or a galaxy of their own; the default pink look never counts. */
+export function hasPersonalLook(theme: UserTheme): boolean {
+  const safe = validateTheme(theme);
+  return hasPersonalGlobe(safe) || !!safe.galaxy || !!safe.starStyle;
+}
+
+/** The signed-in account that owns the saved look on this device, if any. */
+export function themeOwner(): string | null {
+  try { return localStorage.getItem(`${KEY}_owner`); } catch { return null; }
+}
+
 export type GlobeOverride = { tone?: string; borderTone?: string; whiteLights?: boolean };
 export const GlobeOverrideContext = createContext<GlobeOverride | null>(null);
 

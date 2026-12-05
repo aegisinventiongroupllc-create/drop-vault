@@ -14,6 +14,7 @@ import AgeVerification from "@/components/AgeVerification";
 import LanguageToggle from "@/components/LanguageToggle";
 import GlobePicker from "@/components/GlobePicker";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+import PersonalGalaxyPrompt from "@/components/PersonalGalaxyPrompt";
 import AuthScreen from "@/components/AuthScreen";
 import { type UserRole } from "@/components/RoleSelection";
 import PostAuthRolePicker from "@/components/PostAuthRolePicker";
@@ -603,6 +604,7 @@ const Index = () => {
       )}
       <BottomNav active={activeTab} vault={vault ?? undefined} onNavigate={navigateToTab} />
       <PWAInstallPrompt />
+      <PersonalGalaxyPrompt />
       {showGlobe && (
         <GlobePicker
           selected={countryFilter}
