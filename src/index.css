@@ -7,6 +7,8 @@
 .customer-globe-page .mobile-scroll-shell { min-height: auto; padding-bottom: 24px; }
 .customer-globe-page .fixed.inset-0:not([role="dialog"]) { top: 110px; }
 .customer-globe-page .fixed.left-0.right-0.z-30 { position: relative; top: auto; }
+/* Big sky and globe behind a page: pinned to the screen at a fixed height, so it never slides when the phone's address bar hides or the page scrolls. */
+.sky-backdrop-fixed { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 
 :root {
   --slide-background: 0 0% 4%;

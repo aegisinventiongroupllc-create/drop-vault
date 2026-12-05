@@ -1,8 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LegalFooter from "@/components/LegalFooter";
+import { GlobeOverrideContext } from "@/lib/userTheme";
 
 vi.mock("@/components/EntryPassGlobe", () => ({ default: () => <div>Pink DTT globe</div>, ENTRY_GLOBE: { tone: "#ff4da6" } }));
+vi.mock("@/components/MiniGlobe", () => ({ default: () => <div>Personal globe</div> }));
 vi.mock("@/components/DttShareQr", () => ({ default: () => null }));
 vi.mock("@/components/DttFutureAnnouncement", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn() } }));
@@ -57,5 +59,31 @@ describe("legal globe footer", () => {
       expect(orbitPosition.style.opacity).toBe("1");
       expect(orbitPosition.style.pointerEvents).not.toBe("none");
     });
+  });
+
+  it("wears the member's saved globe colors, and stays pink for visitors and staff previews", () => {
+    localStorage.removeItem("dtt_user_theme");
+    const { unmount } = render(<LegalFooter />);
+    expect(screen.getByText("Pink DTT globe")).toBeInTheDocument();
+    expect(screen.queryByTestId("personal-footer-globe")).not.toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem("dtt_user_theme", JSON.stringify({ globe: "#22cc88" }));
+    const member = render(<LegalFooter />);
+    expect(screen.getByTestId("personal-footer-globe")).toBeInTheDocument();
+    expect(screen.queryByText("Pink DTT globe")).not.toBeInTheDocument();
+    member.unmount();
+
+    render(<GlobeOverrideContext.Provider value={{ tone: "#ff4da6" }}><LegalFooter /></GlobeOverrideContext.Provider>);
+    expect(screen.getByText("Pink DTT globe")).toBeInTheDocument();
+    localStorage.removeItem("dtt_user_theme");
+  });
+
+  it("makes each legal option one control holding both its icon and its words", () => {
+    render(<LegalFooter />);
+    fireEvent.click(screen.getByRole("button", { name: "DTT globe destinations" }), { detail: 0 });
+    const refund = screen.getByTitle("Refund Policy");
+    expect(refund).toHaveTextContent("Refund");
+    expect(refund.querySelector("svg")).not.toBeNull();
   });
 });

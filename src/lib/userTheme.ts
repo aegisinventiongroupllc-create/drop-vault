@@ -152,6 +152,12 @@ export function resolveIdleBillboardTheme(theme: UserTheme, signedIn: boolean): 
   return { primary: safe.primary, card: safe.card, foreground: safe.foreground };
 }
 
+/** True once a member has saved any globe color of their own; visitors and untouched accounts keep the pink DTT globe. */
+export function hasPersonalGlobe(theme: UserTheme): boolean {
+  const safe = validateTheme(theme);
+  return !!safe.globe || !!safe.globeBorder || safe.globeNeon === true || safe.globeBorderNeon === true;
+}
+
 export type GlobeOverride = { tone?: string; borderTone?: string; whiteLights?: boolean };
 export const GlobeOverrideContext = createContext<GlobeOverride | null>(null);
 

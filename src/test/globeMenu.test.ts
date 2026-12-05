@@ -42,4 +42,11 @@ describe("globe menu", () => {
     // On the far side but clear of the disc: fully visible.
     expect(orbitVisibility({ x: 170, y: -20, depth: -0.3 }, 110)).toBe(1);
   });
+
+  it("lets the near half of an orbit swing lower than the far half", () => {
+    const [near, far] = orbitPositions(2, Math.PI / 2, 100, 40, 90);
+    expect(near.y).toBeCloseTo(90);
+    expect(far.y).toBeCloseTo(-40);
+    expect(orbitPositions(2, Math.PI / 2, 100, 40)[0].y).toBeCloseTo(40);
+  });
 });

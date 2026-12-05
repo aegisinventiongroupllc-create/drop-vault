@@ -40,10 +40,12 @@ export function displayedGlobeRole(accountRole: GlobeRole | null, creatorPreview
 }
 
 /** Equally spaced orbit positions; depth is -1 (behind globe) to 1 (front). */
-export function orbitPositions(count: number, rotation: number, radiusX: number, radiusY: number) {
+export function orbitPositions(count: number, rotation: number, radiusX: number, radiusY: number, frontRadiusY = radiusY) {
   return Array.from({ length: count }, (_, i) => {
     const angle = rotation + (i * 2 * Math.PI) / count;
-    return { angle, x: Math.cos(angle) * radiusX, y: Math.sin(angle) * radiusY, depth: Math.sin(angle) };
+    const depth = Math.sin(angle);
+    // The near half may swing lower than the far half, giving labelled options room without lifting the far ones off the globe.
+    return { angle, x: Math.cos(angle) * radiusX, y: depth * (depth > 0 ? frontRadiusY : radiusY), depth };
   });
 }
 

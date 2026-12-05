@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import DttShareQr from "@/components/DttShareQr";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import { CREATOR_EARNINGS_SUMMARY } from "@/lib/creatorEarningsDisclosure";
@@ -9,6 +9,8 @@ import { z } from "zod";
 import { REFUND_SUMMARY, DISPUTE_SUMMARY, CHARGEBACK_EARNINGS } from "@/components/RefundDisputeNotice";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
+import MiniGlobe from "@/components/MiniGlobe";
+import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
 
 type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "restricted" | "dmca" | "about" | "rules";
 
@@ -27,6 +29,24 @@ const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; compactLabel?:
   { id: "contact", label: "Contact", compactLabel: "Contact", icon: "contact" },
 ];
 
+/** The footer globe wears the member's saved globe colors; visitors, untouched accounts and staff previews keep the pink DTT globe. */
+const FooterGlobe = () => {
+  const staffPreview = useContext(GlobeOverrideContext);
+  const [theme, setTheme] = useState(activeTheme);
+  useEffect(() => {
+    const update = () => setTheme(activeTheme());
+    window.addEventListener("dtt-theme", update);
+    return () => window.removeEventListener("dtt-theme", update);
+  }, []);
+  if (staffPreview || !hasPersonalGlobe(theme)) return <EntryPassGlobe size={128} solid bright />;
+  return (
+    <div className="relative inline-flex shrink-0 select-none globe-breathe" data-testid="personal-footer-globe">
+      <MiniGlobe size={128} speed={0.15} lights backdrop={false} cameraDistance={3.8} dotScale={1.4} />
+      <p translate="no" className="notranslate absolute inset-0 flex items-center justify-center font-display text-3xl font-bold tracking-[0.35em] text-primary">DTT<sup className="self-center text-[10px] tracking-normal">™</sup></p>
+    </div>
+  );
+};
+
 const LegalFooter = () => {
   const [view, setView] = useState<LegalView>(null);
   const close = () => setView(null);
@@ -35,9 +55,9 @@ const LegalFooter = () => {
     <>
       <footer className="pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
         <DttShareQr />
-        <div className="relative mx-auto flex h-60 w-full items-center justify-center sm:h-64">
+        <div className="relative mx-auto flex w-full items-start justify-center">
           <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
-            <EntryPassGlobe size={128} solid bright />
+            <FooterGlobe />
           </GlobeOrbitMenu>
         </div>
       </footer>

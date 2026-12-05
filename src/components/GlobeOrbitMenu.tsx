@@ -13,6 +13,8 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   const [width, setWidth] = useState(() => window.innerWidth);
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastTap = useRef(0);
+  const hover = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
   const items = destinations ?? (role ? GLOBE_DESTINATIONS[role] : []);
   useEffect(() => {
     const resize = () => setWidth(window.innerWidth);
@@ -23,7 +25,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
     if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
-      if (!drag.current) setRotation(r => r - (now - prev) * 0.00025);
+      if (!drag.current && !hover.current) setRotation(r => r - (now - prev) * 0.00025);
       prev = now; raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -32,11 +34,18 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   const radiusX = Math.min(size * (compact ? 1.3 : 0.82), width / 2 - 54);
   // Without motion the options never travel, so none may stay hidden behind the globe.
   const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const radiusY = size * (compact ? 0.5 : items.length > 8 ? 0.42 : 0.34);
-  const positions = orbitPositions(items.length, rotation, radiusX, radiusY);
+  // Compact menus carry many labelled options: the near half swings low so neighbours never cover each other's words.
+  const frontY = compact ? size * 0.94 : undefined;
+  const radiusY = compact ? (still ? size * 0.94 : size * 0.5) : size * (items.length > 8 ? 0.42 : 0.34);
+  const positions = orbitPositions(items.length, rotation, radiusX, radiusY, frontY);
   const itemWidth = compact ? 76 : 96;
+  useEffect(() => {
+    hover.current = false;
+    if (open && compact) root.current?.scrollIntoView?.({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [open, compact, still]);
   return (
-    <div className="relative" data-idle-interactive style={{ touchAction: open ? "none" : undefined }}
+    <div ref={root} className="relative" data-idle-interactive
+      style={{ touchAction: open ? "none" : undefined, ...(compact ? { marginTop: still ? 100 : 30, marginBottom: open ? 118 : 8, scrollMarginTop: 130, scrollMarginBottom: 150 } : {}) }}
       onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open) setRotation(d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
@@ -53,14 +62,21 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
       {open && positions.map((p, i) => {
         const item = items[i]; const Icon = ICONS[item.icon];
         const shown = still ? 1 : orbitVisibility(p, size / 2);
-        const opacity = (0.55 + (p.depth + 1) * 0.225) * shown;
+        // Compact options also fade on the far side, so only readable ones are on screen.
+        const far = compact && !still ? Math.max(0, Math.min(1, 1 + p.depth * 1.8)) : 1;
+        const opacity = (0.55 + (p.depth + 1) * 0.225) * shown * far;
+        const scale = compact ? 0.75 + (p.depth + 1) * 0.125 : 0.7 + (p.depth + 1) * 0.2;
         return <div key={item.id} className="absolute left-1/2 top-1/2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
-          style={{ width: itemWidth, marginLeft: p.x - itemWidth / 2, marginTop: p.y - 24, zIndex: 20 + Math.round((p.depth + 1) * 10), opacity: still ? 1 : opacity, pointerEvents: shown < 0.4 ? "none" : undefined, transform: `scale(${0.7 + (p.depth + 1) * 0.2})`, willChange: "transform" }}>
-          <Button type="button" variant="outline" size="icon" data-orbit-item aria-label={item.label} title={item.label} onClick={() => onPick(item.id)} style={{ animationDelay: `${i * -0.35}s` }}
-            className={`orbit-pulse mx-auto flex rounded-full border-primary/60 bg-card/95 text-foreground neon-glow-sm hover:bg-primary hover:text-primary-foreground ${compact ? "h-11 w-11" : "h-12 w-12"}`}>
-            {Icon && <Icon className="h-5 w-5" />}
+          style={{ width: itemWidth, marginLeft: p.x - itemWidth / 2, marginTop: p.y - 24, zIndex: 20 + Math.round((p.depth + 1) * 10), opacity: still ? 1 : opacity, pointerEvents: shown < 0.4 || (compact && !still && opacity < 0.4) ? "none" : undefined, transform: `scale(${scale})`, willChange: "transform" }}>
+          {/* Icon and words are one control, so a finger can land on either. */}
+          <Button type="button" variant="ghost" data-orbit-item aria-label={item.label} title={item.label} onClick={() => onPick(item.id)}
+            onPointerEnter={() => { hover.current = true; }} onPointerLeave={() => { hover.current = false; }}
+            className="group flex h-auto w-full flex-col items-center gap-1 whitespace-normal rounded-xl p-0 hover:bg-transparent hover:text-foreground">
+            <span style={{ animationDelay: `${i * -0.35}s` }} className={`orbit-pulse flex items-center justify-center rounded-full border border-primary/60 bg-card/95 text-foreground neon-glow-sm group-hover:bg-primary group-hover:text-primary-foreground ${compact ? "h-11 w-11" : "h-12 w-12"}`}>
+              {Icon && <Icon className="h-5 w-5" />}
+            </span>
+            <span className={`block text-center font-bold leading-tight text-foreground [text-shadow:0_1px_4px_hsl(var(--background))] ${compact ? "text-xs" : "text-[10px]"}`}>{compact ? item.compactLabel ?? item.label : item.label}</span>
           </Button>
-          <span className={`pointer-events-none mt-1 block text-center font-bold leading-tight text-foreground ${compact ? "text-[11px]" : "text-[10px]"}`}>{compact ? item.compactLabel ?? item.label : item.label}</span>
         </div>;
       })}
     </div>
