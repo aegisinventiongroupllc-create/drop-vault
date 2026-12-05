@@ -1,5 +1,8 @@
 # Roadmap
 
+## Legal footer movement — December 5
+- [x] Remove legal-badge pulsing and behind-globe movement; use a slow front-facing carousel with finger-matched swipes. Verified all twelve destinations cycle through, no circle/label overlap, policy opens by tap, no swipe-triggered policy or overflow at 384px, 390px and desktop. Focused tests pass; preview only.
+
 ## Pre-launch readiness audit (owner request, December 4) — one area at a time
 - [x] 1. Language and legal text. Checked 20 public screens (opening, 18+ entry, 12 legal pop-ups, founding, pricing, reset, verify email, entry pass, not-found, admin sign-in) in all 36 menu languages signed out, and all 17 customer/creator globe pages signed in (German, Swahili re-checked after fixes). Fixed: ~170 public/legal passages per language that stayed English, 20 languages with an English opening screen (Filipino key mismatch included), slow first-visit translation of signed-in pages (pre-translated into all 35 languages), and language now saved to the account and applied on other devices. Left as is: acronyms, addresses, brand and country names. Not checked for language yet: purchase/tip/request pop-ups (areas 4–5). Translations are automatic, not lawyer-reviewed.
 - [x] Older failing tests: seven repaired (waiting-list, account-choice and purchase screens' test setup was out of date; the app itself was right). One remains for area 4: the live entry-price permission check.

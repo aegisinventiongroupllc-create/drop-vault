@@ -38,6 +38,7 @@
 - Shared resumable uploads accept already-watermarked files; failed registration cleans staging or reports failure. Why: interruptions cannot silently succeed.
 - Recover via Cloud exports plus separate Storage downloads; rehearse only in isolation; media vendors need written content approval. Why: snapshots omit files.
 - Subdirectories have their own AGENTS.md; read it before changing files there.
+- Legal footer movement uses a front-only spaced carousel independent of dashboard depth orbits. Why: legal badges remain readable and horizontal swipes follow the finger without changing dashboard navigation.
 - 2257 custodian via get_records_custodian; withdrawals archive and block clearance.
 - Founder awards lock creator/category; boards share category lists. Why: prevent duplicate grants; preserve original splits.
 
