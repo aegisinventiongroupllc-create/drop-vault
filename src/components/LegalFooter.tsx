@@ -10,6 +10,7 @@ import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import MiniGlobe from "@/components/MiniGlobe";
 import GalaxyReel from "@/components/GalaxyReel";
+import ShootingStarCatch from "@/components/ShootingStarCatch";
 import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
 import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
 
@@ -57,13 +58,10 @@ const LegalFooter = () => {
   return (
     <>
       <footer className="relative isolate overflow-hidden pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
-        {/* DTT pink galaxy fills the whole footer box, with the occasional shooting star. */}
+        {/* DTT pink galaxy fills the whole footer box; the shooting stars above it can be caught. */}
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="footer-galaxy">
           <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
           <div className="absolute inset-0 bg-background/25" />
-          {[{ left: "4%", top: "8%", delay: "0s" }, { left: "46%", top: "2%", delay: "-3.4s" }, { left: "22%", top: "38%", delay: "-6.1s" }].map(star => (
-            <span key={star.delay} className="footer-shooting-star" style={{ left: star.left, top: star.top, animationDelay: star.delay }} />
-          ))}
         </div>
         <DttShareQr />
         <p className="mt-1 px-2 text-xs font-bold tracking-wide text-primary">{LEGAL_GLOBE_HINT}</p>
@@ -72,6 +70,7 @@ const LegalFooter = () => {
             <FooterGlobe />
           </GlobeOrbitMenu>
         </div>
+        <ShootingStarCatch />
       </footer>
 
       {view && (

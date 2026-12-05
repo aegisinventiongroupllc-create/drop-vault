@@ -2678,6 +2678,25 @@ export type Database = {
         }
         Relationships: []
       }
+      shooting_star_creators: {
+        Row: {
+          created_at: string
+          creator_id: string
+          picked_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator_id: string
+          picked_by: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          picked_by?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           autorenew: boolean
@@ -3303,6 +3322,20 @@ export type Database = {
       }
       admin_founder_poke_top_ten: { Args: { _end_day?: string }; Returns: Json }
       admin_lift_ban: { Args: { _user_id: string }; Returns: boolean }
+      admin_set_shooting_star: {
+        Args: { _creator: string; _on: boolean }
+        Returns: boolean
+      }
+      admin_shooting_stars: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          creator_id: string
+          display_name: string
+          has_photo: boolean
+          picked: boolean
+        }[]
+      }
       admin_vip_launch_list: { Args: { _offset?: number }; Returns: Json }
       apply_verified_vip_pass: {
         Args: { _payment_id: string }
@@ -3381,6 +3414,7 @@ export type Database = {
         }
         Returns: string
       }
+      creator_is_star_eligible: { Args: { _creator: string }; Returns: boolean }
       creator_request_split_percent: {
         Args: { _creator_id: string }
         Returns: number
@@ -3978,6 +4012,14 @@ export type Database = {
       settle_creator_withdrawal: {
         Args: { _creator: string; _withdrawal: string }
         Returns: number
+      }
+      shooting_star_candidates: {
+        Args: { _country?: string }
+        Returns: {
+          country: string
+          display_name: string
+          photo_path: string
+        }[]
       }
       spend_access_token: { Args: { _user: string }; Returns: string }
       start_customer_waitlist_campaign: {

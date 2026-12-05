@@ -1,5 +1,8 @@
 # Roadmap
 
+## Shooting stars — December 5
+- [x] Footer invitation line in all 36 languages, catchable stars (only after the 18+ entry confirmation on the device), picture-only pop-up leading to the normal creator link, admin SHOOTING STARS picker. Phone catch-and-open verified with a stand-in creator; no real creator is picked yet, and the admin picker was not opened signed in as the owner.
+
 ## Worldwide opening — December 5
 - [x] Removed the Restricted Countries list and badge; entry is never delayed or refused except for Cuba, Iran, North Korea and Syria (owner-confirmed U.S. sanctions exception). Global Rules notice lives in Terms in all 36 languages. ID step already lists every country and passport/national ID/other; wording now says "from any country".
 - [x] Expanded shared profile, founding-spot and waiting-list country choices from 14 markets to all 272 ID-list regions, with 268 selectable after excluding Cuba, Iran, North Korea and Syria. Updated the waiting-list database constraint and verified sample new markets plus invalid/sanctioned rejection in live database tests. Removed the public front-page planned-payout panel/process wording in all 35 translations; legal payment terms remain unchanged. Readiness documents still describe the old block list.

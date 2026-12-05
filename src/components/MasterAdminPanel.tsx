@@ -1,5 +1,6 @@
 import AdminCountries from "@/components/AdminCountries";
 import AdminFoundingCreators from "@/components/AdminFoundingCreators";
+import AdminShootingStars from "@/components/AdminShootingStars";
 import AdminYearEndAwards from "@/components/AdminYearEndAwards";
 import AdminSecurityEvents from "@/components/AdminSecurityEvents";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
@@ -63,7 +64,7 @@ const PLATFORM_FEES = [
 ];
 
 
-type Section = "verification" | "analytics" | "creators" | "revenue" | "legal" | "payouts" | "requests" | "suggestions" | "countries" | "health" | "demand" | "powerweek" | "founding" | "flow" | "globe" | "retention" | "yearend" | "security" | "waitlist" | "vip";
+type Section = "stars" | "verification" | "analytics" | "creators" | "revenue" | "legal" | "payouts" | "requests" | "suggestions" | "countries" | "health" | "demand" | "powerweek" | "founding" | "flow" | "globe" | "retention" | "yearend" | "security" | "waitlist" | "vip";
 
 interface FinanceWallet {
   user_id: string;
@@ -311,6 +312,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
     { id: "waitlist", label: "CUSTOMER WAITING LIST" },
     { id: "vip", label: "VIP WAITING LIST" },
     { id: "founding", label: "FOUNDING 5" },
+    { id: "stars", label: "SHOOTING STARS" },
     { id: "yearend", label: "YEAR-END AWARDS" },
     { id: "flow", label: "HOW IT WORKS" },
     { id: "verification", label: "VERIFY" },
@@ -717,6 +719,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
       )}
 
       {activeSection === "founding" && <AdminFoundingCreators />}
+      {activeSection === "stars" && <AdminShootingStars />}
       {activeSection === "yearend" && <AdminYearEndAwards />}
       {activeSection === "powerweek" && <AdminPowerWeeks callFinance={callFinance} />}
       {activeSection === "flow" && <AdminFlowPreview />}

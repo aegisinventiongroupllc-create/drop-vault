@@ -548,4 +548,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   16% { opacity: 0; transform: translate3d(560px, 250px, 0) rotate(24deg); }
   100% { opacity: 0; transform: translate3d(560px, 250px, 0) rotate(24deg); }
 }
-@media (prefers-reduced-motion: reduce) { .footer-shooting-star { display: none; } }
+/* Catchable stars: slower, with a finger-sized hit area; they cannot be tapped once they have faded out. */
+.footer-star-catch { position: absolute; display: flex; align-items: center; justify-content: flex-end; width: 150px; height: 48px; padding: 0; border: 0; background: none; opacity: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: footer-shoot-catch 13s linear infinite; will-change: transform, opacity; }
+.footer-star-catch > span { position: relative; display: block; width: 130px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent, hsl(var(--primary) / .7), #fff); filter: drop-shadow(0 0 6px hsl(var(--primary))); }
+.footer-star-catch > span::after { content: ""; position: absolute; right: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px hsl(var(--primary)); }
+@keyframes footer-shoot-catch {
+  0% { opacity: 0; visibility: visible; transform: translate3d(-160px, -70px, 0) rotate(24deg); }
+  3%, 36% { opacity: 1; }
+  40% { opacity: 0; visibility: visible; transform: translate3d(560px, 250px, 0) rotate(24deg); }
+  40.01%, 100% { opacity: 0; visibility: hidden; transform: translate3d(560px, 250px, 0) rotate(24deg); }
+}
+.footer-star-still { display: none; }
+@media (prefers-reduced-motion: reduce) { .footer-shooting-star, .footer-star-catch { display: none; } .footer-star-still { display: inline-flex; } }

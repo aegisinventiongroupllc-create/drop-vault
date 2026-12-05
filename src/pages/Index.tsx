@@ -138,12 +138,13 @@ const Index = () => {
   const entryPass = useEntryPass(roleChosen && role === "customer" && Boolean(authedUserId));
   const { creatorHandle: sharedHandle } = useParams();
   const openedSharedCreator = useRef(false);
-  useEffect(() => { if (sharedHandle) rememberCreator(sharedHandle); }, [sharedHandle]);
+  // A newly opened creator link (shared link or caught shooting star) may open once more.
+  useEffect(() => { if (sharedHandle) { rememberCreator(sharedHandle); openedSharedCreator.current = false; } }, [sharedHandle]);
   useEffect(() => {
     if (openedSharedCreator.current || !verified || !authedUserId || !roleChosen || role !== "customer" || prelaunch || !preference || entryPass.status !== "active") return;
     const handle = savedCreator();
     if (handle) { openedSharedCreator.current = true; setSelectedCreator(handle); }
-  }, [verified, authedUserId, roleChosen, role, prelaunch, preference, entryPass.status]);
+  }, [verified, authedUserId, roleChosen, role, prelaunch, preference, entryPass.status, sharedHandle]);
 
   const updateContentPreferences = async (categories: CreatorCategory[]) => {
     const previous = preference;
