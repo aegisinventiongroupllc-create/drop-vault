@@ -539,3 +539,13 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   button:not(:disabled):active, a[href]:active, [role="button"]:not([aria-disabled="true"]):active, [role="tab"]:active { filter: brightness(1.25); }
   @media (prefers-reduced-motion: no-preference) { button, a, [role="button"], [role="tab"] { transition-property: color, background-color, border-color, opacity, filter, box-shadow, transform; transition-duration: 120ms; } }
 }
+
+/* Legal footer: a pink-white streak crosses the galaxy every few seconds. */
+.footer-shooting-star { position: absolute; width: 120px; height: 2px; border-radius: 999px; opacity: 0; background: linear-gradient(90deg, transparent, hsl(var(--primary) / .7), #fff); filter: drop-shadow(0 0 6px hsl(var(--primary))); animation: footer-shoot 9s linear infinite; will-change: transform, opacity; }
+@keyframes footer-shoot {
+  0% { opacity: 0; transform: translate3d(-160px, -70px, 0) rotate(24deg); }
+  3% { opacity: 1; }
+  16% { opacity: 0; transform: translate3d(560px, 250px, 0) rotate(24deg); }
+  100% { opacity: 0; transform: translate3d(560px, 250px, 0) rotate(24deg); }
+}
+@media (prefers-reduced-motion: reduce) { .footer-shooting-star { display: none; } }

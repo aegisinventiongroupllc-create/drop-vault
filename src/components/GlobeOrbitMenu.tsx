@@ -27,7 +27,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
     if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
-      if (!drag.current && !hover.current) setRotation(r => r + (now - prev) * (compact ? 0.00008 : -0.00025));
+      if (!drag.current && !hover.current) setRotation(r => r + (now - prev) * (compact ? 0.00032 : -0.00025));
       prev = now; raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -49,7 +49,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   }, [open, compact, still]);
   return (
     <div ref={root} className="relative text-center" data-idle-interactive
-      style={{ touchAction: open ? (compact ? "pan-y" : "none") : undefined, ...(compact ? { width: trackWidth, marginTop: 30, marginBottom: open ? (still ? 336 : 120) : 8, scrollMarginTop: 40, scrollMarginBottom: still ? 350 : 140 } : {}) }}
+      style={{ touchAction: open ? (compact ? "pan-y" : "none") : undefined, ...(compact ? { width: trackWidth, marginTop: 30, marginBottom: open ? (still ? 336 : 96) : 8, scrollMarginTop: 40, scrollMarginBottom: still ? 350 : 116 } : {}) }}
       onPointerDown={e => { if (!compact && (e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) { d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId); } if (open) setRotation(compact ? legalSwipeOffset(d.r, dx) : d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
@@ -78,7 +78,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
         const y = compact ? (still ? 108 + Math.floor(i / 3) * 78 : front.y) : p.y;
         const visible = !compact || still || front.visible;
         return <div key={item.id} className={`absolute left-1/2 top-1/2 ${compact ? "" : "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"}`}
-          style={{ top: compact ? size / 2 : undefined, width: itemWidth, marginLeft: x - itemWidth / 2, marginTop: y - 24, zIndex: compact ? 30 : 20 + Math.round((p.depth + 1) * 10), opacity: compact || still ? 1 : opacity, visibility: visible ? "visible" : "hidden", pointerEvents: compact ? (visible ? "auto" : "none") : shown < 0.4 ? "none" : undefined, transform: `scale(${compact ? 1 : scale})`, willChange: "transform" }}>
+          style={{ top: compact ? size / 2 : undefined, width: itemWidth, marginLeft: x - itemWidth / 2, marginTop: compact && !still ? y + size / 2 + 6 : y - 24, zIndex: compact ? 30 : 20 + Math.round((p.depth + 1) * 10), opacity: compact || still ? 1 : opacity, visibility: visible ? "visible" : "hidden", pointerEvents: compact ? (visible ? "auto" : "none") : shown < 0.4 ? "none" : undefined, transform: `scale(${compact ? 1 : scale})`, willChange: "transform" }}>
           {/* Icon and words are one control, so a finger can land on either. */}
           <Button type="button" variant="ghost" data-orbit-item aria-label={item.label} title={item.label} tabIndex={visible ? 0 : -1} onClick={() => { if (Date.now() >= suppressPickUntil.current) onPick(item.id); }}
             onPointerEnter={e => { if (e.pointerType !== "touch") hover.current = true; }} onPointerLeave={() => { hover.current = false; }}
