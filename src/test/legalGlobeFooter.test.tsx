@@ -37,9 +37,11 @@ describe("legal globe footer", () => {
     expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
   });
 
-  it("opens the same privacy policy from an orbiting shortcut", () => {
+  it("opens the same privacy policy from an orbiting shortcut without duplicate footer links", () => {
     render(<LegalFooter />);
+    expect(screen.queryByRole("button", { name: "Privacy Policy" })).not.toBeInTheDocument();
     openWithDoubleTap(screen.getByRole("button", { name: "DTT globe destinations" }));
+    expect(screen.getAllByRole("button", { name: "Privacy Policy" })).toHaveLength(1);
     fireEvent.click(screen.getByTitle("Privacy Policy"));
     expect(screen.getByRole("heading", { name: "Privacy Policy" })).toBeInTheDocument();
   });

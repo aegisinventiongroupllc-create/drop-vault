@@ -34,7 +34,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const radiusY = size * (compact ? 0.5 : items.length > 8 ? 0.42 : 0.34);
   const positions = orbitPositions(items.length, rotation, radiusX, radiusY);
-  const itemWidth = compact ? 48 : 96;
+  const itemWidth = compact ? 76 : 96;
   return (
     <div className="relative" data-idle-interactive style={{ touchAction: open ? "none" : undefined }}
       onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
@@ -60,7 +60,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
             className={`orbit-pulse mx-auto flex rounded-full border-primary/60 bg-card/95 text-foreground neon-glow-sm hover:bg-primary hover:text-primary-foreground ${compact ? "h-11 w-11" : "h-12 w-12"}`}>
             {Icon && <Icon className="h-5 w-5" />}
           </Button>
-          {!compact && <span className="pointer-events-none mt-1 block text-center text-[10px] font-bold leading-tight text-foreground">{item.label}</span>}
+          <span className={`pointer-events-none mt-1 block text-center font-bold leading-tight text-foreground ${compact ? "text-[11px]" : "text-[10px]"}`}>{compact ? item.compactLabel ?? item.label : item.label}</span>
         </div>;
       })}
     </div>

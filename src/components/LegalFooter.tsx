@@ -12,25 +12,24 @@ import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 
 type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "restricted" | "dmca" | "about" | "rules";
 
-const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; icon: string }[] = [
-  { id: "about", label: "About DTT™", icon: "about" },
-  { id: "rules", label: "Creator & Purchase Rules", icon: "rules" },
-  { id: "tos", label: "Terms of Service", icon: "document" },
-  { id: "privacy", label: "Privacy Policy", icon: "privacy" },
-  { id: "refund", label: "Refund Policy", icon: "refund" },
-  { id: "aml", label: "AML / KYC", icon: "aml" },
-  { id: "risk", label: "Risk Disclosure", icon: "risk" },
-  { id: "restricted", label: "Restricted Countries", icon: "countries" },
-  { id: "complaints", label: "Complaints", icon: "complaints" },
-  { id: "2257", label: "18 U.S.C. § 2257", icon: "records" },
-  { id: "dmca", label: "DMCA / Content Removal", icon: "copyright" },
-  { id: "contact", label: "Contact", icon: "contact" },
+const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; compactLabel?: string; icon: string }[] = [
+  { id: "about", label: "About DTT™", compactLabel: "About", icon: "about" },
+  { id: "rules", label: "Creator & Purchase Rules", compactLabel: "Rules", icon: "rules" },
+  { id: "tos", label: "Terms of Service", compactLabel: "Terms", icon: "document" },
+  { id: "privacy", label: "Privacy Policy", compactLabel: "Privacy", icon: "privacy" },
+  { id: "refund", label: "Refund Policy", compactLabel: "Refund", icon: "refund" },
+  { id: "aml", label: "AML / KYC", compactLabel: "AML / KYC", icon: "aml" },
+  { id: "risk", label: "Risk Disclosure", compactLabel: "Risk", icon: "risk" },
+  { id: "restricted", label: "Restricted Countries", compactLabel: "Countries", icon: "countries" },
+  { id: "complaints", label: "Complaints", compactLabel: "Complaints", icon: "complaints" },
+  { id: "2257", label: "18 U.S.C. § 2257", compactLabel: "2257", icon: "records" },
+  { id: "dmca", label: "DMCA / Content Removal", compactLabel: "DMCA", icon: "copyright" },
+  { id: "contact", label: "Contact", compactLabel: "Contact", icon: "contact" },
 ];
 
 const LegalFooter = () => {
   const [view, setView] = useState<LegalView>(null);
   const close = () => setView(null);
-  const links = LEGAL_LINKS;
 
   return (
     <>
@@ -41,31 +40,6 @@ const LegalFooter = () => {
             <EntryPassGlobe size={128} solid bright />
           </GlobeOrbitMenu>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0 mb-2">
-          {links.map((l, i) => (
-            <span key={l.id} className="flex items-center gap-2">
-              <button
-                onClick={() => setView(l.id)}
-                className="inline-flex min-h-11 items-center px-1.5 text-[11px] text-muted-foreground/80 underline-offset-4 hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline sm:min-h-8"
-              >
-                {l.label}
-              </button>
-              {i < links.length - 1 && <span className="text-muted-foreground/30 text-[10px]">·</span>}
-            </span>
-          ))}
-        </div>
-        <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
-          © 2026–2027 DTT Media LLC. All rights reserved. Drop That Thing™
-        </p>
-        <p className="text-[10px] text-muted-foreground/70 leading-relaxed mt-1">
-          Bit-Token purchases with cryptocurrency and debit/credit cards are being prepared for launch. Creator payouts are planned through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval and country availability. Free private creator setup is open now.
-        </p>
-        <p className="text-[10px] text-muted-foreground/60 leading-relaxed mt-1">
-          <span className="notranslate" translate="no">Drop That Thing™ · DTT™</span> is operated by DTT Media LLC · Registered in the United States · Support: <a href="mailto:admin@dttmediallc.com" className="tap-target relative inline-block py-1 text-primary hover:underline">admin@dttmediallc.com</a>
-        </p>
-        <p className="mt-3 text-xs leading-relaxed text-foreground/80">
-          Investor, partnership &amp; DTT Space City advertising inquiries: <a href="mailto:admin@dttmediallc.com" translate="no" className="notranslate block py-2.5 sm:inline sm:py-0 text-primary hover:underline">admin@dttmediallc.com</a>
-        </p>
       </footer>
 
       {view && (

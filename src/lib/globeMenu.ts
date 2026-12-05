@@ -1,5 +1,5 @@
 export type GlobeRole = "creator" | "customer";
-export interface GlobeDestination { id: string; label: string; icon: string }
+export interface GlobeDestination { id: string; label: string; icon: string; compactLabel?: string }
 
 export const GLOBE_NAV_EVENT = "dtt-globe-nav";
 export const GLOBE_OPEN_EVENT = "dtt-brb-preview";
