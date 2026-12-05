@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import publicCatalog from "@/i18n/publicCatalog.json";
-import { LEGAL_COMPACT_LABELS, legalCompactCatalog } from "@/i18n/legalCompactCatalog";
+import { LEGAL_COMPACT_LABELS, LEGAL_GLOBE_HINT, legalCompactCatalog } from "@/i18n/legalCompactCatalog";
 import { uiTranslation } from "@/lib/uiTranslation";
 
 describe("compact legal labels", () => {
@@ -8,7 +8,7 @@ describe("compact legal labels", () => {
     const languages = Object.keys(publicCatalog);
     expect(languages).toHaveLength(35);
     for (const language of languages) {
-      expect(Object.keys(legalCompactCatalog[language] ?? {}), language).toEqual(expect.arrayContaining([...LEGAL_COMPACT_LABELS]));
+      expect(Object.keys(legalCompactCatalog[language] ?? {}), language).toEqual(expect.arrayContaining([...LEGAL_COMPACT_LABELS, LEGAL_GLOBE_HINT]));
     }
   });
 

@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { GLOBE_DESTINATIONS, orbitPositions, orbitVisibility, type GlobeDestination, type GlobeRole } from "@/lib/globeMenu";
 
 const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings, eye: Eye, about: Info, rules: Scale, document: ScrollText, privacy: LockKeyhole, refund: RotateCcw, aml: Landmark, risk: TriangleAlert, countries: MapPinned, complaints: MessageSquareText, records: BookOpenCheck, copyright: Copyright, contact: Mail };
-interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void; destinations?: GlobeDestination[]; compact?: boolean }
+interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void; destinations?: GlobeDestination[]; compact?: boolean; singleTap?: boolean }
 
 /** Options travel a tilted orbit around the globe: near ones large and bright, far ones small and dim; swipe left or right to spin them. */
-const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = false }: Props) => {
+const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = false, singleTap = false }: Props) => {
   const [open, setOpen] = useState(false);
   const [rotation, setRotation] = useState(-Math.PI / 2);
   const [width, setWidth] = useState(() => window.innerWidth);
@@ -31,12 +31,12 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [open]);
-  const radiusX = Math.min(size * (compact ? 1.3 : 0.82), width / 2 - 54);
+  const radiusX = Math.min(size * (compact ? 1.3 : 0.82), width / 2 - (compact ? 44 : 54));
   // Without motion the options never travel, so none may stay hidden behind the globe.
   const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Compact menus carry many labelled options: the near half swings low so neighbours never cover each other's words.
-  const frontY = compact ? size * 0.94 : undefined;
-  const radiusY = compact ? (still ? size * 0.94 : size * 0.5) : size * (items.length > 8 ? 0.42 : 0.34);
+  const frontY = compact ? size * 1.14 : undefined;
+  const radiusY = compact ? (still ? size * 1.14 : size * 0.5) : size * (items.length > 8 ? 0.42 : 0.34);
   const positions = orbitPositions(items.length, rotation, radiusX, radiusY, frontY);
   const itemWidth = compact ? 76 : 96;
   useEffect(() => {
@@ -45,7 +45,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   }, [open, compact, still]);
   return (
     <div ref={root} className="relative" data-idle-interactive
-      style={{ touchAction: open ? "none" : undefined, ...(compact ? { marginTop: still ? 100 : 30, marginBottom: open ? 118 : 8, scrollMarginTop: 130, scrollMarginBottom: 150 } : {}) }}
+      style={{ touchAction: open ? "none" : undefined, ...(compact ? { marginTop: still ? 112 : 30, marginBottom: open ? 134 : 8, scrollMarginTop: 130, scrollMarginBottom: 150 } : {}) }}
       onPointerDown={e => { if ((e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true; if (open) setRotation(d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
@@ -53,17 +53,19 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
         const d = drag.current; drag.current = null;
         if (d?.moved || !items.length || (e.target as Element).closest("[data-orbit-item]")) return;
         const now = Date.now();
-        if (now - lastTap.current < 400) { lastTap.current = 0; setOpen(o => !o); } else lastTap.current = now;
+        // Single-tap menus answer the first tap and swallow the second of a double-tap, so both gestures do the same thing.
+        if (singleTap) { if (now - lastTap.current < 400) lastTap.current = 0; else { lastTap.current = now; setOpen(o => !o); } }
+        else if (now - lastTap.current < 400) { lastTap.current = 0; setOpen(o => !o); } else lastTap.current = now;
       }}>
       <Button variant="ghost" className="relative h-auto shrink-0 rounded-full p-0 hover:bg-transparent" aria-label="DTT globe destinations" aria-expanded={open}
-        title="Double-tap to open destinations" onClick={e => { if (e.detail === 0) setOpen(o => !o); }} data-testid="globe-orbit-globe">
+        title={singleTap ? "Tap to open destinations" : "Double-tap to open destinations"} onClick={e => { if (e.detail === 0) setOpen(o => !o); }} data-testid="globe-orbit-globe">
         {children}
       </Button>
       {open && positions.map((p, i) => {
         const item = items[i]; const Icon = ICONS[item.icon];
         const shown = still ? 1 : orbitVisibility(p, size / 2);
         // Compact options also fade on the far side, so only readable ones are on screen.
-        const far = compact && !still ? Math.max(0, Math.min(1, 1 + p.depth * 1.8)) : 1;
+        const far = compact && !still ? Math.max(0, Math.min(1, 1 + p.depth * 6)) : 1;
         const opacity = (0.55 + (p.depth + 1) * 0.225) * shown * far;
         const scale = compact ? 0.75 + (p.depth + 1) * 0.125 : 0.7 + (p.depth + 1) * 0.2;
         return <div key={item.id} className="absolute left-1/2 top-1/2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"

@@ -10,6 +10,7 @@ import { REFUND_SUMMARY, DISPUTE_SUMMARY, CHARGEBACK_EARNINGS } from "@/componen
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import MiniGlobe from "@/components/MiniGlobe";
+import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
 import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
 
 type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "restricted" | "dmca" | "about" | "rules";
@@ -55,8 +56,9 @@ const LegalFooter = () => {
     <>
       <footer className="pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
         <DttShareQr />
+        <p className="mt-1 px-2 text-xs font-bold tracking-wide text-primary">{LEGAL_GLOBE_HINT}</p>
         <div className="relative mx-auto flex w-full items-start justify-center">
-          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
+          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact singleTap onPick={id => setView(id as Exclude<LegalView, null>)}>
             <FooterGlobe />
           </GlobeOrbitMenu>
         </div>
