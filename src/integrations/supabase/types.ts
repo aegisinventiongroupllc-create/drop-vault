@@ -4021,6 +4021,7 @@ export type Database = {
           photo_path: string
         }[]
       }
+      shooting_star_photo: { Args: { _handle: string }; Returns: string }
       spend_access_token: { Args: { _user: string }; Returns: string }
       start_customer_waitlist_campaign: {
         Args: { _actor: string }
