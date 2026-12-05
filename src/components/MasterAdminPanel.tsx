@@ -1,6 +1,7 @@
 import AdminCountries from "@/components/AdminCountries";
 import AdminFoundingCreators from "@/components/AdminFoundingCreators";
 import AdminShootingStars from "@/components/AdminShootingStars";
+import { previewNewYearShow } from "@/components/NewYearFinale";
 import AdminYearEndAwards from "@/components/AdminYearEndAwards";
 import AdminSecurityEvents from "@/components/AdminSecurityEvents";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
@@ -64,7 +65,7 @@ const PLATFORM_FEES = [
 ];
 
 
-type Section = "stars" | "verification" | "analytics" | "creators" | "revenue" | "legal" | "payouts" | "requests" | "suggestions" | "countries" | "health" | "demand" | "powerweek" | "founding" | "flow" | "globe" | "retention" | "yearend" | "security" | "waitlist" | "vip";
+type Section = "stars" | "newyear" | "verification" | "analytics" | "creators" | "revenue" | "legal" | "payouts" | "requests" | "suggestions" | "countries" | "health" | "demand" | "powerweek" | "founding" | "flow" | "globe" | "retention" | "yearend" | "security" | "waitlist" | "vip";
 
 interface FinanceWallet {
   user_id: string;
@@ -313,6 +314,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
     { id: "vip", label: "VIP WAITING LIST" },
     { id: "founding", label: "FOUNDING 5" },
     { id: "stars", label: "SHOOTING STARS" },
+    { id: "newyear", label: "NEW YEAR SHOW" },
     { id: "yearend", label: "YEAR-END AWARDS" },
     { id: "flow", label: "HOW IT WORKS" },
     { id: "verification", label: "VERIFY" },
@@ -720,6 +722,11 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
 
       {activeSection === "founding" && <AdminFoundingCreators />}
       {activeSection === "stars" && <AdminShootingStars />}
+      {activeSection === "newyear" && <section className="space-y-3 px-4 py-4" aria-label="New Year show">
+        <h2 className="text-sm font-bold text-foreground">New Year show</h2>
+        <p className="text-xs text-muted-foreground">Rehearse the ball drop and pink fireworks exactly as visitors will see them at midnight in New York on January 1, 2027. Only you see this rehearsal; it takes about a minute.</p>
+        <Button type="button" className="min-h-11" onClick={previewNewYearShow}>PLAY THE SHOW</Button>
+      </section>}
       {activeSection === "yearend" && <AdminYearEndAwards />}
       {activeSection === "powerweek" && <AdminPowerWeeks callFinance={callFinance} />}
       {activeSection === "flow" && <AdminFlowPreview />}

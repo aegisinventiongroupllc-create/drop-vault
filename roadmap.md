@@ -1,5 +1,9 @@
 # Roadmap
 
+## New Year ball drop — December 5
+- [x] Countdown numerals and words follow the picked language on every countdown.
+- [x] Ball drop for the last ten seconds, then pink-only fireworks with a grand finale at New York midnight; owner-only preview button in the admin dashboard so the show can be edited before anyone else sees it. Rehearsed at phone size in the test browser; the admin button itself was not pressed signed in as the owner. Awaiting the owner's edits; no sound yet.
+
 ## Shooting stars — December 5
 - [x] Pink DTT neon sign behind a realistic waving flag in the "still picking" pop-up.
 - [x] Show the visitor's own country flag in the "still picking the first stars" message after a catch.
