@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { usePersonalGlobe } from "@/lib/userTheme";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
-import { GLOBE_QR_QUIET, globeQrDots, globeQrGeometry, globeQrInk } from "@/lib/globeQr";
+import { globeQrGeometry, globeQrShades } from "@/lib/globeQr";
 
 export default function ShareQrCode({ value, filename, label }: { value: string; filename: string; label: string }) {
   const svgRef = useRef<SVGSVGElement>(null);
   // The globe wears the member's saved globe color; pink until one is saved, and always pink in staff previews.
   const tone = usePersonalGlobe().tone ?? ENTRY_GLOBE.tone!;
-  const ink = globeQrInk(tone);
+  const shades = globeQrShades(tone);
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -18,30 +18,38 @@ export default function ShareQrCode({ value, filename, label }: { value: string;
     svg.dataset.count = String(count);
     const namespace = "http://www.w3.org/2000/svg";
     const paper = getComputedStyle(svg).getPropertyValue("--qr-surface").trim();
+    const ink = getComputedStyle(svg).getPropertyValue("--qr-ink").trim();
     svg.querySelectorAll("[data-dtt-brand], [data-dtt-globe]").forEach((node) => node.remove());
-    // The square code sits inside a round globe: paper disc, colored rim, faint globe lines and dots outside the quiet zone.
-    const { center, radius, margin, total } = globeQrGeometry(count);
+    // A glossy colored globe carries a white tile; the code itself stays black on white with its full quiet zone.
+    const { center, tile, radius, margin, total } = globeQrGeometry(count);
     svg.setAttribute("viewBox", `${-margin} ${-margin} ${total} ${total}`);
-    const make = (tag: string, attrs: Record<string, string | number>) => {
+    const make = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
       const node = document.createElementNS(namespace, tag);
       for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
+      parent?.appendChild(node);
       return node;
     };
     const globe = make("g", { "data-dtt-globe": "", "aria-hidden": "true" });
-    globe.appendChild(make("circle", { cx: center, cy: center, r: radius, fill: `hsl(${paper})` }));
-    globe.appendChild(make("circle", { cx: center, cy: center, r: radius - 0.45, fill: "none", stroke: `hsl(${ink})`, "stroke-width": 0.9 }));
-    const q = GLOBE_QR_QUIET;
-    const clipId = `dtt-globe-clip-${count}`;
-    const clip = make("clipPath", { id: clipId });
-    clip.appendChild(make("path", { "clip-rule": "evenodd", d: `M${-margin} ${-margin}h${total}v${total}h${-total}zM${-q} ${-q}h${count + q * 2}v${count + q * 2}h${-(count + q * 2)}z` }));
-    globe.appendChild(clip);
-    const lines = make("g", { "clip-path": `url(#${clipId})`, fill: "none", stroke: `hsl(${ink})`, "stroke-width": 0.22, opacity: 0.45 });
-    for (const rx of [radius * 0.45, radius * 0.8]) lines.appendChild(make("ellipse", { cx: center, cy: center, rx, ry: radius - 0.9 }));
-    for (const ry of [radius * 0.45, radius * 0.8]) lines.appendChild(make("ellipse", { cx: center, cy: center, rx: radius - 0.9, ry }));
-    globe.appendChild(lines);
-    const dots = make("g", { fill: `hsl(${ink})`, opacity: 0.5 });
-    for (const dot of globeQrDots(count)) dots.appendChild(make("circle", { cx: dot.x, cy: dot.y, r: 0.36 }));
-    globe.appendChild(dots);
+    const id = `dtt-globe-${count}`;
+    const defs = make("defs", {}, globe);
+    const sphere = make("radialGradient", { id: `${id}-sphere`, cx: "36%", cy: "30%", r: "78%" }, defs);
+    make("stop", { offset: "0", "stop-color": `hsl(${shades.light})` }, sphere);
+    make("stop", { offset: "0.45", "stop-color": `hsl(${shades.mid})` }, sphere);
+    make("stop", { offset: "1", "stop-color": `hsl(${shades.deep})` }, sphere);
+    const gloss = make("radialGradient", { id: `${id}-gloss`, cx: "50%", cy: "50%", r: "50%" }, defs);
+    make("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": 0.55 }, gloss);
+    make("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": 0 }, gloss);
+    make("circle", { cx: center, cy: center, r: radius }, make("clipPath", { id: `${id}-clip` }, defs));
+    make("circle", { cx: center, cy: center, r: radius, fill: `url(#${id}-sphere)` }, globe);
+    const lines = make("g", { "clip-path": `url(#${id}-clip)`, fill: "none", stroke: "#fff", "stroke-width": 0.22, opacity: 0.38 }, globe);
+    for (const rx of [radius * 0.36, radius * 0.7]) make("ellipse", { cx: center, cy: center, rx, ry: radius }, lines);
+    for (const dy of [-0.86, -0.72, 0.72, 0.86]) make("ellipse", { cx: center, cy: center + radius * dy, rx: radius * Math.sqrt(1 - dy * dy), ry: radius * 0.07 }, lines);
+    make("line", { x1: center - radius, x2: center + radius, y1: center, y2: center }, lines);
+    make("line", { x1: center, x2: center, y1: center - radius, y2: center + radius }, lines);
+    make("ellipse", { cx: center - radius * 0.34, cy: center - radius * 0.62, rx: radius * 0.5, ry: radius * 0.26, fill: `url(#${id}-gloss)`, transform: `rotate(-28 ${center - radius * 0.34} ${center - radius * 0.62})` }, globe);
+    make("circle", { cx: center, cy: center, r: radius - 0.3, fill: "none", stroke: `hsl(${shades.light})`, "stroke-width": 0.6, opacity: 0.9 }, globe);
+    make("rect", { x: center - tile - 0.5, y: center - tile - 0.5, width: tile * 2 + 1, height: tile * 2 + 1, rx: 3.2, fill: `hsl(${shades.deep})`, opacity: 0.55 }, globe);
+    make("rect", { x: center - tile, y: center - tile, width: tile * 2, height: tile * 2, rx: 2.8, fill: `hsl(${paper})` }, globe);
     svg.insertBefore(globe, svg.firstChild);
     // Finder patterns must remain untouched; H correction protects a small central mark.
     const group = document.createElementNS(namespace, "g");
@@ -78,7 +86,7 @@ export default function ShareQrCode({ value, filename, label }: { value: string;
     paths[0]?.setAttribute("fill", `hsl(${paper})`);
     paths[1]?.setAttribute("fill", `hsl(${ink})`);
     svg.appendChild(group);
-  }, [value, ink]);
+  }, [value, tone]);
   const download = async () => {
     let objectUrl: string | undefined;
     try {
@@ -111,9 +119,9 @@ export default function ShareQrCode({ value, filename, label }: { value: string;
   };
   return (
     <div className="space-y-4 text-center">
-      <div className="dtt-qr-frame mx-auto w-fit rounded-full p-1" role="img" aria-label={label} data-testid="globe-qr"
-        style={{ borderColor: tone, "--qr-glow-rest": `0 0 8px ${tone}40`, "--qr-glow-peak": `0 0 28px ${tone}a6` } as CSSProperties}>
-        <QRCodeSVG ref={svgRef} value={value} size={288} level="H" marginSize={0} bgColor="hsl(var(--qr-surface))" fgColor={`hsl(${ink})`} />
+      <div className="dtt-qr-frame mx-auto w-fit rounded-full" role="img" aria-label={label} data-testid="globe-qr"
+        style={{ borderColor: tone, background: `hsl(${shades.deep})`, "--qr-glow-rest": `0 0 8px ${tone}40`, "--qr-glow-peak": `0 0 28px ${tone}a6` } as CSSProperties}>
+        <QRCodeSVG ref={svgRef} value={value} size={288} level="H" marginSize={0} bgColor="hsl(var(--qr-surface))" fgColor="hsl(var(--qr-ink))" />
       </div>
       <p className="text-xs text-muted-foreground break-all">{value.replace(/^https:\/\//, "")}</p>
       <Button variant="neon" size="sm" onClick={download}>DOWNLOAD QR CODE</Button>

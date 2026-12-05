@@ -27,7 +27,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
     if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
-      if (!drag.current && !hover.current) setRotation(r => r + (now - prev) * (compact ? 0.00032 : -0.00025));
+      if (!drag.current && !hover.current) setRotation(r => r + (now - prev) * (compact ? 0.0005 : -0.00025));
       prev = now; raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

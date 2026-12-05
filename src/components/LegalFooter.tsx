@@ -67,7 +67,7 @@ const LegalFooter = () => {
         <DttShareQr />
         <p className="mt-1 px-2 text-xs font-bold tracking-wide text-primary">{LEGAL_GLOBE_HINT}</p>
         <div className="relative mx-auto flex w-full items-start justify-center">
-          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact singleTap onPick={id => setView(id as Exclude<LegalView, null>)}>
+          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
             <FooterGlobe />
           </GlobeOrbitMenu>
         </div>

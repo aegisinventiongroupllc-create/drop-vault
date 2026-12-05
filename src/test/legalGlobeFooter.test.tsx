@@ -87,13 +87,13 @@ describe("legal globe footer", () => {
     expect(refund.querySelector("svg")).not.toBeNull();
   });
 
-  it("shows the legal heading and opens or closes on one tap", () => {
+  it("shows the legal heading and stays closed after only one tap", () => {
     render(<LegalFooter />);
     expect(screen.getByText("LEGAL & POLICIES • DOUBLE-TAP GLOBE")).toBeInTheDocument();
     const globe = screen.getByRole("button", { name: "DTT globe destinations" });
     fireEvent.pointerDown(globe, { clientX: 100 });
     fireEvent.pointerUp(globe, { clientX: 100 });
-    expect(globe).toHaveAttribute("aria-expanded", "true");
-    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(12);
+    expect(globe).toHaveAttribute("aria-expanded", "false");
+    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
   });
 });
