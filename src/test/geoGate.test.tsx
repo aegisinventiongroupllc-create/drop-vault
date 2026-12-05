@@ -2,38 +2,34 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import GeoGate from "@/components/GeoGate";
 
-vi.mock("@/components/LegalFooter", () => ({ default: () => null }));
+vi.mock("@/components/LegalFooter", () => ({ default: () => null, SANCTIONS_NOTICE: "Sanctions notice" }));
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 
 const enter = () => render(<GeoGate><input aria-label="Protected account" /></GeoGate>);
-describe("country entry access", () => {
-  it.each(["JP", "ZA", "IR", "IN", "NG"])("denies excluded %s despite local overrides", async (country) => {
-    localStorage.setItem("dtt_admin_override", "1");
-    localStorage.setItem("dtt_geo_country", JSON.stringify({ code: "US", ts: Date.now() }));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+describe("worldwide entry access", () => {
+  it.each(["JP", "ZA", "IN", "NG", "RU", "KE", "SA", "CN"])("opens DTT to %s", async (country) => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ country_code: country }) });
     vi.stubGlobal("fetch", fetcher);
     const view = enter();
     await waitFor(() => expect(fetcher).toHaveBeenCalled());
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(view.queryByRole("textbox", { name: "Protected account" })).toBeNull();
+    await settle();
+    expect(view.getByRole("textbox", { name: "Protected account" })).toBeInTheDocument();
   });
-  it("allows a nonexcluded detected country without relying on a saved value", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ country_code: "KE" }) }));
+  it.each(["CU", "IR", "KP", "SY"])("keeps U.S.-sanctioned %s blocked despite local overrides", async (country) => {
+    localStorage.setItem("dtt_admin_override", "1");
+    localStorage.setItem("dtt_geo_country", JSON.stringify({ code: "US", ts: Date.now() }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ country_code: country }) }));
     const view = enter();
-    await waitFor(() => expect(view.getByRole("textbox", { name: "Protected account" })).toBeInTheDocument());
+    await waitFor(() => expect(view.queryByRole("textbox", { name: "Protected account" })).toBeNull());
+    expect(view.getByText("DTT IS UNAVAILABLE IN THIS REGION")).toBeInTheDocument();
   });
-  it("denies access when both detection services fail", async () => {
+  it("lets visitors in immediately and when the region cannot be detected", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unavailable")));
     const view = enter();
-    await waitFor(() => expect(view.getByRole("button")).toBeEnabled());
-    expect(view.queryByRole("textbox", { name: "Protected account" })).toBeNull();
-  });
-  it("denies placeholder country codes rather than treating them as eligible", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ country_code: "XX" }) }));
-    const view = enter();
-    await waitFor(() => expect(view.getByRole("button")).toBeEnabled());
-    expect(view.queryByRole("textbox", { name: "Protected account" })).toBeNull();
+    expect(view.getByRole("textbox", { name: "Protected account" })).toBeInTheDocument();
+    await settle();
+    expect(view.getByRole("textbox", { name: "Protected account" })).toBeInTheDocument();
   });
 });

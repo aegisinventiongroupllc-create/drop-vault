@@ -29,20 +29,15 @@ describe("per-country founding slots", () => {
   it("keeps country awards separate", () => {
     expect(foundingSlots([{ creator_id: "man", country: "US", vault_side: "men", slot: 1 }], "CA", "men")[0].creator).toBeNull();
   });
-  it("pauses South Africa without blocking all Africa", () => {
-    expect(isBlockedCountry("ZA")).toBe(true);
-    expect(isBlockedCountry("KE")).toBe(false);
-    expect(foundingCountries().map((c) => c.code)).not.toContain("ZA");
+  it("opens every market except regions under U.S. sanctions", () => {
+    for (const code of ["ZA", "JP", "IN", "NG", "KE", "RU"]) expect(isBlockedCountry(code)).toBe(false);
+    for (const code of ["CU", "IR", "KP", "SY"]) expect(isBlockedCountry(code)).toBe(true);
+    expect(foundingCountries().map((c) => c.code)).toContain("IN");
   });
-  it("pauses Japan pending review", () => {
-    expect(isBlockedCountry("JP")).toBe(true);
-    expect(foundingCountries().map((c) => c.code)).not.toContain("JP");
-  });
-  it("does not offer Worldwide or already blocked markets founding awards", () => {
+  it("does not offer Worldwide founding awards", () => {
     const codes = foundingCountries().map((c) => c.code);
     expect(codes).toContain("US");
     expect(codes).not.toContain("GLOBAL");
-    expect(codes).not.toContain("IN");
-    expect(codes).not.toContain("NG");
+    expect(codes).not.toContain("CU");
   });
 });

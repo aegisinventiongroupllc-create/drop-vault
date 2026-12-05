@@ -26,7 +26,7 @@
 - Keep hearts public and paid followers owner-only; server ledger triggers deduplicate library buyers and award tiers. Why: likes cannot raise payouts or reveal buyers.
 - Account-owned teasers retain frames/activation windows; select one active item atomically through an owner-validated function, falling back to latest after expiry. Why: consistent selection and permanent branding.
 - Snapshot request country.
-- GeoGate fails closed.
+- GeoGate blocks only U.S.-sanctioned regions (lib/restrictedCountries) and otherwise fails open. Why: owner opened DTT worldwide.
 - Search/library/feed gender visibility uses saved explicit preferences, never inferring Both. Why: respect filtering.
 - Share studio/feed artwork and persist language countdown across reloads. Why: continuous transitions.
 - TopFansSection scopes chats and distinguishes owner/customer views. Why: private threads and correct prompts.

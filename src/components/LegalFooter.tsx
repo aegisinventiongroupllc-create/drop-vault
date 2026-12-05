@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from "react";
 import DttShareQr from "@/components/DttShareQr";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import { CREATOR_EARNINGS_SUMMARY } from "@/lib/creatorEarningsDisclosure";
-import RestrictedCountries from "@/components/RestrictedCountries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
@@ -14,7 +13,7 @@ import GalaxyReel from "@/components/GalaxyReel";
 import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
 import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
 
-type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "restricted" | "dmca" | "about" | "rules";
+type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "dmca" | "about" | "rules";
 
 const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; compactLabel?: string; icon: string }[] = [
   { id: "about", label: "About DTT™", compactLabel: "About", icon: "about" },
@@ -24,12 +23,14 @@ const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; compactLabel?:
   { id: "refund", label: "Refund Policy", compactLabel: "Refund", icon: "refund" },
   { id: "aml", label: "AML / KYC", compactLabel: "AML / KYC", icon: "aml" },
   { id: "risk", label: "Risk Disclosure", compactLabel: "Risk", icon: "risk" },
-  { id: "restricted", label: "Restricted Countries", compactLabel: "Countries", icon: "countries" },
   { id: "complaints", label: "Complaints", compactLabel: "Complaints", icon: "complaints" },
   { id: "2257", label: "18 U.S.C. § 2257", compactLabel: "2257", icon: "records" },
   { id: "dmca", label: "DMCA / Content Removal", compactLabel: "DMCA", icon: "copyright" },
   { id: "contact", label: "Contact", compactLabel: "Contact", icon: "contact" },
 ];
+
+export const GLOBAL_RULES_NOTICE = "Drop That Thing is built for creators and fans worldwide. By using DTT, you confirm that you are at least 18 years old and that accessing or uploading content on DTT complies with the laws of your local jurisdiction.";
+export const SANCTIONS_NOTICE = "DTT cannot serve regions under comprehensive U.S. sanctions, currently Cuba, Iran, North Korea and Syria.";
 
 /** The footer globe wears the member's saved globe colors; visitors, untouched accounts and staff previews keep the pink DTT globe. */
 const FooterGlobe = () => {
@@ -92,7 +93,6 @@ const LegalFooter = () => {
               {view === "refund" && <RefundPolicy />}
               {view === "aml" && <AmlPolicy />}
               {view === "risk" && <RiskDisclosure />}
-              {view === "restricted" && <RestrictedCountries />}
               {view === "complaints" && <Complaints />}
               {view === "dmca" && <DmcaTakedown />}
             </div>
@@ -132,7 +132,7 @@ const CreatorPurchaseRules = () => (
     <p><strong className="text-foreground">4. Buying content.</strong> Fans must be 18+. Purchases grant a personal, non-transferable license to view content on DTT only. Downloading for redistribution, re-uploading, sharing accounts or recording content is prohibited and may be pursued under the DMCA. All sales are final except as stated in the Refund Policy.</p>
     <p><strong className="text-foreground">5. No loans or credit.</strong> DTT does not offer loans, credit, cash advances, "buy now pay later" or any internal lending between users, creators or the platform. Bit-Tokens must be fully paid before they are credited and cannot be borrowed, lent or converted back to money. Creator earnings are paid only from completed, confirmed purchases.</p>
     <p><strong className="text-foreground">6. Creator payouts.</strong> Earnings follow the published revenue split. Planned payout options are through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval, country availability and final payout checks. {CHARGEBACK_EARNINGS} {DISPUTE_SUMMARY} Refunds and creator-departure credits follow the Refund Policy.</p>
-    <p><strong className="text-foreground">7. Age restrictions.</strong> DTT is for adults 18+ only (or the age of majority where you live, if higher). Use from restricted markets is not permitted; the Restricted Countries page explains current enforcement limitations. Accounts found to belong to minors are closed immediately.</p>
+    <p><strong className="text-foreground">7. Age restrictions.</strong> DTT is for adults 18+ only (or the age of majority where you live, if higher). Accounts found to belong to minors are closed immediately.</p>
     <p><strong className="text-foreground">8. Enforcement.</strong> DTT may remove content, suspend accounts or withhold payouts during investigations of rule violations. Report concerns to <a href="mailto:admin@dttmediallc.com" className="text-primary hover:underline">admin@dttmediallc.com</a>.</p>
   </SectionShell>
 );
@@ -182,7 +182,8 @@ export const TermsOfService = () => (
     <p><strong className="text-foreground">2. Age Requirement.</strong> You must be at least 18 years of age (or the legal age of majority in your jurisdiction). Access by minors is strictly prohibited and will result in account termination and reporting to authorities.</p>
     <p><strong className="text-foreground">3. Independent Contractors and Required Clearance.</strong> Creators are independent contractors and not employees, partners, or agents of DTT Media LLC. Creators are solely responsible for their content, taxes, and legal compliance in their jurisdiction. Before publishing any content, every creator must complete mandatory government-issued ID verification and 18+ age verification, and must provide all required co-performer identity, age-at-recording and content-specific consent documentation.</p>
     <p><strong className="text-foreground">4. Prohibited Use and Zero Tolerance.</strong> DTT has zero tolerance for non-consensual content, child sexual abuse material (CSAM), content involving minors or other illegal material. You may not use the platform for fraud, money laundering, terrorism financing, sanctions evasion, or any activity violating applicable law. Violations may result in content removal, account termination, payment holds where legally permitted, and reporting to law enforcement. Report compliance concerns to <a href="mailto:admin@dttmediallc.com" className="text-primary hover:underline">admin@dttmediallc.com</a>.</p>
-    <p><strong className="text-foreground">5. Geographic Restrictions.</strong> Use is not permitted where applicable law prohibits it or DTT excludes the market under its Restricted Countries policy. The current browser country estimate does not guarantee comprehensive enforcement. Language selection does not establish a user's location or legal eligibility.</p>
+    <p><strong className="text-foreground">5. Global Rules.</strong> {GLOBAL_RULES_NOTICE}</p>
+    <p>{SANCTIONS_NOTICE}</p>
     <p><strong className="text-foreground">6. Payments & Fees.</strong> Bit-Tokens cost $25 for one, $120 for five or $230 for ten. Custom quantities combine ten-token bundles, then five-token bundles, then singles. Each token has $20 spending value and unlocks one creator for 14 days. Service and processing are included; there is no additional DTT checkout fee. The $20 Vault Entry Pass lasts 365 days. DTT has no recurring subscriptions or pay-per-view fees; entry passes, Bit-Token unlocks and optional custom requests are separate purchases with prices shown before payment. Separate purchases and network fees must be reviewed before payment. Cryptocurrency and debit/credit card purchases are being prepared for launch. Live checkout will open only after provider approval and final checks; unavailable methods cannot take payment. Any test checkout is for provider-authorized testing only and may involve real funds.</p>
     <p><strong className="text-foreground">7. Refunds and payment disputes.</strong> {REFUND_SUMMARY} {DISPUTE_SUMMARY} The Refund Policy provides the full terms.</p>
     <p><strong className="text-foreground">Founding Creator and creator earnings disclosure.</strong> Ahead of the January 1, 2027 public launch, eligible pre-launch creator signups may reserve up to 20 Founding Creator spots per country: the first 5 qualifying approved creators in each of DTT’s four categories. Signing up alone does not guarantee a spot; identity, age, residence, category and content-clearance requirements apply. Founding Creators receive a 91% creator / 9% platform revenue split on eligible Bit-Token vault transactions for life; custom requests and other transaction types follow their separately disclosed rates. {CREATOR_EARNINGS_SUMMARY}</p>

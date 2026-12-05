@@ -1,14 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Globe, Loader2 } from "lucide-react";
+import { Globe } from "lucide-react";
 import { isBlockedCountry } from "@/lib/restrictedCountries";
-import LegalFooter from "@/components/LegalFooter";
-import { Button } from "@/components/ui/button";
+import LegalFooter, { SANCTIONS_NOTICE } from "@/components/LegalFooter";
 
 type GeoState =
-  | { status: "loading" }
-  | { status: "allowed"; country: string }
-  | { status: "blocked"; country: string }
-  | { status: "unknown" };
+  | { status: "open" }
+  | { status: "blocked"; country: string };
 
 const fetchCountry = async (): Promise<string | null> => {
   const lookup = async (url: string) => {
@@ -39,38 +36,18 @@ const fetchCountry = async (): Promise<string | null> => {
 const isCountryCode = (code: unknown): code is string =>
   typeof code === "string" && /^[A-Za-z]{2}$/.test(code) && !["XX", "ZZ", "AA", "EU", "AP", "UN"].includes(code.toUpperCase());
 
+/** DTT is open worldwide: entry is never delayed or refused, except for a region under comprehensive U.S. sanctions. */
 const GeoGate = ({ children }: { children: ReactNode }) => {
-  const [state, setState] = useState<GeoState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<GeoState>({ status: "open" });
 
   useEffect(() => {
-    setState({ status: "loading" });
     let cancelled = false;
     (async () => {
       const code = await fetchCountry();
-      if (cancelled) return;
-      if (!code) {
-        setState({ status: "unknown" });
-        return;
-      }
-      setState(
-        isBlockedCountry(code)
-          ? { status: "blocked", country: code }
-          : { status: "allowed", country: code },
-      );
+      if (!cancelled && code && isBlockedCountry(code)) setState({ status: "blocked", country: code });
     })();
-
     return () => { cancelled = true; };
-  }, [attempt]);
-
-  if (state.status === "loading") {
-    return (
-      <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background gap-3">
-        <Loader2 className="w-7 h-7 text-primary animate-spin" />
-        <p className="text-[11px] text-muted-foreground tracking-wider">VERIFYING REGION…</p>
-      </div>
-    );
-  }
+  }, []);
 
   if (state.status === "blocked") {
     return (
@@ -85,22 +62,10 @@ const GeoGate = ({ children }: { children: ReactNode }) => {
         </div>
         <div className="flex-1 flex flex-col items-center justify-center">
           <h1 className="text-sm font-bold text-foreground px-6 text-center">DTT IS UNAVAILABLE IN THIS REGION</h1>
-          <p className="mt-4 px-6 text-center text-[10px] text-muted-foreground/70 max-w-sm">
-            DTT is not available in your detected region ({state.country}) under our current market restrictions. See the Restricted Countries policy below.
+          <p className="mt-4 px-6 text-center text-xs text-muted-foreground max-w-sm">
+            DTT is not available in your detected region ({state.country}).
           </p>
-        </div>
-        <LegalFooter />
-      </div>
-    );
-  }
-
-  if (state.status === "unknown") {
-    return (
-      <div className="min-h-[100dvh] flex flex-col bg-background">
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6 text-center">
-          <h1 className="text-sm font-bold text-foreground">REGION COULD NOT BE VERIFIED</h1>
-          <p className="text-xs text-muted-foreground max-w-sm">Access is paused until we can verify your region. Please try again or contact admin@dttmediallc.com.</p>
-          <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>TRY AGAIN</Button>
+          <p className="mt-2 px-6 text-center text-xs text-muted-foreground max-w-sm">{SANCTIONS_NOTICE}</p>
         </div>
         <LegalFooter />
       </div>

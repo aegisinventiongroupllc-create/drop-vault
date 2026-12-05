@@ -1,5 +1,9 @@
 # Roadmap
 
+## Worldwide opening — December 5
+- [x] Removed the Restricted Countries list and badge; entry is never delayed or refused except for Cuba, Iran, North Korea and Syria (owner-confirmed U.S. sanctions exception). Global Rules notice lives in Terms in all 36 languages. ID step already lists every country and passport/national ID/other; wording now says "from any country".
+- [ ] Not changed: the 14-country market list used for profile country, founding spots and the waiting list; the readiness documents (country-enforcement-readiness.md, trybit-review-readiness.md) still describe the old block list.
+
 ## Legal footer movement — December 5
 - [x] Remove legal-badge pulsing and behind-globe movement; use a slow front-facing carousel with finger-matched swipes. Verified all twelve destinations cycle through, no circle/label overlap, policy opens by tap, no swipe-triggered policy or overflow at 384px, 390px and desktop. Focused tests pass; preview only.
 

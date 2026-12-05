@@ -4,6 +4,7 @@ import LegalFooter from "@/components/LegalFooter";
 import { GlobeOverrideContext } from "@/lib/userTheme";
 
 vi.mock("@/components/EntryPassGlobe", () => ({ default: () => <div>Pink DTT globe</div>, ENTRY_GLOBE: { tone: "#ff4da6" } }));
+vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/MiniGlobe", () => ({ default: () => <div>Personal globe</div> }));
 vi.mock("@/components/DttShareQr", () => ({ default: () => null }));
 vi.mock("@/components/DttFutureAnnouncement", () => ({ default: () => null }));
@@ -25,14 +26,14 @@ describe("legal globe footer", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens twelve legal shortcuts after a double-tap and closes after another", () => {
+  it("opens eleven legal shortcuts after a double-tap and closes after another", () => {
     render(<LegalFooter />);
     const globe = screen.getByRole("button", { name: "DTT globe destinations" });
     expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
 
     openWithDoubleTap(globe);
     expect(globe).toHaveAttribute("aria-expanded", "true");
-    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(12);
+    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(11);
 
     openWithDoubleTap(globe);
     expect(globe).toHaveAttribute("aria-expanded", "false");
@@ -53,7 +54,7 @@ describe("legal globe footer", () => {
     const globe = screen.getByRole("button", { name: "DTT globe destinations" });
     fireEvent.click(globe, { detail: 0 });
     const shortcuts = document.querySelectorAll<HTMLElement>("[data-orbit-item]");
-    expect(shortcuts).toHaveLength(12);
+    expect(shortcuts).toHaveLength(11);
     shortcuts.forEach(shortcut => {
       const orbitPosition = shortcut.parentElement!;
       expect(orbitPosition.style.opacity).toBe("1");
@@ -77,6 +78,14 @@ describe("legal globe footer", () => {
     render(<GlobeOverrideContext.Provider value={{ tone: "#ff4da6" }}><LegalFooter /></GlobeOverrideContext.Provider>);
     expect(screen.getByText("Pink DTT globe")).toBeInTheDocument();
     localStorage.removeItem("dtt_user_theme");
+  });
+
+  it("puts the worldwide notice inside Terms instead of a Countries badge", () => {
+    render(<LegalFooter />);
+    fireEvent.click(screen.getByRole("button", { name: "DTT globe destinations" }), { detail: 0 });
+    expect(screen.queryByTitle("Restricted Countries")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTitle("Terms of Service"));
+    expect(screen.getByText(/Drop That Thing is built for creators and fans worldwide\. By using DTT, you confirm that you are at least 18 years old and that accessing or uploading content on DTT complies with the laws of your local jurisdiction\./)).toBeInTheDocument();
   });
 
   it("makes each legal option one control holding both its icon and its words", () => {

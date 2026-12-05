@@ -143,7 +143,7 @@ export default function CreatorIdVerification({ userId, onApproved, audience = "
       </div>
       <p className="text-sm text-foreground">Four required steps. Have these ready before you start:</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>Your current state ID, government photo ID or passport</li>
+        <li>Your current passport, national ID, driver’s license or other government photo ID, from any country</li>
         <li>A handwritten note with “Drop That Thing”, today’s date and your username</li>
         <li>Your phone camera and a clear, well-lit place for photos and a 12-second face video</li>
       </ul>
