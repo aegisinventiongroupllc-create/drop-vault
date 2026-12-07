@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/favicon.png?v=pink-globe">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=pink-globe-2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=pink-globe-2">
     <link rel="manifest" href="/manifest.json?v=pink-galaxy" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#12020b" />
+    <style>
+      html, body { background: #12020b; }
+      .dtt-boot { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #5a0b3a 0%, #2a0519 38%, #12020b 72%); }
+      .dtt-boot img { width: min(52vw, 240px); height: auto; border-radius: 50%; box-shadow: 0 0 48px 8px rgba(255, 45, 150, .55); }
+    </style>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Drop That Thing" />
@@ -37,7 +43,7 @@
 </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="dtt-boot"><img src="/dtt-globe-splash.png" alt="DTT" width="240" height="240" /></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,5 +1,9 @@
 # Roadmap
 
+## First-load icon and Persona — December 7
+- [x] Pink DTT globe shows instantly while the site loads (no white flash); browser-tab icon redrawn as the globe filling the square so DTT is readable. Live site already served the pink globe icons, so where the owner saw the old icon is unconfirmed (asked for a screenshot).
+- [ ] Persona partnership/production request: message written to Files; no earlier sent message is recorded; the owner sends it.
+
 ## Selected security findings — December 5
 - [x] Remove rejected payment-notification IP addresses from logs; retain the rejection and generic diagnostic.
 - [x] Review creator-set request pricing against the approved dollar-menu rules; preserve intentional creator pricing.
