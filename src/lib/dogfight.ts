@@ -19,7 +19,7 @@ export const DF = {
   boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.075,
   muzzle: { x: 1.1, y: -0.26, z: -3.7 },
   // Missiles
-  missileGap: 0.6, missileLife: 6, missileReach: 13,
+  missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
   lockRange: 850, lockCone: 0.2, lockTime: 1,
   // Defences
   shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22,
@@ -277,11 +277,12 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.missileIn -= dt;
   if (s.missiles < heavy.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = heavy.reload; } }
   if (live && input.missile && s.missileIn <= 0) {
-    // Cluster rockets pick up to a salvo of interceptors ahead, nearest the crosshair first; the others need the locked target.
+    // Cluster rockets pick up to a salvo of interceptors ahead, nearest the crosshair first; the others chase the locked target.
+    // With nothing locked the weapon still launches straight ahead and its seeker picks up the first interceptor it passes.
     const prey = heavy.kind === "cluster"
       ? s.enemies.filter(enemy => enemy.hp > 0).map(enemy => ({ enemy, seen: aimAt(enemy) })).filter(item => item.seen.angle < 0.9 && item.seen.gap <= DF.lockRange).sort((one, two) => one.seen.angle - two.seen.angle).slice(0, heavy.salvo).map(item => item.enemy)
       : target && s.lock >= 1 ? [target] : [];
-    if (s.missiles > 0 && (heavy.kind === "flechette" || prey.length)) {
+    if (s.missiles > 0) {
       if (s.missiles === heavy.rack) s.reloadIn = heavy.reload;
       s.missiles -= 1; s.missileIn = DF.missileGap; s.events.push("missile");
       for (let i = 0; i < heavy.salvo; i++) {
@@ -291,13 +292,19 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
           const dir = unit(add(add(ahead, right, fan * 0.07), up, (random() - 0.5) * 0.05));
           s.bolts.push({ pos: add(add(add(s.pos, right, fan * 2.2), up, -0.7), ahead, 3), vel: add(vel, dir, heavy.speed), life: 0.9, mine: true, dmg: heavy.damage * boost(), size: 0.5 });
         } else {
-          s.missilesOut.push({ pos: add(add(add(s.pos, up, -1.2), right, fan * 1.6), ahead, 3), dir: unit(add(ahead, right, fan * 0.25)), target: prey[i % prey.length].id, life: DF.missileLife, dmg: heavy.damage, blast: heavy.blast, speed: heavy.speed, turn: heavy.turn });
+          s.missilesOut.push({ pos: add(add(add(s.pos, up, -1.2), right, fan * 1.6), ahead, 3), dir: unit(add(ahead, right, fan * 0.25)), target: prey.length ? prey[i % prey.length].id : 0, life: DF.missileLife, dmg: heavy.damage, blast: heavy.blast, speed: heavy.speed, turn: heavy.turn });
         }
       }
     } else s.events.push("deny");
   }
   for (const missile of s.missilesOut) {
-    const prey = s.enemies.find(enemy => enemy.id === missile.target && enemy.hp > 0);
+    let prey = s.enemies.find(enemy => enemy.id === missile.target && enemy.hp > 0);
+    if (!prey) {
+      // Seeker: an unguided or orphaned rocket takes the nearest interceptor in front of it.
+      let near: number = DF.seekRange;
+      for (const enemy of s.enemies) { if (enemy.hp <= 0) continue; const to = sub(enemy.pos, missile.pos), gap = length(to); if (gap < near && dot(to, missile.dir) > gap * 0.5) { near = gap; prey = enemy; } }
+      if (prey) missile.target = prey.id;
+    }
     if (prey) missile.dir = steerDir(missile.dir, unit(sub(prey.pos, missile.pos)), missile.turn * dt);
     const from = missile.pos; missile.pos = add(missile.pos, missile.dir, missile.speed * dt); missile.life -= dt;
     if (random() < 0.7) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.35, max: 0.35, hue: 2 });

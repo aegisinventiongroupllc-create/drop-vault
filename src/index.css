@@ -254,6 +254,22 @@
 /* Galaxy fighter preview: neon title and a soft dark plate so words stay readable over the sky. */
 .galaxy-neon { color: hsl(330 100% 86%); text-shadow: 0 0 4px #fff, 0 0 14px hsl(var(--primary)), 0 0 34px hsl(var(--primary)), 0 0 70px hsl(var(--primary) / .7); }
 .galaxy-plate { background: hsl(var(--background) / .72); border: 1px solid hsl(var(--primary) / .55); box-shadow: 0 0 28px hsl(var(--primary) / .35), inset 0 0 22px hsl(var(--primary) / .12); backdrop-filter: blur(6px); }
+/* Galaxy fighter heads-up display: thin holographic cyan instrument lines around DTT pink. Scoped to the game. */
+.dtt-galaxy-preview { --hud: 187 100% 74%; }
+.dtt-galaxy-preview .galaxy-plate { border-color: hsl(var(--hud) / .55); outline: 1px solid hsl(var(--primary) / .5); outline-offset: 4px; background-image: repeating-linear-gradient(0deg, hsl(var(--hud) / .05) 0 1px, transparent 1px 4px); box-shadow: 0 0 28px hsl(var(--primary) / .35), inset 0 0 26px hsl(var(--hud) / .12); }
+.hud-panel { background: linear-gradient(135deg, hsl(var(--hud) / .14), hsl(var(--background) / .55) 45%); border: 1px solid hsl(var(--hud) / .7); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); backdrop-filter: blur(3px); color: hsl(var(--hud)); text-shadow: 0 0 8px hsl(var(--hud) / .8); }
+.hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(135deg, hsl(var(--primary) / .6), hsl(var(--primary) / .22)); border-color: hsl(var(--primary)); color: hsl(var(--foreground)); text-shadow: 0 0 8px hsl(var(--primary)); }
+.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .8); background: radial-gradient(circle, hsl(var(--hud) / .16), hsl(var(--background) / .5) 72%); box-shadow: 0 0 12px hsl(var(--hud) / .45), inset 0 0 12px hsl(var(--hud) / .28); color: hsl(var(--foreground)); text-shadow: 0 0 6px hsl(var(--hud)); }
+.hud-key::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; border: 2px dashed hsl(var(--hud) / .55); border-left-color: transparent; border-right-color: transparent; animation: hud-spin 16s linear infinite; pointer-events: none; }
+.hud-key[data-fire] { border-color: hsl(var(--primary)); background: radial-gradient(circle, hsl(var(--primary) / .5), hsl(var(--background) / .45) 75%); box-shadow: 0 0 16px hsl(var(--primary) / .7), inset 0 0 12px hsl(var(--primary) / .4); text-shadow: 0 0 6px hsl(var(--primary)); }
+.hud-key[data-fire]::before { border-color: hsl(var(--primary) / .85); border-top-color: transparent; border-bottom-color: transparent; animation-direction: reverse; animation-duration: 9s; }
+.hud-label { color: hsl(var(--hud)); text-shadow: 0 0 6px hsl(var(--hud) / .9), 0 0 2px hsl(var(--background)); letter-spacing: .14em; font-weight: 700; }
+.hud-corner { position: absolute; width: 22px; height: 22px; border: 2px solid hsl(var(--hud) / .75); filter: drop-shadow(0 0 4px hsl(var(--hud))); pointer-events: none; }
+.hud-ladder { background: repeating-linear-gradient(0deg, hsl(var(--hud) / .8) 0 1px, transparent 1px 9px); border-left: 1px solid hsl(var(--hud) / .8); }
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hud-key::before { animation: none; } }
+/* The language button steps aside only while a round is being flown: it sat on the fire buttons. It is back on the hangar and result screens. */
+body:has([data-testid="cockpit-dogfight"][data-phase="flying"]) [data-language-pill] { display: none; }
 .dtt-waitlist-ticket { border: 1px solid hsl(var(--primary)); border-radius: 8px; background: hsl(var(--card) / .92); box-shadow: var(--neon-glow-sm); }
 
 .welcome-reward { border-color: hsl(var(--dashboard-outline)); box-shadow: var(--reward-shadow), var(--dashboard-outline-rest); }

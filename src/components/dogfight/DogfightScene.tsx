@@ -114,7 +114,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
-  const pins = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
+  const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0 });
 
@@ -184,6 +184,8 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         const bank = lean.z + lean.y * 0.7;
         card.current.position.set(0, 0, 0);
         card.current.quaternion.copy(shipQ).invert().multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
+        // Gun flashes on the barrels, so shots read from above where the tracers fly straight away from the eye.
+        if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar(7 + ((s.t * 31 + i * 1.7) % 1) * 5)); }
       }
     }
     if (aim.current) {
@@ -234,7 +236,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         const bolt = s.bolts[i];
         if (bolt) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
-          { const wide = bolt.mine ? bolt.size ?? 1 : 1.5; o.scale.set(wide, wide, bolt.mine && wide > 2 ? 2.4 : 1); } bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
+          { const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, wide = (bolt.mine ? bolt.size ?? 1 : 1.5) * far; o.scale.set(wide, wide, (bolt.mine && wide > 2 ? 2.4 : 1) * (far > 1 ? 1.6 : 1)); } // seen from above the pilot's shots are drawn bolder so they read past the craft bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
         o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix); cores.current?.setMatrixAt(i, o.matrix);
       }
@@ -452,6 +454,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         <sprite scale={[20, 20, 1]} renderOrder={-1}><spriteMaterial map={art.dot} color={glow} opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
       <Suspense fallback={null}><CraftChase ref={card} craft={craft} glow={glow} /></Suspense>
+      <group ref={gunFlash} visible={false}>{[-1, 1].map(side => <sprite key={side} position={[side * 5.2, 16, 0.6]} renderOrder={3}><spriteMaterial map={art.dot} color="#fff3fb" transparent blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}</group>
     </group>
     <FlagPins ref={pins} rig={rig} count={MAX_ENEMIES} />
     <group ref={marks} visible={false}>

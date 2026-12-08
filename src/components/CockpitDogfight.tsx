@@ -60,7 +60,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0 });
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -85,13 +85,13 @@ export default function CockpitDogfight() {
   };
 
   const switchView = () => { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
-  // From above the cockpit dials are out of sight, so the same readings are shown on the screen.
+  // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
-    if (phase !== "flying" || view !== "aerial") return;
-    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles }); };
+    if (phase !== "flying") return;
+    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
-  }, [phase, view, game]);
+  }, [phase, game]);
 
   // The region check answers a moment after the page opens; pick the country up when it does.
   useEffect(() => {
@@ -207,7 +207,9 @@ export default function CockpitDogfight() {
 
   const place = home ? countryName(home, home) : "DTT";
   const flying = phase === "flying";
-  const round = "pointer-events-auto flex touch-none select-none items-center justify-center rounded-full border font-display font-bold tracking-wider active:scale-95";
+  const round = "hud-key pointer-events-auto flex touch-none select-none flex-col items-center justify-center rounded-full font-display font-bold tracking-wider active:scale-95";
+  const chip = "hud-panel tap-target relative px-3 py-1.5 text-[11px] font-bold tracking-widest";
+  const speedMark = Math.max(0, Math.min(1, gauges.speed / 150));
 
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
@@ -216,12 +218,18 @@ export default function CockpitDogfight() {
 
     {flying && <>
       <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-16">
-        <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`tap-target relative rounded-full border bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest border-primary/60 ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
-        <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} className="tap-target relative rounded-full border bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest border-primary text-primary shadow-[0_0_12px_hsl(var(--primary)/.6)]">{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
+        <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
+        <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} data-on="" className={chip}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
       </div>
-      <p data-testid="kill-count" className="pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest text-foreground">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
+      <p data-testid="kill-count" className="hud-panel pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 max-w-[46%] px-3 py-1.5 text-[11px] font-bold leading-tight tracking-widest">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
+      {/* Display frame and the speed scale. */}
+      {([["left-2 top-2 border-b-0 border-r-0"], ["right-2 top-2 border-b-0 border-l-0"], ["bottom-2 left-2 border-r-0 border-t-0"], ["bottom-2 right-2 border-l-0 border-t-0"]] as const).map(([at]) => <span key={at} aria-hidden="true" className={`hud-corner ${at}`} />)}
+      <div data-testid="speed-scale" className="pointer-events-none absolute left-[max(0.6rem,env(safe-area-inset-left))] top-[44%] flex items-center gap-1.5">
+        <div className="hud-ladder relative h-24 w-2.5"><span className="absolute -right-2 h-0 w-0 border-y-4 border-r-[7px] border-y-transparent border-r-primary" style={{ bottom: `calc(${Math.round(speedMark * 100)}% - 4px)` }} /></div>
+        <p className="hud-label text-[8px] leading-tight">{GALAXY_COPY.speed}<br /><span className="notranslate font-display text-sm text-foreground" translate="no">{Math.round(gauges.speed * 10)}</span></p>
+      </div>
 
-      {view === "aerial" && <dl ref={node => { game.gaugeBox = node; }} data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-primary/50 bg-background/50 px-2 py-1.5 text-[10px] font-bold tracking-widest text-foreground">
+      {view === "aerial" && <dl ref={node => { game.gaugeBox = node; }} data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] hud-panel grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 px-2 py-1.5 text-[10px] font-bold tracking-widest">
         {([["SHD", gauges.shield, "#7df3ff"], ["HULL", gauges.hull, "hsl(var(--primary))"], ["HEAT", gauges.heat, "#ff5a3d"]] as const).map(([label, value, color]) => <div key={label} className="contents">
           <dt>{label}</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} /></dd>
         </div>)}
@@ -230,7 +238,7 @@ export default function CockpitDogfight() {
 
       {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
       <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
-        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative rounded-xl border-2 border-primary shadow-[0_0_18px_hsl(var(--primary)/0.7)] ${tall ? "aspect-[2.2/1] w-[84vw] max-w-[460px]" : "aspect-[2.6/1] w-[38vw] max-w-[480px]"}`}>
+        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative border-2 border-[hsl(var(--hud))] shadow-[0_0_18px_hsl(var(--primary)/0.7),inset_0_0_14px_hsl(var(--hud)/0.5)] ${tall ? "aspect-[2.2/1] w-[84vw] max-w-[460px]" : "aspect-[2.6/1] w-[38vw] max-w-[480px]"}`}>
           <span className="absolute left-2 top-1 rounded bg-background/60 px-1.5 text-[10px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
         </div>
         <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
@@ -238,22 +246,27 @@ export default function CockpitDogfight() {
 
       {touch && <>
         <div data-testid="thumb-zone" className="absolute bottom-0 left-0 h-[62%] w-1/2 touch-none" onPointerDown={thumbDown} onPointerMove={thumbMove} onPointerUp={thumbUp} onPointerCancel={thumbUp}>
-          <div aria-hidden="true" className="pointer-events-none h-28 w-28 rounded-full border border-primary/50 bg-background/20"
+          <div aria-hidden="true" className="hud-key pointer-events-none h-28 w-28 rounded-full"
             style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: "max(1.5rem, env(safe-area-inset-left))", bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
             <div className="absolute left-1/2 top-1/2 h-12 w-12 rounded-full border border-primary bg-primary/40" style={{ transform: `translate(calc(-50% + ${thumb?.dx ?? 0}px), calc(-50% + ${thumb?.dy ?? 0}px))` }} />
           </div>
         </div>
-        {/* Thumb buttons in an even block, the same in either direction the phone is held: look back and boost on top, then the craft's three weapons. */}
-        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-3 [&>*]:place-self-center">
-          <button type="button" {...hold("rearBtn")} className={`${round} col-span-3 h-14 w-14 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{GALAXY_COPY.rear}</button>
-          <button type="button" {...hold("boostBtn")} className={`${round} col-span-3 h-14 w-14 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.boost}</button>
-          <button type="button" data-testid="weapon-heavy" translate="no" aria-label={craft.heavy.name} onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} notranslate col-span-2 h-16 w-16 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{craft.heavy.code}</button>
-          <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} {...hold("altBtn")} className={`${round} notranslate col-span-2 h-16 w-16 border-primary/70 bg-primary/20 px-1 text-[9px] leading-tight text-foreground`}>{craft.secondary.code}</button>
-          <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-[4.5rem] w-[4.5rem] border-primary bg-primary/35 px-1 text-[10px] leading-tight text-foreground`}>{craft.primary.code}</button>
+        <p aria-hidden="true" className="hud-label pointer-events-none absolute bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-[max(1.5rem,env(safe-area-inset-left))] w-28 text-center text-[9px]">{GALAXY_COPY.steer}</p>
+        {/* Thumb buttons in an even block, the same in either direction the phone is held: look back and boost on top, then what each weapon button needs, then the craft's three weapons. */}
+        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-2 [&>*]:place-self-center">
+          <button type="button" {...hold("rearBtn")} className={`${round} col-span-3 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.rear}</button>
+          <button type="button" {...hold("boostBtn")} className={`${round} col-span-3 h-14 w-14 text-[10px]`}>{GALAXY_COPY.boost}</button>
+          <p className="hud-label col-span-2 w-16 text-center text-[8px] leading-tight">{GALAXY_COPY.tapLaunch}</p>
+          <p className="hud-label col-span-4 w-36 text-center text-[8px] leading-tight">{GALAXY_COPY.holdFire}</p>
+          <button type="button" data-testid="weapon-heavy" translate="no" aria-label={craft.heavy.name} onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
+          <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} data-fire="" {...hold("altBtn")} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.secondary.code}</button>
+          <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} data-fire="" {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-[4.5rem] w-[4.5rem] px-1 text-[10px] leading-tight`}>{craft.primary.code}</button>
         </div>
-        <div data-testid="power-buttons" className={`pointer-events-none absolute grid grid-cols-3 gap-3 ${tall ? "inset-x-0 bottom-[13.25rem] mx-auto w-[min(17rem,calc(100%-2rem))]" : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 w-48 -translate-x-1/2"}`}>
+        {/* Power: upright it sits along the top, clear of the craft; sideways it sits bottom centre. */}
+        <div data-testid="power-buttons" className={`pointer-events-none absolute flex items-center gap-1 ${tall ? "right-[max(0.75rem,env(safe-area-inset-right))] top-11" : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2"}`}>
+          <p className="hud-label mr-0.5 text-[8px]">{GALAXY_COPY.powerTo}</p>
           {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}
-            className={`notranslate pointer-events-auto h-11 touch-none rounded-lg border font-display text-[10px] font-bold ${power === index ? "border-primary bg-primary/40 text-foreground" : "border-foreground/40 bg-background/40 text-foreground/80"}`}>{code}</button>)}
+            className={`hud-panel notranslate pointer-events-auto h-11 touch-none font-display text-[9px] font-bold ${tall ? "w-10" : "w-14"}`}>{code}</button>)}
         </div>
       </>}
     </>}

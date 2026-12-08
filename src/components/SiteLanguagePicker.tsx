@@ -126,7 +126,7 @@ export default function SiteLanguagePicker() {
   return (
     <div
       ref={pillRef}
-      className={`fixed z-[240] notranslate ${duplicate ? "hidden" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
+      data-language-pill="" className={`fixed z-[240] notranslate ${duplicate ? "hidden" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
       style={{
         left: anchored.left,
         top: anchored.top,

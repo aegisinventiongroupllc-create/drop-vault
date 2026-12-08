@@ -38,10 +38,12 @@ describe("cockpit dogfight rules", () => {
     expect(hits(0)).toBeLessThan(hits(1));
   });
 
-  it("a missile needs a full lock, then destroys its target", () => {
+  it("a missile launches with nothing in sight, and a locked one destroys its target", () => {
+    const empty = quiet();
+    stepDogfight(empty, { ...IDLE_INPUT, missile: true }, STEP, seeded());
+    expect(empty.missilesOut).toHaveLength(1);
+    expect(empty.missiles).toBe(3);
     const s = quiet(); s.enemies.push(dummy(-300));
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(0);
     run(s, DF.lockTime + 0.2);
     expect(s.lock).toBe(1);
     stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
@@ -226,10 +228,16 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(side({ fire: true })).toBe(0);
   });
 
-  it("the Viper torpedo needs a lock and its blast takes a neighbour too", () => {
-    const s = fly("viper"); s.enemies.push(dummy(-300), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
+  it("an unlocked rocket finds the interceptor ahead of it", () => {
+    const s = quiet(); s.enemies.push(dummy(-200));
     stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(0);
+    expect(s.missilesOut).toHaveLength(1);
+    run(s, 4);
+    expect(s.kills).toBe(1);
+  });
+
+  it("the Viper torpedo's blast takes a neighbour too", () => {
+    const s = fly("viper"); s.enemies.push(dummy(-300), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
     run(s, DF.lockTime + 0.2); stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
     expect(s.missilesOut).toHaveLength(1);
     run(s, 5);
