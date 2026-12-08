@@ -16,7 +16,7 @@ import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
 import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -130,7 +130,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   useEffect(() => () => { for (const item of Object.values(art)) { if (Array.isArray(item)) item.forEach(map => map.dispose()); else if ("dispose" in item && typeof item.dispose === "function") item.dispose(); } }, [art]);
 
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
-  const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
+  const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
@@ -156,7 +156,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
-    locked: new THREE.Color("#ffffff"), seeking: new THREE.Color(PINK), hot: new THREE.Color("#ff3020"), cool: new THREE.Color(HOLO),
+    locked: new THREE.Color("#ff2a2a"), tracking: new THREE.Color("#3dff7a"), seeking: new THREE.Color(PINK), hot: new THREE.Color("#ff3020"), cool: new THREE.Color(HOLO),
   }), []);
 
   // Separate wide and upright interiors fill the screen without distorting their artwork.
@@ -297,6 +297,16 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       }
       shards.current.instanceMatrix.needsUpdate = true;
     }
+    if (debris.current) {
+      // Fast debris flying at the fighter: tumbling hot rock.
+      for (let i = 0; i < MAX_DEBRIS; i++) {
+        const chunk = s.debris[i];
+        if (chunk) { o.position.set(chunk.pos.x, chunk.pos.y, chunk.pos.z); o.rotation.set(chunk.seed * 6 + s.t * 5, chunk.seed * 17 + s.t * 3.4, chunk.seed * 29); o.scale.set(chunk.r * 0.8, chunk.r * 1.15, chunk.r * 0.95); }
+        else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
+        o.updateMatrix(); debris.current.setMatrixAt(i, o.matrix);
+      }
+      debris.current.instanceMatrix.needsUpdate = true;
+    }
     if (rocks.current) {
       for (let i = 0; i < DF.rocks; i++) {
         const rock = s.rocks[i];
@@ -332,9 +342,11 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       if (target) {
         const gap = v.set(target.pos.x - s.pos.x, target.pos.y - s.pos.y, target.pos.z - s.pos.z).length();
         bracket.current.position.set(target.pos.x, target.pos.y, target.pos.z); bracket.current.quaternion.copy(cam.quaternion);
-        if (s.lock < 1) bracket.current.rotateZ(s.t * 3);
-        bracket.current.scale.setScalar(Math.max(22, gap * 0.075) * (2 - s.lock));
-        (bracket.current.material as THREE.MeshBasicMaterial).color.copy(s.lock >= 1 ? tools.locked : tools.seeking);
+        // Third weapon off: a faint turning marker. Switched on: a steady green box that closes in, then turns red when locked.
+        const paint = bracket.current.material as THREE.MeshBasicMaterial;
+        if (!s.armed) bracket.current.rotateZ(s.t * 3);
+        bracket.current.scale.setScalar(Math.max(22, gap * 0.075) * (s.armed ? 1.7 - 0.7 * s.lock + (s.lock >= 1 && !calm ? Math.sin(s.t * 14) * 0.06 : 0) : 1.9));
+        paint.color.copy(!s.armed ? tools.seeking : s.lock >= 1 ? tools.locked : tools.tracking); paint.opacity = s.armed ? 1 : 0.4;
       }
     }
 
@@ -434,6 +446,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
 
     <instancedMesh ref={rocks} args={[art.rock, undefined, DF.rocks]} frustumCulled={false}>
       <meshStandardMaterial map={art.stone} color="#6f666c" bumpMap={art.stone} bumpScale={2.4} emissiveMap={art.seams} emissive="#ff3fa4" emissiveIntensity={1.9} roughness={0.95} metalness={0.04} envMapIntensity={0.35} />
+    </instancedMesh>
+    <instancedMesh ref={debris} args={[art.rock, undefined, MAX_DEBRIS]} frustumCulled={false}>
+      <meshStandardMaterial map={art.stone} color="#b8a59a" bumpMap={art.stone} bumpScale={2.4} emissive="#ff5a1e" emissiveIntensity={0.85} roughness={0.9} metalness={0.05} envMapIntensity={0.4} />
     </instancedMesh>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
       <meshStandardMaterial vertexColors roughness={0.08} metalness={0.96} envMapIntensity={2.4} side={THREE.DoubleSide} />

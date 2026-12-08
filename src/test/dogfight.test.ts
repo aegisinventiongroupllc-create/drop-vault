@@ -38,18 +38,71 @@ describe("cockpit dogfight rules", () => {
     expect(hits(0)).toBeLessThan(hits(1));
   });
 
-  it("a missile launches with nothing in sight, and a locked one destroys its target", () => {
-    const empty = quiet();
-    stepDogfight(empty, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(empty.missilesOut).toHaveLength(1);
-    expect(empty.missiles).toBe(3);
-    const s = quiet(); s.enemies.push(dummy(-300));
-    run(s, DF.lockTime + 0.2);
-    expect(s.lock).toBe(1);
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missiles).toBe(3);
+  it("the third weapon: one press switches the target box on, 3 seconds on the target locks it, the next press fires", () => {
+    const tap = (state: Dogfight) => { run(state, 0.3); stepDogfight(state, { ...IDLE_INPUT, missile: true }, STEP, seeded()); };
+    expect(DF.lockTime).toBe(3);
+    const s = quiet(); s.enemies.push(dummy(-600));
+    run(s, 1.5);
+    expect(s.lock).toBe(0); // nothing locks until the weapon is switched on
+    tap(s);
+    expect(s.armed).toBe(true); expect(s.missilesOut).toHaveLength(0); expect(s.missiles).toBe(4);
+    run(s, 2.4); tap(s);
+    expect(s.lock).toBeLessThan(1); expect(s.missilesOut).toHaveLength(0); // still green: no launch
+    s.events.length = 0; run(s, 0.4);
+    expect(s.lock).toBe(1); expect(s.events).toContain("lock");
+    tap(s);
+    expect(s.missilesOut).toHaveLength(1); expect(s.missiles).toBe(3); expect(s.lock).toBe(0);
     run(s, 4);
     expect(s.kills).toBe(1);
+    // With no jet in the box, a press switches the weapon back off and nothing launches.
+    const empty = quiet(); tap(empty); expect(empty.armed).toBe(true); tap(empty);
+    expect(empty.armed).toBe(false); expect(empty.missilesOut).toHaveLength(0); expect(empty.missiles).toBe(4);
+  });
+
+  it("the lock starts over when the target leaves the box", () => {
+    const s = quiet(); s.enemies.push(dummy(-300));
+    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded()); run(s, 2);
+    expect(s.lock).toBeGreaterThan(0.5);
+    s.enemies[0].pos = v3(400, 0, 100); run(s, 0.1);
+    expect(s.lock).toBe(0);
+  });
+
+  it("a jet that breaks away sometimes turns and runs, slower than a boosting fighter, then comes back", () => {
+    const s = quiet(); s.enemies.push(dummy(-200, { mode: "break", modeT: 0.1, passes: 0, phase: 0, speed: DF.enemySpeed, breakDir: v3(0, 0, -1) }));
+    run(s, 0.3);
+    expect(s.enemies[0].mode).toBe("run");
+    const before = length(v3(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z));
+    run(s, 3, { ...IDLE_INPUT, throttle: 1, boost: true });
+    const after = length(v3(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z));
+    expect(after).toBeLessThan(before); // the chase closes
+    expect(s.bolts.filter(bolt => !bolt.mine)).toHaveLength(0); // a running jet does not shoot
+    run(s, DF.runTime + 4);
+    expect(s.enemies[0].mode).not.toBe("run");
+    // The next break-away comes straight back instead.
+    const back = quiet(); back.enemies.push(dummy(-200, { mode: "break", modeT: 0.1, passes: 1, phase: 0, speed: DF.enemySpeed }));
+    run(back, 0.3); expect(back.enemies[0].mode).toBe("attack");
+  });
+
+  it("fast debris hits a fighter that holds its course and misses one that slides aside", () => {
+    const volley = (input = IDLE_INPUT) => {
+      const s = quiet(); s.wave = 1; s.enemies.push(dummy(-5000, { hp: 999 })); s.debrisIn = 0.01;
+      const events: string[] = [];
+      for (let i = 0; i < 60 * 5; i++) { stepDogfight(s, input, STEP, seeded(i + 3)); events.push(...s.events); s.events.length = 0; s.debrisIn = 99; }
+      return { s, events };
+    };
+    const straight = volley();
+    expect(straight.events).toContain("incoming");
+    expect(straight.s.shield).toBeLessThan(DF.shield);
+    const slid = volley({ ...IDLE_INPUT, strafe: 1 });
+    expect(slid.s.shield).toBe(DF.shield); expect(slid.s.hull).toBe(DF.hull);
+    expect(slid.events).toContain("evade"); expect(slid.s.evaded).toBe(1);
+  });
+
+  it("debris never arrives in a quiet sky before the first wave, and guns can break it", () => {
+    const calm = quiet(); run(calm, 30); expect(calm.debris).toHaveLength(0);
+    const s = quiet(); s.debris.push({ id: 5, pos: v3(0, 0, -120), vel: v3(0, 0, 0), r: 6, life: 6, seed: 0 });
+    run(s, 1, { ...IDLE_INPUT, fire: true });
+    expect(s.debris).toHaveLength(0); expect(s.shield).toBe(DF.shield);
   });
 
   it("shields take damage before the hull, then grow back", () => {
@@ -228,17 +281,16 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(side({ fire: true })).toBe(0);
   });
 
-  it("an unlocked rocket finds the interceptor ahead of it", () => {
+  it("a rocket whose target is gone finds the interceptor ahead of it", () => {
     const s = quiet(); s.enemies.push(dummy(-200));
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(1);
+    s.missilesOut.push({ pos: v3(0, 0, -5), dir: v3(0, 0, -1), target: 0, life: DF.missileLife, dmg: 99, blast: 0, speed: 240, turn: 3.2 });
     run(s, 4);
     expect(s.kills).toBe(1);
   });
 
   it("the Viper torpedo's blast takes a neighbour too", () => {
     const s = fly("viper"); s.enemies.push(dummy(-300), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
-    run(s, DF.lockTime + 0.2); stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
+    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded()); run(s, DF.lockTime + 0.2); stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
     expect(s.missilesOut).toHaveLength(1);
     run(s, 5);
     expect(s.kills).toBe(2);
@@ -253,8 +305,11 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(jam.enemies[0].fireIn).toBeGreaterThan(1.5);
   });
 
-  it("Storm-Bringer rockets need no lock and split between the interceptors ahead", () => {
-    const s = fly("storm"); s.enemies.push(dummy(-300, { pos: v3(-60, 0, -300) }), dummy(-300, { id: 901, pos: v3(60, 0, -300) }));
+  it("Storm-Bringer rockets lock one interceptor and split between it and the others ahead", () => {
+    const s = fly("storm"); s.enemies.push(dummy(-300, { pos: v3(-40, 0, -300) }), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
+    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
+    expect(s.missilesOut).toHaveLength(0);
+    for (let i = 0; i < 60 * (DF.lockTime + 0.2); i++) { stepDogfight(s, IDLE_INPUT, STEP, seeded()); s.enemies.forEach((enemy, n) => { enemy.pos = v3(s.pos.x + (n ? 40 : -40), s.pos.y, s.pos.z - 300); }); }
     stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
     expect(s.missilesOut).toHaveLength(4);
     expect(new Set(s.missilesOut.map(rocket => rocket.target)).size).toBe(2);

@@ -62,7 +62,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0 });
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, armed: false, lock: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -89,7 +89,8 @@ export default function CockpitDogfight() {
     else if (event === "power") setPower(state.power);
     else if (event === "boom") { setKills(state.kills); if (state.lastDown) announce(GALAXY_COPY.downed, state.lastDown); }
     else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
-    else if (event === "dodge") announce(GALAXY_COPY.dodged);
+    else if (event === "dodge" || event === "evade") announce(GALAXY_COPY.dodged);
+    else if (event === "incoming") announce(GALAXY_COPY.incoming);
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
 
@@ -97,7 +98,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed }); };
+    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -219,6 +220,10 @@ export default function CockpitDogfight() {
   const round = "hud-key pointer-events-auto flex touch-none select-none flex-col items-center justify-center rounded-full font-display font-bold tracking-wider active:scale-95";
   const chip = "hud-panel tap-target relative px-3 py-1.5 text-[11px] font-bold tracking-widest";
   const speedMark = Math.max(0, Math.min(1, gauges.speed / 150));
+  /** Guided third weapons are switched on first, then fired once the target box is red; flechettes fire at once. */
+  const guided = craft.heavy.kind !== "flechette";
+  const lockState = !guided ? "none" : !gauges.armed ? "off" : gauges.lock >= 1 ? "locked" : "tracking";
+  const lockColor = lockState === "locked" ? "#ff2a2a" : lockState === "tracking" ? "#3dff7a" : undefined;
 
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
@@ -272,9 +277,9 @@ export default function CockpitDogfight() {
         <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-2 [&>*]:place-self-center">
           <button type="button" {...hold("rearBtn")} className={`${round} col-span-3 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.rear}</button>
           <button type="button" {...hold("boostBtn")} className={`${round} col-span-3 h-14 w-14 text-[10px]`}>{GALAXY_COPY.boost}</button>
-          <p className="hud-label col-span-2 w-16 text-center text-[8px] leading-tight">{GALAXY_COPY.tapLaunch}</p>
+          <p data-testid="heavy-hint" className="hud-label col-span-2 w-16 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>
           <p className="hud-label col-span-4 w-36 text-center text-[8px] leading-tight">{GALAXY_COPY.holdFire}</p>
-          <button type="button" data-testid="weapon-heavy" translate="no" aria-label={craft.heavy.name} onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
+          <button type="button" data-testid="weapon-heavy" data-lock={lockState} translate="no" aria-label={craft.heavy.name} aria-pressed={guided ? gauges.armed : undefined} onPointerDown={() => { game.controls.missileQ = true; }} style={lockColor ? { borderColor: lockColor, boxShadow: `0 0 16px ${lockColor}, inset 0 0 10px ${lockColor}66` } : undefined} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
           <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} data-fire="" {...hold("altBtn")} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.secondary.code}</button>
           <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} data-fire="" {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-[4.5rem] w-[4.5rem] px-1 text-[10px] leading-tight`}>{craft.primary.code}</button>
         </div>
@@ -296,6 +301,8 @@ export default function CockpitDogfight() {
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
           <p className="mt-3 text-sm text-foreground">{touch ? GALAXY_COPY.howTouch : GALAXY_COPY.howKeys}</p>
           {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
+          {guided && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.lockHelp}</p>}
+          <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.chase}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} onChange={changeBuild} />

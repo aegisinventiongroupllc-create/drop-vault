@@ -92,6 +92,9 @@ export class DogfightAudio {
         else if (this.craft === "viper") this.rocket(2, 0.55, 42); // heavy torpedo motor
         else this.rocket(1.3, 0.5);
         break;
+      case "arm": this.tone("triangle", 520, 880, 0.08, 0.12); this.tone("square", 1100, 1100, 0.05, 0.06, 0.08); break;
+      case "incoming": [0, 0.16, 0.32].forEach(delay => this.tone("square", 880, 620, 0.1, 0.1, delay)); break;
+      case "evade": this.noise(1800, 5200, 0.22, 0.14); this.tone("triangle", 660, 990, 0.12, 0.08); break;
       case "deny": this.tone("square", 170, 150, 0.12, 0.08); break;
       case "lock": this.tone("square", 1320, 1320, 0.07, 0.09); this.tone("square", 1760, 1760, 0.1, 0.09, 0.09); break;
       case "shield": this.tone("sine", 620, 210, 0.22, 0.22); this.noise(1800, 300, 0.16, 0.14); break;

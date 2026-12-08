@@ -79,6 +79,9 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
         if (c.far) continue;
         ctx.fillRect(c.x * R - 0.75, -c.y * R - 0.75, 1.5, 1.5);
       }
+      // Fast debris on its way: orange marks.
+      ctx.fillStyle = "rgb(255 150 60)";
+      for (const chunk of s.debris) { const c = radarContact(s.pos, s.quat, chunk.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.9, 0, TAU); ctx.fill(); } }
       // Home station: a pink diamond, pinned to the rim while it is out of range.
       {
         const c = radarContact(s.pos, s.quat, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);
@@ -106,7 +109,7 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
         ctx.shadowBlur = 0;
         // Higher or lower than the fighter.
         if (mark.level) { ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(6, mark.level > 0 ? -6 : 6); ctx.strokeStyle = `rgb(255 200 190 / ${bright})`; ctx.stroke(); }
-        if (locked) { ctx.beginPath(); ctx.arc(0, 0, 8 + (rig.calm ? 0 : Math.sin(t * 8)), 0, TAU); ctx.strokeStyle = pink(1); ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1; }
+        if (locked) { ctx.beginPath(); ctx.arc(0, 0, 8 + (rig.calm ? 0 : Math.sin(t * 8)), 0, TAU); ctx.strokeStyle = !s.armed ? pink(1) : s.lock >= 1 ? "rgb(255 42 42)" : "rgb(61 255 122)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1; }
         ctx.restore();
       }
       for (const id of seen.keys()) if (!s.enemies.some(enemy => enemy.id === id && enemy.hp > 0)) seen.delete(id);
