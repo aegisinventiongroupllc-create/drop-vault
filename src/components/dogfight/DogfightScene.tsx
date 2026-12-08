@@ -407,7 +407,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <meshStandardMaterial color="#ff66b8" emissive="#c2157a" emissiveIntensity={0.55} roughness={0.18} metalness={0.35} flatShading envMapIntensity={1.6} />
     </instancedMesh>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={0.3} metalness={0.72} side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors roughness={0.08} metalness={0.96} envMapIntensity={2.4} side={THREE.DoubleSide} />
     </instancedMesh>
     <points ref={glows} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_ENEMIES * 3), 3]} /></bufferGeometry>
@@ -421,7 +421,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <meshBasicMaterial color="#ffffff" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
     <instancedMesh ref={missiles} args={[art.missile, undefined, MAX_MISSILES]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={0.35} metalness={0.55} side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors roughness={0.12} metalness={0.9} envMapIntensity={2} side={THREE.DoubleSide} />
     </instancedMesh>
     <points ref={burn} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_MISSILES * 3).fill(-1e6), 3]} /></bufferGeometry>
