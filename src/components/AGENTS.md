@@ -7,7 +7,7 @@
 - Customer waiting-list celebration is transient after first successful joining; reloads and country updates only restore the saved ticket. Why: membership state must not replay a signup celebration.
 - Customer pre-launch routing precedes preferences, media and checkout; waitlist records are account-owned and admin pagination is role-verified on the server. Lifetime annual-entry discounts come from server membership offers, never browser input. Why: avoid early charges, private-list leaks and forged prices.
 - Creator launch displays use a compact countdown during setup and dashboard navigation; VIP interest belongs only in Analytics, separate from purchase inventory. Why: keep identity setup reachable and avoid implying free interest grants a pass.
-- CreatorPaymentOverview is public information above age consent, never a replacement for consent or payment verification. Why: explain payout readiness without granting entry or promising settlement.
+- CreatorPaymentOverview is public information on the consent page, placed below the welcome and 18+ confirmation and above the legal footer, never a replacement for consent or payment verification. Why: the owner wants the DTT welcome first; payment terms stay readable before entry without granting it.
 
 - Intro presentation stays scoped to launch-intro.css; reduced motion shows the unobscured globe immediately. Why: opening changes must not alter shared entry, idle or saved themes.
 - Intro entry readiness uses a shared timer hook to gate text visibility and dismissal together. Why: hidden prompts must not permit premature entry.
