@@ -2,7 +2,7 @@
 
 ## Galaxy fighter preview — December 8
 - [x] Public try-it round at /galaxy: pink fighter, meteors, 24-second flight to the visitor's country planet, arrival card leading to founding places and the free fan list; wording saved in all 36 languages. Buttons on the first 18+ screen, sign-in screen, founding-creators page and future-plans section. Played through at phone size in the test browser (English and Spanish); not tried on a physical phone.
-- [ ] Short clip of a real round for Instagram, Bluesky and X (recording in progress).
+- [x] 30-second 1080x1920 clip of a real round (U.S. planet, silent, site address on screen) saved to Files as DTT-Galaxy-Fighter-Clip.mp4. The address in the clip works only after the owner publishes.
 
 ## First-load icon and Persona — December 7
 - [x] Pink DTT globe shows instantly while the site loads (no white flash); browser-tab icon redrawn as the globe filling the square so DTT is readable. Live site already served the pink globe icons, so where the owner saw the old icon is unconfirmed (asked for a screenshot).
