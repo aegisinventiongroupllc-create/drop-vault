@@ -178,8 +178,10 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       if (card.current) {
         const { lean, tip, into } = tools;
         lean.setFromQuaternion(tip.copy(chase).invert().multiply(shipQ), "YXZ");
-        card.current.position.copy(ship.current.position);
-        card.current.quaternion.copy(cam.quaternion).multiply(tip.setFromAxisAngle(into, lean.z + lean.y * 0.7));
+        // The card sits inside the craft's group, so it stays at the group's centre and only undoes the group's turn to face the camera.
+        const bank = lean.z + lean.y * 0.7;
+        card.current.position.set(0, 0, 0);
+        card.current.quaternion.copy(shipQ).invert().multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
       }
     }
     if (aim.current) {
