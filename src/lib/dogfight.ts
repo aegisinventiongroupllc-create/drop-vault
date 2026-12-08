@@ -1,0 +1,307 @@
+/**
+ * Cockpit dogfight preview: pure rules, no drawing and no sound, so a round can be tested.
+ * Space uses the usual 3D convention: the fighter looks down -Z, +Y is up, +X is right.
+ * It is a free look at a future game: nothing is saved, bought or won.
+ */
+export type V3 = { x: number; y: number; z: number };
+export type Q = { x: number; y: number; z: number; w: number };
+/** 0 weapons, 1 shields, 2 engines. */
+export type Power = 0 | 1 | 2;
+
+export const DF = {
+  // Flight feel
+  pitch: 1.35, yaw: 1.15, roll: 2.1, stickSnap: 6,
+  minSpeed: 18, maxSpeed: 85, boost: 1.75, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
+  // Cannons
+  fireEvery: 0.14, boltSpeed: 620, boltLife: 1.5, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
+  boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.075,
+  muzzle: { x: 1.1, y: -0.26, z: -3.7 },
+  // Missiles
+  rack: 4, reload: 7, missileGap: 0.6, missileSpeed: 240, missileTurn: 3.2, missileLife: 6, missileReach: 13,
+  lockRange: 850, lockCone: 0.2, lockTime: 1,
+  // Defences
+  shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22,
+  // Interceptors
+  waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
+  enemyAim: 0.09, enemyRange: 460, breakAt: 75, radar: 800,
+  // Asteroids
+  rocks: 46, field: 520, maxSparks: 520,
+} as const;
+
+export type Enemy = { id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number };
+export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean };
+export type Missile = { pos: V3; dir: V3; target: number; life: number };
+export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number };
+export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
+export type DogfightEvent = "fire" | "enemyFire" | "hit" | "boom" | "rock" | "missile" | "deny" | "lock" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; missile: boolean; power: Power | null };
+export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, missile: false, power: null };
+
+export type Dogfight = {
+  t: number; phase: "fight" | "won" | "down";
+  pos: V3; quat: Q; rates: { p: number; y: number; r: number }; speed: number; throttle: number; slide: number; boosting: boolean;
+  shield: number; hull: number; sinceHit: number; jolt: number; joltKind: 0 | 1;
+  heat: number; overheated: boolean; power: Power; fireIn: number; fired: number;
+  missiles: number; missileIn: number; reloadIn: number; lockId: number; lock: number;
+  wave: number; waveIn: number; kills: number; rocksBroken: number;
+  enemies: Enemy[]; bolts: Bolt[]; missilesOut: Missile[]; rocks: Rock[]; sparks: Spark[]; events: DogfightEvent[]; nextId: number;
+};
+
+export const v3 = (x = 0, y = 0, z = 0): V3 => ({ x, y, z });
+const add = (a: V3, b: V3, k = 1): V3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
+const sub = (a: V3, b: V3): V3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: V3, b: V3): V3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+export const length = (a: V3) => Math.hypot(a.x, a.y, a.z);
+const unit = (a: V3): V3 => { const l = length(a) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; };
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
+
+export function rotate(q: Q, a: V3): V3 {
+  const u = { x: q.x, y: q.y, z: q.z }, t = cross(u, a), tt = cross(u, t);
+  return { x: a.x + 2 * (q.w * t.x + tt.x), y: a.y + 2 * (q.w * t.y + tt.y), z: a.z + 2 * (q.w * t.z + tt.z) };
+}
+function qmul(a: Q, b: Q): Q {
+  return {
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+  };
+}
+const turn = (axis: "x" | "y" | "z", angle: number): Q => ({ x: 0, y: 0, z: 0, w: Math.cos(angle / 2), [axis]: Math.sin(angle / 2) } as Q);
+export const forward = (q: Q) => rotate(q, v3(0, 0, -1));
+/** A point in the pilot's own frame: +x right, +y up, -z ahead. */
+export function toLocal(q: Q, a: V3): V3 { return rotate({ x: -q.x, y: -q.y, z: -q.z, w: q.w }, a); }
+
+function randomDir(random: () => number): V3 {
+  const z = random() * 2 - 1, a = random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, z };
+}
+/** Swing a heading toward a wanted one by at most `step` radians. */
+function steerDir(dir: V3, want: V3, step: number): V3 {
+  const c = clamp(dot(dir, want), -1, 1), angle = Math.acos(c);
+  if (angle <= step || angle < 1e-4) return want;
+  let side = sub(want, { x: dir.x * c, y: dir.y * c, z: dir.z * c });
+  if (length(side) < 1e-4) side = cross(dir, Math.abs(dir.y) < 0.9 ? v3(0, 1, 0) : v3(1, 0, 0));
+  side = unit(side);
+  return unit(add({ x: dir.x * Math.cos(step), y: dir.y * Math.cos(step), z: dir.z * Math.cos(step) }, side, Math.sin(step)));
+}
+/** Shortest distance from point c to the path a→b, so fast shots cannot skip through a target. */
+function pathGap(a: V3, b: V3, c: V3): number {
+  const ab = sub(b, a), l2 = dot(ab, ab), k = l2 ? clamp(dot(sub(c, a), ab) / l2, 0, 1) : 0;
+  return length(sub(c, add(a, ab, k)));
+}
+
+function burst(s: Dogfight, at: V3, count: number, power: number, hue: 0 | 1 | 2, random: () => number, drift: V3 = v3()) {
+  for (let i = 0; i < count; i++) {
+    const max = 0.3 + random() * 0.7;
+    s.sparks.push({ pos: { ...at }, vel: add(drift, randomDir(random), power * (0.25 + random())), life: max, max, hue: i % 5 === 0 ? 2 : hue });
+  }
+  if (s.sparks.length > DF.maxSparks) s.sparks.splice(0, s.sparks.length - DF.maxSparks);
+}
+
+function placeRock(s: Dogfight, rock: Rock, random: () => number, far: boolean) {
+  const reach = far ? DF.field * (0.75 + random() * 0.25) : 70 + random() * (DF.field - 70);
+  rock.pos = add(s.pos, randomDir(random), reach);
+  rock.r = 6 + random() * random() * 24; rock.hp = Math.ceil(rock.r / 6); rock.spin = (random() - 0.5) * 0.8; rock.seed = random();
+}
+
+export function newDogfight(random: () => number = Math.random): Dogfight {
+  const s: Dogfight = {
+    t: 0, phase: "fight", pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
+    shield: DF.shield, hull: DF.hull, sinceHit: 99, jolt: 0, joltKind: 0,
+    heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0,
+    missiles: DF.rack, missileIn: 0, reloadIn: DF.reload, lockId: 0, lock: 0,
+    wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
+    enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
+  };
+  for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
+  return s;
+}
+
+/** How many interceptors a wave brings. */
+export const waveSize = (wave: number) => 2 + wave;
+
+function spawnWave(s: Dogfight, random: () => number) {
+  const ahead = forward(s.quat);
+  for (let i = 0; i < waveSize(s.wave); i++) {
+    const out = unit(add(ahead, randomDir(random), 0.75)), pos = add(s.pos, out, 430 + random() * 170);
+    s.enemies.push({
+      id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + s.wave * 5 + random() * 8, hp: DF.enemyHp,
+      mode: "attack", modeT: 0, breakDir: v3(1, 0, 0), phase: random() * 6.28, fireIn: 1.5 + random() * 2, bank: 0,
+    });
+  }
+}
+
+function hurt(s: Dogfight, damage: number, random: () => number) {
+  if (s.phase !== "fight") return;
+  const taken = s.power === 1 ? damage * DF.shieldArmor : damage;
+  s.sinceHit = 0; s.jolt = 1;
+  if (s.shield > 0) {
+    s.shield -= taken; s.joltKind = 0; s.events.push("shield");
+    if (s.shield < 0) { s.hull += s.shield; s.shield = 0; }
+  } else { s.hull -= taken; s.joltKind = 1; s.events.push("hull"); }
+  if (s.hull <= 0) { s.hull = 0; s.phase = "down"; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random); }
+}
+
+function destroy(s: Dogfight, enemy: Enemy, random: () => number) {
+  enemy.hp = 0; s.kills += 1; s.events.push("boom");
+  burst(s, enemy.pos, 46, 85, 1, random, { x: enemy.dir.x * enemy.speed, y: enemy.dir.y * enemy.speed, z: enemy.dir.z * enemy.speed });
+}
+
+/** Advance the fight by dt seconds. */
+export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, random: () => number = Math.random): void {
+  s.t += dt;
+  const live = s.phase === "fight";
+  const stick = live ? input : IDLE_INPUT;
+
+  // --- Fighter ---
+  if (live && input.power !== null && input.power !== s.power) { s.power = input.power; s.events.push("power"); }
+  s.throttle = clamp(s.throttle + stick.throttle * DF.throttleRate * dt, 0, 1);
+  const snap = ease(DF.stickSnap, dt);
+  s.rates.p += (clamp(stick.pitch, -1, 1) * DF.pitch - s.rates.p) * snap;
+  s.rates.y += (clamp(stick.yaw, -1, 1) * DF.yaw - s.rates.y) * snap;
+  s.rates.r += (clamp(stick.roll, -1, 1) * DF.roll - s.rates.r) * snap;
+  let q = qmul(s.quat, qmul(qmul(turn("x", s.rates.p * dt), turn("y", -s.rates.y * dt)), turn("z", -s.rates.r * dt)));
+  const ql = Math.hypot(q.x, q.y, q.z, q.w) || 1; q = { x: q.x / ql, y: q.y / ql, z: q.z / ql, w: q.w / ql };
+  s.quat = q;
+  const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
+  s.boosting = live && stick.boost;
+  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) : 14;
+  s.speed += (cruise - s.speed) * ease(2.4, dt);
+  s.slide += (clamp(stick.strafe, -1, 1) * DF.strafe - s.slide) * ease(5, dt);
+  const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
+  s.pos = add(s.pos, vel, dt);
+  s.jolt = Math.max(0, s.jolt - dt * 2.4);
+  s.sinceHit += dt;
+  if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(DF.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);
+
+  // --- Target lock: the interceptor nearest the crosshair ---
+  const aimAt = (enemy: Enemy) => { const to = sub(enemy.pos, s.pos), gap = length(to); return { gap, angle: Math.acos(clamp(dot(to, ahead) / (gap || 1), -1, 1)) }; };
+  let target = s.enemies.find(enemy => enemy.id === s.lockId);
+  if (target) { const held = aimAt(target); if (held.gap > DF.lockRange || held.angle > DF.lockCone * 1.35) target = undefined; }
+  if (!target && live) {
+    let best = DF.lockCone;
+    for (const enemy of s.enemies) { const seen = aimAt(enemy); if (seen.gap <= DF.lockRange && seen.angle < best) { best = seen.angle; target = enemy; } }
+    s.lock = 0;
+  }
+  s.lockId = target ? target.id : 0;
+  if (target) { const before = s.lock; s.lock = Math.min(1, s.lock + dt / DF.lockTime); if (before < 1 && s.lock >= 1) s.events.push("lock"); } else s.lock = 0;
+
+  // --- Twin cannons and heat ---
+  s.heat = Math.max(0, s.heat - (s.power === 0 ? DF.coolFast : DF.cool) * dt);
+  if (s.overheated && s.heat < DF.heatResume) s.overheated = false;
+  s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt);
+  if (live && input.fire && !s.overheated && s.fireIn <= 0) {
+    s.fireIn = DF.fireEvery; s.fired = 0.06; s.heat += DF.heatPerShot;
+    if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }
+    let aim = add(s.pos, ahead, DF.converge);
+    if (target) {
+      const gap = length(sub(target.pos, s.pos)), lead = add(target.pos, target.dir, target.speed * gap / DF.boltSpeed), to = sub(lead, s.pos);
+      if (Math.acos(clamp(dot(unit(to), ahead), -1, 1)) < DF.assistCone) aim = lead;
+    }
+    for (const side of [-1, 1]) {
+      const muzzle = add(add(add(s.pos, right, side * DF.muzzle.x), up, DF.muzzle.y), ahead, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
+      s.bolts.push({ pos: muzzle, vel: add(vel, dir, DF.boltSpeed), life: DF.boltLife, mine: true });
+    }
+    s.events.push("fire");
+  }
+
+  // --- Lock-on missiles ---
+  s.missileIn -= dt;
+  if (s.missiles < DF.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = DF.reload; } }
+  if (live && input.missile && s.missileIn <= 0) {
+    if (s.missiles > 0 && target && s.lock >= 1) {
+      if (s.missiles === DF.rack) s.reloadIn = DF.reload;
+      s.missiles -= 1; s.missileIn = DF.missileGap; s.events.push("missile");
+      s.missilesOut.push({ pos: add(add(s.pos, up, -1.2), ahead, 3), dir: ahead, target: target.id, life: DF.missileLife });
+    } else s.events.push("deny");
+  }
+  for (const missile of s.missilesOut) {
+    const prey = s.enemies.find(enemy => enemy.id === missile.target && enemy.hp > 0);
+    if (prey) missile.dir = steerDir(missile.dir, unit(sub(prey.pos, missile.pos)), DF.missileTurn * dt);
+    const from = missile.pos; missile.pos = add(missile.pos, missile.dir, DF.missileSpeed * dt); missile.life -= dt;
+    if (random() < 0.7) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.35, max: 0.35, hue: 2 });
+    if (prey && pathGap(from, missile.pos, prey.pos) < DF.missileReach) { missile.life = 0; destroy(s, prey, random); }
+  }
+  s.missilesOut = s.missilesOut.filter(missile => missile.life > 0);
+
+  // --- Interceptors: attack runs, weaving, then breaking away ---
+  for (const enemy of s.enemies) {
+    if (enemy.hp <= 0) continue;
+    const to = sub(s.pos, enemy.pos), gap = length(to), line = unit(to);
+    const hunted = enemy.id === s.lockId && s.lock > 0.4;
+    const weave = (hunted ? 0.75 : 0.32) * Math.sin(s.t * (hunted ? 2.6 : 1.6) + enemy.phase);
+    const sideways = unit(cross(line, Math.abs(line.y) < 0.9 ? v3(0, 1, 0) : v3(1, 0, 0)));
+    let want: V3;
+    if (enemy.mode === "attack") {
+      want = unit(add(add(line, sideways, weave), cross(line, sideways), 0.5 * weave * Math.cos(s.t + enemy.phase)));
+      if (gap < DF.breakAt) {
+        enemy.mode = "break"; enemy.modeT = 2 + random() * 1.6;
+        enemy.breakDir = unit(add(add(sideways, cross(line, sideways), random() * 2 - 1), line, -0.35));
+        if (random() < 0.5) enemy.breakDir = { x: -enemy.breakDir.x, y: -enemy.breakDir.y, z: -enemy.breakDir.z };
+      }
+    } else {
+      want = unit(add(enemy.breakDir, sideways, weave));
+      enemy.modeT -= dt;
+      if (enemy.modeT <= 0 || gap > 520) enemy.mode = "attack";
+    }
+    const before = enemy.dir;
+    enemy.dir = steerDir(enemy.dir, want, DF.enemyTurn * (hunted ? 1.3 : 1) * dt);
+    enemy.bank += (clamp(dot(cross(before, enemy.dir), v3(0, 1, 0)) / (dt || 1), -1, 1) * 0.9 - enemy.bank) * ease(4, dt);
+    enemy.pos = add(enemy.pos, enemy.dir, enemy.speed * (gap > 900 ? 2.5 : 1) * dt);
+    enemy.fireIn -= dt;
+    if (live && enemy.mode === "attack" && enemy.fireIn <= 0 && gap < DF.enemyRange && gap > 40 && dot(enemy.dir, line) > Math.cos(DF.enemyAim)) {
+      enemy.fireIn = 0.55 + random() * 1.1;
+      const shot = unit(add(line, randomDir(random), 0.012));
+      s.bolts.push({ pos: add(enemy.pos, enemy.dir, 6), vel: { x: shot.x * DF.enemyBolt, y: shot.y * DF.enemyBolt, z: shot.z * DF.enemyBolt }, life: 2.2, mine: false });
+      s.events.push("enemyFire");
+    }
+  }
+
+  // --- Shots ---
+  for (const bolt of s.bolts) {
+    const from = bolt.pos; bolt.pos = add(bolt.pos, bolt.vel, dt); bolt.life -= dt;
+    if (bolt.mine) {
+      for (const enemy of s.enemies) {
+        if (enemy.hp <= 0 || pathGap(from, bolt.pos, enemy.pos) > DF.enemyR) continue;
+        bolt.life = 0; enemy.hp -= DF.boltDamage * (s.power === 0 ? DF.weaponBoost : 1);
+        burst(s, enemy.pos, 6, 30, 0, random); s.events.push("hit");
+        if (enemy.hp <= 0) destroy(s, enemy, random);
+        break;
+      }
+    } else if (live && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random); }
+    if (bolt.life <= 0) continue;
+    for (const rock of s.rocks) {
+      if (pathGap(from, bolt.pos, rock.pos) > rock.r) continue;
+      bolt.life = 0; burst(s, bolt.pos, 4, 22, 0, random);
+      if (bolt.mine) { rock.hp -= 1; if (rock.hp <= 0) { s.rocksBroken += 1; s.events.push("rock"); burst(s, rock.pos, 14 + Math.round(rock.r), 18 + rock.r * 2, 0, random); placeRock(s, rock, random, true); } }
+      break;
+    }
+  }
+  s.bolts = s.bolts.filter(bolt => bolt.life > 0);
+  s.enemies = s.enemies.filter(enemy => enemy.hp > 0);
+
+  // --- Asteroid field travels with the fighter ---
+  for (const rock of s.rocks) {
+    const away = sub(rock.pos, s.pos), gap = length(away);
+    if (gap > DF.field * 1.15) placeRock(s, rock, random, true);
+    else if (live && gap < rock.r + DF.playerR) {
+      const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
+      s.events.push("crash"); hurt(s, DF.rockDamage, random); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random);
+    }
+  }
+
+  for (const spark of s.sparks) { spark.pos = add(spark.pos, spark.vel, dt); spark.life -= dt; }
+  s.sparks = s.sparks.filter(spark => spark.life > 0);
+
+  // --- Waves ---
+  if (live && s.enemies.length === 0) {
+    if (s.waveIn < 0) {
+      if (s.wave >= DF.waves) { s.phase = "won"; s.events.push("won"); return; }
+      s.waveIn = DF.waveGap; s.events.push("cleared");
+    } else {
+      s.waveIn -= dt;
+      if (s.waveIn <= 0) { s.wave += 1; s.waveIn = -1; spawnWave(s, random); s.events.push("wave"); }
+    }
+  }
+}

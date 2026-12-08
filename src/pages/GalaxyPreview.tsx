@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import GalaxyFlightGame from "@/components/GalaxyFlightGame";
+import CockpitDogfight from "@/components/CockpitDogfight";
 import sky from "@/assets/brb/stars-cluster.jpg";
 
-const description = "Fly a pink DTT fighter to your country's planet. A free 24-second look at a future Drop That Thing game. No prizes, nothing to buy.";
+const description = "Climb into the DTT-04 fighter and dogfight through the pink galaxy. A free look at a future Drop That Thing game. No prizes, nothing to buy.";
 
 /** Public try-it page for the future galaxy game. No adult content, accounts, purchases or rewards. */
 export default function GalaxyPreview() {
@@ -18,9 +18,9 @@ export default function GalaxyPreview() {
     </Helmet>
     <img src={sky} alt="" className="absolute inset-0 h-full w-full object-cover" />
     <div className="absolute inset-0 bg-background/35" aria-hidden="true" />
-    <main className="relative mx-auto h-full w-full max-w-[480px]">
-      <GalaxyFlightGame />
-      <Link to="/?nointro=1" translate="no" className="notranslate tap-target absolute left-4 top-4 font-display text-sm font-bold text-foreground">DTT™<span className="text-primary">.</span></Link>
+    <main className="relative h-full w-full">
+      <CockpitDogfight />
+      <Link to="/?nointro=1" translate="no" className="notranslate tap-target absolute left-4 top-4 z-10 font-display text-sm font-bold text-foreground">DTT™<span className="text-primary">.</span></Link>
     </main>
   </div>;
 }

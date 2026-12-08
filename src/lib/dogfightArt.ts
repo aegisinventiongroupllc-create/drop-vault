@@ -1,0 +1,117 @@
+/** Painted textures for the cockpit dogfight: sky, spiral galaxy, glows and instrument labels. Drawn once on the device, so nothing is downloaded. */
+export const PINK = "#ff2d95", PINK_SOFT = "#ff8cc6", HOLO = "#8fefff";
+
+function board(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+  return [canvas, canvas.getContext("2d")!];
+}
+function rng(seed: number) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha: number) {
+  const paint = ctx.createRadialGradient(x, y, 0, x, y, r);
+  paint.addColorStop(0, color); paint.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = alpha; ctx.fillStyle = paint; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+}
+
+/** Whole-sky wrap: deep violet space, pink and magenta nebula clouds, star clusters. */
+export function paintSky(size = 2048): HTMLCanvasElement {
+  const w = size, h = size / 2, [canvas, ctx] = board(w, h), random = rng(41);
+  const base = ctx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, "#0b0318"); base.addColorStop(0.5, "#1a0626"); base.addColorStop(1, "#090214");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "lighter";
+  const tints = ["#ff2d95", "#d81b7a", "#ff6ac1", "#8a2be2", "#b0128f", "#ff9ad5", "#4b3cff"];
+  // Clouds gather along a wavy band, like a galaxy seen from inside.
+  for (let i = 0; i < 150; i++) {
+    const x = random() * w, band = h * (0.5 + 0.2 * Math.sin(x / w * Math.PI * 2 + 0.6)), y = band + (random() - 0.5) * h * (random() < 0.7 ? 0.42 : 0.95);
+    const r = (40 + random() * random() * 300) * size / 2048, tint = tints[Math.floor(random() * tints.length)], alpha = 0.04 + random() * 0.13;
+    for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, tint, alpha);
+  }
+  for (let i = 0; i < 26; i++) { // bright knots
+    const x = random() * w, y = h * (0.25 + random() * 0.5), r = (14 + random() * 46) * size / 2048;
+    for (const shift of [-w, 0, w]) { glow(ctx, x + shift, y, r * 3, "#ff5cb8", 0.16); glow(ctx, x + shift, y, r, "#ffe3f4", 0.3); }
+  }
+  for (let i = 0; i < 3600; i++) {
+    const x = random() * w, y = random() * h, bright = random(), r = bright > 0.985 ? 1.7 : bright > 0.9 ? 1.1 : 0.6;
+    ctx.globalAlpha = 0.25 + bright * 0.75; ctx.fillStyle = bright > 0.6 ? "#ffffff" : random() < 0.5 ? "#ffc4e6" : "#c9d4ff";
+    ctx.beginPath(); ctx.arc(x, y, r * size / 2048, 0, Math.PI * 2); ctx.fill();
+    if (bright > 0.992) glow(ctx, x, y, 9 * size / 2048, "#ffd9ef", 0.5);
+  }
+  ctx.globalAlpha = 1;
+  return canvas;
+}
+
+/** Face-on spiral galaxy with a white-hot core and pink arms. */
+export function paintGalaxy(size = 1024): HTMLCanvasElement {
+  const [canvas, ctx] = board(size, size), random = rng(97), c = size / 2;
+  ctx.globalCompositeOperation = "lighter";
+  glow(ctx, c, c, c * 0.98, "#7a1466", 0.5);
+  const arms = 2, turns = 2.6;
+  for (let i = 0; i < 520; i++) { // soft cloud along the arms
+    const t = Math.pow(random(), 0.8), arm = Math.floor(random() * arms), angle = arm * Math.PI * 2 / arms + t * turns * Math.PI * 2 + (random() - 0.5) * 0.5;
+    const reach = c * (0.06 + t * 0.86), x = c + Math.cos(angle) * reach, y = c + Math.sin(angle) * reach;
+    glow(ctx, x, y, c * (0.05 + random() * 0.1), t < 0.35 ? "#ffb6dd" : t < 0.75 ? "#ff3d9e" : "#a12bd6", 0.05 + random() * 0.06);
+  }
+  for (let i = 0; i < 9000; i++) { // stars
+    const t = Math.pow(random(), 0.7), arm = Math.floor(random() * arms), spread = (random() + random() + random() - 1.5) * (0.25 + t * 0.5);
+    const angle = arm * Math.PI * 2 / arms + t * turns * Math.PI * 2 + spread, reach = c * (0.03 + t * 0.9) * (1 + (random() - 0.5) * 0.08);
+    ctx.globalAlpha = 0.25 + random() * 0.6; ctx.fillStyle = random() < 0.45 ? "#ffffff" : random() < 0.7 ? "#ffb3de" : "#ff5cb8";
+    ctx.fillRect(c + Math.cos(angle) * reach, c + Math.sin(angle) * reach, random() < 0.08 ? 2 : 1, random() < 0.08 ? 2 : 1);
+  }
+  ctx.globalAlpha = 1;
+  glow(ctx, c, c, c * 0.34, "#ff7cc8", 0.85); glow(ctx, c, c, c * 0.17, "#ffe9f6", 1); glow(ctx, c, c, c * 0.07, "#ffffff", 1);
+  return canvas;
+}
+
+/** Round soft dot used for sparks, engine glows and muzzle flashes. */
+export function paintDot(size = 64): HTMLCanvasElement {
+  const [canvas, ctx] = board(size, size), c = size / 2, paint = ctx.createRadialGradient(c, c, 0, c, c, c);
+  paint.addColorStop(0, "#fff"); paint.addColorStop(0.3, "rgba(255,255,255,.75)"); paint.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = paint; ctx.fillRect(0, 0, size, size);
+  return canvas;
+}
+
+/** Centre crosshair (kind "cross") and the bracket that follows a target (kind "lock"). */
+export function paintReticle(kind: "cross" | "lock", size = 256): HTMLCanvasElement {
+  const [canvas, ctx] = board(size, size), c = size / 2;
+  ctx.strokeStyle = "#fff"; ctx.lineCap = "round"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 8;
+  if (kind === "cross") {
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(c, c, c * 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 6;
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.beginPath(); ctx.moveTo(c + Math.cos(a) * c * 0.62, c + Math.sin(a) * c * 0.62); ctx.lineTo(c + Math.cos(a) * c * 0.9, c + Math.sin(a) * c * 0.9); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(c, c, 4, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+  } else {
+    ctx.lineWidth = 12; const e = c * 0.86, k = c * 0.36;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(c + sx * e, c + sy * (e - k)); ctx.lineTo(c + sx * e, c + sy * e); ctx.lineTo(c + sx * (e - k), c + sy * e); ctx.stroke(); }
+  }
+  return canvas;
+}
+
+const FONT = "Syncopate, 'Arial Black', Arial, sans-serif";
+type Line = { text: string; x: number; y: number; size: number; color?: string; align?: CanvasTextAlign };
+/** A lit instrument face: rounded glass with short markings. `glass` panels are see-through holograms. */
+export function paintPanel(w: number, h: number, lines: Line[], glass = false): HTMLCanvasElement {
+  const [canvas, ctx] = board(w, h), r = 22;
+  ctx.beginPath(); ctx.roundRect(6, 6, w - 12, h - 12, r);
+  ctx.fillStyle = glass ? "rgba(60, 14, 70, .38)" : "#12061a"; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = glass ? HOLO : PINK; ctx.shadowColor = glass ? HOLO : PINK; ctx.shadowBlur = 14; ctx.stroke();
+  ctx.shadowBlur = 0; ctx.globalAlpha = glass ? 0.14 : 0.08; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
+  for (let y = 16; y < h - 10; y += 8) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12, y); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.textBaseline = "middle";
+  for (const line of lines) {
+    ctx.font = `700 ${line.size}px ${FONT}`; ctx.textAlign = line.align ?? "left";
+    ctx.fillStyle = line.color ?? "#ffffff"; ctx.shadowColor = line.color ?? PINK_SOFT; ctx.shadowBlur = 10;
+    ctx.fillText(line.text, line.x, line.y);
+  }
+  return canvas;
+}
+
+/** A country flag wrapped twice around a planet, so the flag faces the pilot from any side. */
+export function paintPlanet(flag: HTMLImageElement | null): HTMLCanvasElement {
+  const [canvas, ctx] = board(1024, 512);
+  const base = ctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0, PINK_SOFT); base.addColorStop(0.5, PINK); base.addColorStop(1, "#7a0040");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 1024, 512);
+  if (flag && flag.naturalWidth > 0) { ctx.globalAlpha = 0.95; ctx.drawImage(flag, 0, 96, 512, 320); ctx.drawImage(flag, 512, 96, 512, 320); ctx.globalAlpha = 1; }
+  else { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 150px ${FONT}`; ctx.fillText("DTT", 256, 256); ctx.fillText("DTT", 768, 256); }
+  return canvas;
+}

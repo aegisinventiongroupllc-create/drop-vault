@@ -1,0 +1,60 @@
+import type { Dogfight, DogfightInput, Power } from "@/lib/dogfight";
+import type { DogfightAudio } from "@/lib/dogfightAudio";
+import type { DogfightEvent } from "@/lib/dogfight";
+
+/** Raw control state written by event handlers; the game loop reads it once per frame. */
+export type Controls = {
+  keys: Set<string>;
+  /** Mouse flight stick, -1..1. x right, y up. */
+  stick: { x: number; y: number };
+  /** Touch thumb stick, -1..1. x right, y up. */
+  pad: { x: number; y: number };
+  mouseFire: boolean; fireBtn: boolean; boostBtn: boolean;
+  missileQ: boolean; powerQ: Power | null;
+  touch: boolean; locked: boolean;
+};
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, boostBtn: false, missileQ: false, powerQ: null, touch, locked: false });
+
+/** Everything the 3D scene and the page share for one visit. */
+export type Rig = {
+  state: Dogfight; controls: Controls; calm: boolean; audio: DogfightAudio | null;
+  flag: HTMLImageElement | null; flagVersion: number;
+  onEvent: (event: DogfightEvent, state: Dogfight) => void;
+};
+
+const TOUCH_CRUISE = 0.72;
+const curve = (value: number) => Math.sign(value) * Math.pow(Math.min(1, Math.abs(value)), 1.4);
+const axis = (keys: Set<string>, plus: string[], minus: string[]) => (plus.some(k => keys.has(k)) ? 1 : 0) - (minus.some(k => keys.has(k)) ? 1 : 0);
+
+/** One merged input per frame from mouse, keyboard and touch. Up on any stick lifts the nose; right turns right. */
+export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: number): DogfightInput {
+  // A locked mouse stick drifts back to centre so the fighter settles when the hand rests.
+  if (c.locked) { const back = Math.exp(-1.3 * dt); c.stick.x *= back; c.stick.y *= back; }
+  const input: DogfightInput = {
+    pitch: curve(c.stick.y + c.pad.y) + axis(c.keys, ["ArrowUp"], ["ArrowDown"]),
+    yaw: curve(c.stick.x + c.pad.x) + axis(c.keys, ["ArrowRight"], ["ArrowLeft"]),
+    roll: axis(c.keys, ["KeyE"], ["KeyQ"]),
+    throttle: c.touch && !c.keys.size ? Math.max(-1, Math.min(1, (TOUCH_CRUISE - state.throttle) * 4)) : axis(c.keys, ["KeyW"], ["KeyS"]),
+    strafe: axis(c.keys, ["KeyD"], ["KeyA"]),
+    boost: c.boostBtn || c.keys.has("ShiftLeft") || c.keys.has("ShiftRight"),
+    fire: c.fireBtn || c.mouseFire || c.keys.has("Space"),
+    missile: c.missileQ, power: c.powerQ,
+  };
+  c.missileQ = false; c.powerQ = null;
+  return input;
+}
+
+/** Move the mouse stick. Locked: add the movement. Free: the pointer's offset from the screen centre is the stick. */
+export function mouseStick(c: Controls, event: { movementX: number; movementY: number; clientX: number; clientY: number }, width: number, height: number): void {
+  if (c.locked) { c.stick.x += event.movementX * 0.0028; c.stick.y -= event.movementY * 0.0028; }
+  else { const reach = Math.min(width, height) * 0.38; c.stick.x = (event.clientX - width / 2) / reach; c.stick.y = -(event.clientY - height / 2) / reach; }
+  const size = Math.hypot(c.stick.x, c.stick.y);
+  if (size > 1) { c.stick.x /= size; c.stick.y /= size; }
+}
+
+/** Thumb stick: dragging `reach` pixels from where the thumb landed is full deflection. */
+export function thumbStick(c: Controls, dx: number, dy: number, reach = 56): void {
+  let x = dx / reach, y = -dy / reach; const size = Math.hypot(x, y);
+  if (size > 1) { x /= size; y /= size; }
+  c.pad.x = x; c.pad.y = y;
+}
