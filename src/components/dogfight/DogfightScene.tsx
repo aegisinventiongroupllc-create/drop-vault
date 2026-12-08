@@ -7,9 +7,10 @@ import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight
 import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintGalaxy, paintPanel, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
+import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -61,7 +62,13 @@ type Vec = [number, number, number];
 
 function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const { camera, size } = useThree();
-  const layout = useMemo(() => cockpitLayout(size.width, size.height), [size.width, size.height]);
+  const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code;
+  const layout = useMemo(() => cockpitLayout(size.width, size.height, craft), [size.width, size.height, craft]);
+  // The same pink galaxy photo as the rest of DTT, wrapped around the battle.
+  const photo = useMemo(() => { const map = new THREE.TextureLoader().load(galaxyPhoto); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.MirroredRepeatWrapping; map.wrapT = THREE.MirroredRepeatWrapping; map.repeat.set(4, 2); return map; }, []);
+  useEffect(() => () => photo.dispose(), [photo]);
+  const rightPanel = useMemo(() => texture(paintPanel(512, 256, [{ text: "HEAT", x: 34, y: 88, size: 40, color: HOLO }, { text: heavyCode.slice(0, 5), x: 34, y: 176, size: 30, color: PINK_SOFT }], true)), [heavyCode]);
+  useEffect(() => () => rightPanel.dispose(), [rightPanel]);
   const art = useMemo(() => {
     const dot = texture(paintDot());
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
@@ -69,7 +76,6 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     return {
       sky: texture(paintSky(2048)), galaxy: texture(paintGalaxy(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
-      right: texture(paintPanel(512, 256, [{ text: "HEAT", x: 34, y: 88, size: 40, color: HOLO }, { text: "MSL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
       dashCanvas, dash: texture(dashCanvas), planetCanvas, planet: texture(planetCanvas),
       enemy: interceptor(), missile: new THREE.ConeGeometry(0.4, 2.6, 6).rotateX(Math.PI / 2),
@@ -134,9 +140,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         sway.current.position.set((Math.random() - 0.5) * shake, Math.sin(s.t * 1.7) * 0.004 + (Math.random() - 0.5) * shake, push);
       }
     }
-    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0; sprite.material.rotation = s.t * 40 + i; } });
+    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
-    if (cabin.current) cabin.current.intensity = 1.1 + s.jolt * 2.4 + (s.fired > 0 ? 0.9 : 0);
+    if (cabin.current) cabin.current.intensity = 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 
     // Interceptors and their engine glows.
     if (enemies.current && glows.current) {
@@ -158,7 +164,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         const bolt = s.bolts[i];
         if (bolt) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
-          o.scale.set(bolt.mine ? 1 : 1.5, bolt.mine ? 1 : 1.5, 1); bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
+          { const wide = bolt.mine ? bolt.size ?? 1 : 1.5; o.scale.set(wide, wide, bolt.mine && wide > 2 ? 2.4 : 1); } bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
         o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix);
       }
@@ -289,6 +295,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     {/* The pink galaxy: wrapped sky, the spiral itself and the visitor's planet. None of it can be reached. */}
     <group ref={skyBox}>
       <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
+      <mesh renderOrder={-10} rotation={[0.35, 0, 0.2]}><sphereGeometry args={[4150, 40, 20]} /><meshBasicMaterial map={photo} color="#ff5cb8" transparent opacity={0.9} blending={THREE.AdditiveBlending} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
       <mesh position={[500, 420, -3600]} rotation={[-0.75, 0.25, 0.5]} renderOrder={-9}><planeGeometry args={[4200, 4200]} /><meshBasicMaterial map={art.galaxy} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} /></mesh>
       <group position={[-2200, 380, -3400]}>
         <mesh rotation={[0.2, 0.6, -0.25]}><sphereGeometry args={[220, 40, 24]} /><meshStandardMaterial map={art.planet} roughness={0.9} metalness={0} emissiveMap={art.planet} emissive="#ffffff" emissiveIntensity={0.45} toneMapped={false} /></mesh>
@@ -356,14 +363,14 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
             <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
           </group>
           <group position={[layout.holoX, layout.holoY, glassZ]} rotation={[0, -0.22, -0.025]} renderOrder={5}>
-            <mesh><planeGeometry args={[layout.holoW, layout.holoH]} /><meshBasicMaterial map={art.right} {...holo} /></mesh>
+            <mesh><planeGeometry args={[layout.holoW, layout.holoH]} /><meshBasicMaterial map={rightPanel} {...holo} /></mesh>
             <group position={[-layout.holoW * 0.24, layout.holoH * 0.17, 0.002]} scale={[layout.holoW * 0.52, layout.holoH * 0.095, 1]}><mesh ref={heatBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
-            {[0, 1, 2, 3].map(i => <mesh key={i} ref={node => { pips.current[i] = node; }} position={[-layout.holoW * 0.22 + i * layout.holoW * 0.13, -layout.holoH * 0.18, 0.002]}><planeGeometry args={[layout.holoW * 0.075, layout.holoH * 0.14]} /><meshBasicMaterial color={PINK} {...holo} /></mesh>)}
+            {Array.from({ length: MAX_PIPS }, (_, i) => i).map(i => <mesh key={i} ref={node => { pips.current[i] = node; }} position={[layout.holoW * 0.02 + i * layout.holoW * 0.058, -layout.holoH * 0.18, 0.002]}><planeGeometry args={[layout.holoW * 0.04, layout.holoH * 0.14]} /><meshBasicMaterial color={PINK} {...holo} /></mesh>)}
             <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
           </group>
 
           {/* Wave, kills and throttle share the right recessed screen. */}
-          <group position={[layout.dashX, layout.radarY, glassZ + 0.002]} renderOrder={5}>
+          <group position={[layout.dashX, layout.dashY, glassZ + 0.002]} renderOrder={5}>
             <mesh><planeGeometry args={[layout.dashW, layout.dashW * 0.55]} /><meshBasicMaterial map={art.dash} {...holo} /></mesh>
             <group position={[-layout.dashW * 0.2, -layout.dashW * 0.15, 0.002]} scale={[layout.dashW * 0.62, layout.dashW * 0.065, 1]}><mesh ref={throttleBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
           </group>

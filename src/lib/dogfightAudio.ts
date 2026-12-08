@@ -9,6 +9,8 @@ export class DogfightAudio {
   private humGain: GainNode;
   private last: Partial<Record<DogfightEvent, number>> = {};
   muted = false;
+  /** Which craft is flying: each has its own gun voices. */
+  craft = "stock";
 
   constructor() {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -51,18 +53,35 @@ export class DogfightAudio {
 
   play(event: DogfightEvent) {
     if (this.muted || document.hidden || this.ctx.state !== "running") return;
-    const now = this.ctx.currentTime, gap = event === "fire" ? 0.05 : event === "enemyFire" || event === "hit" ? 0.07 : 0.03;
+    const now = this.ctx.currentTime, gap = event === "fire" || event === "alt" ? 0.05 : event === "enemyFire" || event === "hit" ? 0.07 : 0.03;
     if (now - (this.last[event] ?? -1) < gap) return; // never stack the same sound
     this.last[event] = now;
     switch (event) {
-      case "fire": this.tone("square", 1250, 240, 0.11, 0.11); this.tone("sawtooth", 620, 160, 0.09, 0.06); break;
+      case "fire":
+        if (this.craft === "aegis") { this.noise(4200, 300, 0.12, 0.3); this.tone("square", 420, 70, 0.16, 0.16); } // railgun crack
+        else if (this.craft === "viper") this.tone("sine", 2400, 1500, 0.07, 0.1); // ion zip
+        else if (this.craft === "storm") { this.tone("sawtooth", 90, 900, 0.32, 0.18); this.noise(700, 5200, 0.34, 0.22); } // lance discharge
+        else if (this.craft === "solnova") { this.tone("triangle", 880, 330, 0.13, 0.13); this.tone("sine", 1760, 660, 0.1, 0.05); } // plasma blaster
+        else { this.tone("square", 1250, 240, 0.11, 0.11); this.tone("sawtooth", 620, 160, 0.09, 0.06); }
+        break;
+      case "alt":
+        if (this.craft === "aegis") this.tone("square", 760, 520, 0.05, 0.07); // rotary turret
+        else if (this.craft === "viper") this.tone("square", 1900, 1700, 0.035, 0.05); // pulse lasers
+        else if (this.craft === "storm") { this.noise(1200, 200, 0.16, 0.3); this.tone("square", 150, 80, 0.14, 0.14); } // flak thump
+        else { this.tone("sawtooth", 520, 180, 0.12, 0.12); this.tone("square", 260, 120, 0.1, 0.06); } // fusion autocannon
+        break;
+      case "flak": this.noise(2400, 180, 0.3, 0.32); this.tone("sine", 240, 60, 0.25, 0.2); break;
       case "enemyFire": this.tone("sawtooth", 520, 130, 0.16, 0.05); break;
       case "hit": this.tone("triangle", 900, 420, 0.06, 0.1); break;
       case "boom": this.noise(2600, 70, 0.75, 0.6); this.tone("sine", 150, 34, 0.55, 0.45); break;
       case "rock": this.noise(3800, 500, 0.3, 0.3); this.tone("triangle", 1500, 2600, 0.14, 0.07); break;
       case "shard": this.tone("triangle", 2200, 3400, 0.22, 0.08); this.tone("sine", 1400, 2100, 0.3, 0.06, 0.05); break;
       case "shardHit": [1319, 1760, 2349].forEach((f, i) => this.tone("triangle", f, f, 0.12, 0.1, i * 0.06)); break;
-      case "missile": this.noise(500, 5200, 0.5, 0.3); this.tone("sawtooth", 180, 760, 0.45, 0.1); break;
+      case "missile":
+        if (this.craft === "solnova") { this.noise(6000, 1500, 0.14, 0.34); this.tone("square", 1500, 500, 0.1, 0.08); } // flechette burst
+        else if (this.craft === "viper") { this.tone("sine", 110, 520, 0.7, 0.2); this.noise(300, 3000, 0.6, 0.2); } // torpedo
+        else { this.noise(500, 5200, 0.5, 0.3); this.tone("sawtooth", 180, 760, 0.45, 0.1); }
+        break;
       case "deny": this.tone("square", 170, 150, 0.12, 0.08); break;
       case "lock": this.tone("square", 1320, 1320, 0.07, 0.09); this.tone("square", 1760, 1760, 0.1, 0.09, 0.09); break;
       case "shield": this.tone("sine", 620, 210, 0.22, 0.22); this.noise(1800, 300, 0.16, 0.14); break;

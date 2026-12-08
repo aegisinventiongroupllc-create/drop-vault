@@ -11,7 +11,7 @@ import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import ShipHangar from "@/components/dogfight/ShipHangar";
-import { PILOT_EMOJI, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
+import { PILOT_EMOJI, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
@@ -56,6 +56,7 @@ export default function CockpitDogfight() {
   const [kills, setKills] = useState(0);
   const [build, setBuild] = useState<ShipBuild>(() => readBuild());
   const changeBuild = (next: ShipBuild) => { setBuild(next); saveBuild(next); };
+  const craft = craftOf(build.craft);
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [tall, setTall] = useState(false);
@@ -102,7 +103,7 @@ export default function CockpitDogfight() {
     // Turning the phone re-fits the cockpit and the thumb controls; a held thumb is let go so the stick cannot stay stuck.
     const fit = () => {
       const next = window.innerHeight > window.innerWidth;
-      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.boostBtn = c.rearBtn = false; } return next; });
+      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = false; } return next; });
     };
     fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
     return () => { window.removeEventListener("resize", fit); window.removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit); };
@@ -121,7 +122,7 @@ export default function CockpitDogfight() {
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
     const move = (event: MouseEvent) => { if (flying() && !c.touch) mouseStick(c, event, window.innerWidth, window.innerHeight); };
     const lock = () => { c.locked = document.pointerLockElement === stage.current; if (!c.locked) { c.stick.x = 0; c.stick.y = 0; } };
-    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.boostBtn = false; c.rearBtn = false; };
+    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.altBtn = false; c.boostBtn = false; c.rearBtn = false; };
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp); window.addEventListener("mousemove", move);
     document.addEventListener("pointerlockchange", lock); window.addEventListener("blur", blur);
     return () => {
@@ -155,8 +156,8 @@ export default function CockpitDogfight() {
   const start = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.boostBtn = c.rearBtn = c.missileQ = false; c.powerQ = null;
-    game.state = newDogfight(Math.random, shipStats(build)); setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = c.missileQ = false; c.powerQ = null;
+    game.state = newDogfight(Math.random, shipStats(build)); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
@@ -175,7 +176,7 @@ export default function CockpitDogfight() {
     thumbStick(game.controls, dx, dy); setThumb({ ...thumb, dx: dx * cap, dy: dy * cap });
   };
   const thumbUp = () => { setThumb(null); thumbStick(game.controls, 0, 0); };
-  const hold = (key: "fireBtn" | "boostBtn" | "rearBtn") => ({
+  const hold = (key: "fireBtn" | "altBtn" | "boostBtn" | "rearBtn") => ({
     onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => { game.controls[key] = true; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the press still counts without capture */ } },
     onPointerUp: () => { game.controls[key] = false; }, onPointerCancel: () => { game.controls[key] = false; },
   });
@@ -219,12 +220,13 @@ export default function CockpitDogfight() {
             <div className="absolute left-1/2 top-1/2 h-12 w-12 rounded-full border border-primary bg-primary/40" style={{ transform: `translate(calc(-50% + ${thumb?.dx ?? 0}px), calc(-50% + ${thumb?.dy ?? 0}px))` }} />
           </div>
         </div>
-        {/* Four thumb buttons in an even two-by-two block, the same in either direction the phone is held. */}
-        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-2 gap-3 [&>*]:place-self-center">
-          <button type="button" {...hold("rearBtn")} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{GALAXY_COPY.rear}</button>
-          <button type="button" {...hold("boostBtn")} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.boost}</button>
-          <button type="button" onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.missile}</button>
-          <button type="button" {...hold("fireBtn")} className={`${round} h-20 w-20 border-primary bg-primary/35 text-sm text-foreground`}>{GALAXY_COPY.fire}</button>
+        {/* Thumb buttons in an even block, the same in either direction the phone is held: look back and boost on top, then the craft's three weapons. */}
+        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-3 [&>*]:place-self-center">
+          <button type="button" {...hold("rearBtn")} className={`${round} col-span-3 h-14 w-14 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{GALAXY_COPY.rear}</button>
+          <button type="button" {...hold("boostBtn")} className={`${round} col-span-3 h-14 w-14 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.boost}</button>
+          <button type="button" data-testid="weapon-heavy" translate="no" aria-label={craft.heavy.name} onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} notranslate col-span-2 h-16 w-16 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{craft.heavy.code}</button>
+          <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} {...hold("altBtn")} className={`${round} notranslate col-span-2 h-16 w-16 border-primary/70 bg-primary/20 px-1 text-[9px] leading-tight text-foreground`}>{craft.secondary.code}</button>
+          <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-[4.5rem] w-[4.5rem] border-primary bg-primary/35 px-1 text-[10px] leading-tight text-foreground`}>{craft.primary.code}</button>
         </div>
         <div data-testid="power-buttons" className={`pointer-events-none absolute grid grid-cols-3 gap-3 ${tall ? "inset-x-0 bottom-[13.25rem] mx-auto w-[min(17rem,calc(100%-2rem))]" : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 w-48 -translate-x-1/2"}`}>
           {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}

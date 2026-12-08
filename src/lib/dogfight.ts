@@ -3,7 +3,7 @@
  * Space uses the usual 3D convention: the fighter looks down -Z, +Y is up, +X is right.
  * It is a free look at a future game: nothing is saved, bought or won.
  */
-import { STOCK, type ShipStats } from "@/lib/shipBuild";
+import { STOCK, type Gun, type ShipStats } from "@/lib/shipBuild";
 
 export type V3 = { x: number; y: number; z: number };
 export type Q = { x: number; y: number; z: number; w: number };
@@ -19,7 +19,7 @@ export const DF = {
   boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.075,
   muzzle: { x: 1.1, y: -0.26, z: -3.7 },
   // Missiles
-  rack: 4, reload: 7, missileGap: 0.6, missileSpeed: 240, missileTurn: 3.2, missileLife: 6, missileReach: 13,
+  missileGap: 0.6, missileLife: 6, missileReach: 13,
   lockRange: 850, lockCone: 0.2, lockTime: 1,
   // Defences
   shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22,
@@ -35,14 +35,15 @@ export const DF = {
 /** Who flies an interceptor. These are computer pilots: a call sign and a home flag. */
 export type Pilot = { name: string; country: string };
 export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number };
-export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; by?: Pilot };
+/** A player's bolt carries its gun's damage and effects; `struck` lists the interceptors a piercing bolt already went through. */
+export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
 export type Shard = { pos: V3; dir: V3; target: number; life: number };
-export type Missile = { pos: V3; dir: V3; target: number; life: number };
+export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "fire" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "missile" | "deny" | "lock" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
-export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; missile: boolean; power: Power | null };
-export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, missile: false, power: null };
+export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "missile" | "deny" | "lock" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; power: Power | null };
+export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, power: null };
 
 export type Dogfight = {
   t: number; phase: "fight" | "won" | "down";
@@ -50,7 +51,7 @@ export type Dogfight = {
   ship: ShipStats;
   pos: V3; quat: Q; rates: { p: number; y: number; r: number }; speed: number; throttle: number; slide: number; boosting: boolean;
   shield: number; hull: number; sinceHit: number; jolt: number; joltKind: 0 | 1;
-  heat: number; overheated: boolean; power: Power; fireIn: number; fired: number;
+  heat: number; overheated: boolean; power: Power; fireIn: number; fired: number; altIn: number; altFired: number;
   missiles: number; missileIn: number; reloadIn: number; lockId: number; lock: number;
   wave: number; waveIn: number; kills: number; rocksBroken: number;
   /** Crystal shards in flight, kills they scored, and seconds the rear view stays open to watch them land. */
@@ -130,8 +131,8 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
   const s: Dogfight = {
     t: 0, phase: "fight", ship, pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
     shield: ship.shield, hull: ship.hull, sinceHit: 99, jolt: 0, joltKind: 0,
-    heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0,
-    missiles: ship.rack, missileIn: 0, reloadIn: ship.reload, lockId: 0, lock: 0,
+    heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
+    missiles: ship.heavy.rack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
@@ -168,6 +169,16 @@ function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "ro
 function destroy(s: Dogfight, enemy: Enemy, random: () => number) {
   enemy.hp = 0; s.kills += 1; s.lastDown = { ...enemy.pilot }; s.events.push("boom");
   burst(s, enemy.pos, 46, 85, 1, random, { x: enemy.dir.x * enemy.speed, y: enemy.dir.y * enemy.speed, z: enemy.dir.z * enemy.speed });
+}
+
+/** A burst: everything inside the radius takes the damage, and jammed guns stay quiet for `stun` seconds. */
+function explode(s: Dogfight, at: V3, radius: number, damage: number, stun: number, random: () => number) {
+  burst(s, at, 22, radius * 1.6, 2, random); s.events.push("flak");
+  for (const enemy of s.enemies) {
+    if (enemy.hp <= 0 || length(sub(enemy.pos, at)) > radius + DF.enemyR) continue;
+    enemy.hp -= damage; enemy.fireIn = Math.max(enemy.fireIn, stun);
+    if (enemy.hp <= 0) destroy(s, enemy, random);
+  }
 }
 
 /** A broken asteroid throws its crystals at the interceptor nearest the fighter that no shard is chasing yet. */
@@ -222,41 +233,68 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.lockId = target ? target.id : 0;
   if (target) { const before = s.lock; s.lock = Math.min(1, s.lock + dt / DF.lockTime); if (before < 1 && s.lock >= 1) s.events.push("lock"); } else s.lock = 0;
 
-  // --- Twin cannons and heat ---
+  // --- Two guns on one heat gauge ---
   s.heat = Math.max(0, s.heat - (s.power === 0 ? DF.coolFast : DF.cool) * dt);
   if (s.overheated && s.heat < DF.heatResume) s.overheated = false;
-  s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt);
-  if (live && input.fire && !s.overheated && s.fireIn <= 0) {
-    s.fireIn = DF.fireEvery * s.ship.fireEvery; s.fired = 0.06; s.heat += DF.heatPerShot * s.ship.heat;
+  s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt); s.altIn -= dt; s.altFired = Math.max(0, s.altFired - dt);
+  const boost = () => (s.power === 0 ? DF.weaponBoost : 1);
+  const leadOn = (enemy: Enemy, speed: number) => add(enemy.pos, enemy.dir, enemy.speed * length(sub(enemy.pos, s.pos)) / speed);
+  const shoot = (gun: Gun) => {
+    s.heat += gun.heat;
     if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }
     let aim = add(s.pos, ahead, DF.converge);
-    if (target) {
-      const gap = length(sub(target.pos, s.pos)), lead = add(target.pos, target.dir, target.speed * gap / DF.boltSpeed), to = sub(lead, s.pos);
-      if (Math.acos(clamp(dot(unit(to), ahead), -1, 1)) < DF.assistCone) aim = lead;
+    if (gun.turret) {
+      // The turret swings onto the nearest interceptor in the front half of the sky.
+      let prey: Enemy | undefined, near = gun.speed * gun.life;
+      for (const enemy of s.enemies) { const seen = aimAt(enemy); if (enemy.hp > 0 && seen.angle < 1.1 && seen.gap < near) { near = seen.gap; prey = enemy; } }
+      if (prey) aim = leadOn(prey, gun.speed);
+    } else if (target) {
+      const lead = leadOn(target, gun.speed);
+      if (Math.acos(clamp(dot(unit(sub(lead, s.pos)), ahead), -1, 1)) < DF.assistCone) aim = lead;
     }
-    for (const side of [-1, 1]) {
-      const muzzle = add(add(add(s.pos, right, side * DF.muzzle.x), up, DF.muzzle.y), ahead, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
-      s.bolts.push({ pos: muzzle, vel: add(vel, dir, DF.boltSpeed), life: DF.boltLife, mine: true });
+    for (let i = 0; i < gun.barrels; i++) {
+      const side = gun.barrels === 1 ? 0 : (i / (gun.barrels - 1)) * 2 - 1;
+      const muzzle = add(add(add(s.pos, right, side * gun.offset), up, gun.turret ? 0.9 : DF.muzzle.y), ahead, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
+      s.bolts.push({ pos: muzzle, vel: add(vel, dir, gun.speed), life: gun.life, mine: true, dmg: gun.damage * boost(), size: gun.size, pierce: gun.pierce, blast: gun.blast, stun: gun.stun, siphon: gun.siphon });
     }
-    s.events.push("fire");
-  }
+  };
+  if (live && input.fire && !s.overheated && s.fireIn <= 0) { s.fireIn = s.ship.primary.fireEvery; s.fired = 0.06; shoot(s.ship.primary); s.events.push("fire"); }
+  if (live && input.alt && !s.overheated && s.altIn <= 0) { s.altIn = s.ship.secondary.fireEvery; s.altFired = 0.06; shoot(s.ship.secondary); s.events.push("alt"); }
 
-  // --- Lock-on missiles ---
+  // --- Third weapon: a reloading rack of missiles, torpedoes, cluster rockets or flechettes ---
+  const heavy = s.ship.heavy;
   s.missileIn -= dt;
-  if (s.missiles < s.ship.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = s.ship.reload; } }
+  if (s.missiles < heavy.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = heavy.reload; } }
   if (live && input.missile && s.missileIn <= 0) {
-    if (s.missiles > 0 && target && s.lock >= 1) {
-      if (s.missiles === s.ship.rack) s.reloadIn = s.ship.reload;
+    // Cluster rockets pick up to a salvo of interceptors ahead, nearest the crosshair first; the others need the locked target.
+    const prey = heavy.kind === "cluster"
+      ? s.enemies.filter(enemy => enemy.hp > 0).map(enemy => ({ enemy, seen: aimAt(enemy) })).filter(item => item.seen.angle < 0.9 && item.seen.gap <= DF.lockRange).sort((one, two) => one.seen.angle - two.seen.angle).slice(0, heavy.salvo).map(item => item.enemy)
+      : target && s.lock >= 1 ? [target] : [];
+    if (s.missiles > 0 && (heavy.kind === "flechette" || prey.length)) {
+      if (s.missiles === heavy.rack) s.reloadIn = heavy.reload;
       s.missiles -= 1; s.missileIn = DF.missileGap; s.events.push("missile");
-      s.missilesOut.push({ pos: add(add(s.pos, up, -1.2), ahead, 3), dir: ahead, target: target.id, life: DF.missileLife });
+      for (let i = 0; i < heavy.salvo; i++) {
+        const fan = heavy.salvo === 1 ? 0 : (i / (heavy.salvo - 1)) * 2 - 1;
+        if (heavy.kind === "flechette") {
+          // An unguided cone of darts from under the wings.
+          const dir = unit(add(add(ahead, right, fan * 0.07), up, (random() - 0.5) * 0.05));
+          s.bolts.push({ pos: add(add(add(s.pos, right, fan * 2.2), up, -0.7), ahead, 3), vel: add(vel, dir, heavy.speed), life: 0.9, mine: true, dmg: heavy.damage * boost(), size: 0.5 });
+        } else {
+          s.missilesOut.push({ pos: add(add(add(s.pos, up, -1.2), right, fan * 1.6), ahead, 3), dir: unit(add(ahead, right, fan * 0.25)), target: prey[i % prey.length].id, life: DF.missileLife, dmg: heavy.damage, blast: heavy.blast, speed: heavy.speed, turn: heavy.turn });
+        }
+      }
     } else s.events.push("deny");
   }
   for (const missile of s.missilesOut) {
     const prey = s.enemies.find(enemy => enemy.id === missile.target && enemy.hp > 0);
-    if (prey) missile.dir = steerDir(missile.dir, unit(sub(prey.pos, missile.pos)), DF.missileTurn * dt);
-    const from = missile.pos; missile.pos = add(missile.pos, missile.dir, DF.missileSpeed * dt); missile.life -= dt;
+    if (prey) missile.dir = steerDir(missile.dir, unit(sub(prey.pos, missile.pos)), missile.turn * dt);
+    const from = missile.pos; missile.pos = add(missile.pos, missile.dir, missile.speed * dt); missile.life -= dt;
     if (random() < 0.7) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.35, max: 0.35, hue: 2 });
-    if (prey && pathGap(from, missile.pos, prey.pos) < DF.missileReach) { missile.life = 0; destroy(s, prey, random); }
+    if (prey && pathGap(from, missile.pos, prey.pos) < DF.missileReach) {
+      missile.life = 0; prey.hp -= missile.dmg;
+      if (prey.hp <= 0) destroy(s, prey, random); else { burst(s, prey.pos, 10, 40, 2, random); s.events.push("hit"); }
+      if (missile.blast) explode(s, prey.pos, missile.blast, missile.dmg, 0, random);
+    }
   }
   s.missilesOut = s.missilesOut.filter(missile => missile.life > 0);
 
@@ -314,12 +352,17 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const from = bolt.pos; bolt.pos = add(bolt.pos, bolt.vel, dt); bolt.life -= dt;
     if (bolt.mine) {
       for (const enemy of s.enemies) {
-        if (enemy.hp <= 0 || pathGap(from, bolt.pos, enemy.pos) > DF.enemyR) continue;
-        bolt.life = 0; enemy.hp -= DF.boltDamage * s.ship.damage * (s.power === 0 ? DF.weaponBoost : 1);
+        if (enemy.hp <= 0 || bolt.struck?.includes(enemy.id) || pathGap(from, bolt.pos, enemy.pos) > DF.enemyR) continue;
+        enemy.hp -= bolt.dmg ?? DF.boltDamage * (s.power === 0 ? DF.weaponBoost : 1);
         burst(s, enemy.pos, 6, 30, 0, random); s.events.push("hit");
+        if (bolt.siphon) s.shield = Math.min(s.ship.shield, s.shield + bolt.siphon);
         if (enemy.hp <= 0) destroy(s, enemy, random);
-        break;
+        if (bolt.blast) explode(s, enemy.pos, bolt.blast, bolt.dmg ?? 1, bolt.stun ?? 0, random);
+        if (bolt.pierce) { (bolt.struck ??= []).push(enemy.id); continue; }
+        bolt.life = bolt.blast ? -2 : 0; break;
       }
+      // A flak shell that reaches the end of its range bursts there.
+      if (bolt.blast && bolt.life <= 0 && bolt.life > -1) { explode(s, bolt.pos, bolt.blast, bolt.dmg ?? 1, bolt.stun ?? 0, random); bolt.life = -2; }
     } else if (live && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }); }
     if (bolt.life <= 0) continue;
     for (const rock of s.rocks) {
