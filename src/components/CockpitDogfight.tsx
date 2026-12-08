@@ -80,6 +80,7 @@ export default function CockpitDogfight() {
     else if (event === "power") setPower(state.power);
     else if (event === "boom") { setKills(state.kills); if (state.lastDown) announce(GALAXY_COPY.downed, state.lastDown); }
     else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
+    else if (event === "dodge") announce(GALAXY_COPY.dodged);
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
 
@@ -220,7 +221,7 @@ export default function CockpitDogfight() {
       </div>
       <p data-testid="kill-count" className="pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest text-foreground">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
 
-      {view === "aerial" && <dl data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-primary/50 bg-background/50 px-2 py-1.5 text-[10px] font-bold tracking-widest text-foreground">
+      {view === "aerial" && <dl ref={node => { game.gaugeBox = node; }} data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-primary/50 bg-background/50 px-2 py-1.5 text-[10px] font-bold tracking-widest text-foreground">
         {([["SHD", gauges.shield, "#7df3ff"], ["HULL", gauges.hull, "hsl(var(--primary))"], ["HEAT", gauges.heat, "#ff5a3d"]] as const).map(([label, value, color]) => <div key={label} className="contents">
           <dt>{label}</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} /></dd>
         </div>)}
@@ -229,7 +230,7 @@ export default function CockpitDogfight() {
 
       {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
       <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
-        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative aspect-[2.2/1] rounded-xl border-2 border-primary shadow-[0_0_18px_hsl(var(--primary)/0.7)] ${tall ? "w-[58vw] max-w-[300px]" : "w-[24vw] max-w-[320px]"}`}>
+        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative rounded-xl border-2 border-primary shadow-[0_0_18px_hsl(var(--primary)/0.7)] ${tall ? "aspect-[2.2/1] w-[84vw] max-w-[460px]" : "aspect-[2.6/1] w-[38vw] max-w-[480px]"}`}>
           <span className="absolute left-2 top-1 rounded bg-background/60 px-1.5 text-[10px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
         </div>
         <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>

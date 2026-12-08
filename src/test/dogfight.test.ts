@@ -122,25 +122,40 @@ import { addFlight, parseTally } from "@/lib/dogfightTally";
 import { rearOpen } from "@/lib/dogfightControls";
 
 describe("crystal shards, the rear view and who shot whom", () => {
-  it("breaking a pink asteroid throws shards at the nearest interceptor and destroys it, opening the rear view when it is behind", () => {
+  /** The fighter breaks an asteroid ahead while a pursuer on an attack run closes from behind; returns how the round went. */
+  const volley = (seed: number) => {
     const s = quiet(); s.speed = 0; s.throttle = 0;
     s.rocks.push({ id: 1, pos: v3(0, 0, -120), r: 6, hp: 1, spin: 0, seed: 0.5 });
-    s.enemies.push(dummy(200, { pilot: { name: "NOVA-07", country: "BR" } }));
-    let opened = false;
-    for (let i = 0; i < 60 * 8 && s.kills === 0; i++) { stepDogfight(s, { ...IDLE_INPUT, fire: s.rocksBroken === 0 }, STEP, seeded(i + 1)); opened ||= s.rearView > 0; }
-    expect(s.rocksBroken).toBe(1);
-    expect(s.kills).toBe(1); expect(s.shardKills).toBe(1);
-    expect(s.lastDown).toEqual({ name: "NOVA-07", country: "BR" });
-    expect(opened).toBe(true);
-    expect(rearOpen(newControls(), s)).toBe(true);
+    const random = seeded(seed);
+    s.enemies.push(dummy(260 + random() * 120, { pilot: { name: "NOVA-07", country: "BR" }, speed: DF.enemySpeed, mode: "attack", phase: random() * 6.28, pos: v3((random() - 0.5) * 80, (random() - 0.5) * 80, 260 + random() * 120) }));
+    let opened = false, straight = true; const headings = new Map<object, string>();
+    for (let i = 0; i < 60 * 6 && s.kills === 0 && (s.rocksBroken === 0 || s.shards.length > 0); i++) {
+      stepDogfight(s, { ...IDLE_INPUT, fire: s.rocksBroken === 0 }, STEP, random); opened ||= s.rearView > 0;
+      for (const shard of s.shards) { const now = JSON.stringify(shard.dir); straight &&= (headings.get(shard) ?? now) === now; headings.set(shard, now); }
+    }
+    return { s, opened, straight };
+  };
+
+  it("debris from a broken asteroid flies straight at the pursuer, who sometimes dodges it and sometimes is destroyed", () => {
+    let hit = 0, dodged = 0, watched = 0;
+    for (let seed = 1; seed <= 120; seed++) {
+      const { s, opened, straight } = volley(seed * 7919);
+      expect(s.rocksBroken).toBe(1); expect(straight).toBe(true);
+      if (s.kills) { hit++; expect(s.shardKills).toBe(1); expect(s.lastDown).toEqual({ name: "NOVA-07", country: "BR" }); } else { dodged++; expect(s.dodges).toBe(1); }
+      if (opened) watched++;
+    }
+    // Not every asteroid lands, and dodging is never guaranteed.
+    expect(hit).toBeGreaterThan(24); expect(dodged).toBeGreaterThan(24);
+    expect(watched).toBeGreaterThan(100);
   });
 
-  it("a broken asteroid does nothing when no interceptor is in reach", () => {
+  it("a broken asteroid only scatters harmless debris when no interceptor is in reach", () => {
     const s = quiet();
     s.rocks.push({ id: 1, pos: v3(0, 0, -120), r: 6, hp: 1, spin: 0, seed: 0.5 });
     s.enemies.push(dummy(-DF.shardRange - 900, { pilot: { name: "ECHO-01", country: "US" } }));
     for (let i = 0; i < 120 && s.rocksBroken === 0; i++) stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded(i + 1));
-    expect(s.rocksBroken).toBe(1); expect(s.shards).toHaveLength(0); expect(s.rearView).toBe(0);
+    expect(s.rocksBroken).toBe(1); expect(s.shards.every(shard => shard.target === 0)).toBe(true); expect(s.rearView).toBe(0);
+    run(s, 3); expect(s.kills).toBe(0); expect(s.shards).toHaveLength(0);
   });
 
   it("opens the rear view only in flight, while its control is held", () => {

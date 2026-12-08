@@ -28,8 +28,10 @@ export const DF = {
   enemyAim: 0.09, enemyRange: 460, breakAt: 75, radar: 800,
   // Asteroids
   rocks: 46, field: 520, maxSparks: 520,
-  // Crystal shards: a broken asteroid throws them at the nearest interceptor
-  shardRange: 440, shardSpeed: 290, shardTurn: 2.8, shardLife: 4.5, shardReach: 12, rearHold: 1.8,
+  // Asteroid debris: a broken asteroid throws unguided crystal chunks at the interceptor on the fighter's tail, who tries to dodge them
+  shardRange: 440, shardSpeed: 290, shardLife: 2.6, shardReach: 12, shardCount: 5, shardSpread: 0.06, rearHold: 1.8,
+  // How far ahead (seconds of debris flight) the sharpest pilot reacts, how close a chunk must pass to matter, and how hard they turn away
+  dodgeSee: 0.7, dodgeGap: 26, dodgeTurn: 2,
 } as const;
 
 /** Who flies an interceptor. These are computer pilots: a call sign and a home flag. */
@@ -37,11 +39,12 @@ export type Pilot = { name: string; country: string };
 export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number };
 /** A player's bolt carries its gun's damage and effects; `struck` lists the interceptors a piercing bolt already went through. */
 export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
-export type Shard = { pos: V3; dir: V3; target: number; life: number };
+/** A chunk of asteroid debris. It flies straight; `target` only records who it was thrown toward (0 for nobody), `passed` that it has gone by them. */
+export type Shard = { pos: V3; dir: V3; target: number; life: number; passed?: boolean };
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "missile" | "deny" | "lock" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
+export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "lock" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; power: Power | null };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, power: null };
 
@@ -54,8 +57,8 @@ export type Dogfight = {
   heat: number; overheated: boolean; power: Power; fireIn: number; fired: number; altIn: number; altFired: number;
   missiles: number; missileIn: number; reloadIn: number; lockId: number; lock: number;
   wave: number; waveIn: number; kills: number; rocksBroken: number;
-  /** Crystal shards in flight, kills they scored, and seconds the rear view stays open to watch them land. */
-  shards: Shard[]; shardKills: number; rearView: number;
+  /** Debris in flight, kills it scored, volleys the pursuer dodged, and seconds the rear view stays open to watch. */
+  shards: Shard[]; shardKills: number; dodges: number; rearView: number;
   /** The last interceptor shot down, and what ended the round: a pilot, an asteroid, or nothing yet. */
   lastDown: Pilot | null; downedBy: Pilot | "rock" | null;
   enemies: Enemy[]; bolts: Bolt[]; missilesOut: Missile[]; rocks: Rock[]; sparks: Spark[]; events: DogfightEvent[]; nextId: number;
@@ -122,7 +125,7 @@ function burst(s: Dogfight, at: V3, count: number, power: number, hue: 0 | 1 | 2
 }
 
 function placeRock(s: Dogfight, rock: Rock, random: () => number, far: boolean) {
-  const reach = far ? DF.field * (0.75 + random() * 0.25) : 70 + random() * (DF.field - 70);
+  const reach = far ? DF.field * (0.75 + random() * 0.25) : 150 + random() * (DF.field - 150);
   rock.pos = add(s.pos, randomDir(random), reach);
   rock.r = 6 + random() * random() * 24; rock.hp = Math.ceil(rock.r / 6); rock.spin = (random() - 0.5) * 0.8; rock.seed = random();
 }
@@ -134,7 +137,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
     missiles: ship.heavy.rack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
-    shards: [], shardKills: 0, rearView: 0, lastDown: null, downedBy: null,
+    shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
@@ -181,16 +184,24 @@ function explode(s: Dogfight, at: V3, radius: number, damage: number, stun: numb
   }
 }
 
-/** A broken asteroid throws its crystals at the interceptor nearest the fighter that no shard is chasing yet. */
-function throwShards(s: Dogfight, from: V3) {
+/**
+ * A broken asteroid bursts into debris. If an interceptor is hunting the fighter, the chunks are flung where that pilot is heading,
+ * loosely and without steering; otherwise they just scatter. Nothing here decides a hit: the pilot may still fly clear.
+ */
+function throwShards(s: Dogfight, from: V3, random: () => number) {
   let prey: Enemy | undefined, best: number = DF.shardRange;
   for (const enemy of s.enemies) {
-    if (enemy.hp <= 0 || s.shards.some(shard => shard.target === enemy.id)) continue;
-    const gap = length(sub(enemy.pos, s.pos));
-    if (gap < best) { best = gap; prey = enemy; }
+    if (enemy.hp <= 0) continue;
+    // A pilot on an attack run is the pursuer; one breaking away only counts when nobody is attacking.
+    const gap = length(sub(enemy.pos, s.pos)), score = gap + (enemy.mode === "attack" ? 0 : DF.shardRange);
+    if (gap < DF.shardRange && score < best + (prey ? 0 : DF.shardRange)) { best = score; prey = enemy; }
   }
-  if (!prey) return;
-  s.shards.push({ pos: { ...from }, dir: unit(sub(prey.pos, from)), target: prey.id, life: DF.shardLife });
+  if (!prey) {
+    for (let i = 0; i < 3; i++) s.shards.push({ pos: { ...from }, dir: randomDir(random), target: 0, life: 1.2 });
+    return;
+  }
+  const lead = add(prey.pos, prey.dir, prey.speed * length(sub(prey.pos, from)) / DF.shardSpeed), aim = unit(sub(lead, from));
+  for (let i = 0; i < DF.shardCount; i++) s.shards.push({ pos: { ...from }, dir: unit(add(aim, randomDir(random), DF.shardSpread * (i ? 1 : 0.3))), target: prey.id, life: DF.shardLife });
   s.events.push("shard");
 }
 
@@ -298,19 +309,25 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
   s.missilesOut = s.missilesOut.filter(missile => missile.life > 0);
 
-  // --- Crystal shards from broken asteroids chase one interceptor each; the rear view opens while the chase is behind the fighter ---
+  // --- Asteroid debris flies straight; anyone in its way is hit. The rear view opens while it closes on a pursuer behind the fighter ---
   s.rearView = Math.max(0, s.rearView - dt);
   for (const shard of s.shards) {
-    const prey = s.enemies.find(enemy => enemy.id === shard.target && enemy.hp > 0);
-    if (!prey) { shard.life = 0; continue; }
-    shard.dir = steerDir(shard.dir, unit(sub(prey.pos, shard.pos)), DF.shardTurn * dt);
     const from = shard.pos; shard.pos = add(shard.pos, shard.dir, DF.shardSpeed * dt); shard.life -= dt;
     if (random() < 0.8) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.45, max: 0.45, hue: 0 });
-    const behind = dot(sub(prey.pos, s.pos), ahead) < 0;
-    if (pathGap(from, shard.pos, prey.pos) < DF.shardReach) {
-      shard.life = 0; s.shardKills += 1; s.events.push("shardHit"); destroy(s, prey, random);
+    const struck = s.enemies.find(enemy => enemy.hp > 0 && pathGap(from, shard.pos, enemy.pos) < DF.shardReach);
+    if (struck) {
+      const behind = dot(sub(struck.pos, s.pos), ahead) < 0;
+      shard.life = 0; s.shardKills += 1; s.events.push("shardHit"); destroy(s, struck, random);
       if (behind) s.rearView = DF.rearHold;
-    } else if (behind) s.rearView = Math.max(s.rearView, 0.3);
+      continue;
+    }
+    const prey = shard.target ? s.enemies.find(enemy => enemy.id === shard.target && enemy.hp > 0) : undefined;
+    if (!prey || shard.passed) continue;
+    const behind = dot(sub(prey.pos, s.pos), ahead) < 0;
+    if (dot(sub(prey.pos, shard.pos), shard.dir) > 0) { if (behind) s.rearView = Math.max(s.rearView, 0.3); continue; }
+    shard.passed = true;
+    // The last chunk of a volley going by means that pilot flew clear of all of it.
+    if (!s.shards.some(other => other !== shard && other.target === shard.target && !other.passed && other.life > 0)) { s.dodges += 1; s.events.push("dodge"); if (behind) s.rearView = Math.max(s.rearView, 0.9); }
   }
   s.shards = s.shards.filter(shard => shard.life > 0);
 
@@ -321,8 +338,18 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const hunted = enemy.id === s.lockId && s.lock > 0.4;
     const weave = (hunted ? 0.75 : 0.32) * Math.sin(s.t * (hunted ? 2.6 : 1.6) + enemy.phase);
     const sideways = unit(cross(line, Math.abs(line.y) < 0.9 ? v3(0, 1, 0) : v3(1, 0, 0)));
+    // Debris coming this pilot's way: each pilot notices it at their own distance and turns away from its path.
+    const reflex = DF.dodgeSee * (0.3 + 0.7 * ((enemy.phase * 0.618) % 1));
+    let clear: V3 | null = null;
+    for (const shard of s.shards) {
+      const rel = sub(enemy.pos, shard.pos), along = dot(rel, shard.dir);
+      if (along <= 0 || along > DF.shardSpeed * reflex) continue;
+      const off = add(rel, shard.dir, -along);
+      if (length(off) < DF.dodgeGap) { clear = length(off) > 1 ? unit(off) : sideways; break; }
+    }
     let want: V3;
-    if (enemy.mode === "attack") {
+    if (clear) want = unit(add(clear, enemy.dir, 0.35));
+    else if (enemy.mode === "attack") {
       want = unit(add(add(line, sideways, weave), cross(line, sideways), 0.5 * weave * Math.cos(s.t + enemy.phase)));
       if (gap < DF.breakAt) {
         enemy.mode = "break"; enemy.modeT = 2 + random() * 1.6;
@@ -335,7 +362,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       if (enemy.modeT <= 0 || gap > 520) enemy.mode = "attack";
     }
     const before = enemy.dir;
-    enemy.dir = steerDir(enemy.dir, want, DF.enemyTurn * (hunted ? 1.3 : 1) * dt);
+    enemy.dir = steerDir(enemy.dir, want, DF.enemyTurn * (clear ? DF.dodgeTurn : hunted ? 1.3 : 1) * dt);
     enemy.bank += (clamp(dot(cross(before, enemy.dir), v3(0, 1, 0)) / (dt || 1), -1, 1) * 0.9 - enemy.bank) * ease(4, dt);
     enemy.pos = add(enemy.pos, enemy.dir, enemy.speed * (gap > 900 ? 2.5 : 1) * dt);
     enemy.fireIn -= dt;
@@ -368,7 +395,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     for (const rock of s.rocks) {
       if (pathGap(from, bolt.pos, rock.pos) > rock.r) continue;
       bolt.life = 0; burst(s, bolt.pos, 4, 22, 0, random);
-      if (bolt.mine) { rock.hp -= 1; if (rock.hp <= 0) { s.rocksBroken += 1; s.events.push("rock"); burst(s, rock.pos, 14 + Math.round(rock.r), 18 + rock.r * 2, 0, random); if (live) throwShards(s, rock.pos); placeRock(s, rock, random, true); } }
+      if (bolt.mine) { rock.hp -= 1; if (rock.hp <= 0) { s.rocksBroken += 1; s.events.push("rock"); burst(s, rock.pos, 14 + Math.round(rock.r), 18 + rock.r * 2, 0, random); if (live) throwShards(s, rock.pos, random); placeRock(s, rock, random, true); } }
       break;
     }
   }

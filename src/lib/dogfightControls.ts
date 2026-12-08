@@ -27,6 +27,8 @@ export type Rig = {
   view: "cockpit" | "aerial";
   /** On-screen frame the rear view is drawn into; the scene shows and hides it. */
   rearFrame: HTMLElement | null;
+  /** On-screen readings that step aside while the rear view is open. */
+  gaugeBox?: HTMLElement | null;
   onEvent: (event: DogfightEvent, state: Dogfight) => void;
 };
 
@@ -34,7 +36,7 @@ const TOUCH_CRUISE = 0.72;
 const curve = (value: number) => Math.sign(value) * Math.pow(Math.min(1, Math.abs(value)), 1.4);
 const axis = (keys: Set<string>, plus: string[], minus: string[]) => (plus.some(k => keys.has(k)) ? 1 : 0) - (minus.some(k => keys.has(k)) ? 1 : 0);
 
-/** The rear view opens while its button or C is held, or while crystal shards chase an interceptor behind the fighter. */
+/** The rear view opens while its button or C is held, or while asteroid debris closes on an interceptor behind the fighter. */
 export const rearOpen = (c: Controls, state: Pick<Dogfight, "phase" | "rearView">) => state.phase === "fight" && (state.rearView > 0 || c.rearBtn || c.keys.has("KeyC"));
 
 /** One merged input per frame from mouse, keyboard and touch. Up on any stick lifts the nose; right turns right. */

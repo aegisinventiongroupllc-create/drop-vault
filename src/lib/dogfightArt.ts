@@ -41,6 +41,29 @@ export function paintSky(size = 2048): HTMLCanvasElement {
   return canvas;
 }
 
+/**
+ * DTT's galaxy for the whole sky: the star photo coloured DTT pink the same way the rest of the app colours it.
+ * The photo sits unflipped along the horizon; mirrored copies continue it so no edge shows, and the far top and bottom fade to black.
+ */
+export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone = PINK): HTMLCanvasElement {
+  const w = width, h = w / 2, [canvas, ctx] = board(w, h), tw = w / 2, th = h / 2;
+  const sw = Math.min(photo.naturalWidth, photo.naturalHeight * 2), sh = sw / 2, sx = (photo.naturalWidth - sw) / 2, sy = (photo.naturalHeight - sh) / 2;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+  for (let col = 0; col < 2; col++) for (let row = -1; row <= 1; row++) {
+    const flipX = col === 1, flipY = row !== 0, x = col * tw, y = (h - th) / 2 + row * th;
+    ctx.save(); ctx.translate(x + (flipX ? tw : 0), y + (flipY ? th : 0)); ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, tw, th); ctx.restore();
+  }
+  ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  for (const top of [true, false]) {
+    const fade = ctx.createLinearGradient(0, top ? 0 : h, 0, top ? h * 0.16 : h * 0.84);
+    fade.addColorStop(0, "#000"); fade.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fade; ctx.fillRect(0, top ? 0 : h * 0.84, w, h * 0.16);
+  }
+  return canvas;
+}
+
 /** Face-on spiral galaxy with a white-hot core and pink arms. */
 export function paintGalaxy(size = 1024): HTMLCanvasElement {
   const [canvas, ctx] = board(size, size), random = rng(97), c = size / 2;

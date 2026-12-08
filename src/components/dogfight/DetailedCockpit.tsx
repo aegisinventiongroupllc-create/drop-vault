@@ -16,9 +16,9 @@ const INTERIORS: Record<string, [string, string]> = {
   aegis: [aegisWide.url, aegisTall.url], viper: [viperWide.url, viperTall.url], storm: [stormWide.url, stormTall.url], solnova: [solnovaWide.url, solnovaTall.url],
 };
 
-const VERTEX = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+export const VERTEX = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 /** Paints the interior and swaps its coloured lights and screens for the pilot's neon colour, with a faint wash of that colour over the cabin. */
-const FRAGMENT = `uniform sampler2D map; uniform vec3 glow; varying vec2 vUv;
+export const FRAGMENT = `uniform sampler2D map; uniform vec3 glow; varying vec2 vUv;
 void main() {
   vec4 t = texture2D(map, vUv);
   if (t.a < 0.015) discard;
