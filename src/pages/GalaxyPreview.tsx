@@ -9,9 +9,9 @@ const description = "Climb into the DTT-04 fighter and dogfight through the pink
 export default function GalaxyPreview() {
   return <div className="dtt-galaxy-preview fixed inset-x-0 top-0 z-40 h-[100dvh] overflow-hidden bg-background text-foreground">
     <Helmet>
-      <title>Galaxy Fighter Preview — Drop That Thing™</title>
+      <title>DTT Space Galaxy Preview — Drop That Thing™</title>
       <meta name="description" content={description} />
-      <meta property="og:title" content="DTT · Galaxy Fighter Preview" />
+      <meta property="og:title" content="DTT Space Galaxy Preview" />
       <meta property="og:description" content={description} />
       <meta property="og:url" content="https://dropthatthing.com/galaxy" />
       <link rel="canonical" href="https://dropthatthing.com/galaxy" />

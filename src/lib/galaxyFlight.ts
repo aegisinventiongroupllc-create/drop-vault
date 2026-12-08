@@ -103,7 +103,7 @@ export function stepFlight(flight: Flight, dt: number, random: () => number = Ma
 /** Words on the preview page. English sources; saved translations live in i18n/galaxyCatalog.json. */
 export const GALAXY_COPY = {
   kicker: "A LOOK AT WHAT'S COMING",
-  title: "GALAXY FIGHTER",
+  title: "DTT SPACE GALAXY",
   intro: "Fly your fighter to your country's planet.",
   how: "Slide your finger to steer. Your fighter fires on its own.",
   start: "START FLIGHT",
@@ -119,7 +119,7 @@ export const GALAXY_COPY = {
   share: "SHARE THIS FLIGHT",
   copied: "Link copied.",
   note: "Preview of a future DTT game. No prizes, nothing to buy.",
-  open: "FLY THE GALAXY FIGHTER PREVIEW",
+  open: "FLY THE DTT SPACE GALAXY PREVIEW",
   cockpitIntro: "Pick your DTT craft, climb into its cockpit and clear three waves in the pink galaxy.",
   howTouch: "Left thumb steers. Hold the two gun buttons to shoot.",
   lockHelp: "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.",
@@ -139,7 +139,7 @@ export const GALAXY_COPY = {
   spinHelp: "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.",
   powerTo: "POWER",
   radar: "RADAR",
-  evolving: "Galaxy Fighter keeps evolving. Every update makes it bigger and more epic, so keep coming back.",
+  evolving: "DTT Space Galaxy keeps evolving. Every update makes it bigger and more epic, so keep coming back.",
   wave: "WAVE",
   waveCleared: "WAVE CLEARED",
   downed: "ENEMIES DOWN",

@@ -255,7 +255,7 @@ export default function GalaxyFlightGame() {
 
   async function share() {
     try {
-      if (navigator.share) await navigator.share({ title: "DTT · Galaxy Fighter preview", url: SHARE_URL });
+      if (navigator.share) await navigator.share({ title: "DTT Space Galaxy preview", url: SHARE_URL });
       else { await navigator.clipboard.writeText(SHARE_URL); setShareNote(GALAXY_COPY.copied); }
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError")) setShareNote(SHARE_URL);
