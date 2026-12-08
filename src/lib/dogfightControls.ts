@@ -13,11 +13,13 @@ export type Controls = {
   /** Held to open the rear view. View only: it never changes the fight. */
   rearBtn: boolean;
   missileQ: boolean; powerQ: Power | null;
+  /** One press of the spin control, read once. */
+  spinQ: boolean;
   touch: boolean; locked: boolean;
   /** Speed wanted by tilting the phone, 0..1; null when the phone gives no tilt. */
   tilt: number | null;
 };
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, rearBtn: false, missileQ: false, powerQ: null, touch, locked: false, tilt: null });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, touch, locked: false, tilt: null });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
@@ -52,9 +54,9 @@ export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: nu
     boost: c.boostBtn || c.keys.has("ShiftLeft") || c.keys.has("ShiftRight"),
     fire: c.fireBtn || c.mouseFire || c.keys.has("Space"),
     alt: c.altBtn || c.keys.has("KeyR"),
-    missile: c.missileQ, power: c.powerQ,
+    missile: c.missileQ, spin: c.spinQ, power: c.powerQ,
   };
-  c.missileQ = false; c.powerQ = null;
+  c.missileQ = false; c.spinQ = false; c.powerQ = null;
   return input;
 }
 

@@ -16,7 +16,7 @@ import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
 import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 14, MAX_TORPS = DF.torpMax, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -135,7 +135,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
-  const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
+  const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0 });
 
   // Pin-sharp stars over the photo, so the sky stays crisp on any screen.
@@ -190,6 +190,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       cam.position.set((Math.random() - 0.5) * rattle, 17 + (Math.random() - 0.5) * rattle, 50).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
     } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
+    // The spin: one full roll, eased in and out. With reduced motion the view holds still and only the rules count it.
+    const turned = s.spin > 0 && !calm ? 1 - s.spin / DF.spinTime : 0, roll = -s.spinDir * Math.PI * 2 * turned * turned * (3 - 2 * turned);
+    if (!aerial && roll) cam.quaternion.multiply(tools.tip.setFromAxisAngle(tools.into, roll));
     m.aerial = aerial;
     if (cockpit.current) cockpit.current.visible = !aerial;
     if (ship.current) {
@@ -201,7 +204,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         const { lean, tip, into } = tools;
         lean.setFromQuaternion(tip.copy(chase).invert().multiply(shipQ), "YXZ");
         // The card sits inside the craft's group, so it stays at the group's centre and only undoes the group's turn to face the camera.
-        const bank = lean.z + lean.y * 0.7;
+        const bank = lean.z + lean.y * 0.7 + roll;
         card.current.position.set(0, 0, 0);
         card.current.quaternion.copy(shipQ).invert().multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
         // Gun flashes on the barrels, so shots read from above where the tracers fly straight away from the eye.
@@ -272,10 +275,22 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         tint.setXYZ(i, smoke + flame * 0.9, smoke + flame * 0.42, smoke + flame * 0.1);
         if (life[i] <= 0) place.setXYZ(i, 0, -1e6, 0);
       }
+      // The last slots are enemy torpedoes: bigger, so one closing from behind is easy to see in the look-back.
+      const own = MAX_MISSILES - MAX_TORPS;
       for (let i = 0; i < MAX_MISSILES; i++) {
-        const missile = s.missilesOut[i];
+        const torp = i >= own ? s.torpedoes[i - own] : undefined, mine = i < own ? s.missilesOut[i] : undefined;
+        const missile = torp ? { pos: torp.pos, dir: torp.dir, speed: DF.torpSpeed } : mine;
+        const ring = i >= own ? torpRings.current[i - own] : null;
+        if (ring) {
+          ring.visible = !!torp && !torp.spent && live;
+          const far = torp ? Math.hypot(torp.pos.x - s.pos.x, torp.pos.y - s.pos.y, torp.pos.z - s.pos.z) : 0;
+          if (torp) { ring.position.set(torp.pos.x, torp.pos.y, torp.pos.z); ring.scale.setScalar(Math.max(16, far * 0.11) * (calm ? 1 : 1 + Math.sin(s.t * 16) * 0.12)); ring.material.rotation = calm ? 0 : s.t * 2; }
+          // A hot glow on the torpedo itself, kept large enough to pick out while it is still far behind.
+          const hot = torpGlows.current[i - own];
+          if (hot) { hot.visible = ring.visible; if (torp) { hot.position.set(torp.pos.x, torp.pos.y, torp.pos.z); hot.scale.setScalar(Math.max(9, far * 0.05) * (calm ? 1 : 1 + Math.sin(s.t * 30) * 0.15)); } }
+        }
         if (missile) {
-          const big = missile.blast > 0 ? 1.7 : 1;
+          const big = torp ? 2.4 : mine!.blast > 0 ? 1.7 : 1;
           o.position.set(missile.pos.x, missile.pos.y, missile.pos.z); o.up.set(0, 1, 0); o.lookAt(missile.pos.x + missile.dir.x, missile.pos.y + missile.dir.y, missile.pos.z + missile.dir.z); o.rotateZ(s.t * 5 + i); o.scale.setScalar(big);
           const tx = missile.pos.x - missile.dir.x * 3.4 * big, ty = missile.pos.y - missile.dir.y * 3.4 * big, tz = missile.pos.z - missile.dir.z * 3.4 * big;
           fire.setXYZ(i, tx, ty, tz);
@@ -492,6 +507,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     <group ref={marks} visible={false}>
       {Array.from({ length: MAX_ENEMIES }, (_, i) => <sprite key={i} ref={node => { rings.current[i] = node; }} visible={false} renderOrder={7}><spriteMaterial map={art.lock} color="#ff5a4a" transparent depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
     </group>
+    {/* A red warning ring on every enemy torpedo still chasing the fighter, in the main view and the look-back alike. */}
+    {Array.from({ length: MAX_TORPS }, (_, i) => <sprite key={i} ref={node => { torpRings.current[i] = node; }} visible={false} renderOrder={8}><spriteMaterial map={art.lock} color="#ff2a2a" transparent depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
+    {Array.from({ length: MAX_TORPS }, (_, i) => <sprite key={i} ref={node => { torpGlows.current[i] = node; }} visible={false} renderOrder={7}><spriteMaterial map={art.dot} color="#ff6a2a" transparent blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
     <mesh ref={aim} renderOrder={6}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.cross} color={glow} {...holo} depthTest={false} /></mesh>
     <instancedMesh ref={shards} args={[undefined, undefined, MAX_SHARDS]} frustumCulled={false}>
       <octahedronGeometry args={[1, 0]} onUpdate={(geometry: THREE.BufferGeometry) => { if (!geometry.userData.cut) { geometry.scale(1.5, 1.5, 6.5); geometry.userData.cut = true; } }} />

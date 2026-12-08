@@ -22,7 +22,7 @@ export const DF = {
   missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
   lockRange: 850, lockCone: 0.2, lockHold: 1.6, lockTime: 3,
   // Defences
-  shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22,
+  shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
   // Interceptors
   waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
   enemyAim: 0.09, enemyRange: 460, breakAt: 75, radar: 800,
@@ -36,6 +36,11 @@ export const DF = {
   runTime: 7, runFar: 600, runSpeed: 0.88,
   // Fast debris thrown at the fighter: unguided, aimed where the fighter is heading, so any change of course clears it
   debrisEvery: 6, debrisFrom: 540, debrisSpeed: 215, debrisLife: 6, debrisDamage: 12, debrisCount: 3, debrisSpread: 0.045, debrisNear: 70,
+  // Enemy torpedoes: launched by an attacking interceptor (one on the tail first), they steer after the fighter until they arrive or burn out
+  torpEvery: 10, torpNear: 160, torpRange: 520, torpSpeed: 185, torpTurn: 1.5, torpLife: 8, torpDamage: 26, torpReach: 4, torpMax: 2,
+  // The spin: a roll lasting spinTime that throws off a torpedo only if it arrives during the roll; spinGap is the wait from one spin to the next,
+  // so a spin made too early cannot be repeated in time. spinCue is the seconds-to-impact at which the display says to spin.
+  spinTime: 0.5, spinGap: 1.6, spinCue: 0.42,
 } as const;
 
 /**
@@ -56,12 +61,14 @@ export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; by?: Pilot; 
 export type Shard = { pos: V3; dir: V3; target: number; life: number; passed?: boolean };
 /** A fast chunk of debris on a straight path toward where the fighter was heading. It never steers. */
 export type Debris = { id: number; pos: V3; vel: V3; r: number; life: number; seed: number; passed?: boolean };
+/** An enemy torpedo chasing the fighter. `spent` means a well-timed spin threw it off: it flies on straight and burns out. */
+export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; spent?: boolean };
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
-export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; power: Power | null };
-export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, power: null };
+export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; power: Power | null };
+export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, power: null };
 
 export type Dogfight = {
   t: number; phase: "fight" | "won" | "down";
@@ -75,6 +82,14 @@ export type Dogfight = {
   armed: boolean;
   /** Fast debris flying at the fighter, seconds until the next volley, and volleys flown clear of. */
   debris: Debris[]; debrisIn: number; evaded: number;
+  /** Enemy torpedoes in flight and seconds until the next launch. */
+  torpedoes: Torpedo[]; torpIn: number;
+  /** Seconds left of the spin in progress, seconds until the next spin is allowed, and which way it rolls. */
+  spin: number; spinIn: number; spinDir: 1 | -1;
+  /** Seconds before another asteroid crash can hurt, so scraping along one rock counts once. */
+  bumpIn: number;
+  /** Seconds until the nearest torpedo arrives if nothing changes, or null when none is closing. For the display only. */
+  eta: number | null;
   wave: number; waveIn: number; kills: number; rocksBroken: number;
   /** Debris in flight, kills it scored, volleys the pursuer dodged, and seconds the rear view stays open to watch. */
   shards: Shard[]; shardKills: number; dodges: number; rearView: number;
@@ -156,6 +171,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
     missiles: ship.heavy.rack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0, armed: false,
     debris: [], debrisIn: DF.debrisEvery, evaded: 0,
+    torpedoes: [], torpIn: 8, spin: 0, spinIn: 0, spinDir: 1, eta: null, bumpIn: 0,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
@@ -251,6 +267,12 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const mark of Object.values(LANDMARKS)) {
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+  }
+  // --- Spin: a quick roll. It only saves the fighter from a torpedo that arrives while the roll is under way ---
+  s.spin = Math.max(0, s.spin - dt); s.spinIn = Math.max(0, s.spinIn - dt); s.bumpIn = Math.max(0, s.bumpIn - dt);
+  if (live && input.spin) {
+    if (s.spinIn > 0) s.events.push("deny");
+    else { s.spin = DF.spinTime; s.spinIn = DF.spinGap; s.spinDir = stick.yaw + stick.roll < 0 ? -1 : 1; s.events.push("spin"); }
   }
   s.jolt = Math.max(0, s.jolt - dt * 2.4);
   s.sinceHit += dt;
@@ -445,6 +467,46 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
   s.debris = s.debris.filter(chunk => chunk.life > 0);
 
+  // --- Enemy torpedoes: an attacking interceptor launches one, the pilot on the tail first. No random draw, so seeded rounds hold ---
+  if (live && s.wave >= 1) {
+    s.torpIn -= dt;
+    if (s.torpIn <= 0 && s.torpedoes.length < DF.torpMax) {
+      let launcher: Enemy | undefined, best = Infinity;
+      for (const enemy of s.enemies) {
+        if (enemy.hp <= 0 || enemy.mode !== "attack") continue;
+        const off = sub(enemy.pos, s.pos), gap = length(off);
+        if (gap < DF.torpNear || gap > DF.torpRange) continue;
+        const score = gap + (dot(off, ahead) < 0 ? 0 : DF.torpRange);
+        if (score < best) { best = score; launcher = enemy; }
+      }
+      if (launcher) {
+        const aim = unit(sub(s.pos, launcher.pos));
+        s.torpedoes.push({ id: s.nextId++, pos: add(launcher.pos, aim, 10), dir: aim, life: DF.torpLife, by: { ...launcher.pilot } });
+        s.torpIn = DF.torpEvery + (launcher.phase % 1) * 4; s.events.push("torpedo");
+      }
+    }
+  }
+  s.eta = null;
+  for (const torp of s.torpedoes) {
+    if (torp.life <= 0) continue;
+    if (!torp.spent) torp.dir = steerDir(torp.dir, unit(sub(s.pos, torp.pos)), DF.torpTurn * dt);
+    const from = torp.pos; torp.pos = add(torp.pos, torp.dir, DF.torpSpeed * dt); torp.life -= dt;
+    if (torp.spent) { if (torp.life <= 0) burst(s, torp.pos, 16, 40, 1, random); continue; }
+    if (!live) continue;
+    const off = sub(s.pos, torp.pos), gap = length(off), reach = DF.playerR + DF.torpReach;
+    if (pathGap(from, torp.pos, s.pos) < reach) {
+      // Arriving during a spin it slides past and loses the fighter; at any other moment it hits.
+      if (s.spin > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
+      else { torp.life = 0; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, DF.torpDamage, random, torp.by); }
+      continue;
+    }
+    // One coming from behind opens the look-back so the pilot can watch it close.
+    if (dot(off, ahead) > 0) s.rearView = Math.max(s.rearView, 0.3);
+    const closing = (dot(torp.dir, off) * DF.torpSpeed - dot(vel, off)) / (gap || 1);
+    if (closing > 1) { const eta = Math.max(0, gap - reach) / closing; if (s.eta === null || eta < s.eta) s.eta = eta; }
+  }
+  s.torpedoes = s.torpedoes.filter(torp => torp.life > 0);
+
   // --- Shots ---
   for (const bolt of s.bolts) {
     const from = bolt.pos; bolt.pos = add(bolt.pos, bolt.vel, dt); bolt.life -= dt;
@@ -466,6 +528,9 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     // The pilot's guns can break incoming debris apart.
     const chunk = bolt.mine ? s.debris.find(item => item.life > 0 && pathGap(from, bolt.pos, item.pos) < item.r + 2) : undefined;
     if (chunk) { chunk.life = 0; bolt.life = 0; s.events.push("rock"); burst(s, chunk.pos, 14, 34, 1, random); continue; }
+    // ...and can shoot a torpedo down before it arrives.
+    const torp = bolt.mine ? s.torpedoes.find(item => item.life > 0 && !item.spent && pathGap(from, bolt.pos, item.pos) < 5) : undefined;
+    if (torp) { torp.life = 0; bolt.life = 0; s.events.push("flak"); burst(s, torp.pos, 16, 40, 1, random); continue; }
     for (const rock of s.rocks) {
       if (pathGap(from, bolt.pos, rock.pos) > rock.r) continue;
       bolt.life = 0; burst(s, bolt.pos, 4, 22, 0, random);
@@ -482,7 +547,9 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (gap > DF.field * 1.15) placeRock(s, rock, random, true);
     else if (live && gap < rock.r + DF.playerR) {
       const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
-      s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock"); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random);
+      // One crash, one hit: while the fighter is still scraping along the same rock it is pushed off without being hurt again.
+      if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock"); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }
+      s.bumpIn = DF.rockGrace;
     }
   }
 

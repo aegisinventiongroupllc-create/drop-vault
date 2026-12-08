@@ -105,6 +105,14 @@ describe("cockpit dogfight rules", () => {
     expect(s.debris).toHaveLength(0); expect(s.shield).toBe(DF.shield);
   });
 
+  it("scraping along one asteroid hurts once, not on every bounce", () => {
+    const s = quiet(); s.rocks = [{ id: 1, pos: v3(0, 0, -40), r: 20, hp: 9, spin: 0, seed: 0.5 }];
+    run(s, 0.9);
+    expect(s.shield).toBeCloseTo(s.ship.shield - DF.rockDamage, 5);
+    run(s, 4);
+    expect(s.phase).toBe("fight"); expect(s.hull).toBe(s.ship.hull);
+  });
+
   it("shields take damage before the hull, then grow back", () => {
     const s = quiet(); s.power = 0;
     s.bolts.push({ pos: v3(0, 0, -20), vel: v3(0, 0, 300), life: 2, mine: false });
@@ -211,6 +219,52 @@ describe("crystal shards, the rear view and who shot whom", () => {
     for (let i = 0; i < 120 && s.rocksBroken === 0; i++) stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded(i + 1));
     expect(s.rocksBroken).toBe(1); expect(s.shards.every(shard => shard.target === 0)).toBe(true); expect(s.rearView).toBe(0);
     run(s, 3); expect(s.kills).toBe(0); expect(s.shards).toHaveLength(0);
+  });
+
+  const torpedoBehind = (s: Dogfight) => { s.torpedoes.push({ id: 77, pos: v3(0, 0, 320), dir: v3(0, 0, -1), life: DF.torpLife, by: { name: "RAZOR-09", country: "BR" } }); };
+  const untilEta = (s: Dogfight, seconds: number) => { for (let i = 0; i < 600 && !(s.eta !== null && s.eta <= seconds); i++) stepDogfight(s, IDLE_INPUT, STEP, seeded()); };
+
+  it("an attacking interceptor on the tail launches a torpedo, the look-back opens, and it hits a fighter that does nothing", () => {
+    const s = quiet(); s.wave = 1; s.torpIn = 0;
+    s.enemies.push(dummy(300, { mode: "attack", pilot: { name: "RAZOR-09", country: "BR" } }));
+    stepDogfight(s, IDLE_INPUT, STEP, seeded());
+    expect(s.torpedoes).toHaveLength(1); expect(s.torpedoes[0].by.name).toBe("RAZOR-09"); expect(s.events).toContain("torpedo");
+    s.enemies = [];
+    run(s, 0.2); expect(rearOpen(newControls(true), s)).toBe(true); expect(s.eta).toBeGreaterThan(0);
+    run(s, 6);
+    expect(s.shield).toBeLessThan(s.ship.shield); expect(s.evaded).toBe(0); expect(s.torpedoes).toHaveLength(0);
+  });
+
+  it("a spin right before impact throws the torpedo off; the display says to spin only inside that window", () => {
+    const s = quiet(); torpedoBehind(s);
+    untilEta(s, DF.spinCue);
+    expect(s.eta).toBeGreaterThan(0); expect(DF.spinCue).toBeLessThan(DF.spinTime);
+    stepDogfight(s, { ...IDLE_INPUT, spin: true }, STEP, seeded());
+    expect(s.spin).toBeGreaterThan(0);
+    run(s, 2);
+    expect(s.evaded).toBe(1); expect(s.shield).toBe(s.ship.shield); expect(s.hull).toBe(s.ship.hull);
+  });
+
+  it("a spin made too early is over before the torpedo arrives and cannot be repeated in time", () => {
+    const s = quiet(); torpedoBehind(s);
+    untilEta(s, 1.3);
+    stepDogfight(s, { ...IDLE_INPUT, spin: true }, STEP, seeded());
+    untilEta(s, DF.spinCue);
+    stepDogfight(s, { ...IDLE_INPUT, spin: true }, STEP, seeded()); // still waiting out the first spin
+    expect(s.events).toContain("deny");
+    run(s, 2);
+    expect(s.evaded).toBe(0); expect(s.shield).toBeLessThan(s.ship.shield);
+  });
+
+  it("guns can shoot a torpedo down, and each of the four craft can spin clear of one", () => {
+    const s = quiet(); s.torpedoes.push({ id: 78, pos: v3(0, 0, -400), dir: v3(0, 0, 1), life: DF.torpLife, by: { name: "NOVA-02", country: "JP" } });
+    run(s, 3, { ...IDLE_INPUT, fire: true });
+    expect(s.torpedoes).toHaveLength(0); expect(s.shield).toBe(s.ship.shield);
+    for (const craft of CRAFT) {
+      const round = newDogfight(seeded(), shipStats({ ...DEFAULT_BUILD, craft: craft.id })); round.rocks = []; round.waveIn = 9999; torpedoBehind(round);
+      untilEta(round, DF.spinCue); stepDogfight(round, { ...IDLE_INPUT, spin: true }, STEP, seeded()); run(round, 2);
+      expect(round.evaded, craft.id).toBe(1); expect(round.shield, craft.id).toBe(round.ship.shield);
+    }
   });
 
   it("opens the rear view only in flight, while its control is held", () => {

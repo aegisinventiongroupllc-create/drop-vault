@@ -6,7 +6,7 @@ import GalaxyFlightGame from "@/components/GalaxyFlightGame";
 import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power } from "@/lib/dogfight";
+import { DF, newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power } from "@/lib/dogfight";
 import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
@@ -24,6 +24,8 @@ type Phase = "ready" | "flying" | "won" | "down";
 const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "ShiftLeft", "ShiftRight"]);
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
+/** Seconds of torpedo flight the timing bar shows from end to end. */
+const TIMER_SPAN = 2.5;
 
 /** A computer pilot's home flag and call sign, as shown when they are shot down or win the fight. */
 function PilotTag({ pilot, large = false }: { pilot: Pilot; large?: boolean }) {
@@ -91,6 +93,8 @@ export default function CockpitDogfight() {
     else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
     else if (event === "dodge" || event === "evade") announce(GALAXY_COPY.dodged);
     else if (event === "incoming") announce(GALAXY_COPY.incoming);
+    else if (event === "torpedo") announce(GALAXY_COPY.torpedo, state.torpedoes[state.torpedoes.length - 1]?.by ?? null);
+    else if (event === "spun") announce(GALAXY_COPY.dodged);
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
 
@@ -101,6 +105,24 @@ export default function CockpitDogfight() {
     const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
+  }, [phase, game]);
+
+  // Torpedo timer: read every frame so the moment to spin is shown exactly, without re-rendering the page.
+  const meter = useRef<HTMLDivElement>(null), needle = useRef<HTMLSpanElement>(null), clock = useRef<HTMLSpanElement>(null), spinKey = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (phase !== "flying") return;
+    let frame = 0, was = "";
+    const tick = () => {
+      const s = game.state, eta = s.phase === "fight" ? s.eta : null, now = eta === null ? "clear" : eta <= DF.spinCue ? "now" : "wait";
+      if (now !== was) { was = now; meter.current?.setAttribute("data-state", now); spinKey.current?.setAttribute("data-state", now); }
+      if (eta !== null) {
+        if (needle.current) needle.current.style.left = `${(1 - Math.min(1, eta / TIMER_SPAN)) * 100}%`;
+        if (clock.current) clock.current.textContent = eta.toFixed(1);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [phase, game]);
 
   // The region check answers a moment after the page opens; pick the country up when it does.
@@ -140,6 +162,7 @@ export default function CockpitDogfight() {
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
+      if (event.code === "KeyX" && !event.repeat) c.spinQ = true;
       if (event.code === "KeyV" && !event.repeat) { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); }
     };
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
@@ -179,7 +202,7 @@ export default function CockpitDogfight() {
   const start = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = c.missileQ = false; c.powerQ = null;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = c.missileQ = c.spinQ = false; c.powerQ = null;
     game.state = newDogfight(Math.random, shipStats(build)); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
@@ -263,6 +286,15 @@ export default function CockpitDogfight() {
           <span className="absolute left-2 top-1 rounded bg-background/60 px-1.5 text-[10px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
         </div>
         <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+        {/* Torpedo timer: the marker runs to the red zone; inside it is the moment to spin. */}
+        <div ref={meter} data-testid="torpedo-meter" data-state="clear" role="status" className="torpedo-meter w-[min(78vw,320px)]">
+          <p className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-widest">
+            <span className="torpedo-wait">{GALAXY_COPY.torpedo}</span>
+            <span className="torpedo-now">{GALAXY_COPY.spinNow}{!touch && <span className="notranslate" translate="no"> [X]</span>}</span>
+            <span ref={clock} className="notranslate font-display text-base" translate="no">0.0</span>
+          </p>
+          <div aria-hidden="true" className="torpedo-track"><span className="torpedo-zone" style={{ width: `${(DF.spinCue / TIMER_SPAN) * 100}%` }} /><span ref={needle} className="torpedo-needle" /></div>
+        </div>
       </div>
 
       {touch && <>
@@ -275,8 +307,9 @@ export default function CockpitDogfight() {
         <p aria-hidden="true" className="hud-label pointer-events-none absolute bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-[max(1.5rem,env(safe-area-inset-left))] w-28 text-center text-[9px]">{GALAXY_COPY.steer}</p>
         {/* Thumb buttons in an even block, the same in either direction the phone is held: look back and boost on top, then what each weapon button needs, then the craft's three weapons. */}
         <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-2 [&>*]:place-self-center">
-          <button type="button" {...hold("rearBtn")} className={`${round} col-span-3 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.rear}</button>
-          <button type="button" {...hold("boostBtn")} className={`${round} col-span-3 h-14 w-14 text-[10px]`}>{GALAXY_COPY.boost}</button>
+          <button type="button" {...hold("rearBtn")} className={`${round} col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.rear}</button>
+          <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
+          <button type="button" {...hold("boostBtn")} className={`${round} col-span-2 h-14 w-14 text-[10px]`}>{GALAXY_COPY.boost}</button>
           <p data-testid="heavy-hint" className="hud-label col-span-2 w-16 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>
           <p className="hud-label col-span-4 w-36 text-center text-[8px] leading-tight">{GALAXY_COPY.holdFire}</p>
           <button type="button" data-testid="weapon-heavy" data-lock={lockState} translate="no" aria-label={craft.heavy.name} aria-pressed={guided ? gauges.armed : undefined} onPointerDown={() => { game.controls.missileQ = true; }} style={lockColor ? { borderColor: lockColor, boxShadow: `0 0 16px ${lockColor}, inset 0 0 10px ${lockColor}66` } : undefined} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
@@ -303,6 +336,7 @@ export default function CockpitDogfight() {
           {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
           {guided && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.lockHelp}</p>}
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.chase}</p>
+          <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.spinHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [X]</span>}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} onChange={changeBuild} />

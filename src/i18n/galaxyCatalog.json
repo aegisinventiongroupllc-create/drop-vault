@@ -73,7 +73,11 @@
     "INCOMING DEBRIS": "ESCOMBROS EN CAMINO",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Tercera arma: pulsa una vez para ver el recuadro verde. Mantenlo sobre un caza 3 segundos hasta que se ponga rojo y pulsa otra vez para disparar.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Persigue a los cazas que dan media vuelta y huyen, y esquiva los escombros rápidos que vuelan hacia ti.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "El pulgar izquierdo dirige. Mantén pulsados los dos botones de disparo para disparar."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "El pulgar izquierdo dirige. Mantén pulsados los dos botones de disparo para disparar.",
+    "INCOMING TORPEDO": "TORPEDO EN CAMINO",
+    "SPIN": "GIRO",
+    "SPIN NOW": "GIRA YA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "¿Un torpedo en tu cola? Mira atrás y pulsa GIRO justo antes de que impacte. Si giras demasiado pronto, te alcanza igual."
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -149,7 +153,11 @@
     "INCOMING DEBRIS": "DESTROÇOS A CAMINHO",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Terceira arma: pressione uma vez para ver a caixa verde. Mantenha-a sobre um caça por 3 segundos até ficar vermelha e pressione de novo para disparar.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Persiga os caças que dão meia-volta e fogem, e desvie dos destroços rápidos que voam na sua direção.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "O polegar esquerdo pilota. Segure os dois botões de arma para atirar."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "O polegar esquerdo pilota. Segure os dois botões de arma para atirar.",
+    "INCOMING TORPEDO": "TORPEDO A CAMINHO",
+    "SPIN": "GIRO",
+    "SPIN NOW": "GIRE AGORA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo na sua cauda? Olhe para trás e pressione GIRO logo antes do impacto. Cedo demais e ele ainda acerta."
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -225,7 +233,11 @@
     "INCOMING DEBRIS": "DÉBRIS EN APPROCHE",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Troisième arme : appuyez une fois pour afficher le cadre vert. Gardez-le sur un chasseur 3 secondes jusqu'à ce qu'il devienne rouge, puis appuyez encore pour tirer.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Poursuivez les chasseurs qui font demi-tour et s'enfuient, et évitez les débris rapides qui foncent sur vous.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Le pouce gauche dirige. Maintenez les deux boutons de canon pour tirer."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Le pouce gauche dirige. Maintenez les deux boutons de canon pour tirer.",
+    "INCOMING TORPEDO": "TORPILLE EN APPROCHE",
+    "SPIN": "VRILLE",
+    "SPIN NOW": "VRILLE MAINTENANT",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Une torpille derrière vous ? Regardez en arrière et appuyez sur VRILLE juste avant l'impact. Trop tôt, elle vous touche quand même."
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -301,7 +313,11 @@
     "INCOMING DEBRIS": "TRÜMMER IM ANFLUG",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Dritte Waffe: einmal drücken für den grünen Zielrahmen. Halte ihn 3 Sekunden auf einem Jäger, bis er rot wird, dann erneut drücken zum Feuern.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jage Jäger, die abdrehen und fliehen, und weiche den schnellen Trümmern aus, die auf dich zufliegen.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Der linke Daumen steuert. Halte die zwei Geschütztasten zum Schießen."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Der linke Daumen steuert. Halte die zwei Geschütztasten zum Schießen.",
+    "INCOMING TORPEDO": "TORPEDO IM ANFLUG",
+    "SPIN": "ROLLE",
+    "SPIN NOW": "JETZT ROLLEN",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo im Nacken? Schau zurück und drücke ROLLE kurz vor dem Einschlag. Zu früh, und er trifft trotzdem."
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -377,7 +393,11 @@
     "INCOMING DEBRIS": "DETRITI IN ARRIVO",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Terza arma: premi una volta per il riquadro verde. Tienilo su un caccia per 3 secondi finché diventa rosso, poi premi di nuovo per sparare.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Insegui i caccia che virano e scappano, e schiva i detriti veloci che ti volano contro.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Il pollice sinistro guida. Tieni premuti i due pulsanti dei cannoni per sparare."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Il pollice sinistro guida. Tieni premuti i due pulsanti dei cannoni per sparare.",
+    "INCOMING TORPEDO": "SILURO IN ARRIVO",
+    "SPIN": "AVVITA",
+    "SPIN NOW": "AVVITA ORA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Un siluro in coda? Guarda indietro e premi AVVITA un attimo prima dell'impatto. Troppo presto e ti colpisce lo stesso."
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -453,7 +473,11 @@
     "INCOMING DEBRIS": "PUIN IN AANTOCHT",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Derde wapen: druk één keer voor het groene doelkader. Houd het 3 seconden op een jager tot het rood wordt en druk dan opnieuw om te vuren.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jaag op jagers die omkeren en vluchten, en ontwijk het snelle puin dat op je af vliegt.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "De linkerduim stuurt. Houd de twee kanonknoppen ingedrukt om te schieten."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "De linkerduim stuurt. Houd de twee kanonknoppen ingedrukt om te schieten.",
+    "INCOMING TORPEDO": "TORPEDO IN AANTOCHT",
+    "SPIN": "ROL",
+    "SPIN NOW": "ROL NU",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo achter je? Kijk achterom en druk op ROL vlak voor de inslag. Te vroeg en hij raakt je toch."
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -529,7 +553,11 @@
     "INCOMING DEBRIS": "ОБЛОМКИ НА ПОДХОДЕ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Третье оружие: нажмите один раз — появится зелёная рамка цели. Держите её на истребителе 3 секунды, пока она не станет красной, и нажмите ещё раз для пуска.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Преследуйте истребители, которые разворачиваются и уходят, и уклоняйтесь от быстрых обломков, летящих на вас.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Левый большой палец управляет. Удерживайте две кнопки пушек, чтобы стрелять."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Левый большой палец управляет. Удерживайте две кнопки пушек, чтобы стрелять.",
+    "INCOMING TORPEDO": "ТОРПЕДА НА ПОДХОДЕ",
+    "SPIN": "БОЧКА",
+    "SPIN NOW": "БОЧКА СЕЙЧАС",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Торпеда на хвосте? Оглянитесь и нажмите БОЧКА прямо перед попаданием. Слишком рано — и она всё равно попадёт."
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -605,7 +633,11 @@
     "INCOMING DEBRIS": "NADLATUJĄ ODŁAMKI",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Trzecia broń: naciśnij raz, aby włączyć zieloną ramkę celu. Utrzymaj ją na myśliwcu przez 3 sekundy, aż zmieni kolor na czerwony, i naciśnij ponownie, aby odpalić.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Ścigaj myśliwce, które zawracają i uciekają, i unikaj szybkich odłamków lecących w twoją stronę.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Lewy kciuk steruje. Przytrzymaj dwa przyciski dział, aby strzelać."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Lewy kciuk steruje. Przytrzymaj dwa przyciski dział, aby strzelać.",
+    "INCOMING TORPEDO": "NADLATUJE TORPEDA",
+    "SPIN": "BECZKA",
+    "SPIN NOW": "BECZKA TERAZ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpeda na ogonie? Spójrz w tył i naciśnij BECZKA tuż przed uderzeniem. Za wcześnie i tak trafi."
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -681,7 +713,11 @@
     "INCOMING DEBRIS": "УЛАМКИ НАБЛИЖАЮТЬСЯ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Третя зброя: натисніть один раз — з'явиться зелена рамка цілі. Тримайте її на винищувачі 3 секунди, доки вона не стане червоною, і натисніть ще раз для пуску.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Переслідуйте винищувачі, які розвертаються й тікають, та ухиляйтеся від швидких уламків, що летять на вас.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Лівий великий палець керує. Утримуйте дві кнопки гармат, щоб стріляти."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Лівий великий палець керує. Утримуйте дві кнопки гармат, щоб стріляти.",
+    "INCOMING TORPEDO": "ТОРПЕДА НАБЛИЖАЄТЬСЯ",
+    "SPIN": "БОЧКА",
+    "SPIN NOW": "БОЧКА ЗАРАЗ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Торпеда на хвості? Озирніться й натисніть БОЧКА просто перед влучанням. Зарано — і вона все одно влучить."
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -757,7 +793,11 @@
     "INCOMING DEBRIS": "ENKAZ GELİYOR",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Üçüncü silah: yeşil hedef kutusu için bir kez bas. Kutuyu 3 saniye bir jetin üzerinde tut, kırmızıya dönünce ateşlemek için tekrar bas.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Dönüp kaçan jetleri kovala ve sana doğru uçan hızlı enkazdan kaçın.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Sol başparmak yönlendirir. Ateş etmek için iki silah düğmesini basılı tut."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Sol başparmak yönlendirir. Ateş etmek için iki silah düğmesini basılı tut.",
+    "INCOMING TORPEDO": "TORPİDO GELİYOR",
+    "SPIN": "DÖN",
+    "SPIN NOW": "ŞİMDİ DÖN",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Peşinde torpido mu var? Arkana bak ve çarpmadan hemen önce DÖN'e bas. Çok erken basarsan yine vurur."
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -833,7 +873,11 @@
     "INCOMING DEBRIS": "حطام قادم",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "السلاح الثالث: اضغط مرة واحدة لإظهار مربع الهدف الأخضر. أبقِه على طائرة لمدة 3 ثوانٍ حتى يصبح أحمر، ثم اضغط مرة أخرى للإطلاق.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "طارد الطائرات التي تستدير وتهرب، وتفادَ الحطام السريع المتجه نحوك.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "الإبهام الأيسر للتوجيه. اضغط مطولاً على زرّي المدفع لإطلاق النار."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "الإبهام الأيسر للتوجيه. اضغط مطولاً على زرّي المدفع لإطلاق النار.",
+    "INCOMING TORPEDO": "طوربيد قادم",
+    "SPIN": "دوران",
+    "SPIN NOW": "در الآن",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "طوربيد خلفك؟ انظر للخلف واضغط دوران قبل الاصطدام مباشرة. إن ضغطت مبكرًا فسيصيبك."
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -909,7 +953,11 @@
     "INCOMING DEBRIS": "פסולת מתקרבת",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "נשק שלישי: לחצו פעם אחת להצגת מסגרת המטרה הירוקה. החזיקו אותה על מטוס 3 שניות עד שתהפוך לאדומה, ואז לחצו שוב לירי.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "רדפו אחרי מטוסים שמסתובבים ובורחים, והתחמקו מהפסולת המהירה שעפה לעברכם.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "האגודל השמאלי מנווט. החזיקו את שני כפתורי התותח כדי לירות."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "האגודל השמאלי מנווט. החזיקו את שני כפתורי התותח כדי לירות.",
+    "INCOMING TORPEDO": "טורפדו מתקרב",
+    "SPIN": "סיבוב",
+    "SPIN NOW": "סובב עכשיו",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "טורפדו מאחוריך? הבט לאחור ולחץ על סיבוב רגע לפני הפגיעה. מוקדם מדי והוא עדיין יפגע."
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -985,7 +1033,11 @@
     "INCOMING DEBRIS": "मलबा आ रहा है",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "तीसरा हथियार: हरे टारगेट बॉक्स के लिए एक बार दबाएँ। इसे 3 सेकंड तक किसी जेट पर रखें जब तक यह लाल न हो जाए, फिर दागने के लिए दोबारा दबाएँ।",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "मुड़कर भागने वाले जेट का पीछा करें और अपनी ओर आते तेज़ मलबे से बचें।",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "बायाँ अँगूठा दिशा देता है। गोली चलाने के लिए दोनों गन बटन दबाए रखें।"
+    "Left thumb steers. Hold the two gun buttons to shoot.": "बायाँ अँगूठा दिशा देता है। गोली चलाने के लिए दोनों गन बटन दबाए रखें।",
+    "INCOMING TORPEDO": "टॉरपीडो आ रहा है",
+    "SPIN": "घुमाव",
+    "SPIN NOW": "अभी घुमाएँ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "पीछे टॉरपीडो है? पीछे देखें और टकराने से ठीक पहले घुमाव दबाएँ। बहुत जल्दी दबाया तो फिर भी लगेगा।"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -1061,7 +1113,11 @@
     "INCOMING DEBRIS": "碎片来袭",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "第三武器：按一次出现绿色目标框。让它对准敌机保持3秒，变红后再按一次即可发射。",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "追击掉头逃跑的敌机，躲开朝你飞来的高速碎片。",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "左手拇指控制方向。按住两个机炮按钮射击。"
+    "Left thumb steers. Hold the two gun buttons to shoot.": "左手拇指控制方向。按住两个机炮按钮射击。",
+    "INCOMING TORPEDO": "鱼雷来袭",
+    "SPIN": "翻滚",
+    "SPIN NOW": "立即翻滚",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "鱼雷咬尾？回头看，在命中前一瞬间按下翻滚。按得太早仍会被击中。"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -1137,7 +1193,11 @@
     "INCOMING DEBRIS": "파편 접근 중",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "세 번째 무기: 한 번 누르면 초록색 조준 상자가 나타납니다. 전투기 위에 3초 동안 유지해 빨간색으로 바뀌면 다시 눌러 발사하세요.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "돌아서 도망치는 전투기를 추격하고, 빠르게 날아오는 파편을 피하세요.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "왼쪽 엄지로 조종합니다. 두 개의 기관포 버튼을 길게 눌러 사격하세요."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "왼쪽 엄지로 조종합니다. 두 개의 기관포 버튼을 길게 눌러 사격하세요.",
+    "INCOMING TORPEDO": "어뢰 접근 중",
+    "SPIN": "회전",
+    "SPIN NOW": "지금 회전",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "어뢰가 따라붙었나요? 뒤를 보고 명중 직전에 회전을 누르세요. 너무 일찍 누르면 그대로 맞습니다."
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -1213,7 +1273,11 @@
     "INCOMING DEBRIS": "デブリ接近",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "第3の武器：1回押すと緑のターゲットボックスが出ます。敵機に3秒間合わせ続けて赤に変わったら、もう一度押して発射します。",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "向きを変えて逃げる敵機を追い、高速で飛んでくるデブリをかわそう。",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "左の親指で操縦。2つの機銃ボタンを長押しで射撃。"
+    "Left thumb steers. Hold the two gun buttons to shoot.": "左の親指で操縦。2つの機銃ボタンを長押しで射撃。",
+    "INCOMING TORPEDO": "魚雷接近",
+    "SPIN": "スピン",
+    "SPIN NOW": "今すぐスピン",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "魚雷に追われている？後ろを見て、命中の直前にスピンを押そう。早すぎると当たってしまう。"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -1289,7 +1353,11 @@
     "INCOMING DEBRIS": "PUING DATANG",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Senjata ketiga: tekan sekali untuk memunculkan kotak target hijau. Tahan pada jet selama 3 detik sampai berubah merah, lalu tekan lagi untuk menembak.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Kejar jet yang berbalik dan kabur, dan hindari puing cepat yang melesat ke arahmu.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Jempol kiri mengemudi. Tahan dua tombol meriam untuk menembak."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Jempol kiri mengemudi. Tahan dua tombol meriam untuk menembak.",
+    "INCOMING TORPEDO": "TORPEDO DATANG",
+    "SPIN": "PUTAR",
+    "SPIN NOW": "PUTAR SEKARANG",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo di belakangmu? Lihat ke belakang dan tekan PUTAR tepat sebelum kena. Terlalu cepat, tetap kena."
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -1365,7 +1433,11 @@
     "INCOMING DEBRIS": "MẢNH VỠ ĐANG TỚI",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Vũ khí thứ ba: nhấn một lần để hiện khung mục tiêu màu xanh lá. Giữ khung trên một chiến đấu cơ trong 3 giây đến khi chuyển sang đỏ, rồi nhấn lần nữa để bắn.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Truy đuổi những chiến đấu cơ quay đầu bỏ chạy và né các mảnh vỡ lao nhanh về phía bạn.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Ngón cái trái điều khiển. Giữ hai nút súng để bắn."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Ngón cái trái điều khiển. Giữ hai nút súng để bắn.",
+    "INCOMING TORPEDO": "NGƯ LÔI ĐANG TỚI",
+    "SPIN": "XOAY",
+    "SPIN NOW": "XOAY NGAY",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Ngư lôi bám đuôi? Nhìn lại phía sau và nhấn XOAY ngay trước khi nó trúng. Nhấn quá sớm thì vẫn trúng."
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -1441,7 +1513,11 @@
     "INCOMING DEBRIS": "碎片來襲",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "第三武器：按一次出現綠色目標框。讓它對準敵機保持3秒，變紅後再按一次即可發射。",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "追擊掉頭逃跑的敵機，閃開朝你飛來的高速碎片。",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "左手拇指控制方向。按住兩個機砲按鈕射擊。"
+    "Left thumb steers. Hold the two gun buttons to shoot.": "左手拇指控制方向。按住兩個機砲按鈕射擊。",
+    "INCOMING TORPEDO": "魚雷來襲",
+    "SPIN": "翻滾",
+    "SPIN NOW": "立即翻滾",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "魚雷咬尾？回頭看，在命中前一瞬間按下翻滾。按得太早仍會被擊中。"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -1517,7 +1593,11 @@
     "INCOMING DEBRIS": "เศษหินกำลังมา",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "อาวุธที่สาม: กดหนึ่งครั้งเพื่อแสดงกรอบเป้าหมายสีเขียว เล็งค้างไว้ที่เครื่องบิน 3 วินาทีจนเปลี่ยนเป็นสีแดง แล้วกดอีกครั้งเพื่อยิง",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "ไล่ตามเครื่องบินที่หันหลังหนี และหลบเศษหินความเร็วสูงที่พุ่งเข้าหาคุณ",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "นิ้วโป้งซ้ายบังคับทิศทาง กดปุ่มปืนทั้งสองค้างไว้เพื่อยิง"
+    "Left thumb steers. Hold the two gun buttons to shoot.": "นิ้วโป้งซ้ายบังคับทิศทาง กดปุ่มปืนทั้งสองค้างไว้เพื่อยิง",
+    "INCOMING TORPEDO": "ตอร์ปิโดกำลังมา",
+    "SPIN": "หมุน",
+    "SPIN NOW": "หมุนเดี๋ยวนี้",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "ตอร์ปิโดไล่หลังอยู่ใช่ไหม มองกลับหลังแล้วกดหมุนก่อนมันชนเพียงนิดเดียว กดเร็วเกินไปก็ยังโดน"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -1593,7 +1673,11 @@
     "INCOMING DEBRIS": "SERPIHAN DATANG",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Senjata ketiga: tekan sekali untuk kotak sasaran hijau. Kekalkan pada jet selama 3 saat sehingga bertukar merah, kemudian tekan lagi untuk menembak.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Kejar jet yang berpusing dan lari, dan elak serpihan laju yang meluru ke arah anda.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Ibu jari kiri mengemudi. Tahan dua butang meriam untuk menembak."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Ibu jari kiri mengemudi. Tahan dua butang meriam untuk menembak.",
+    "INCOMING TORPEDO": "TORPEDO MENDEKAT",
+    "SPIN": "PUSING",
+    "SPIN NOW": "PUSING SEKARANG",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo di belakang anda? Lihat ke belakang dan tekan PUSING sejurus sebelum ia kena. Terlalu awal, ia tetap kena."
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -1669,7 +1753,11 @@
     "INCOMING DEBRIS": "SPLITTER PÅ VÄG",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Tredje vapnet: tryck en gång för den gröna målrutan. Håll den på ett jaktplan i 3 sekunder tills den blir röd och tryck igen för att avfyra.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jaga plan som vänder och flyr, och undvik det snabba splittret som flyger mot dig.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Vänster tumme styr. Håll in de två kanonknapparna för att skjuta."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Vänster tumme styr. Håll in de två kanonknapparna för att skjuta.",
+    "INCOMING TORPEDO": "TORPED PÅ VÄG",
+    "SPIN": "ROLL",
+    "SPIN NOW": "ROLLA NU",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torped i hälarna? Titta bakåt och tryck på ROLL precis innan den träffar. För tidigt och den träffar ändå."
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -1745,7 +1833,11 @@
     "INCOMING DEBRIS": "VRAKRESTER PÅ VEI",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Tredje våpen: trykk én gang for den grønne målboksen. Hold den på et jagerfly i 3 sekunder til den blir rød, og trykk igjen for å avfyre.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jag fly som snur og flykter, og unngå de raske vrakrestene som flyr mot deg.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Venstre tommel styrer. Hold inne de to kanonknappene for å skyte."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Venstre tommel styrer. Hold inne de to kanonknappene for å skyte.",
+    "INCOMING TORPEDO": "TORPEDO PÅ VEI",
+    "SPIN": "RULL",
+    "SPIN NOW": "RULL NÅ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo i hælene? Se bakover og trykk RULL rett før den treffer. For tidlig, og den treffer likevel."
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -1821,7 +1913,11 @@
     "INCOMING DEBRIS": "PARATING NA DEBRIS",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Ikatlong armas: pindutin nang isang beses para sa berdeng target box. Panatilihin ito sa isang jet nang 3 segundo hanggang maging pula, saka pindutin ulit para magpaputok.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Habulin ang mga jet na umiikot at tumatakas, at iwasan ang mabilis na debris na lumilipad papunta sa iyo.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Kaliwang hinlalaki ang nagmamaneho. Pindutin nang matagal ang dalawang button ng baril para bumaril."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Kaliwang hinlalaki ang nagmamaneho. Pindutin nang matagal ang dalawang button ng baril para bumaril.",
+    "INCOMING TORPEDO": "PAPARATING NA TORPEDO",
+    "SPIN": "IKOT",
+    "SPIN NOW": "IKOT NA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "May torpedo sa likod mo? Lumingon at pindutin ang IKOT bago mismo ito tumama. Kapag masyadong maaga, tatamaan ka pa rin."
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -1897,7 +1993,11 @@
     "INCOMING DEBRIS": "VRAGDELE PÅ VEJ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Tredje våben: tryk én gang for den grønne målboks. Hold den på et jagerfly i 3 sekunder, til den bliver rød, og tryk igen for at affyre.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jagt fly, der vender om og flygter, og undvig de hurtige vragdele, der flyver mod dig.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Venstre tommelfinger styrer. Hold de to kanonknapper nede for at skyde."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Venstre tommelfinger styrer. Hold de to kanonknapper nede for at skyde.",
+    "INCOMING TORPEDO": "TORPEDO PÅ VEJ",
+    "SPIN": "RUL",
+    "SPIN NOW": "RUL NU",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo i hælene? Se tilbage og tryk på RUL lige før den rammer. For tidligt, og den rammer alligevel."
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -1973,7 +2073,11 @@
     "INCOMING DEBRIS": "ROMUA TULOSSA",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Kolmas ase: paina kerran, niin vihreä maalikehys tulee näkyviin. Pidä sitä hävittäjän päällä 3 sekuntia, kunnes se muuttuu punaiseksi, ja laukaise painamalla uudelleen.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jahtaa hävittäjiä, jotka kääntyvät ja pakenevat, ja väistä sinua kohti lentävää nopeaa romua.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Vasen peukalo ohjaa. Ammu pitämällä kahta tykkipainiketta pohjassa."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Vasen peukalo ohjaa. Ammu pitämällä kahta tykkipainiketta pohjassa.",
+    "INCOMING TORPEDO": "TORPEDO TULOSSA",
+    "SPIN": "KIERRE",
+    "SPIN NOW": "KIERRÄ NYT",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo perässäsi? Katso taakse ja paina KIERRE juuri ennen osumaa. Liian aikaisin, ja se osuu silti."
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -2049,7 +2153,11 @@
     "INCOMING DEBRIS": "ΣΥΝΤΡΙΜΜΙΑ ΕΡΧΟΝΤΑΙ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Τρίτο όπλο: πατήστε μία φορά για το πράσινο πλαίσιο στόχου. Κρατήστε το πάνω σε ένα μαχητικό για 3 δευτερόλεπτα μέχρι να γίνει κόκκινο και πατήστε ξανά για βολή.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Κυνηγήστε τα μαχητικά που κάνουν στροφή και φεύγουν, και αποφύγετε τα γρήγορα συντρίμμια που έρχονται καταπάνω σας.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Ο αριστερός αντίχειρας κατευθύνει. Κρατήστε πατημένα τα δύο κουμπιά των πυροβόλων για να ρίξετε."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Ο αριστερός αντίχειρας κατευθύνει. Κρατήστε πατημένα τα δύο κουμπιά των πυροβόλων για να ρίξετε.",
+    "INCOMING TORPEDO": "ΕΡΧΕΤΑΙ ΤΟΡΠΙΛΗ",
+    "SPIN": "ΠΕΡΙΣΤΡΟΦΗ",
+    "SPIN NOW": "ΠΕΡΙΣΤΡΟΦΗ ΤΩΡΑ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Τορπίλη πίσω σου; Κοίτα πίσω και πάτα ΠΕΡΙΣΤΡΟΦΗ ακριβώς πριν χτυπήσει. Αν πατήσεις πολύ νωρίς, θα σε χτυπήσει."
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -2125,7 +2233,11 @@
     "INCOMING DEBRIS": "BLÍŽÍ SE TROSKY",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Třetí zbraň: stiskněte jednou pro zelený zaměřovací rámeček. Držte ho na stíhačce 3 sekundy, dokud nezčervená, a dalším stisknutím vystřelte.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Pronásledujte stíhačky, které se otočí a prchají, a vyhýbejte se rychlým troskám letícím na vás.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Levý palec řídí. Střílejte podržením dvou tlačítek kanónů."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Levý palec řídí. Střílejte podržením dvou tlačítek kanónů.",
+    "INCOMING TORPEDO": "BLÍŽÍ SE TORPÉDO",
+    "SPIN": "VÝKRUT",
+    "SPIN NOW": "VÝKRUT TEĎ",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpédo za zády? Podívej se dozadu a stiskni VÝKRUT těsně před zásahem. Příliš brzy a stejně tě zasáhne."
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -2201,7 +2313,11 @@
     "INCOMING DEBRIS": "SE APROPIE RESTURI",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "A treia armă: apasă o dată pentru caseta verde a țintei. Ține-o pe un avion 3 secunde până devine roșie, apoi apasă din nou pentru a trage.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Urmărește avioanele care se întorc și fug și ferește-te de resturile rapide care zboară spre tine.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Degetul mare stâng pilotează. Ține apăsate cele două butoane de tun pentru a trage."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Degetul mare stâng pilotează. Ține apăsate cele două butoane de tun pentru a trage.",
+    "INCOMING TORPEDO": "TORPILĂ ÎN APROPIERE",
+    "SPIN": "TONOU",
+    "SPIN NOW": "TONOU ACUM",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "O torpilă în spatele tău? Privește înapoi și apasă TONOU chiar înainte de impact. Prea devreme și tot te lovește."
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -2277,7 +2393,11 @@
     "INCOMING DEBRIS": "TÖRMELÉK KÖZELEDIK",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Harmadik fegyver: nyomd meg egyszer a zöld célkeretért. Tartsd 3 másodpercig egy vadászgépen, amíg pirosra nem vált, majd nyomd meg újra a tüzeléshez.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Üldözd a megforduló és menekülő gépeket, és térj ki a feléd repülő gyors törmelék elől.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "A bal hüvelykujj kormányoz. A lövéshez tartsd nyomva a két ágyúgombot."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "A bal hüvelykujj kormányoz. A lövéshez tartsd nyomva a két ágyúgombot.",
+    "INCOMING TORPEDO": "TORPEDÓ KÖZELEDIK",
+    "SPIN": "ORSÓ",
+    "SPIN NOW": "ORSÓ MOST",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedó a nyomodban? Nézz hátra, és nyomd meg az ORSÓ gombot közvetlenül a becsapódás előtt. Túl korán, és így is eltalál."
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -2353,7 +2473,11 @@
     "INCOMING DEBRIS": "ИДВАТ ОТЛОМКИ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Трето оръжие: натисни веднъж за зелената рамка на целта. Задръж я върху изтребител 3 секунди, докато стане червена, и натисни отново за изстрел.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Преследвай изтребителите, които обръщат и бягат, и избягвай бързите отломки, летящи към теб.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Левият палец управлява. Задръж двата бутона на оръдията, за да стреляш."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Левият палец управлява. Задръж двата бутона на оръдията, за да стреляш.",
+    "INCOMING TORPEDO": "ПРИБЛИЖАВА ТОРПЕДО",
+    "SPIN": "ЗАВЪРТАНЕ",
+    "SPIN NOW": "ЗАВЪРТИ СЕГА",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Торпедо зад теб? Погледни назад и натисни ЗАВЪРТАНЕ точно преди удара. Твърде рано и пак ще те удари."
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -2429,7 +2553,11 @@
     "INCOMING DEBRIS": "КРХОТИНЕ СТИЖУ",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Треће оружје: притисни једном за зелени оквир мете. Држи га на ловцу 3 секунде док не поцрвени, па притисни поново за паљбу.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Јури ловце који се окрећу и беже и избегавај брзе крхотине које лете ка теби.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Леви палац управља. Држи два дугмета топова да пуцаш."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Леви палац управља. Држи два дугмета топова да пуцаш.",
+    "INCOMING TORPEDO": "ТОРПЕДО СЕ ПРИБЛИЖАВА",
+    "SPIN": "ОКРЕТ",
+    "SPIN NOW": "ОКРЕНИ САДА",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Торпедо ти је за репом? Погледај уназад и притисни ОКРЕТ тик пре удара. Прерано и ипак ће те погодити."
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -2505,7 +2633,11 @@
     "INCOMING DEBRIS": "KRHOTINE STIŽU",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Treće oružje: pritisni jednom za zeleni okvir mete. Drži ga na lovcu 3 sekunde dok ne pocrveni, pa pritisni ponovno za paljbu.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Progoni lovce koji se okreću i bježe te izbjegavaj brze krhotine koje lete prema tebi.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Lijevi palac upravlja. Drži dva gumba topova za pucanje."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Lijevi palac upravlja. Drži dva gumba topova za pucanje.",
+    "INCOMING TORPEDO": "TORPEDO SE PRIBLIŽAVA",
+    "SPIN": "OKRET",
+    "SPIN NOW": "OKRENI SADA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo ti je za repom? Pogledaj unatrag i pritisni OKRET tik prije udara. Prerano i svejedno će te pogoditi."
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -2581,7 +2713,11 @@
     "INCOMING DEBRIS": "PUIN OP PAD",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Derde wapen: druk een keer vir die groen teikenblokkie. Hou dit 3 sekondes op 'n straler totdat dit rooi word, en druk dan weer om te vuur.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Jaag stralers wat omdraai en vlug, en ontwyk die vinnige puin wat op jou afvlieg.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Die linkerduim stuur. Hou die twee kanonknoppies in om te skiet."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Die linkerduim stuur. Hou die twee kanonknoppies in om te skiet.",
+    "INCOMING TORPEDO": "TORPEDO OP PAD",
+    "SPIN": "ROL",
+    "SPIN NOW": "ROL NOU",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Torpedo op jou stert? Kyk terug en druk ROL net voor dit tref. Te vroeg en dit tref jou steeds."
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -2657,6 +2793,10 @@
     "INCOMING DEBRIS": "VIFUSI VINAKUJA",
     "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.": "Silaha ya tatu: bonyeza mara moja kupata kisanduku cha kijani cha shabaha. Kiweke juu ya ndege kwa sekunde 3 hadi kiwe chekundu, kisha bonyeza tena kufyatua.",
     "Chase jets that turn and run, and dodge the fast debris flying at you.": "Fukuza ndege zinazogeuka na kukimbia, na kwepa vifusi vya kasi vinavyokujia.",
-    "Left thumb steers. Hold the two gun buttons to shoot.": "Kidole gumba cha kushoto huongoza. Shikilia vitufe viwili vya mizinga ili kupiga risasi."
+    "Left thumb steers. Hold the two gun buttons to shoot.": "Kidole gumba cha kushoto huongoza. Shikilia vitufe viwili vya mizinga ili kupiga risasi.",
+    "INCOMING TORPEDO": "TOPIDO INAKUJA",
+    "SPIN": "ZUNGUKA",
+    "SPIN NOW": "ZUNGUKA SASA",
+    "Torpedo on your tail? Look back and press SPIN just before it hits. Too early and it still hits.": "Topido iko nyuma yako? Tazama nyuma na ubonyeze ZUNGUKA punde kabla haijagonga. Mapema mno na bado itakugonga."
   }
 }

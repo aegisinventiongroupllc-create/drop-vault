@@ -94,6 +94,10 @@ export class DogfightAudio {
         break;
       case "arm": this.tone("triangle", 520, 880, 0.08, 0.12); this.tone("square", 1100, 1100, 0.05, 0.06, 0.08); break;
       case "incoming": [0, 0.16, 0.32].forEach(delay => this.tone("square", 880, 620, 0.1, 0.1, delay)); break;
+      case "torpedo": [0, 0.11, 0.22, 0.33].forEach(delay => this.tone("square", 1180, 1180, 0.07, 0.11, delay)); this.rocket(1.1, 0.22, 46); break;
+      case "spin": this.noise(900, 5200, 0.28, 0.2); this.tone("sine", 240, 620, 0.26, 0.1); break;
+      case "spun": this.noise(5200, 600, 0.3, 0.22); [784, 1047, 1568].forEach((f, i) => this.tone("triangle", f, f, 0.1, 0.1, i * 0.05)); break;
+      case "torpHit": this.noise(2800, 60, 0.8, 0.65); this.tone("sine", 130, 30, 0.6, 0.45); break;
       case "evade": this.noise(1800, 5200, 0.22, 0.14); this.tone("triangle", 660, 990, 0.12, 0.08); break;
       case "deny": this.tone("square", 170, 150, 0.12, 0.08); break;
       case "lock": this.tone("square", 1320, 1320, 0.07, 0.09); this.tone("square", 1760, 1760, 0.1, 0.09, 0.09); break;

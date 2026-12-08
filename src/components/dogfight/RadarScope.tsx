@@ -82,6 +82,9 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       // Fast debris on its way: orange marks.
       ctx.fillStyle = "rgb(255 150 60)";
       for (const chunk of s.debris) { const c = radarContact(s.pos, s.quat, chunk.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.9, 0, TAU); ctx.fill(); } }
+      // Enemy torpedoes chasing the fighter: flashing red marks.
+      ctx.fillStyle = rig.calm || Math.sin(t * 18) > 0 ? "rgb(255 40 40)" : "rgb(255 215 215)";
+      for (const torp of s.torpedoes) { if (torp.spent) continue; const c = radarContact(s.pos, s.quat, torp.pos); ctx.beginPath(); ctx.arc(c.x * (R - 4), -c.y * (R - 4), 2.8, 0, TAU); ctx.fill(); }
       // Home station: a pink diamond, pinned to the rim while it is out of range.
       {
         const c = radarContact(s.pos, s.quat, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);
