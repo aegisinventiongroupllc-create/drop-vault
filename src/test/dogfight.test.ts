@@ -145,7 +145,7 @@ describe("cockpit dogfight rules", () => {
   });
 });
 
-import { mouseStick, newControls, readInput, screenLean, thumbStick, tiltThrottle, TILT } from "@/lib/dogfightControls";
+import { gravityLean, mouseStick, newControls, readInput, screenLean, thumbStick, tiltThrottle, TILT } from "@/lib/dogfightControls";
 
 describe("cockpit dogfight controls", () => {
   const at = { throttle: 0.5 };
@@ -168,6 +168,18 @@ describe("cockpit dogfight controls", () => {
     expect(readInput(c, at, 1 / 60)).toMatchObject({ throttle: -1, strafe: -1, roll: -1, boost: false, fire: false });
   });
 
+  it("a small tilt covers the whole speed scale, from the speed set on the speed bar", () => {
+    expect(tiltThrottle(40 - TILT.range, 40)).toBe(1); expect(tiltThrottle(40 + TILT.range, 40)).toBe(0);
+    expect(tiltThrottle(40, 40, 0.3)).toBeCloseTo(0.3); expect(tiltThrottle(33, 40, 0.3)).toBeCloseTo(0.65);
+    expect(TILT.range).toBeLessThanOrEqual(15);
+    // Gravity through the screen reads the same lean as orientation: flat is 90, upright is 0, and iPhones report it the other way round.
+    expect(gravityLean(0, 0, 9.81)).toBeCloseTo(90); expect(gravityLean(0, 9.81, 0)).toBeCloseTo(0); expect(gravityLean(0, 0, -9.81, true)).toBeCloseTo(90);
+    expect(gravityLean(0, 0, 0)).toBeNull();
+    // Without tilt the speed bar alone sets the speed.
+    const c = newControls(true); c.cruise = 1;
+    expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeGreaterThan(0);
+    c.cruise = 0; expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeLessThan(0);
+  });
   it("tilting the phone toward the body speeds up and away slows down, sideways or upright", () => {
     expect(screenLean(0, 0)).toBeCloseTo(90); expect(screenLean(90, 0)).toBeCloseTo(0); expect(screenLean(0, 60)).toBeCloseTo(30);
     const start = screenLean(0, 45);

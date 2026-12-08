@@ -7,7 +7,7 @@ import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power } from "@/lib/dogfight";
-import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
+import { gravityLean, mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { loadStandings, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
@@ -37,6 +37,26 @@ function PilotTag({ pilot, large = false }: { pilot: Pilot; large?: boolean }) {
   </span>;
 }
 
+/** A gaming face for each computer pilot, always the same for the same call sign. */
+const PILOT_FACES = ["🦊", "🐺", "🦅", "🐉", "👽", "🤖", "💀", "🐍", "🦈", "🐯", "🦂", "👾"] as const;
+const pilotFace = (name: string) => PILOT_FACES[[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % PILOT_FACES.length];
+type TargetRead = { pilot: Pilot; hull: number; range: number; speed: number };
+
+/** Who is in the target box: their gaming face, flag and call sign, and live readings of their jet. */
+function TargetCard({ target, color, cpu }: { target: TargetRead; color?: string; cpu: string }) {
+  return <div data-testid="target-card" role="status" className="hud-panel w-40 px-2 py-1.5 text-left" style={color ? { borderColor: color, boxShadow: `0 0 14px ${color}99` } : undefined}>
+    <div className="flex items-center gap-2">
+      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary bg-background/70 text-xl" style={color ? { borderColor: color } : undefined}>{pilotFace(target.pilot.name)}</span>
+      <div className="min-w-0 text-xs leading-tight"><PilotTag pilot={target.pilot} /><p className="hud-label text-[8px]">{cpu}</p></div>
+    </div>
+    <dl translate="no" className="notranslate mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 text-[10px] font-bold tracking-widest">
+      <dt>HULL</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(target.hull * 100)}%` }} /></dd>
+      <dt>RNG</dt><dd className="text-foreground">{(target.range / 100).toFixed(1)} KM</dd>
+      <dt>SPD</dt><dd className="text-foreground">{Math.round(target.speed * 10)}</dd>
+    </dl>
+  </div>;
+}
+
 function canRender3d() {
   try { const probe = document.createElement("canvas"); return !!(probe.getContext("webgl2") || probe.getContext("webgl")); } catch { return false; }
 }
@@ -64,7 +84,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, armed: false, lock: 0 });
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -102,7 +122,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); setGauges({ throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -181,22 +201,43 @@ export default function CockpitDogfight() {
   }, [game]);
 
   // Phone tilt sets the speed. The way the phone is held when the round starts is the resting position.
-  const startLean = useRef<number | null>(null);
+  // Phones that report no orientation still report gravity, so that is the second source. Without either, the speed bar sets the speed.
+  const startLean = useRef<number | null>(null), turned = useRef(false);
+  const [tiltLive, setTiltLive] = useState(false);
+  type AskFirst = { requestPermission?: () => Promise<string> } | undefined;
   useEffect(() => {
     if (!touch) return;
-    const tilted = (event: DeviceOrientationEvent) => {
-      if (event.beta === null || event.gamma === null) return;
-      const lean = screenLean(event.beta, event.gamma);
-      if (startLean.current === null) startLean.current = lean;
-      game.controls.tilt = tiltThrottle(lean, startLean.current);
+    const apple = typeof (window.DeviceOrientationEvent as unknown as AskFirst)?.requestPermission === "function";
+    const lean = (value: number) => {
+      if (startLean.current === null) startLean.current = value;
+      game.controls.tilt = tiltThrottle(value, startLean.current, game.controls.cruise);
+      setTiltLive(true);
     };
-    window.addEventListener("deviceorientation", tilted);
-    return () => window.removeEventListener("deviceorientation", tilted);
+    const tilted = (event: DeviceOrientationEvent) => { if (event.beta === null || event.gamma === null) return; turned.current = true; lean(screenLean(event.beta, event.gamma)); };
+    const moved = (event: DeviceMotionEvent) => {
+      const pull = event.accelerationIncludingGravity;
+      if (turned.current || !pull || pull.x === null || pull.y === null || pull.z === null) return;
+      const value = gravityLean(pull.x, pull.y, pull.z, apple);
+      if (value !== null) lean(value);
+    };
+    window.addEventListener("deviceorientation", tilted); window.addEventListener("devicemotion", moved);
+    return () => { window.removeEventListener("deviceorientation", tilted); window.removeEventListener("devicemotion", moved); };
   }, [touch, game]);
   const askTilt = () => {
-    startLean.current = null; game.controls.tilt = null;
-    const ask = (window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
-    if (touch && typeof ask === "function") void ask.call(window.DeviceOrientationEvent).catch(() => undefined); // iPhones ask first; refusing keeps a steady cruise
+    startLean.current = null; game.controls.tilt = null; setTiltLive(false);
+    if (!touch) return;
+    // iPhones ask first; refusing keeps the speed bar.
+    for (const source of [window.DeviceOrientationEvent, window.DeviceMotionEvent] as unknown as AskFirst[]) {
+      if (typeof source?.requestPermission === "function") void source.requestPermission().catch(() => undefined);
+    }
+  };
+  /** The speed bar: where the thumb rests is the speed, and tilt then adjusts from there with the current hold as the new resting position. */
+  const speedSet = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.type === "pointerdown") { try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the press still counts without capture */ } }
+    else if (!event.currentTarget.hasPointerCapture?.(event.pointerId) && event.buttons === 0) return;
+    const box = (event.currentTarget.firstElementChild ?? event.currentTarget).getBoundingClientRect();
+    game.controls.cruise = Math.max(0, Math.min(1, 1 - (event.clientY - box.top) / box.height));
+    game.controls.tilt = null; startLean.current = null;
   };
 
   const grabMouse = () => { if (!touch) { try { void stage.current?.requestPointerLock?.(); } catch { /* steering by pointer position still works */ } } };
@@ -253,7 +294,8 @@ export default function CockpitDogfight() {
   const flying = phase === "flying";
   const round = "hud-key pointer-events-auto flex touch-none select-none flex-col items-center justify-center rounded-full font-display font-bold tracking-wider active:scale-95";
   const chip = "hud-panel tap-target relative px-3 py-1.5 text-[11px] font-bold tracking-widest";
-  const speedMark = Math.max(0, Math.min(1, gauges.speed / 150));
+  const speedMark = Math.max(0, Math.min(1, touch ? gauges.throttle : gauges.speed / 150));
+  /** The target card shows while the green or red box is on a jet; craft with no box to switch on show it for the jet in their sights. */
   /** Guided third weapons are switched on first, then fired once the target box is red; flechettes fire at once. */
   const guided = craft.heavy.kind !== "flechette";
   const lockState = !guided ? "none" : !gauges.armed ? "off" : gauges.lock >= 1 ? "locked" : "tracking";
@@ -274,9 +316,14 @@ export default function CockpitDogfight() {
       <p data-testid="kill-count" className="hud-panel pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 max-w-[46%] px-3 py-1.5 text-[11px] font-bold leading-tight tracking-widest">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
       {/* Display frame and the speed scale. */}
       {([["left-2 top-2 border-b-0 border-r-0"], ["right-2 top-2 border-b-0 border-l-0"], ["bottom-2 left-2 border-r-0 border-t-0"], ["bottom-2 right-2 border-l-0 border-t-0"]] as const).map(([at]) => <span key={at} aria-hidden="true" className={`hud-corner ${at}`} />)}
-      <div data-testid="speed-scale" className="pointer-events-none absolute left-[max(0.6rem,env(safe-area-inset-left))] top-[44%] flex items-center gap-1.5">
+      <div data-testid="speed-scale" className="pointer-events-none absolute left-[max(0.6rem,env(safe-area-inset-left))] top-[44%] z-10 flex items-center gap-1.5">
+        <div data-testid="speed-bar" role={touch ? "slider" : undefined} aria-label={touch ? GALAXY_COPY.speed : undefined} aria-valuemin={touch ? 0 : undefined} aria-valuemax={touch ? 100 : undefined} aria-valuenow={touch ? Math.round(gauges.throttle * 100) : undefined}
+          onPointerDown={touch ? speedSet : undefined} onPointerMove={touch ? speedSet : undefined}
+          className={touch ? "pointer-events-auto -my-2 flex touch-none justify-center px-3 py-2" : undefined}>
         <div className="hud-ladder relative h-24 w-2.5"><span className="absolute -right-2 h-0 w-0 border-y-4 border-r-[7px] border-y-transparent border-r-primary" style={{ bottom: `calc(${Math.round(speedMark * 100)}% - 4px)` }} /></div>
-        <p className="hud-label text-[8px] leading-tight">{GALAXY_COPY.speed}<br /><span className="notranslate font-display text-sm text-foreground" translate="no">{Math.round(gauges.speed * 10)}</span></p>
+        </div>
+        <p className="hud-label text-[8px] leading-tight">{GALAXY_COPY.speed}<br /><span className="notranslate font-display text-sm text-foreground" translate="no">{Math.round(gauges.speed * 10)}</span>
+          {touch && <><br /><span data-testid="tilt-light" data-live={tiltLive ? "" : undefined} translate="no" className={`notranslate ${tiltLive ? "text-primary" : "opacity-40 line-through"}`}>TILT</span></>}</p>
       </div>
 
       {view === "aerial" && <dl ref={node => { game.gaugeBox = node; }} data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] hud-panel grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 px-2 py-1.5 text-[10px] font-bold tracking-widest">
@@ -285,6 +332,10 @@ export default function CockpitDogfight() {
         </div>)}
         <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
       </dl>}
+
+      {(guided ? gauges.armed : true) && gauges.target && <div className={`pointer-events-none absolute ${tall ? "left-[max(0.6rem,env(safe-area-inset-left))] top-[calc(44%+6.25rem)]" : "left-[22%] top-14"}`}>
+        <TargetCard target={gauges.target} color={lockColor} cpu={GALAXY_COPY.cpu} />
+      </div>}
 
       {/* Radar: one scope for every craft and both views, top right under the power keys on an upright phone. */}
       <div className={`pointer-events-none absolute right-[max(0.75rem,env(safe-area-inset-right))] flex flex-col items-center ${tall && touch ? "top-[6.25rem]" : "top-14"}`}>
@@ -356,7 +407,7 @@ export default function CockpitDogfight() {
               <span className="leading-tight">{label}</span>
             </div>)}
           </div>}
-          {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
+          {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt} {GALAXY_COPY.speedBar}</p>}
           {guided && <p className="mt-2 text-sm text-foreground">{!touch && <span className="notranslate font-bold text-primary" translate="no">RIGHT CLICK / F · </span>}{GALAXY_COPY.lockHelp}</p>}
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.chase}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.spinHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [X]</span>}</p>

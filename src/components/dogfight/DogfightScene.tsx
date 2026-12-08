@@ -11,6 +11,8 @@ import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, pain
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
+/** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
+const CHASE_SEAT = { up: 48, back: 145 } as const;
 import CraftChase from "@/components/dogfight/CraftChase";
 import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
@@ -187,7 +189,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       if (!m.aerial) chase.copy(shipQ);
       chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
       const rattle = calm ? 0 : s.jolt * 1.2;
-      cam.position.set((Math.random() - 0.5) * rattle, 17 + (Math.random() - 0.5) * rattle, 50).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
+      cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
     } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
     // The spin: one full roll, eased in and out. With reduced motion the view holds still and only the rules count it.

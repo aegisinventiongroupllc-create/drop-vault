@@ -147,6 +147,7 @@ export const GALAXY_COPY = {
   sideways: "Turn your phone sideways for the full cockpit.",
   sound: "SOUND",
   tilt: "Tilt the phone toward you to fly faster, away from you to slow down.",
+  speedBar: "Or slide the speed bar up and down.",
   rear: "LOOK BACK",
   cockpitView: "COCKPIT VIEW",
   aerialView: "VIEW FROM ABOVE",
