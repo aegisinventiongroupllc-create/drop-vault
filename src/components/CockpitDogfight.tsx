@@ -191,9 +191,9 @@ export default function CockpitDogfight() {
             <button type="button" {...hold("fireBtn")} className={`${round} h-24 w-24 border-primary bg-primary/35 text-sm text-foreground`}>{GALAXY_COPY.fire}</button>
           </div>
         </div>
-        <div className="pointer-events-none absolute left-4 top-16 flex flex-col gap-2">
+        <div className="pointer-events-none absolute left-4 top-16 flex gap-1">
           {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}
-            className={`notranslate pointer-events-auto h-11 w-14 touch-none rounded-lg border font-display text-[10px] font-bold ${power === index ? "border-primary bg-primary/40 text-foreground" : "border-foreground/40 bg-background/40 text-foreground/80"}`}>{code}</button>)}
+            className={`notranslate pointer-events-auto h-11 w-12 touch-none rounded-lg border font-display text-[10px] font-bold ${power === index ? "border-primary bg-primary/40 text-foreground" : "border-foreground/40 bg-background/40 text-foreground/80"}`}>{code}</button>)}
         </div>
       </>}
     </>}
