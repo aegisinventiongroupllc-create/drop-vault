@@ -13,3 +13,12 @@ describe("New York New Year launch", () => {
     expect(launchCountdown(LAUNCH_AT + 86400000)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0, complete: true });
   });
 });
+describe("countdown unit words", () => {
+  it("names each unit in the visitor's language and falls back to English", async () => {
+    const { countdownUnit } = await import("@/lib/launchCountdown");
+    expect(countdownUnit("day", 23, "en")).toBe("days");
+    expect(countdownUnit("day", 1, "en")).toBe("day");
+    expect(countdownUnit("hour", 5, "es")).toBe("horas");
+    expect(countdownUnit("second", 2, "not a language")).toBe("seconds");
+  });
+});

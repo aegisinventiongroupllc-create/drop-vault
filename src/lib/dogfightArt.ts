@@ -179,13 +179,27 @@ export function paintFlag(flag: HTMLImageElement | null): HTMLCanvasElement {
   return canvas;
 }
 
-/** The pink DTT globe that hangs in the galaxy; a flag passed in is wrapped twice around it. */
-export function paintPlanet(flag: HTMLImageElement | null): HTMLCanvasElement {
-  const [canvas, ctx] = board(1024, 512);
-  const base = ctx.createLinearGradient(0, 0, 0, 512);
-  base.addColorStop(0, PINK_SOFT); base.addColorStop(0.5, PINK); base.addColorStop(1, "#7a0040");
-  ctx.fillStyle = base; ctx.fillRect(0, 0, 1024, 512);
-  if (flag && flag.naturalWidth > 0) { ctx.globalAlpha = 0.95; ctx.drawImage(flag, 0, 96, 512, 320); ctx.drawImage(flag, 512, 96, 512, 320); ctx.globalAlpha = 1; }
-  else { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 150px ${FONT}`; ctx.fillText("DTT", 256, 256); ctx.fillText("DTT", 768, 256); }
+/** The globe's own lettering, as on DTT's pink entry globe. */
+export function paintGlobeName(): HTMLCanvasElement {
+  const [canvas, ctx] = board(1024, 384);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = PINK; ctx.shadowColor = "rgba(255,45,149,0.55)"; ctx.shadowBlur = 18;
+  ctx.font = `700 230px ${FONT}`;
+  // Wide letter spacing, drawn letter by letter so every browser spaces it the same.
+  const gap = 96, widths = ["D", "T", "T"].map(letter => ctx.measureText(letter).width), total = widths.reduce((sum, w) => sum + w, 0) + gap * 2;
+  let x = (1024 - total) / 2;
+  ["D", "T", "T"].forEach((letter, i) => { ctx.fillText(letter, x, 200); x += widths[i] + gap; });
+  ctx.font = `700 44px ${FONT}`; ctx.fillText("TM", Math.min(x - gap + 10, 930), 112);
   return canvas;
+}
+
+/** The launch countdown that floats above the globe: four numbers with their unit words. Repainted once a second. */
+export function paintCountdown(canvas: HTMLCanvasElement, cells: readonly (readonly [string, string])[]): void {
+  const ctx = canvas.getContext("2d"); if (!ctx) return;
+  const w = canvas.width, h = canvas.height, col = w / cells.length;
+  ctx.clearRect(0, 0, w, h); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(255,45,149,0.9)"; ctx.shadowBlur = 22;
+  cells.forEach(([value, label], i) => {
+    const x = col * (i + 0.5);
+    ctx.font = `700 ${Math.round(h * 0.5)}px Arial, sans-serif`; ctx.fillText(value, x, h * 0.36, col * 0.9);
+    if (label) { ctx.font = `700 ${Math.round(h * 0.15)}px Arial, sans-serif`; ctx.fillText(label.toLocaleUpperCase(), x, h * 0.8, col * 0.9); }
+  });
 }

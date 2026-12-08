@@ -16,3 +16,12 @@ export function countdownDigits(value: number, language: string = siteLanguage()
   try { return new Intl.NumberFormat(language, { minimumIntegerDigits: width, useGrouping: false }).format(value); }
   catch { return String(value).padStart(width, "0"); }
 }
+
+/** The word for a countdown unit in the visitor's language, matched to the number shown ("1 day", "2 days"). */
+export function countdownUnit(unit: "day" | "hour" | "minute" | "second", value: number, language: string = siteLanguage()): string {
+  try {
+    const word = new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).formatToParts(value).find(part => part.type === "unit")?.value.trim();
+    if (word) return word;
+  } catch { /* fall through to English */ }
+  return value === 1 ? unit : `${unit}s`;
+}

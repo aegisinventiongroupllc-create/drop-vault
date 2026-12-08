@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DF, IDLE_INPUT, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy } from "@/lib/dogfight";
+import { DF, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -333,6 +333,25 @@ describe("radar scope", () => {
       for (let i = 0; i < 240 && !s.enemies.length; i++) stepDogfight(s, { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, power: null }, 1 / 60, () => 0.5);
       expect(s.enemies.length, craft.id).toBeGreaterThan(0);
       for (const enemy of s.enemies) { const c = radarContact(s.pos, s.quat, enemy.pos); expect(Math.hypot(c.x, c.y), craft.id).toBeLessThanOrEqual(1.0001); expect(Number.isFinite(c.x + c.y)).toBe(true); }
+    }
+  });
+});
+
+describe("places the pilot can fly to", () => {
+  it("lets the fighter reach the globe and the station and slide around them, never through", () => {
+    for (const mark of Object.values(LANDMARKS)) {
+      const s = quiet();
+      // Start just outside, nose pointing a little off the centre, and fly at it for a while.
+      s.pos = v3(mark.at.x + 40, mark.at.y, mark.at.z + mark.r + 200);
+      let closest = Infinity; const start = { ...s.pos };
+      for (let i = 0; i < 20 * 60; i++) {
+        stepDogfight(s, { ...IDLE_INPUT, throttle: 1 }, STEP, seeded());
+        closest = Math.min(closest, length(v3(s.pos.x - mark.at.x, s.pos.y - mark.at.y, s.pos.z - mark.at.z)));
+      }
+      expect(closest).toBeGreaterThanOrEqual(mark.r - 0.001);
+      expect(closest).toBeLessThan(mark.r + 1);
+      // It kept moving round the outside instead of stopping dead.
+      expect(s.pos.z).toBeLessThan(start.z - mark.r);
     }
   });
 });

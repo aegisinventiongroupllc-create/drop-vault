@@ -34,6 +34,15 @@ export const DF = {
   dodgeSee: 0.7, dodgeGap: 26, dodgeTurn: 2,
 } as const;
 
+/**
+ * The two places a pilot can fly to and circle: the home station and the pink DTT globe. Each is solid out to `r`,
+ * so a fighter that reaches one slides around it instead of passing through. They never shoot, score or end a round.
+ */
+export const LANDMARKS = {
+  station: { at: { x: 1400, y: 220, z: -2600 }, r: 330 },
+  globe: { at: { x: -420, y: 330, z: -2100 }, r: 330 },
+} as const;
+
 /** Who flies an interceptor. These are computer pilots: a call sign and a home flag. */
 export type Pilot = { name: string; country: string };
 export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number };
@@ -228,6 +237,10 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.slide += (clamp(stick.strafe, -1, 1) * DF.strafe - s.slide) * ease(5, dt);
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   s.pos = add(s.pos, vel, dt);
+  for (const mark of Object.values(LANDMARKS)) {
+    const off = sub(s.pos, mark.at), gap = length(off);
+    if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+  }
   s.jolt = Math.max(0, s.jolt - dt * 2.4);
   s.sinceHit += dt;
   if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(s.ship.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);

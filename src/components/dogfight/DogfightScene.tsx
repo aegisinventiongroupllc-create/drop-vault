@@ -5,12 +5,13 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
-import { HOLO, PINK, PINK_SOFT, paintDot, paintPanel, paintFlag, paintPhotoSky, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
+import { HOLO, PINK, PINK_SOFT, paintDot, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import CraftChase from "@/components/dogfight/CraftChase";
 import Station from "@/components/dogfight/Station";
+import DttGlobe from "@/components/dogfight/DttGlobe";
 import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
 const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
@@ -102,7 +103,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       sky: texture(paintSky(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
-      dashCanvas, dash: texture(dashCanvas), flagCanvas, flag: texture(flagCanvas), planet: texture(paintPlanet(null)),
+      dashCanvas, dash: texture(dashCanvas), flagCanvas, flag: texture(flagCanvas),
       enemy: interceptor(), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
     };
@@ -393,20 +394,18 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <Lightformer intensity={0.8} color="#ffffff" position={[5, 2, 3]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
     </Environment>
 
-    {/* The pink galaxy: wrapped sky, the spiral itself and the pink DTT globe. None of it can be reached. */}
+    {/* The pink galaxy: the wrapped sky and its stars. It travels with the pilot and can never be reached. */}
     <group ref={skyBox}>
       {photo
         ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
         : <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>}
       <points geometry={stars} renderOrder={-9}><pointsMaterial map={art.dot} vertexColors size={2.6} sizeAttenuation={false} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></points>
-      <group position={[-2200, 380, -3400]}>
-        <mesh rotation={[0.2, 0.6, -0.25]}><sphereGeometry args={[220, 40, 24]} /><meshStandardMaterial map={art.planet} roughness={0.9} metalness={0} emissiveMap={art.planet} emissive="#ffffff" emissiveIntensity={0.45} toneMapped={false} /></mesh>
-        <mesh rotation={[1.25, 0.2, 0]}><ringGeometry args={[290, 350, 64]} /><meshBasicMaterial color="#ffb6dd" transparent opacity={0.5} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
-        <sprite scale={[1000, 1000, 1]} renderOrder={-8}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
-      </group>
     </group>
 
-    {/* The home station, flying the pilot's flag, with fighters launching and landing. Scenery only. */}
+    {/* DTT's pink globe with the launch countdown above it: a real place the pilot can fly to and circle. */}
+    <DttGlobe rig={rig} dot={art.dot} />
+
+    {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
     <Suspense fallback={null}><Station rig={rig} jet={art.enemy} dot={art.dot} flag={art.flag} /></Suspense>
 
     <points ref={dust} frustumCulled={false}>
