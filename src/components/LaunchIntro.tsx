@@ -213,7 +213,7 @@ export default function LaunchIntro() {
     const timer = window.setInterval(() => setCountdown(launchCountdown()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  const [show, setShow] = useState(() => typeof window !== "undefined" && !["/verify-email", "/reset-password", "/participant-invite"].includes(location.pathname) && !new URLSearchParams(location.search).has("nointro"));
+  const [show, setShow] = useState(() => typeof window !== "undefined" && !["/verify-email", "/reset-password", "/participant-invite", "/galaxy"].includes(location.pathname) && !new URLSearchParams(location.search).has("nointro"));
   const [leaving, setLeaving] = useState(false);
   const entryReady = useIntroEntryReady(show);
   const [lang, setLang] = useState(() => getTargetLang());

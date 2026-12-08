@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AuthScreen, { googleReturnOrigin } from "@/components/AuthScreen";
 
@@ -24,7 +25,7 @@ describe("DTT Google callback", () => {
   });
 
   it("sends the current window's return address to Google sign-in", async () => {
-    render(<AuthScreen onAdmin={() => {}} />);
+    render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "CONTINUE WITH GOOGLE" }));
     await waitFor(() => expect(mocks.oauth).toHaveBeenCalledWith("google", {
       redirect_uri: googleReturnOrigin(window.location.origin),

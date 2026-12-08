@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import EmailVerification, { EMAIL_VERIFICATION_RETURN } from "@/components/EmailVerification";
 import AuthScreen from "@/components/AuthScreen";
 
@@ -62,7 +63,7 @@ describe("DTT email confirmation", () => {
   it.each(["CUSTOMER", "CREATOR"])("%s signup waits for confirmation without a session", async role => {
     window.history.replaceState({}, "", "/index?signup=1");
     mocks.signUp.mockResolvedValue({ data: { session: null }, error: null });
-    render(<AuthScreen onAdmin={() => {}} />);
+    render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "New here? Create an account" }));
     fireEvent.click(screen.getByRole("button", { name: role }));
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "new@example.test" } });
@@ -76,7 +77,7 @@ describe("DTT email confirmation", () => {
   it("unconfirmed password login offers resend instead of account continuation", async () => {
     window.history.replaceState({}, "", "/index");
     mocks.signInWithPassword.mockResolvedValue({ error: { code: "email_not_confirmed" } });
-    render(<AuthScreen onAdmin={() => {}} />);
+    render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "waiting@example.test" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Synthetic-test-123" } });
     fireEvent.click(screen.getByRole("button", { name: "LOG IN" }));

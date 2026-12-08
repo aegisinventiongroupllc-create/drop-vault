@@ -1,5 +1,9 @@
 # Roadmap
 
+## Galaxy fighter preview — December 8
+- [x] Public try-it round at /galaxy: pink fighter, meteors, 24-second flight to the visitor's country planet, arrival card leading to founding places and the free fan list; wording saved in all 36 languages. Buttons on the first 18+ screen, sign-in screen, founding-creators page and future-plans section. Played through at phone size in the test browser (English and Spanish); not tried on a physical phone.
+- [ ] Short clip of a real round for Instagram, Bluesky and X (recording in progress).
+
 ## First-load icon and Persona — December 7
 - [x] Pink DTT globe shows instantly while the site loads (no white flash); browser-tab icon redrawn as the globe filling the square so DTT is readable. Live site already served the pink globe icons, so where the owner saw the old icon is unconfirmed (asked for a screenshot).
 - [ ] Persona partnership/production request: message written to Files; no earlier sent message is recorded; the owner sends it.

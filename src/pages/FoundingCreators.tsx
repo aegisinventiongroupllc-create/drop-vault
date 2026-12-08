@@ -6,6 +6,7 @@ import CreatorLaunchCountdown from "@/components/CreatorLaunchCountdown";
 import LegalFooter from "@/components/LegalFooter";
 import CreatorRevenueTerms from "@/components/CreatorRevenueTerms";
 import sky from "@/assets/dtt-pink-galaxy-share.jpg.asset.json";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { CREATOR_SIGNUP_URL, CUSTOMER_WAITLIST_URL, FOUNDING_INVITATION_URL, FOUNDING_OFFER } from "@/lib/foundingInvitation";
 
 const description = "Free private creator setup on DTT. Learn about limited lifetime 91/9 founding places, adult verification, residence eligibility and pre-launch readiness.";
@@ -50,6 +51,7 @@ export default function FoundingCreators() {
           <div className="mt-6 flex flex-col items-center gap-3">
             <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
             <p className="text-xs">18+ only · Private ID & content-consent review before publishing · No purchase to begin</p>
+            <Button variant="outline" asChild className="h-auto min-h-11 max-w-full whitespace-normal"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
           </div>
           <CreatorLaunchCountdown compact />
         </div>

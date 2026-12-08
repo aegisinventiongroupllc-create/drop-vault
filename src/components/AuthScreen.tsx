@@ -15,6 +15,8 @@ import { adminLoginDestination, clearAdminDashboardPreview, isAdminAccessCode, i
 import LegalFooter from "@/components/LegalFooter";
 import MiniGlobe from "@/components/MiniGlobe";
 import { isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
+import { Link } from "react-router-dom";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { setSignupIntent } from "@/lib/signupIntent";
 import { requestAccountSelection, cancelAccountSelection } from "@/lib/accountSelection";
 import EmailVerification, { EMAIL_VERIFICATION_RETURN } from "./EmailVerification";
@@ -359,6 +361,7 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
           )}
         </div>
 
+        <Button variant="outline" asChild className="h-auto min-h-11 w-full whitespace-normal border-primary text-primary"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
       </div>
       <LegalFooter />
       </div>

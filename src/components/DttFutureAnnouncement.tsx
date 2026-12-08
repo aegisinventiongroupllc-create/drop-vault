@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
+
 export default function DttFutureAnnouncement({ expanded = false }: { expanded?: boolean }) {
   return <section aria-label="DTT future plans" className="mx-auto w-full max-w-xl border-y border-primary/30 px-4 py-4 text-left">
     <details open={expanded || undefined}>
@@ -20,6 +23,7 @@ export default function DttFutureAnnouncement({ expanded = false }: { expanded?:
           <h3 className="font-display font-semibold text-primary">Explore · discover · mine</h3>
           <p className="text-foreground">Beyond battles, imagine exploring the galaxy in search of Bit-Tokens or visiting DTT’s virtual Bit-Token mine. A whole new adventure, built around the community that starts here.</p>
         </div>
+        <p><Link to="/galaxy" className="inline-flex min-h-11 items-center font-display text-xs font-semibold text-primary underline">{GALAXY_COPY.open}</Link></p>
         <p className="text-muted-foreground">Our year-end 2026 vision for DTT’s next chapter: grow the creator platform first, then explore galaxy gaming as revenue can support it.</p>
         <p className="text-xs text-muted-foreground">Future concepts only, with no scheduled release. Fighter creation, jets, battles, mining and rewards are not available today. No access or Bit-Tokens are granted by this announcement.</p>
       </div>

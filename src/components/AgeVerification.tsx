@@ -8,6 +8,8 @@ import { useI18n } from "@/i18n/I18nContext";
 import LegalFooter from "@/components/LegalFooter";
 import { affirmAgeConsent } from "@/lib/ageConsent";
 import CreatorPaymentOverview from "@/components/CreatorPaymentOverview";
+import { Link } from "react-router-dom";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
 
 const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
   const { t } = useI18n();
@@ -84,6 +86,8 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
           </h1>
           <p className="text-sm leading-relaxed text-foreground">Drop That Thing™ is an 18+ adult creator marketplace operated by DTT Media LLC. By entering, you certify that you are at least 18 years of age (or the age of majority in your jurisdiction) and agree to our Terms of Service and Privacy Policy.</p>
         </div>
+
+        <Button variant="outline" asChild className="h-auto min-h-11 w-full whitespace-normal border-primary text-primary"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
 
         <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
           <Checkbox id="age-check" checked={ageChecked} onCheckedChange={(v) => checkWithRipple(v, setAgeChecked, "age-check")} className="mt-0.5 shrink-0" />

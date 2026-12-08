@@ -6,6 +6,7 @@ import { savedEntryTranslations } from '@/i18n/entryCatalog';
 import { legalCompactCatalog } from '@/i18n/legalCompactCatalog';
 import shootingStarCatalog from '@/i18n/shootingStarCatalog.json';
 import newYearCatalog from '@/i18n/newYearCatalog.json';
+import galaxyCatalog from '@/i18n/galaxyCatalog.json';
 
 const dictionaries: Record<string, Record<string, string>> = catalog;
 const launchDictionaries: Record<string, Record<string, string>> = launchCatalog;
@@ -21,6 +22,7 @@ export function savedUiTranslations(lang: string): Record<string, string> {
     ...legalCompactCatalog[base], ...legalCompactCatalog[normalized],
     ...(shootingStarCatalog as Record<string, Record<string, string>>)[base], ...(shootingStarCatalog as Record<string, Record<string, string>>)[normalized],
     ...(newYearCatalog as Record<string, Record<string, string>>)[base], ...(newYearCatalog as Record<string, Record<string, string>>)[normalized],
+    ...(galaxyCatalog as Record<string, Record<string, string>>)[base], ...(galaxyCatalog as Record<string, Record<string, string>>)[normalized],
     ...paymentStatusTranslations(normalized),
     ...savedEntryTranslations(normalized),
   };

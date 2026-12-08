@@ -26,6 +26,7 @@ import Pricing from "./pages/Pricing.tsx";
 import EntryPassGate from "./components/EntryPassGate";
 import PersonaTest from "./pages/PersonaTest";
 import FoundingCreators from "./pages/FoundingCreators";
+import GalaxyPreview from "./pages/GalaxyPreview";
 import EmailVerification from "./components/EmailVerification";
 import InvestorPresentation from "./pages/InvestorPresentation";
 
@@ -66,6 +67,7 @@ const App = () => (
                 <Route path="/index" element={<Index />} />
                 <Route path="/creator/:creatorHandle" element={<Index />} />
                 <Route path="/founding-creators" element={<FoundingCreators />} />
+                <Route path="/galaxy" element={<GalaxyPreview />} />
                 <Route path="/admin-access" element={<div className="dtt-admin-theme"><SecretAdmin /></div>} />
                 <Route path="/admin-portal" element={<div className="dtt-admin-theme"><AdminPortal /></div>} />
                 <Route path="/admin/verifications" element={<div className="dtt-admin-theme"><AdminVerificationDashboard /></div>} />

@@ -1,8 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { countryFlag } from "@/lib/countryOptions";
+import { loadFlagArt } from "@/lib/flagArt";
 
-/** Real flag artwork, fetched one country at a time so the other flags never load. */
-const FLAG_ART = import.meta.glob<string>("/node_modules/flag-icons/flags/4x3/*.svg", { query: "?url", import: "default" });
 
 /** The cloth is cut into thin vertical strips that rise and fall one after another, so a wave travels from the pole outward. */
 const STRIP_PX = 2;
@@ -14,8 +13,7 @@ export default function NeonCountryFlag({ code, label }: { code: string; label: 
   useEffect(() => {
     let current = true;
     setArt(null);
-    const load = FLAG_ART[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`];
-    if (load) void load().then(url => { if (current) setArt(url); }).catch(() => undefined);
+    void loadFlagArt(code).then(url => { if (current) setArt(url); });
     return () => { current = false; };
   }, [code]);
 

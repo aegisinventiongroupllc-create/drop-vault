@@ -1,0 +1,123 @@
+/**
+ * Galaxy fighter preview: one short flight to the visitor's country planet.
+ * Pure rules only (no drawing), so the round can be tested. Nobody can lose,
+ * nothing is saved and nothing is won: it is a look at a future game.
+ */
+export const FLIGHT = {
+  seconds: 24,          // whole flight
+  approach: 6,          // the planet rises during the last seconds
+  quiet: 2.5,           // no new meteors this close to arrival
+  fireEvery: 0.19,
+  boltSpeed: 640,
+  shipLine: 0.78,       // ship height as a share of the screen
+  shipReach: 20,        // how close a meteor must come to bump the ship
+  edge: 26,
+} as const;
+
+export type Meteor = { id: number; x: number; y: number; r: number; vx: number; vy: number; rot: number; spin: number; hp: number; shape: number[] };
+export type Bolt = { x: number; y: number };
+export type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number };
+export type Flight = {
+  w: number; h: number; t: number;
+  shipX: number; targetX: number;
+  bolts: Bolt[]; meteors: Meteor[]; sparks: Spark[];
+  cleared: number; bumps: number;
+  fireIn: number; spawnIn: number; flash: number; nextId: number; arrived: boolean;
+};
+
+export function newFlight(w: number, h: number): Flight {
+  return { w, h, t: 0, shipX: w / 2, targetX: w / 2, bolts: [], meteors: [], sparks: [], cleared: 0, bumps: 0, fireIn: 0.3, spawnIn: 0.9, flash: 0, nextId: 1, arrived: false };
+}
+
+export const flightProgress = (flight: Flight): number => Math.max(0, Math.min(1, flight.t / FLIGHT.seconds));
+export const shipHeight = (flight: Flight): number => flight.h * FLIGHT.shipLine;
+
+/** Steer toward a finger or key position; the fighter never leaves the screen. */
+export function steer(flight: Flight, x: number): void {
+  flight.targetX = Math.max(FLIGHT.edge, Math.min(flight.w - FLIGHT.edge, x));
+}
+
+function burst(flight: Flight, x: number, y: number, count: number, random: () => number): void {
+  for (let i = 0; i < count; i++) {
+    const angle = random() * Math.PI * 2, speed = 60 + random() * 220, max = 0.35 + random() * 0.45;
+    flight.sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: max, max, size: 1.5 + random() * 2.5 });
+  }
+  if (flight.sparks.length > 220) flight.sparks.splice(0, flight.sparks.length - 220);
+}
+
+function spawnMeteor(flight: Flight, random: () => number): void {
+  const r = 14 + random() * 15, pace = flight.h / 700;
+  flight.meteors.push({
+    id: flight.nextId++, r, x: r + random() * (flight.w - r * 2), y: -r - 4,
+    vx: (random() - 0.5) * 60, vy: (150 + random() * 120 + flightProgress(flight) * 70) * pace,
+    rot: random() * Math.PI * 2, spin: (random() - 0.5) * 2.4, hp: r > 23 ? 2 : 1,
+    shape: Array.from({ length: 9 }, () => 0.74 + random() * 0.26),
+  });
+}
+
+/** Advance the round by dt seconds. */
+export function stepFlight(flight: Flight, dt: number, random: () => number = Math.random): void {
+  if (flight.arrived) return;
+  flight.t += dt;
+  flight.flash = Math.max(0, flight.flash - dt);
+  flight.shipX += (flight.targetX - flight.shipX) * Math.min(1, dt * 14);
+  const shipY = shipHeight(flight), left = FLIGHT.seconds - flight.t;
+
+  if (left > 1.2) {
+    flight.fireIn -= dt;
+    if (flight.fireIn <= 0) { flight.fireIn += FLIGHT.fireEvery; flight.bolts.push({ x: flight.shipX, y: shipY - 34 }); }
+  }
+  if (left > FLIGHT.quiet) {
+    flight.spawnIn -= dt;
+    if (flight.spawnIn <= 0) { flight.spawnIn += 0.72 - flightProgress(flight) * 0.36; spawnMeteor(flight, random); }
+  }
+
+  for (const bolt of flight.bolts) bolt.y -= FLIGHT.boltSpeed * dt;
+  flight.bolts = flight.bolts.filter(bolt => bolt.y > -20);
+
+  for (const meteor of flight.meteors) {
+    meteor.x += meteor.vx * dt; meteor.y += meteor.vy * dt; meteor.rot += meteor.spin * dt;
+    if (meteor.x < meteor.r || meteor.x > flight.w - meteor.r) meteor.vx = -meteor.vx;
+    for (const bolt of flight.bolts) {
+      if (meteor.hp <= 0 || bolt.y < -1000) continue;
+      if (Math.hypot(bolt.x - meteor.x, bolt.y - meteor.y) < meteor.r + 7) {
+        burst(flight, bolt.x, bolt.y, 4, random);
+        bolt.y = -9999; meteor.hp -= 1;
+        if (meteor.hp <= 0) { flight.cleared += 1; burst(flight, meteor.x, meteor.y, 16, random); }
+      }
+    }
+    if (meteor.hp > 0 && Math.hypot(flight.shipX - meteor.x, shipY - meteor.y) < meteor.r + FLIGHT.shipReach) {
+      meteor.hp = 0; flight.bumps += 1; flight.flash = 0.35; burst(flight, meteor.x, meteor.y, 12, random);
+    }
+  }
+  flight.bolts = flight.bolts.filter(bolt => bolt.y > -1000);
+  // The last meteors drift off before the planet arrives; none follow the fighter in.
+  flight.meteors = flight.meteors.filter(meteor => meteor.hp > 0 && meteor.y < flight.h + meteor.r + 10);
+
+  for (const spark of flight.sparks) { spark.x += spark.vx * dt; spark.y += spark.vy * dt; spark.life -= dt; }
+  flight.sparks = flight.sparks.filter(spark => spark.life > 0);
+
+  if (flight.t >= FLIGHT.seconds) { flight.arrived = true; flight.bolts = []; flight.meteors = []; }
+}
+
+/** Words on the preview page. English sources; saved translations live in i18n/galaxyCatalog.json. */
+export const GALAXY_COPY = {
+  kicker: "A LOOK AT WHAT'S COMING",
+  title: "GALAXY FIGHTER",
+  intro: "Fly your fighter to your country's planet.",
+  how: "Slide your finger to steer. Your fighter fires on its own.",
+  start: "START FLIGHT",
+  cleared: "METEORS CLEARED",
+  warp: "WARP TO",
+  home: "YOUR PLANET",
+  arrived: "YOU REACHED PLANET",
+  planets: "Every country gets its own planet on DTT.",
+  creators: "Creators: founding places are open now. Limited in each country.",
+  claim: "CLAIM A FOUNDING PLACE",
+  fans: "JOIN THE FREE FAN LIST",
+  again: "FLY AGAIN",
+  share: "SHARE THIS FLIGHT",
+  copied: "Link copied.",
+  note: "Preview of a future DTT game. No prizes, nothing to buy.",
+  open: "FLY THE GALAXY FIGHTER PREVIEW",
+} as const;
