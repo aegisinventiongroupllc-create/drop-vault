@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import { readInput, type Rig } from "@/lib/dogfightControls";
-import { HOLO, PINK, PINK_SOFT, paintDot, paintGalaxy, paintPanel, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
+import { DARK_METAL, GUNMETAL, HOLO, PINK, PINK_SOFT, STEEL_EDGE, paintDot, paintGalaxy, paintMetal, paintPanel, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
 
 const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 /** The cockpit is laid out for a wide screen; tall phones squeeze it sideways so the dashboard still fits. */
@@ -18,16 +18,21 @@ function tinted(geometry: THREE.BufferGeometry, color: string) {
   geometry.setAttribute("color", new THREE.BufferAttribute(data, 3));
   return geometry;
 }
-/** Enemy interceptor, nose toward +Z: dart body, flat wing, tall end plates, red canopy and engine. */
+/** Enemy interceptor, nose toward +Z: armoured dart fuselage, swept wings, twin engines and a red canopy. */
 function interceptor() {
   return mergeGeometries([
-    tinted(new THREE.ConeGeometry(1.3, 8.5, 6).rotateX(Math.PI / 2), "#8a84a0"),
-    tinted(new THREE.BoxGeometry(10, 0.3, 3).translate(0, 0, -1.6), "#4a4258"),
-    tinted(new THREE.BoxGeometry(0.3, 3.6, 4.4).translate(5, 0, -1.2), "#b01e36"),
-    tinted(new THREE.BoxGeometry(0.3, 3.6, 4.4).translate(-5, 0, -1.2), "#b01e36"),
-    tinted(new THREE.SphereGeometry(0.85, 8, 6).translate(0, 0.65, 0.4), "#ff3a3a"),
-    tinted(new THREE.CylinderGeometry(0.9, 0.9, 1.2, 8).rotateX(Math.PI / 2).translate(0, 0, -4.5), "#ff6a2a"),
-  ])!.scale(1.8, 1.8, 1.8);
+    tinted(new THREE.ConeGeometry(1.05, 9.5, 8).rotateX(Math.PI / 2), "#8b8f9d"),
+    tinted(new THREE.CylinderGeometry(1.05, 1.45, 4.8, 8).rotateX(Math.PI / 2).translate(0, 0, -3.2), "#464b58"),
+    tinted(new THREE.BoxGeometry(6.8, 0.24, 2.7).rotateY(0.28).translate(3.15, -0.1, -1.7), "#656a78"),
+    tinted(new THREE.BoxGeometry(6.8, 0.24, 2.7).rotateY(-0.28).translate(-3.15, -0.1, -1.7), "#656a78"),
+    tinted(new THREE.BoxGeometry(3.5, 0.16, 1.4).rotateY(-0.35).translate(3.4, 0, -4.1), "#a52843"),
+    tinted(new THREE.BoxGeometry(3.5, 0.16, 1.4).rotateY(0.35).translate(-3.4, 0, -4.1), "#a52843"),
+    tinted(new THREE.BoxGeometry(0.2, 2.6, 3.2).rotateZ(-0.22).translate(1.35, 1.1, -4), "#737886"),
+    tinted(new THREE.BoxGeometry(0.2, 2.6, 3.2).rotateZ(0.22).translate(-1.35, 1.1, -4), "#737886"),
+    tinted(new THREE.SphereGeometry(0.82, 12, 8).scale(0.85, 0.62, 1.65).translate(0, 0.75, 0.2), "#e72c50"),
+    tinted(new THREE.CylinderGeometry(0.62, 0.72, 1.3, 10).rotateX(Math.PI / 2).translate(1.05, -0.2, -5.5), "#ff6a2a"),
+    tinted(new THREE.CylinderGeometry(0.62, 0.72, 1.3, 10).rotateX(Math.PI / 2).translate(-1.05, -0.2, -5.5), "#ff6a2a"),
+  ])!.scale(1.65, 1.65, 1.65);
 }
 
 type Vec = [number, number, number];
@@ -39,21 +44,62 @@ function Strut({ a, b, w = 0.055, d = 0.07, material }: { a: Vec; b: Vec; w?: nu
   return <mesh position={position} quaternion={quaternion} material={material}><boxGeometry args={[w, size, d]} /></mesh>;
 }
 
+function ConsoleKeys({ side }: { side: number }) {
+  const keys = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    if (!keys.current) return;
+    const object = new THREE.Object3D();
+    const colors = [new THREE.Color(HOLO), new THREE.Color(PINK), new THREE.Color("#ffc76a")];
+    for (let i = 0; i < 18; i++) {
+      object.position.set(((i % 6) - 2.5) * 0.064, 0.074, Math.floor(i / 6) * 0.065 - 0.02);
+      object.scale.set(i % 6 === 5 ? 0.65 : 1, 1, 1); object.updateMatrix();
+      keys.current.setMatrixAt(i, object.matrix); keys.current.setColorAt(i, colors[(i + (side > 0 ? 1 : 0)) % colors.length]);
+    }
+    keys.current.instanceMatrix.needsUpdate = true;
+    if (keys.current.instanceColor) keys.current.instanceColor.needsUpdate = true;
+  }, [side]);
+  return <instancedMesh ref={keys} args={[undefined, undefined, 18]}>
+    <boxGeometry args={[0.045, 0.018, 0.038]} /><meshBasicMaterial toneMapped={false} />
+  </instancedMesh>;
+}
+
+/** A tactile flight stick and a gloved pilot hand, mirrored on both side consoles. */
+function PilotStick({ side, metal, rubber, glove }: { side: number; metal: THREE.Material; rubber: THREE.Material; glove: THREE.Material }) {
+  return <group position={[side * 0.6, -0.47, -0.68]} rotation={[-0.12, 0, side * -0.1]} scale={0.52}>
+    <mesh material={metal}><cylinderGeometry args={[0.115, 0.15, 0.055, 16]} /></mesh>
+    <mesh position={[0, 0.13, 0]} rotation={[0.08, 0, side * 0.06]} material={rubber}><cylinderGeometry args={[0.026, 0.038, 0.25, 10]} /></mesh>
+    <mesh position={[0, 0.27, -0.015]} scale={[0.75, 1.15, 0.85]} material={rubber}><sphereGeometry args={[0.075, 12, 10]} /></mesh>
+    <mesh position={[side * -0.035, 0.335, -0.015]} material={rubber}><boxGeometry args={[0.1, 0.045, 0.09]} /></mesh>
+    <mesh position={[side * -0.035, 0.362, -0.015]}><cylinderGeometry args={[0.022, 0.022, 0.018, 12]} /><meshBasicMaterial color={side < 0 ? PINK : HOLO} toneMapped={false} /></mesh>
+    <mesh position={[side * 0.035, 0.2, 0.045]} rotation={[0.7, 0, side * 0.3]} material={glove}><sphereGeometry args={[0.09, 12, 10]} /></mesh>
+    {[0, 1, 2, 3].map(finger => <mesh key={finger} position={[side * (0.015 + finger * 0.018), 0.245 - finger * 0.012, -0.005]} rotation={[Math.PI / 2.6, 0, side * 0.2]} material={glove}>
+      <capsuleGeometry args={[0.014, 0.075, 4, 8]} />
+    </mesh>)}
+    <mesh position={[side * 0.06, 0.09, 0.12]} rotation={[0.85, 0, side * -0.2]} material={glove}><capsuleGeometry args={[0.055, 0.2, 6, 10]} /></mesh>
+  </group>;
+}
+
 function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const { camera, size } = useThree();
   const art = useMemo(() => {
     const dot = texture(paintDot());
+    const metal = texture(paintMetal()); metal.wrapS = metal.wrapT = THREE.RepeatWrapping; metal.repeat.set(2, 2);
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
     const planetCanvas = paintPlanet(null);
     return {
-      sky: texture(paintSky(2048)), galaxy: texture(paintGalaxy(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
+      sky: texture(paintSky(2048)), galaxy: texture(paintGalaxy(1024)), dot, metal, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       right: texture(paintPanel(512, 256, [{ text: "HEAT", x: 34, y: 88, size: 40, color: HOLO }, { text: "MSL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
-      centre: texture(paintPanel(512, 208, [{ text: "DTT-04", x: 256, y: 78, size: 58, align: "center" }, { text: "TACTICAL FIGHTER", x: 256, y: 146, size: 24, color: PINK_SOFT, align: "center" }])),
+      centre: texture(paintPanel(512, 208, [{ text: "DTT-04", x: 256, y: 62, size: 48, align: "center" }, { text: "TACTICAL FIGHTER", x: 256, y: 116, size: 22, color: PINK_SOFT, align: "center" }, { text: "SYSTEM ACTIVE", x: 256, y: 168, size: 20, color: HOLO, align: "center" }])),
+      flight: texture(paintPanel(512, 256, [{ text: "FLIGHT", x: 34, y: 58, size: 32 }, { text: "NAV // DTT", x: 34, y: 116, size: 27, color: PINK_SOFT }, { text: "GYRO SYNC", x: 34, y: 182, size: 27 }])),
+      system: texture(paintPanel(512, 256, [{ text: "DTT SYSTEM", x: 34, y: 58, size: 30 }, { text: "CANNONS x2", x: 34, y: 116, size: 27, color: PINK_SOFT }, { text: "LOCK READY", x: 34, y: 182, size: 27 }])),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
       dashCanvas, dash: texture(dashCanvas), planetCanvas, planet: texture(planetCanvas),
-      frame: new THREE.MeshStandardMaterial({ color: "#4a4058", metalness: 0.7, roughness: 0.4 }),
-      shell: new THREE.MeshStandardMaterial({ color: "#2a2233", metalness: 0.55, roughness: 0.5 }),
+      frame: new THREE.MeshStandardMaterial({ color: GUNMETAL, map: metal, metalness: 0.82, roughness: 0.38, envMapIntensity: 0.8 }),
+      shell: new THREE.MeshStandardMaterial({ color: DARK_METAL, map: metal, metalness: 0.68, roughness: 0.48, envMapIntensity: 0.65 }),
+      edge: new THREE.MeshStandardMaterial({ color: STEEL_EDGE, metalness: 0.9, roughness: 0.28 }),
+      rubber: new THREE.MeshStandardMaterial({ color: "#171920", roughness: 0.88, metalness: 0.05 }),
+      glove: new THREE.MeshStandardMaterial({ color: "#383039", roughness: 0.92, metalness: 0.02 }),
       trim: new THREE.MeshBasicMaterial({ color: PINK, toneMapped: false }),
       enemy: interceptor(), missile: new THREE.ConeGeometry(0.4, 2.6, 6).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
@@ -123,7 +169,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     cannons.current.forEach(cannon => { if (cannon) cannon.position.z = calm ? 0 : m.recoil * 0.07; });
     muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0; sprite.material.rotation = s.t * 40 + i; } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
-    if (cabin.current) cabin.current.intensity = 1.4 + s.jolt * 3 + (s.fired > 0 ? 1.2 : 0);
+    if (cabin.current) cabin.current.intensity = 1.1 + s.jolt * 2.4 + (s.fired > 0 ? 0.9 : 0);
 
     // Interceptors and their engine glows.
     if (enemies.current && glows.current) {
@@ -234,7 +280,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   });
 
   const cannonAt = (side: number, index: number) => (
-    <group key={side} position={[side * DF.muzzle.x, DF.muzzle.y, 0]}>
+    <group key={side} position={[side * DF.muzzle.x * 1.08, DF.muzzle.y - 0.14, 0]}>
       <group ref={node => { cannons.current[index] = node; }}>
         <mesh position={[0, 0, -2.45]} rotation={[Math.PI / 2, 0, 0]} material={art.frame}><cylinderGeometry args={[0.055, 0.075, 2.5, 10]} /></mesh>
         <mesh position={[0, -0.02, -1.45]} material={art.shell}><boxGeometry args={[0.17, 0.13, 0.5]} /></mesh>
@@ -251,7 +297,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   return <>
     <ambientLight color="#d8b8ff" intensity={0.55} />
     <hemisphereLight args={["#ff9ad5", "#2a0a3a", 0.7]} />
-    <directionalLight color="#ffd0ee" intensity={2.4} position={[0.3, 0.5, -1]} />
+    <directionalLight color="#ffe3f3" intensity={1.45} position={[0.3, 0.5, -1]} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={3} color="#ff5cb8" position={[0, 4, -6]} scale={[12, 6, 1]} />
       <Lightformer intensity={1.2} color="#8a5cff" position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[10, 6, 1]} />
@@ -262,10 +308,10 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     <group ref={skyBox}>
       <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
       <mesh position={[500, 420, -3600]} rotation={[-0.75, 0.25, 0.5]} renderOrder={-9}><planeGeometry args={[4200, 4200]} /><meshBasicMaterial map={art.galaxy} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} /></mesh>
-      <group position={[-1750, 260, -2600]}>
-        <mesh rotation={[0.2, 0.6, -0.25]}><sphereGeometry args={[330, 40, 24]} /><meshStandardMaterial map={art.planet} roughness={0.9} metalness={0} emissiveMap={art.planet} emissive="#ffffff" emissiveIntensity={0.45} toneMapped={false} /></mesh>
-        <mesh rotation={[1.25, 0.2, 0]}><ringGeometry args={[430, 520, 64]} /><meshBasicMaterial color="#ffb6dd" transparent opacity={0.5} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
-        <sprite scale={[1500, 1500, 1]} renderOrder={-8}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+      <group position={[-2200, 380, -3400]}>
+        <mesh rotation={[0.2, 0.6, -0.25]}><sphereGeometry args={[220, 40, 24]} /><meshStandardMaterial map={art.planet} roughness={0.9} metalness={0} emissiveMap={art.planet} emissive="#ffffff" emissiveIntensity={0.45} toneMapped={false} /></mesh>
+        <mesh rotation={[1.25, 0.2, 0]}><ringGeometry args={[290, 350, 64]} /><meshBasicMaterial color="#ffb6dd" transparent opacity={0.5} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
+        <sprite scale={[1000, 1000, 1]} renderOrder={-8}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
     </group>
 
@@ -306,56 +352,80 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <mesh position={[0, 0, -2]} scale={0.13} renderOrder={6}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.cross} color={PINK_SOFT} {...holo} depthTest={false} /></mesh>
       <mesh ref={flash} position={[0, 0, -0.4]} visible={false} renderOrder={7}><planeGeometry args={[4, 4]} /><meshBasicMaterial color={PINK} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
       <group ref={sway}>
-        <pointLight ref={cabin} color="#ff5cb8" intensity={1.4} distance={4} decay={1.5} position={[0, 0.15, -0.5]} />
-        {/* Nose and twin cannons outside the canopy */}
-        <mesh position={[0, -0.47, -2.7]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.16]} material={art.frame}><coneGeometry args={[0.7, 3.2, 4, 1, false, Math.PI / 4]} /></mesh>
-        <mesh position={[0, -0.41, -2.9]} material={art.trim}><boxGeometry args={[0.02, 0.008, 2]} /></mesh>
+        <pointLight ref={cabin} color="#ff8ecb" intensity={1.1} distance={4} decay={1.5} position={[0, 0.05, -0.35]} />
+        <pointLight color="#dce8ff" intensity={2.2} distance={3} decay={1.2} position={[0, 0.12, 0.15]} />
+        {/* Armoured nose and recessed twin cannons outside the glass */}
+        <mesh position={[0, -0.88, -2.8]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.8, 0.8, 0.08]} material={art.frame}><coneGeometry args={[0.72, 3.4, 4, 1, false, Math.PI / 4]} /></mesh>
+        <mesh position={[0, -0.82, -2.75]} material={art.edge}><boxGeometry args={[0.012, 0.006, 2.2]} /></mesh>
         {[-1, 1].map((side, index) => cannonAt(side, index))}
-        {/* Dashboard */}
-        <mesh position={[0, -1.03, -1.15]} material={art.shell}><boxGeometry args={[3.6, 1.5, 0.6]} /></mesh>
-        <mesh position={[0, -0.255, -1.1]} material={art.shell}><boxGeometry args={[0.8, 0.07, 0.5]} /></mesh>
-        <mesh position={[0, -0.278, -0.848]} material={art.trim}><boxGeometry args={[3.6, 0.008, 0.008]} /></mesh>
-        {[-1, 1].map(side => <mesh key={side} position={[side * 1.02, -0.385, -0.84]} material={art.frame}><boxGeometry args={[0.5, 0.16, 0.03]} /></mesh>)}
-        {[-1, 1].flatMap(side => [0, 1, 2, 3].map(i => <mesh key={`${side}${i}`} position={[side * (0.86 + i * 0.105), -0.385, -0.822]}><boxGeometry args={[0.07, 0.05, 0.012]} /><meshBasicMaterial color={[PINK, HOLO, "#ffd24a", "#7dffb0"][i]} toneMapped={false} /></mesh>))}
-        {/* Canopy frame */}
-        <Strut a={[-1.08, -0.28, -0.9]} b={[-0.52, 0.41, -0.8]} material={art.frame} />
-        <Strut a={[1.08, -0.28, -0.9]} b={[0.52, 0.41, -0.8]} material={art.frame} />
-        <Strut a={[-0.56, 0.41, -0.8]} b={[0.56, 0.41, -0.8]} material={art.frame} />
-        <Strut a={[-1.08, -0.28, -0.9]} b={[-2.1, 0.75, -0.6]} material={art.frame} />
-        <Strut a={[1.08, -0.28, -0.9]} b={[2.1, 0.75, -0.6]} material={art.frame} />
-        <mesh position={[0, 0.435, -0.8]} material={art.shell}><boxGeometry args={[0.4, 0.05, 0.1]} /></mesh>
-        {[-1, 0, 1].map(i => <mesh key={i} position={[i * 0.12, 0.395, -0.74]}><boxGeometry args={[0.05, 0.02, 0.02]} /><meshBasicMaterial color={i ? "#ffb347" : PINK} toneMapped={false} /></mesh>)}
 
-        {/* Holographic glass: shields and hull on the left, weapon heat and missiles on the right */}
-        <group position={[-0.5, 0.16, -0.95]} rotation={[0, 0.3, 0.05]}>
-          <mesh><planeGeometry args={[0.4, 0.2]} /><meshBasicMaterial map={art.left} {...holo} /></mesh>
-          <group position={[-0.045, 0.032, 0.002]} scale={[0.215, 0.036, 1]}><mesh ref={shieldBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
-          <group position={[-0.045, -0.037, 0.002]} scale={[0.215, 0.036, 1]}><mesh ref={hullBar} geometry={art.bar}><meshBasicMaterial color={PINK} {...holo} /></mesh></group>
+        {/* Low layered dashboard: a broad armoured sill, raised centre and angled side consoles. */}
+        <mesh position={[0, -0.79, -1.05]} material={art.shell}><boxGeometry args={[2.9, 0.58, 0.65]} /></mesh>
+        <mesh position={[0, -0.365, -0.79]} material={art.frame}><boxGeometry args={[1.32, 0.35, 0.12]} /></mesh>
+        <mesh position={[0, -0.172, -0.8]} material={art.shell}><boxGeometry args={[1.38, 0.025, 0.16]} /></mesh>
+        <mesh position={[0, -0.182, -0.705]} material={art.trim}><boxGeometry args={[1.15, 0.006, 0.008]} /></mesh>
+        {[-1, 1].map(side => <group key={side} position={[side * 0.72, -0.57, -0.7]} rotation={[-0.3, side * -0.12, side * -0.08]}>
+          <mesh material={art.frame}><boxGeometry args={[0.62, 0.14, 0.58]} /></mesh>
+          <mesh position={[0, 0.075, -0.15]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.36, 0.15]} /><meshBasicMaterial map={side < 0 ? art.flight : art.system} toneMapped={false} /></mesh>
+          <ConsoleKeys side={side} />
+          <mesh position={[side * 0.25, 0.085, 0.12]} material={art.edge}><boxGeometry args={[0.035, 0.035, 0.28]} /></mesh>
+        </group>)}
+
+        {/* Slim faceted canopy, with a second steel catch along each load-bearing strut. */}
+        {[-1, 1].map(side => <group key={side}>
+          <Strut a={[side * 1.08, -0.28, -0.9]} b={[side * 0.52, 0.41, -0.8]} w={0.038} d={0.055} material={art.frame} />
+          <Strut a={[side * 1.055, -0.27, -0.875]} b={[side * 0.51, 0.405, -0.78]} w={0.009} d={0.058} material={art.edge} />
+          <Strut a={[side * 1.08, -0.28, -0.9]} b={[side * 2.1, 0.75, -0.6]} w={0.045} d={0.065} material={art.frame} />
+          <Strut a={[side * 0.52, 0.41, -0.8]} b={[side * 1.7, 0.63, -0.65]} w={0.035} d={0.05} material={art.frame} />
+        </group>)}
+        <Strut a={[-0.56, 0.41, -0.8]} b={[0.56, 0.41, -0.8]} w={0.035} d={0.055} material={art.frame} />
+        <mesh position={[0, 0.435, -0.72]} material={art.shell}><boxGeometry args={[0.38, 0.085, 0.22]} /></mesh>
+        <mesh position={[0, 0.385, -0.65]} material={art.frame}><boxGeometry args={[0.28, 0.025, 0.12]} /></mesh>
+        {[-1, 0, 1].map(i => <mesh key={i} position={[i * 0.085, 0.367, -0.585]}><boxGeometry args={[0.035, 0.012, 0.018]} /><meshBasicMaterial color={i ? "#ffb347" : PINK} toneMapped={false} /></mesh>)}
+
+        {/* Floating cyan glass, kept above the sight line like the reference cockpit. */}
+        <group position={[-0.49, 0.18, -0.95]} rotation={[0, 0.28, 0.04]}>
+          <mesh><planeGeometry args={[0.35, 0.175]} /><meshBasicMaterial map={art.left} {...holo} /></mesh>
+          <group position={[-0.04, 0.028, 0.002]} scale={[0.18, 0.024, 1]}><mesh ref={shieldBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
+          <group position={[-0.04, -0.032, 0.002]} scale={[0.18, 0.024, 1]}><mesh ref={hullBar} geometry={art.bar}><meshBasicMaterial color={PINK} {...holo} /></mesh></group>
+          <mesh position={[0.105, 0, 0.003]}><torusGeometry args={[0.047, 0.002, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
         </group>
-        <group position={[0.5, 0.16, -0.95]} rotation={[0, -0.3, -0.05]}>
-          <mesh><planeGeometry args={[0.4, 0.2]} /><meshBasicMaterial map={art.right} {...holo} /></mesh>
-          <group position={[-0.045, 0.032, 0.002]} scale={[0.215, 0.036, 1]}><mesh ref={heatBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
-          {[0, 1, 2, 3].map(i => <mesh key={i} ref={node => { pips.current[i] = node; }} position={[-0.02 + i * 0.05, -0.037, 0.002]}><planeGeometry args={[0.036, 0.036]} /><meshBasicMaterial color={PINK} {...holo} /></mesh>)}
+        <group position={[0.49, 0.18, -0.95]} rotation={[0, -0.28, -0.04]}>
+          <mesh><planeGeometry args={[0.35, 0.175]} /><meshBasicMaterial map={art.right} {...holo} /></mesh>
+          <group position={[-0.04, 0.028, 0.002]} scale={[0.18, 0.024, 1]}><mesh ref={heatBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
+          {[0, 1, 2, 3].map(i => <mesh key={i} ref={node => { pips.current[i] = node; }} position={[-0.085 + i * 0.045, -0.032, 0.002]}><planeGeometry args={[0.026, 0.034]} /><meshBasicMaterial color={PINK} {...holo} /></mesh>)}
+          <mesh position={[0.105, 0, 0.003]}><torusGeometry args={[0.047, 0.002, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
         </group>
 
-        {/* Dashboard screens */}
-        <mesh position={[0, -0.385, -0.842]}><planeGeometry args={[0.42, 0.17]} /><meshBasicMaterial map={art.centre} toneMapped={false} /></mesh>
-        <group position={[-0.5, -0.385, -0.842]}>
-          {[0, 1, 2].map(i => <mesh key={i} ref={node => { tiles.current[i] = node; }} position={[(i - 1) * 0.145, 0, 0]}><planeGeometry args={[0.135, 0.17]} /><meshBasicMaterial map={art.power[i]} toneMapped={false} /></mesh>)}
+        {/* Recessed dashboard screens and the 1-2-3 power selector. */}
+        <mesh position={[0, -0.325, -0.724]}><planeGeometry args={[0.36, 0.155]} /><meshBasicMaterial map={art.centre} toneMapped={false} /></mesh>
+        <group position={[-0.405, -0.325, -0.723]} rotation={[0, 0.12, 0]}>
+          {[0, 1, 2].map(i => <mesh key={i} ref={node => { tiles.current[i] = node; }} position={[(i - 1) * 0.089, 0, 0]}><planeGeometry args={[0.082, 0.135]} /><meshBasicMaterial map={art.power[i]} toneMapped={false} /></mesh>)}
         </group>
-        <group position={[0.5, -0.385, -0.842]}>
-          <mesh><planeGeometry args={[0.42, 0.17]} /><meshBasicMaterial map={art.dash} toneMapped={false} /></mesh>
-          <group position={[-0.09, -0.043, 0.002]} scale={[0.27, 0.03, 1]}><mesh ref={throttleBar} geometry={art.bar}><meshBasicMaterial color={HOLO} toneMapped={false} /></mesh></group>
+        <group position={[0.405, -0.325, -0.723]} rotation={[0, -0.12, 0]}>
+          <mesh><planeGeometry args={[0.26, 0.135]} /><meshBasicMaterial map={art.dash} toneMapped={false} /></mesh>
+          <group position={[-0.055, -0.034, 0.002]} scale={[0.17, 0.022, 1]}><mesh ref={throttleBar} geometry={art.bar}><meshBasicMaterial color={HOLO} toneMapped={false} /></mesh></group>
         </group>
+        {[-1, 1].flatMap(side => [0, 1, 2, 3].map(i => <mesh key={`${side}${i}`} position={[side * (0.61 + i * 0.052), -0.35, -0.71]}><boxGeometry args={[0.032, 0.025, 0.012]} /><meshBasicMaterial color={[PINK, HOLO, "#ffd24a", "#7dffb0"][i]} toneMapped={false} /></mesh>))}
 
-        {/* Radar sphere: the centre is this fighter, red blips are interceptors, forward is away from the pilot */}
-        <group position={[0, -0.185, -0.95]}>
-          <mesh><sphereGeometry args={[0.075, 20, 14]} /><meshBasicMaterial color={PINK} transparent opacity={0.1} depthWrite={false} toneMapped={false} /></mesh>
+        {/* The radar is inside the centre screen rather than floating in the pilot's view. */}
+        <group position={[0, -0.34, -0.705]} scale={0.38}>
+          <mesh><sphereGeometry args={[0.075, 20, 14]} /><meshBasicMaterial color={HOLO} transparent opacity={0.08} depthWrite={false} toneMapped={false} /></mesh>
           <group ref={radar}>
-            {[[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]].map((turn, i) => <mesh key={i} rotation={turn as Vec}><torusGeometry args={[0.075, 0.0012, 4, 40]} /><meshBasicMaterial color={PINK_SOFT} toneMapped={false} /></mesh>)}
+            {[[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]].map((turn, i) => <mesh key={i} rotation={turn as Vec}><torusGeometry args={[0.075, 0.0012, 4, 40]} /><meshBasicMaterial color={HOLO} toneMapped={false} /></mesh>)}
           </group>
           <mesh><sphereGeometry args={[0.005, 8, 6]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
           <instancedMesh ref={blips} args={[undefined, undefined, MAX_ENEMIES]} frustumCulled={false}><sphereGeometry args={[0.006, 8, 6]} /><meshBasicMaterial color="#ff3020" toneMapped={false} depthTest={false} /></instancedMesh>
+        </group>
+
+        {/* Two hands, sticks and a mechanical throttle complete the seated pilot view. */}
+        {[-1, 1].map(side => <PilotStick key={side} side={side} metal={art.frame} rubber={art.rubber} glove={art.glove} />)}
+        <group position={[0, -0.66, -0.65]} rotation={[-0.18, 0, 0]}>
+          <mesh material={art.frame}><boxGeometry args={[0.26, 0.055, 0.32]} /></mesh>
+          {[-1, 1].map(side => <group key={side} position={[side * 0.055, 0.09, 0]} rotation={[-0.25, 0, 0]}>
+            <mesh material={art.edge}><boxGeometry args={[0.025, 0.18, 0.025]} /></mesh>
+            <mesh position={[0, 0.1, 0]} material={art.rubber}><boxGeometry args={[0.055, 0.055, 0.075]} /></mesh>
+          </group>)}
         </group>
       </group>
     </group>

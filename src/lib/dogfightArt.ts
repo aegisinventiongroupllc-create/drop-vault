@@ -1,5 +1,6 @@
 /** Painted textures for the cockpit dogfight: sky, spiral galaxy, glows and instrument labels. Drawn once on the device, so nothing is downloaded. */
 export const PINK = "#ff2d95", PINK_SOFT = "#ff8cc6", HOLO = "#8fefff";
+export const GUNMETAL = "#343945", DARK_METAL = "#171b25", STEEL_EDGE = "#747b8c";
 
 function board(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
@@ -62,6 +63,31 @@ export function paintGalaxy(size = 1024): HTMLCanvasElement {
   return canvas;
 }
 
+/** Brushed, lightly worn aircraft metal: fine grain, seams, rivets and edge catches. */
+export function paintMetal(size = 512): HTMLCanvasElement {
+  const [canvas, ctx] = board(size, size), random = rng(311);
+  ctx.fillStyle = "#777d88"; ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y++) {
+    const shade = 92 + Math.floor(random() * 42);
+    ctx.globalAlpha = 0.12 + random() * 0.14; ctx.fillStyle = `rgb(${shade},${shade + 3},${shade + 10})`;
+    ctx.fillRect(0, y, size, random() < 0.85 ? 1 : 2);
+  }
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = "#242a35"; ctx.lineWidth = 3;
+  for (const x of [8, size / 2, size - 8]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, size); ctx.stroke(); }
+  for (const y of [8, size / 2, size - 8]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(size, y); ctx.stroke(); }
+  ctx.globalAlpha = 0.65; ctx.fillStyle = "#c4c9d1";
+  for (const x of [18, size / 2 - 10, size / 2 + 10, size - 18]) for (const y of [18, size / 2 - 10, size / 2 + 10, size - 18]) {
+    ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 0.2; ctx.strokeStyle = "#eef2f7"; ctx.lineWidth = 1;
+  for (let i = 0; i < 95; i++) {
+    const x = random() * size, y = random() * size, length = 3 + random() * 24;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + length, y + (random() - 0.5) * 3); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return canvas;
+}
+
 /** Round soft dot used for sparks, engine glows and muzzle flashes. */
 export function paintDot(size = 64): HTMLCanvasElement {
   const [canvas, ctx] = board(size, size), c = size / 2, paint = ctx.createRadialGradient(c, c, 0, c, c, c);
@@ -92,8 +118,8 @@ type Line = { text: string; x: number; y: number; size: number; color?: string; 
 export function paintPanel(w: number, h: number, lines: Line[], glass = false): HTMLCanvasElement {
   const [canvas, ctx] = board(w, h), r = 22;
   ctx.beginPath(); ctx.roundRect(6, 6, w - 12, h - 12, r);
-  ctx.fillStyle = glass ? "rgba(60, 14, 70, .38)" : "#12061a"; ctx.fill();
-  ctx.lineWidth = 5; ctx.strokeStyle = glass ? HOLO : PINK; ctx.shadowColor = glass ? HOLO : PINK; ctx.shadowBlur = 14; ctx.stroke();
+  ctx.fillStyle = glass ? "rgba(14, 37, 58, .3)" : "#07131b"; ctx.fill();
+  ctx.lineWidth = glass ? 4 : 3; ctx.strokeStyle = HOLO; ctx.shadowColor = HOLO; ctx.shadowBlur = glass ? 12 : 8; ctx.stroke();
   ctx.shadowBlur = 0; ctx.globalAlpha = glass ? 0.14 : 0.08; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
   for (let y = 16; y < h - 10; y += 8) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12, y); ctx.stroke(); }
   ctx.globalAlpha = 1; ctx.textBaseline = "middle";
