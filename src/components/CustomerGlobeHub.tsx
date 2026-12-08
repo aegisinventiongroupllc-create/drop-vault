@@ -7,8 +7,8 @@ import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import LanguageToggle from "@/components/LanguageToggle";
 import { GLOBE_DESTINATIONS, GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestination } from "@/lib/globeMenu";
 
-export default function CustomerGlobeHub({ renderPage, preview = false }: { renderPage: (id: string) => ReactNode; preview?: boolean }) {
-  const [destination, setDestination] = useState<string | null>(null);
+export default function CustomerGlobeHub({ renderPage, preview = false, start = null }: { renderPage: (id: string) => ReactNode; preview?: boolean; start?: string | null }) {
+  const [destination, setDestination] = useState<string | null>(start);
   const back = () => { setDestination(null); window.scrollTo({ top: 0 }); };
   useEffect(() => {
     const go = (event: Event) => {

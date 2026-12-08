@@ -293,7 +293,7 @@ export default function CockpitDogfight() {
           <ShipHangar build={build} home={home} onChange={changeBuild} />
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>
         </div>
-        <p data-testid="galaxy-evolving" className="hud-label mt-4 max-w-xs text-xs leading-snug">{GALAXY_COPY.evolving}</p>
+        <p data-testid="galaxy-evolving" className="mt-4 max-w-xs text-xs font-semibold leading-snug tracking-wider text-primary">{GALAXY_COPY.evolving}</p>
         <p className="mt-2 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
       </div>
     </div>}
@@ -330,7 +330,7 @@ export default function CockpitDogfight() {
           </div>
           {shareNote && <p role="status" className="mt-2 break-all text-xs text-foreground">{shareNote}</p>}
         </div>
-        <p className="hud-label mt-4 max-w-xs text-xs leading-snug">{GALAXY_COPY.evolving}</p>
+        <p className="mt-4 max-w-xs text-xs font-semibold leading-snug tracking-wider text-primary">{GALAXY_COPY.evolving}</p>
         <p className="mt-2 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
       </div>
     </div>}

@@ -1,6 +1,7 @@
 import LanguageToggle from "@/components/LanguageToggle";
 import { useState, type ReactNode } from "react";
 import CustomerGlobeHub from "@/components/CustomerGlobeHub";
+import { isCustomerSignup } from "@/lib/foundingInvitation";
 import NewsFeed from "@/components/NewsFeed";
 import DiscoveryFeed from "@/components/DiscoveryFeed";
 import GlobePicker from "@/components/GlobePicker";
@@ -85,5 +86,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
 }
 
 export default function CustomerExperience(props: Props) {
-  return <CustomerGlobeHub preview={props.preview} renderPage={id => <CustomerDestination key={id} id={id} props={props} />} />;
+  // A "join the fan list" link opens straight on the waiting-list ticket instead of the globe.
+  const start = props.prelaunch && !props.preview && isCustomerSignup(window.location.search) ? "feed" : null;
+  return <CustomerGlobeHub preview={props.preview} start={start} renderPage={id => <CustomerDestination key={id} id={id} props={props} />} />;
 }
