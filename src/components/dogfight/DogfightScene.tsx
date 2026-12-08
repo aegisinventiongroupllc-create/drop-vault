@@ -1,11 +1,13 @@
+import "@/lib/threeSourceTags";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
-import { HOLO, PINK, PINK_SOFT, paintDot, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
+import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
@@ -31,6 +33,22 @@ function sweptWing(side: number, color: string, span = 6.4, sweep = 3.8) {
   geometry.rotateX(Math.PI / 2).translate(0, 0.05, 0);
   return tinted(geometry, color);
 }
+/** A lumpy, pitted boulder instead of a cut gem: smooth-shaded stone that takes the scene's light. */
+function asteroid(): THREE.BufferGeometry {
+  const cut = new THREE.IcosahedronGeometry(1, 3); cut.deleteAttribute("normal");
+  const geometry = mergeVertices(cut); cut.dispose();
+  const at = geometry.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
+  for (let i = 0; i < at.count; i++) {
+    v.fromBufferAttribute(at, i);
+    const lump = Math.sin(v.x * 2.1 + 1.3) * Math.sin(v.y * 2.7 + 0.4) * Math.sin(v.z * 2.3 + 2.2) * 0.24
+      + Math.sin(v.x * 6.1 + v.y * 4.3) * Math.sin(v.z * 5.7 + v.x * 3.1) * 0.075
+      + Math.sin(v.x * 13 + v.z * 11) * Math.sin(v.y * 12 + v.x * 9) * 0.028;
+    v.multiplyScalar(1 + lump); at.setXYZ(i, v.x, v.y * 0.86, v.z);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function interceptor() {
   const pieces = [
     tinted(new THREE.CapsuleGeometry(0.82, 5.8, 6, 16).rotateX(Math.PI / 2).scale(1.05, 0.72, 1).translate(0, 0, -0.8), "#737b88"),
@@ -98,8 +116,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const art = useMemo(() => {
     const dot = texture(paintDot());
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
-    const flagCanvas = paintFlag(null);
+    const flagCanvas = paintFlag(null), [stone, seams] = paintRock();
     return {
+      rock: asteroid(), stone: texture(stone), seams: texture(seams),
       sky: texture(paintSky(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
@@ -413,9 +432,8 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <pointsMaterial map={art.dot} color="#ffd6ee" size={0.5} sizeAttenuation transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
 
-    <instancedMesh ref={rocks} args={[undefined, undefined, DF.rocks]} frustumCulled={false}>
-      <icosahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial color="#ff66b8" emissive="#c2157a" emissiveIntensity={0.55} roughness={0.18} metalness={0.35} flatShading envMapIntensity={1.6} />
+    <instancedMesh ref={rocks} args={[art.rock, undefined, DF.rocks]} frustumCulled={false}>
+      <meshStandardMaterial map={art.stone} color="#6f666c" bumpMap={art.stone} bumpScale={2.4} emissiveMap={art.seams} emissive="#ff3fa4" emissiveIntensity={1.9} roughness={0.95} metalness={0.04} envMapIntensity={0.35} />
     </instancedMesh>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
       <meshStandardMaterial vertexColors roughness={0.08} metalness={0.96} envMapIntensity={2.4} side={THREE.DoubleSide} />

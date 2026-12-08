@@ -1,3 +1,4 @@
+import "@/lib/threeSourceTags";
 import GalaxyReel from "@/components/GalaxyReel";
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";

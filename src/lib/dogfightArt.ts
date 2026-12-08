@@ -55,6 +55,8 @@ export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone = PINK
     ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, tw, th); ctx.restore();
   }
   ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
+  // Deep-space contrast: the dark between the clouds goes near black while the bright cores and stars stay hot.
+  ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.42; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   for (const top of [true, false]) {
     const fade = ctx.createLinearGradient(0, top ? 0 : h, 0, top ? h * 0.16 : h * 0.84);
@@ -109,6 +111,44 @@ export function paintMetal(size = 512): HTMLCanvasElement {
   }
   ctx.globalAlpha = 1;
   return canvas;
+}
+
+/** Asteroid rock: mottled, pitted grey stone, and a second map of the pink crystal seams that glow through it. */
+export function paintRock(size = 512): [HTMLCanvasElement, HTMLCanvasElement] {
+  const [rock, ctx] = board(size, size), [seams, lit] = board(size, size), random = rng(977);
+  ctx.fillStyle = "#5a4e56"; ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 900; i++) {
+    const shade = 34 + random() * 96;
+    ctx.globalAlpha = 0.07 + random() * 0.11; ctx.fillStyle = `rgb(${shade},${shade * 0.9},${shade * 0.96})`;
+    ctx.beginPath(); ctx.arc(random() * size, random() * size, 2 + random() ** 2 * 28, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 46; i++) {
+    const x = random() * size, y = random() * size, r = 4 + random() * 17;
+    ctx.globalAlpha = 0.4; ctx.fillStyle = "#19131a"; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.28; ctx.strokeStyle = "#c2b2ba"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x + r * 0.12, y + r * 0.12, r, 0.2, Math.PI * 1.1); ctx.stroke();
+  }
+  for (let i = 0; i < 6000; i++) {
+    ctx.globalAlpha = 0.12 + random() * 0.2; ctx.fillStyle = random() < 0.5 ? "#150f14" : "#a3959c";
+    ctx.fillRect(random() * size, random() * size, 1, 1);
+  }
+  lit.fillStyle = "#000"; lit.fillRect(0, 0, size, size);
+  lit.lineCap = "round"; lit.lineJoin = "round"; lit.shadowColor = PINK; lit.shadowBlur = 9;
+  for (let i = 0; i < 10; i++) {
+    let x = random() * size, y = random() * size, turn = random() * Math.PI * 2;
+    lit.strokeStyle = random() < 0.3 ? "#ffd3ea" : PINK_SOFT; lit.lineWidth = 1.2 + random() * 3; lit.beginPath(); lit.moveTo(x, y);
+    for (let step = 0, steps = 10 + random() * 18; step < steps; step++) { turn += (random() - 0.5) * 1.3; x += Math.cos(turn) * 13; y += Math.sin(turn) * 13; lit.lineTo(x, y); }
+    lit.stroke();
+  }
+  lit.fillStyle = "#ffe4f2";
+  for (let i = 0; i < 14; i++) {
+    const x = random() * size, y = random() * size, r = 3 + random() * 7, tilt = random() * Math.PI;
+    lit.beginPath();
+    for (let corner = 0; corner < 5; corner++) { const a = tilt + corner * Math.PI * 0.4, reach = r * (0.55 + random() * 0.6); lit.lineTo(x + Math.cos(a) * reach, y + Math.sin(a) * reach); }
+    lit.closePath(); lit.fill();
+  }
+  ctx.globalAlpha = 0.55; ctx.globalCompositeOperation = "lighter"; ctx.drawImage(seams, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  return [rock, seams];
 }
 
 /** Round soft dot used for sparks, engine glows and muzzle flashes. */

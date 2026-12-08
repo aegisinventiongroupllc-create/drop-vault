@@ -11,6 +11,28 @@ import type { Rig } from "@/lib/dogfightControls";
 
 const AT = LANDMARKS.globe.at, R = 300, REACH = 3000, SPIN = 0.07;
 const UNITS = ["day", "hour", "minute", "second"] as const;
+const SUN = new THREE.Vector3(0.62, 0.48, 0.62).normalize();
+const SHARED_VERTEX = `varying vec3 vN; varying vec3 vP;
+void main() { vN = normalize(mat3(modelMatrix) * normal); vec4 p = modelMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`;
+// The world itself: a day side, a soft terminator into a dim night side, and a thin bright limb where the air catches the light.
+const SURFACE = `uniform vec3 sun; varying vec3 vN; varying vec3 vP;
+void main() {
+  vec3 n = normalize(vN), v = normalize(cameraPosition - vP);
+  float day = smoothstep(-0.3, 0.65, dot(n, sun)), limb = pow(1.0 - max(dot(n, v), 0.0), 3.2);
+  vec3 col = mix(vec3(0.085, 0.006, 0.05), vec3(0.47, 0.035, 0.26), day);
+  col += vec3(0.16, 0.02, 0.09) * pow(max(dot(reflect(-sun, n), v), 0.0), 18.0);
+  col += vec3(1.0, 0.3, 0.64) * limb * (0.18 + 0.72 * day);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+// The air around it: a glow that is strongest at the edge of the world and fades smoothly into space.
+const AIR = `uniform vec3 sun; varying vec3 vN; varying vec3 vP;
+void main() {
+  vec3 n = normalize(vN), v = normalize(cameraPosition - vP);
+  // The shell is seen from inside its far half: zero at its outer edge, full where it meets the edge of the world.
+  float edge = pow(clamp(-dot(n, v) / 0.5, 0.0, 1.0), 2.2);
+  float day = 0.3 + 0.7 * smoothstep(-0.4, 0.6, dot(n, sun));
+  gl_FragColor = vec4(vec3(1.0, 0.22, 0.6) * edge * day, 1.0);
+}`;
 
 /**
  * DTT's pink entry globe as a real place in the battle: dark pink world, brighter country outlines, white city lights,
@@ -31,9 +53,11 @@ export default function DttGlobe({ rig, dot }: { rig: Rig; dot: THREE.Texture })
     const nameMap = new THREE.CanvasTexture(paintGlobeName()); nameMap.colorSpace = THREE.SRGBColorSpace; nameMap.anisotropy = 4;
     const clockCanvas = document.createElement("canvas"); clockCanvas.width = 1024; clockCanvas.height = 300;
     const clockMap = new THREE.CanvasTexture(clockCanvas); clockMap.colorSpace = THREE.SRGBColorSpace; clockMap.anisotropy = 4;
-    return { borders, lights, nameMap, clockCanvas, clockMap, shown: -1, to: new THREE.Vector3() };
+    const surface = new THREE.ShaderMaterial({ uniforms: { sun: { value: SUN } }, vertexShader: SHARED_VERTEX, fragmentShader: SURFACE, toneMapped: false });
+    const air = new THREE.ShaderMaterial({ uniforms: { sun: { value: SUN } }, vertexShader: SHARED_VERTEX, fragmentShader: AIR, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    return { borders, lights, nameMap, clockCanvas, clockMap, surface, air, shown: -1, to: new THREE.Vector3() };
   }, []);
-  useEffect(() => () => { art.borders.dispose(); art.lights.dispose(); art.nameMap.dispose(); art.clockMap.dispose(); }, [art]);
+  useEffect(() => () => { art.borders.dispose(); art.lights.dispose(); art.nameMap.dispose(); art.clockMap.dispose(); art.surface.dispose(); art.air.dispose(); }, [art]);
 
   useFrame(({ camera }, rawDelta) => {
     const group = root.current; if (!group) return;
@@ -61,14 +85,14 @@ export default function DttGlobe({ rig, dot }: { rig: Rig; dot: THREE.Texture })
   });
 
   return <group ref={root} position={[AT.x, AT.y, AT.z]}>
-    <sprite scale={[R * 4.4, R * 4.4, 1]} renderOrder={-8}><spriteMaterial map={dot} color="#ff2d95" opacity={0.42} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
-    {/* Hot pink rim: a slightly larger shell seen from behind the world. */}
-    <mesh><sphereGeometry args={[R * 1.045, 64, 32]} /><meshBasicMaterial color="#ff1f7d" side={THREE.BackSide} toneMapped={false} /></mesh>
+    <sprite scale={[R * 4.4, R * 4.4, 1]} renderOrder={-8}><spriteMaterial map={dot} color="#ff2d95" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+    {/* The air: a soft pink halo hugging the edge of the world. */}
+    <mesh material={art.air} renderOrder={-7}><sphereGeometry args={[R * 1.16, 64, 32]} /></mesh>
     <group rotation={[0.3, 0, 0]}>
       <group ref={world} rotation={[0, 0.25, 0]}>
-        <mesh><sphereGeometry args={[R, 64, 32]} /><meshBasicMaterial color="#5e0633" toneMapped={false} /></mesh>
-        <lineSegments geometry={art.borders}><lineBasicMaterial color="#ff4da6" transparent opacity={0.85} toneMapped={false} /></lineSegments>
-        <points geometry={art.lights}><pointsMaterial map={dot} color="#ffffff" size={R * 0.045} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></points>
+        <mesh material={art.surface}><sphereGeometry args={[R, 96, 48]} /></mesh>
+        <lineSegments geometry={art.borders}><lineBasicMaterial color="#ff5fae" transparent opacity={0.6} toneMapped={false} /></lineSegments>
+        <points geometry={art.lights}><pointsMaterial map={dot} color="#ffe9c9" size={R * 0.036} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></points>
       </group>
     </group>
     <sprite ref={name} scale={[R * 1.5, R * 0.5625, 1]}><spriteMaterial map={art.nameMap} transparent depthWrite={false} toneMapped={false} /></sprite>

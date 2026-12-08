@@ -59,3 +59,4 @@
 - Customer entry and staff Customer View share CustomerExperience/CustomerGlobeHub; destination rendering retains existing launch/entry gates and preview menus follow the displayed role. Why: one route map avoids wrong-view navigation without granting access.
 
 - admin-finance requires the administrator role and the server-checked dashboard code on every call; the dashboard opens only with both, and admins cannot lift their own ban. Why: one stolen admin sign-in must not expose finance records or self-clear a lockout.
+- Scenes that render a react-three-fiber Canvas import lib/threeSourceTags first. Why: the editor preview adds a dashed source attribute to every element, which crashes Three objects unless they have a development-only target for it.

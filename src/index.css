@@ -257,17 +257,18 @@
 /* Galaxy fighter heads-up display: thin holographic cyan instrument lines around DTT pink. Scoped to the game. */
 .dtt-galaxy-preview { --hud: 187 100% 74%; }
 .dtt-galaxy-preview .galaxy-plate { border-color: hsl(var(--hud) / .55); outline: 1px solid hsl(var(--primary) / .5); outline-offset: 4px; background-image: repeating-linear-gradient(0deg, hsl(var(--hud) / .05) 0 1px, transparent 1px 4px); box-shadow: 0 0 28px hsl(var(--primary) / .35), inset 0 0 26px hsl(var(--hud) / .12); }
-.hud-panel { background: linear-gradient(135deg, hsl(var(--hud) / .14), hsl(var(--background) / .55) 45%); border: 1px solid hsl(var(--hud) / .7); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); backdrop-filter: blur(3px); color: hsl(var(--hud)); text-shadow: 0 0 8px hsl(var(--hud) / .8); }
-.hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(135deg, hsl(var(--primary) / .6), hsl(var(--primary) / .22)); border-color: hsl(var(--primary)); color: hsl(var(--foreground)); text-shadow: 0 0 8px hsl(var(--primary)); }
-.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .8); background: radial-gradient(circle, hsl(var(--hud) / .16), hsl(var(--background) / .5) 72%); box-shadow: 0 0 12px hsl(var(--hud) / .45), inset 0 0 12px hsl(var(--hud) / .28); color: hsl(var(--foreground)); text-shadow: 0 0 6px hsl(var(--hud)); }
-.hud-key::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; border: 2px dashed hsl(var(--hud) / .55); border-left-color: transparent; border-right-color: transparent; animation: hud-spin 16s linear infinite; pointer-events: none; }
-.hud-key[data-fire] { border-color: hsl(var(--primary)); background: radial-gradient(circle, hsl(var(--primary) / .5), hsl(var(--background) / .45) 75%); box-shadow: 0 0 16px hsl(var(--primary) / .7), inset 0 0 12px hsl(var(--primary) / .4); text-shadow: 0 0 6px hsl(var(--primary)); }
-.hud-key[data-fire]::before { border-color: hsl(var(--primary) / .85); border-top-color: transparent; border-bottom-color: transparent; animation-direction: reverse; animation-duration: 9s; }
-.hud-label { color: hsl(var(--hud)); text-shadow: 0 0 6px hsl(var(--hud) / .9), 0 0 2px hsl(var(--background)); letter-spacing: .14em; font-weight: 700; }
-.hud-corner { position: absolute; width: 22px; height: 22px; border: 2px solid hsl(var(--hud) / .75); filter: drop-shadow(0 0 4px hsl(var(--hud))); pointer-events: none; }
+.hud-panel { background: linear-gradient(135deg, hsl(var(--hud) / .07), hsl(var(--background) / .5) 55%); border: 1px solid hsl(var(--hud) / .38); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); backdrop-filter: blur(8px) saturate(1.2); color: hsl(var(--hud) / .92); text-shadow: 0 0 3px hsl(var(--hud) / .45); font-variant-numeric: tabular-nums; }
+.hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(135deg, hsl(var(--primary) / .3), hsl(var(--background) / .45)); border-color: hsl(var(--primary) / .8); color: hsl(var(--foreground)); text-shadow: 0 0 3px hsl(var(--primary) / .7); }
+.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .5); background: radial-gradient(circle, hsl(var(--background) / .25), hsl(var(--background) / .55) 78%); box-shadow: inset 0 0 10px hsl(var(--hud) / .14); backdrop-filter: blur(6px); color: hsl(var(--foreground) / .95); text-shadow: 0 0 3px hsl(var(--background)); }
+.hud-key::before { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 1px solid hsl(var(--hud) / .22); pointer-events: none; }
+.hud-key[data-fire] { border-color: hsl(var(--primary) / .85); background: radial-gradient(circle, hsl(var(--primary) / .22), hsl(var(--background) / .5) 78%); box-shadow: inset 0 0 10px hsl(var(--primary) / .28); }
+.hud-key[data-fire]::before { border-color: hsl(var(--primary) / .35); }
+.hud-label { color: hsl(var(--hud) / .85); text-shadow: 0 0 3px hsl(var(--background)), 0 0 2px hsl(var(--background)); letter-spacing: .16em; font-weight: 600; }
+.hud-corner { position: absolute; width: 16px; height: 16px; border: 1px solid hsl(var(--hud) / .5); pointer-events: none; }
 .hud-ladder { background: repeating-linear-gradient(0deg, hsl(var(--hud) / .8) 0 1px, transparent 1px 9px); border-left: 1px solid hsl(var(--hud) / .8); }
-@keyframes hud-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .hud-key::before { animation: none; } }
+/* A camera-lens finish over the battle: darker corners so the eye stays on the fight. */
+.flight-lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, hsl(var(--background) / .5) 100%); }
+
 /* The language button steps aside only while a round is being flown: it sat on the fire buttons. It is back on the hangar and result screens. */
 body:has([data-testid="cockpit-dogfight"][data-phase="flying"]) [data-language-pill] { display: none; }
 .dtt-waitlist-ticket { border: 1px solid hsl(var(--primary)); border-radius: 8px; background: hsl(var(--card) / .92); box-shadow: var(--neon-glow-sm); }

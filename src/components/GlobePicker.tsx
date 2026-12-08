@@ -1,3 +1,4 @@
+import "@/lib/threeSourceTags";
 import GalaxyReel from "@/components/GalaxyReel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";

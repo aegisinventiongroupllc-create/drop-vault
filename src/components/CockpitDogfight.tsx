@@ -216,6 +216,7 @@ export default function CockpitDogfight() {
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
     <Suspense fallback={null}><DogfightScene rig={game} onReady={() => setReady(true)} /></Suspense>
+    <div aria-hidden="true" className="flight-lens" />
 
     {flying && <>
       <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-16">
