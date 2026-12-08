@@ -10,7 +10,7 @@ import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -20,9 +20,9 @@ function tinted(geometry: THREE.BufferGeometry, color: string) {
   return geometry;
 }
 /** Original DTT interceptor: layered armor, swept wings, canopy, guns, vents and twin engines. Nose is +Z. */
-function sweptWing(side: number, color: string) {
+function sweptWing(side: number, color: string, span = 6.4, sweep = 3.8) {
   const shape = new THREE.Shape();
-  shape.moveTo(side * 0.55, 1.3); shape.lineTo(side * 6.4, -2.5); shape.lineTo(side * 5.7, -3.8); shape.lineTo(side * 1.0, -2.3); shape.closePath();
+  shape.moveTo(side * 0.55, 1.3); shape.lineTo(side * span, 1.3 - sweep); shape.lineTo(side * (span - 0.7), -sweep); shape.lineTo(side * 1.0, -2.3); shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.05, bevelSegments: 1 });
   geometry.rotateX(Math.PI / 2).translate(0, 0.05, 0);
   return tinted(geometry, color);
@@ -58,11 +58,57 @@ function interceptor() {
   return mergeGeometries(pieces.map(piece => piece.index ? piece.toNonIndexed() : piece))!.scale(1.65, 1.65, 1.65);
 }
 
+/** Outside shape of each DTT craft for the view from above. Hull and neon lights are separate so only the lights take the pilot's colour. Nose is +Z. */
+const FIGHTERS: Record<string, { span: number; sweep: number; nose: number; wide: number; engines: number[]; hull: string; dark: string }> = {
+  aegis: { span: 6.4, sweep: 3.8, nose: 4.7, wide: 1.05, engines: [-1, 1], hull: "#8b929d", dark: "#3a414d" },
+  viper: { span: 5, sweep: 5.6, nose: 6.4, wide: 0.82, engines: [0], hull: "#454b59", dark: "#1f242d" },
+  storm: { span: 7.8, sweep: 2, nose: 3.2, wide: 1.5, engines: [-2.2, -0.8, 0.8, 2.2], hull: "#737b88", dark: "#2c333f" },
+  solnova: { span: 5.8, sweep: 4.6, nose: 5.4, wide: 0.95, engines: [-1.35, 0, 1.35], hull: "#c2c7cf", dark: "#4a515d" },
+};
+const FIGHTER_SCALE = 1.65;
+function fighter(craft: string) {
+  const f = FIGHTERS[craft] ?? FIGHTERS.aegis, edge = Math.atan2(f.sweep, f.span - 0.55), reach = Math.hypot(f.sweep, f.span - 0.55);
+  const hull = [
+    tinted(new THREE.CapsuleGeometry(0.82, 5.8, 6, 16).rotateX(Math.PI / 2).scale(f.wide, 0.72, 1).translate(0, 0, -0.8), f.hull),
+    tinted(new THREE.ConeGeometry(0.79, f.nose, 20).rotateX(Math.PI / 2).scale(f.wide, 0.72, 1).translate(0, 0, 1.9 + f.nose / 2), f.hull),
+    tinted(new THREE.CylinderGeometry(0.85, 1.08, 3.3, 20).rotateX(Math.PI / 2).scale(f.wide * 1.1, 0.78, 1).translate(0, 0, -4.6), f.dark),
+    sweptWing(-1, f.hull, f.span, f.sweep), sweptWing(1, f.hull, f.span, f.sweep),
+    tinted(new THREE.SphereGeometry(0.85, 24, 14).scale(0.8 * f.wide, 0.55, 1.75).translate(0, 0.66, 0.6), "#160a14"),
+  ];
+  const neon: THREE.BufferGeometry[] = [new THREE.BoxGeometry(0.1, 0.08, 3.4).translate(0, 0.74, -2.6)];
+  for (const side of [-1, 1]) {
+    if (f.engines.length > 1) hull.push(tinted(new THREE.BoxGeometry(0.18, 2.3, 3).rotateZ(side * -0.3).translate(side * 1.3 * f.wide, 1.1, -4.1), f.dark));
+    hull.push(tinted(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 10).rotateX(Math.PI / 2).translate(side * f.span * 0.55, 0, 1.3 - f.sweep * 0.55 + 1.4), f.dark));
+    neon.push(
+      new THREE.BoxGeometry(reach * 0.92, 0.1, 0.16).rotateY(side * edge).translate(side * (f.span + 0.55) / 2, 0.2, 1.3 - f.sweep / 2),
+      new THREE.BoxGeometry(f.span * 0.6, 0.1, 0.12).translate(side * f.span * 0.55, 0.2, -f.sweep * 0.72),
+      new THREE.SphereGeometry(0.24, 10, 8).translate(side * (f.span - 0.2), 0.1, 0.6 - f.sweep),
+    );
+  }
+  for (const x of f.engines) {
+    hull.push(tinted(new THREE.CylinderGeometry(0.62, 0.76, 2.2, 20).rotateX(Math.PI / 2).translate(x, -0.15, -5.4), "#20262f"));
+    neon.push(new THREE.TorusGeometry(0.6, 0.1, 8, 24).translate(x, -0.15, -6.3), new THREE.CylinderGeometry(0.44, 0.44, 0.25, 16).rotateX(Math.PI / 2).translate(x, -0.15, -6.5));
+  }
+  const join = (pieces: THREE.BufferGeometry[]) => mergeGeometries(pieces.map(piece => { const flat = piece.index ? piece.toNonIndexed() : piece; flat.deleteAttribute("uv"); return flat; }))!.scale(FIGHTER_SCALE, FIGHTER_SCALE, FIGHTER_SCALE);
+  return { hull: join(hull), neon: join(neon), tail: f.engines.map(x => x * FIGHTER_SCALE) };
+}
+/** A real-looking rocket: white body, dark nose, coloured band, four fins and a nozzle. Nose is +Z. */
+function rocket() {
+  const pieces = [
+    tinted(new THREE.CylinderGeometry(0.3, 0.3, 3, 12).rotateX(Math.PI / 2), "#e9ecf1"),
+    tinted(new THREE.ConeGeometry(0.3, 1.1, 12).rotateX(Math.PI / 2).translate(0, 0, 2.05), "#2a2f38"),
+    tinted(new THREE.CylinderGeometry(0.315, 0.315, 0.3, 12).rotateX(Math.PI / 2).translate(0, 0, 0.9), "#ff3d8f"),
+    tinted(new THREE.CylinderGeometry(0.2, 0.3, 0.45, 12).rotateX(Math.PI / 2).translate(0, 0, -1.7), "#15181e"),
+  ];
+  for (let i = 0; i < 4; i++) pieces.push(tinted(new THREE.BoxGeometry(0.05, 0.75, 0.9).translate(0, 0.6, -1.1).rotateZ(i * Math.PI / 2), "#8c939f"));
+  return mergeGeometries(pieces.map(piece => { const flat = piece.index ? piece.toNonIndexed() : piece; flat.deleteAttribute("uv"); return flat; }))!.scale(1.5, 1.5, 1.5);
+}
+
 type Vec = [number, number, number];
 
 function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const { camera, size } = useThree();
-  const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code;
+  const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code, glow = rig.state.ship.plasma;
   const layout = useMemo(() => cockpitLayout(size.width, size.height, craft), [size.width, size.height, craft]);
   // The same pink galaxy photo as the rest of DTT, wrapped around the battle.
   const photo = useMemo(() => { const map = new THREE.TextureLoader().load(galaxyPhoto); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.MirroredRepeatWrapping; map.wrapT = THREE.MirroredRepeatWrapping; map.repeat.set(4, 2); return map; }, []);
@@ -78,22 +124,26 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
       dashCanvas, dash: texture(dashCanvas), planetCanvas, planet: texture(planetCanvas),
-      enemy: interceptor(), missile: new THREE.ConeGeometry(0.4, 2.6, 6).rotateX(Math.PI / 2),
+      enemy: interceptor(), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
     };
   }, []);
   useEffect(() => () => { for (const item of Object.values(art)) { if (Array.isArray(item)) item.forEach(map => map.dispose()); else if ("dispose" in item && typeof item.dispose === "function") item.dispose(); } }, [art]);
 
+  const own = useMemo(() => fighter(craft), [craft]);
+  useEffect(() => () => { own.hull.dispose(); own.neon.dispose(); }, [own]);
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
+  const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
-  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1 });
+  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0 });
 
   const tools = useMemo(() => ({
-    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
+    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
+    trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
     locked: new THREE.Color("#ffffff"), seeking: new THREE.Color(PINK), hot: new THREE.Color("#ff3020"), cool: new THREE.Color(HOLO),
@@ -120,9 +170,27 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     s.events.length = 0;
     rig.audio?.engine(Math.min(1, s.speed / 150), s.boosting, live);
 
-    // Camera: always the pilot's eyes.
-    const cam = camera as THREE.PerspectiveCamera;
-    cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.set(s.quat.x, s.quat.y, s.quat.z, s.quat.w);
+    // Camera: the pilot's eyes, or a chase camera above and behind the craft. The view never changes the fight.
+    const cam = camera as THREE.PerspectiveCamera, aerial = rig.view === "aerial", { shipQ, chase, ahead } = tools;
+    shipQ.set(s.quat.x, s.quat.y, s.quat.z, s.quat.w); ahead.set(0, 0, -1).applyQuaternion(shipQ);
+    if (aerial) {
+      if (!m.aerial) chase.copy(shipQ);
+      chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
+      const rattle = calm ? 0 : s.jolt * 1.2;
+      cam.position.set((Math.random() - 0.5) * rattle, 17 + (Math.random() - 0.5) * rattle, 50).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
+      cam.quaternion.copy(chase).multiply(tools.look);
+    } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
+    m.aerial = aerial;
+    if (cockpit.current) cockpit.current.visible = !aerial;
+    if (ship.current) {
+      ship.current.visible = aerial && s.phase !== "down";
+      ship.current.position.set(s.pos.x, s.pos.y, s.pos.z); ship.current.quaternion.copy(shipQ);
+      if (flames.current) flames.current.scale.setScalar(0.55 + Math.min(1.6, s.speed / 110) + (s.boosting ? 0.7 : 0) + Math.sin(s.t * 47) * 0.06);
+    }
+    if (aim.current) {
+      const far = aerial ? 420 : 2;
+      aim.current.position.set(s.pos.x + ahead.x * far, s.pos.y + ahead.y * far, s.pos.z + ahead.z * far); aim.current.quaternion.copy(cam.quaternion); aim.current.scale.setScalar(aerial ? 30 : 0.13);
+    }
     m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
     const fov = m.baseFov + (calm ? 0 : m.kick * 7);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
@@ -166,18 +234,35 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
           { const wide = bolt.mine ? bolt.size ?? 1 : 1.5; o.scale.set(wide, wide, bolt.mine && wide > 2 ? 2.4 : 1); } bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
-        o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix);
+        o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix); cores.current?.setMatrixAt(i, o.matrix);
       }
-      bolts.current.instanceMatrix.needsUpdate = true; if (bolts.current.instanceColor) bolts.current.instanceColor.needsUpdate = true;
+      bolts.current.instanceMatrix.needsUpdate = true; if (cores.current) cores.current.instanceMatrix.needsUpdate = true; if (bolts.current.instanceColor) bolts.current.instanceColor.needsUpdate = true;
     }
-    if (missiles.current) {
+    if (missiles.current && burn.current && trail.current) {
+      // Rockets: a spinning body, a white-hot exhaust and a trail of fire that cools into smoke.
+      const fire = burn.current.geometry.attributes.position as THREE.BufferAttribute, place = trail.current.geometry.attributes.position as THREE.BufferAttribute, tint = trail.current.geometry.attributes.color as THREE.BufferAttribute, life = tools.trailLife, seed = tools.trailSeed;
+      for (let i = 0; i < TRAIL; i++) {
+        if (life[i] <= 0) continue;
+        life[i] -= dt * (0.9 + seed[i] * 0.5);
+        const heat = Math.max(0, life[i]), flame = Math.max(0, heat * 3 - 2), smoke = Math.min(1, heat * 1.6) * 0.3;
+        tint.setXYZ(i, smoke + flame * 0.9, smoke + flame * 0.42, smoke + flame * 0.1);
+        if (life[i] <= 0) place.setXYZ(i, 0, -1e6, 0);
+      }
       for (let i = 0; i < MAX_MISSILES; i++) {
         const missile = s.missilesOut[i];
-        if (missile) { o.position.set(missile.pos.x, missile.pos.y, missile.pos.z); o.up.set(0, 1, 0); o.lookAt(missile.pos.x + missile.dir.x, missile.pos.y + missile.dir.y, missile.pos.z + missile.dir.z); o.scale.setScalar(1); }
-        else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
+        if (missile) {
+          const big = missile.blast > 0 ? 1.7 : 1;
+          o.position.set(missile.pos.x, missile.pos.y, missile.pos.z); o.up.set(0, 1, 0); o.lookAt(missile.pos.x + missile.dir.x, missile.pos.y + missile.dir.y, missile.pos.z + missile.dir.z); o.rotateZ(s.t * 5 + i); o.scale.setScalar(big);
+          const tx = missile.pos.x - missile.dir.x * 3.4 * big, ty = missile.pos.y - missile.dir.y * 3.4 * big, tz = missile.pos.z - missile.dir.z * 3.4 * big;
+          fire.setXYZ(i, tx, ty, tz);
+          for (let k = 0; k < 2; k++) {
+            const slot = m.puff = (m.puff + 1) % TRAIL, back = k * missile.speed * dt * 0.5, wobble = 0.5 * big;
+            life[slot] = 1; place.setXYZ(slot, tx - missile.dir.x * back + (Math.random() - 0.5) * wobble, ty - missile.dir.y * back + (Math.random() - 0.5) * wobble, tz - missile.dir.z * back + (Math.random() - 0.5) * wobble);
+          }
+        } else { o.position.set(0, 0, 0); o.scale.setScalar(0); fire.setXYZ(i, 0, -1e6, 0); }
         o.updateMatrix(); missiles.current.setMatrixAt(i, o.matrix);
       }
-      missiles.current.instanceMatrix.needsUpdate = true;
+      missiles.current.instanceMatrix.needsUpdate = true; fire.needsUpdate = true; place.needsUpdate = true; tint.needsUpdate = true;
     }
     if (shards.current) {
       for (let i = 0; i < MAX_SHARDS; i++) {
@@ -262,7 +347,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     if (!m.ready) { m.ready = true; onReady(); }
   });
 
-  // Rear view: a second look out of the back of the same cockpit, drawn into its on-screen frame. Still the pilot's seat, never an outside view.
+  // Rear view: a second look straight back from the craft, drawn into its on-screen frame.
   const rearCam = useMemo(() => new THREE.PerspectiveCamera(74, 2.2, 1, 9000), []);
   useFrame(({ gl, scene }) => {
     gl.render(scene, camera);
@@ -273,7 +358,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     if (box.width < 8 || box.height < 8) return;
     const x = box.left - view.left, y = view.bottom - box.bottom;
     rearCam.aspect = box.width / box.height; rearCam.updateProjectionMatrix();
-    rearCam.position.copy(camera.position); rearCam.quaternion.copy(camera.quaternion); rearCam.rotateY(Math.PI); rearCam.updateMatrixWorld();
+    const st = rig.state; rearCam.quaternion.set(st.quat.x, st.quat.y, st.quat.z, st.quat.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z; rearCam.rotateY(Math.PI); rearCam.updateMatrixWorld();
     gl.setViewport(x, y, box.width, box.height); gl.setScissor(x, y, box.width, box.height); gl.setScissorTest(true);
     gl.render(scene, rearCam);
     gl.setScissorTest(false); gl.setViewport(0, 0, view.width, view.height);
@@ -295,7 +380,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     {/* The pink galaxy: wrapped sky, the spiral itself and the visitor's planet. None of it can be reached. */}
     <group ref={skyBox}>
       <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
-      <mesh renderOrder={-10} rotation={[0.35, 0, 0.2]}><sphereGeometry args={[4150, 40, 20]} /><meshBasicMaterial map={photo} color="#ff5cb8" transparent opacity={0.9} blending={THREE.AdditiveBlending} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
+      <mesh renderOrder={-10} rotation={[0.35, 0, 0.2]}><sphereGeometry args={[4150, 40, 20]} /><meshBasicMaterial map={photo} color="#ff5cb8" transparent opacity={0.95} blending={THREE.AdditiveBlending} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
       <mesh position={[500, 420, -3600]} rotation={[-0.75, 0.25, 0.5]} renderOrder={-9}><planeGeometry args={[4200, 4200]} /><meshBasicMaterial map={art.galaxy} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} /></mesh>
       <group position={[-2200, 380, -3400]}>
         <mesh rotation={[0.2, 0.6, -0.25]}><sphereGeometry args={[220, 40, 24]} /><meshStandardMaterial map={art.planet} roughness={0.9} metalness={0} emissiveMap={art.planet} emissive="#ffffff" emissiveIntensity={0.45} toneMapped={false} /></mesh>
@@ -320,13 +405,43 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_ENEMIES * 3), 3]} /></bufferGeometry>
       <pointsMaterial map={art.dot} color="#ff4a26" size={16} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
-    <instancedMesh ref={bolts} args={[undefined, undefined, MAX_BOLTS]} frustumCulled={false}>
-      <boxGeometry args={[0.6, 0.6, 11]} />
+    {/* Tracer rounds: a coloured streak around a white-hot core, thick at the head and thinning behind. */}
+    <instancedMesh ref={bolts} args={[art.tracer, undefined, MAX_BOLTS]} frustumCulled={false}>
       <meshBasicMaterial blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
-    <instancedMesh ref={missiles} args={[art.missile, undefined, MAX_MISSILES]} frustumCulled={false}>
-      <meshBasicMaterial color="#ffffff" toneMapped={false} />
+    <instancedMesh ref={cores} args={[art.core, undefined, MAX_BOLTS]} frustumCulled={false}>
+      <meshBasicMaterial color="#ffffff" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
+    <instancedMesh ref={missiles} args={[art.missile, undefined, MAX_MISSILES]} frustumCulled={false}>
+      <meshStandardMaterial vertexColors roughness={0.35} metalness={0.55} side={THREE.DoubleSide} />
+    </instancedMesh>
+    <points ref={burn} frustumCulled={false}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_MISSILES * 3).fill(-1e6), 3]} /></bufferGeometry>
+      <pointsMaterial map={art.dot} color="#ffd9a0" size={3.6} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </points>
+    <points ref={trail} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[new Float32Array(TRAIL * 3).fill(-1e6), 3]} />
+        <bufferAttribute attach="attributes-color" args={[new Float32Array(TRAIL * 3), 3]} />
+      </bufferGeometry>
+      <pointsMaterial map={art.dot} vertexColors size={2.4} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </points>
+
+    {/* The pilot's own craft, seen only in the view from above. Its lights and engine glow take the pilot's neon colour. */}
+    <group ref={ship} visible={false}>
+      <group rotation={[0, Math.PI, 0]}>
+        <mesh geometry={own.hull}><meshStandardMaterial vertexColors roughness={0.32} metalness={0.75} side={THREE.DoubleSide} envMapIntensity={1.4} /></mesh>
+        <mesh geometry={own.neon}><meshBasicMaterial color={glow} toneMapped={false} /></mesh>
+      </group>
+      <pointLight color={glow} intensity={60} distance={40} decay={1.6} position={[0, 4, 4]} />
+      <group ref={flames} position={[0, -0.25, 11.2]}>
+        {own.tail.map(x => <group key={x} position={[x, 0, 0]}>
+          <sprite scale={[5.5, 5.5, 1]}><spriteMaterial map={art.dot} color={glow} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+          <sprite scale={[2.4, 2.4, 1]}><spriteMaterial map={art.dot} color="#ffffff" blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+        </group>)}
+      </group>
+    </group>
+    <mesh ref={aim} renderOrder={6}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.cross} color={glow} {...holo} depthTest={false} /></mesh>
     <instancedMesh ref={shards} args={[undefined, undefined, MAX_SHARDS]} frustumCulled={false}>
       <octahedronGeometry args={[1, 0]} onUpdate={(geometry: THREE.BufferGeometry) => { if (!geometry.userData.cut) { geometry.scale(1.5, 1.5, 6.5); geometry.userData.cut = true; } }} />
       <meshBasicMaterial color="#ffb3e6" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
@@ -340,19 +455,18 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     </points>
     <mesh ref={bracket} visible={false} renderOrder={5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.lock} transparent depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
 
-    {/* DTT-04 cockpit. It rides with the camera, so the view can never leave the pilot's seat. */}
+    {/* The craft's cockpit rides with the camera in the cockpit view and is put away in the view from above. */}
     <group ref={cockpit}>
-      <mesh position={[0, 0, -2]} scale={0.13} renderOrder={6}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.cross} color={PINK_SOFT} {...holo} depthTest={false} /></mesh>
       <mesh ref={flash} position={[0, 0, -0.4]} visible={false} renderOrder={7}><planeGeometry args={[4, 4]} /><meshBasicMaterial color={PINK} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
       <group ref={sway}>
-        <pointLight ref={cabin} color="#ff8ecb" intensity={1.1} distance={4} decay={1.5} position={[0, 0.05, -0.35]} />
+        <pointLight ref={cabin} color={glow} intensity={1.1} distance={4} decay={1.5} position={[0, 0.05, -0.35]} />
         <pointLight color="#dce8ff" intensity={2.2} distance={3} decay={1.2} position={[0, 0.12, 0.15]} />
         <group ref={skin}>
-          <Suspense fallback={null}><DetailedCockpit layout={layout} /></Suspense>
+          <Suspense fallback={null}><DetailedCockpit layout={layout} glow={glow} /></Suspense>
 
           {/* Live muzzle flashes sit on the detailed nose cannons. */}
           {[-1, 1].map((side, index) => <sprite key={side} ref={node => { muzzles.current[index] = node; }} position={[side * layout.muzzleX, layout.muzzleY, glassZ + 0.004]} scale={[layout.imageW * 0.09, layout.imageW * 0.09, 1]} visible={false} renderOrder={6}>
-            <spriteMaterial map={art.dot} color="#ffb0e0" blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+            <spriteMaterial map={art.dot} color={glow} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
           </sprite>)}
 
           {/* Floating cyan glass: shield, hull, heat and missile state remain live. */}
@@ -360,13 +474,13 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
             <mesh><planeGeometry args={[layout.holoW, layout.holoH]} /><meshBasicMaterial map={art.left} {...holo} /></mesh>
             <group position={[-layout.holoW * 0.24, layout.holoH * 0.17, 0.002]} scale={[layout.holoW * 0.52, layout.holoH * 0.095, 1]}><mesh ref={shieldBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
             <group position={[-layout.holoW * 0.24, -layout.holoH * 0.18, 0.002]} scale={[layout.holoW * 0.52, layout.holoH * 0.095, 1]}><mesh ref={hullBar} geometry={art.bar}><meshBasicMaterial color={PINK} {...holo} /></mesh></group>
-            <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
+            <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={glow} {...holo} /></mesh>
           </group>
           <group position={[layout.holoX, layout.holoY, glassZ]} rotation={[0, -0.22, -0.025]} renderOrder={5}>
             <mesh><planeGeometry args={[layout.holoW, layout.holoH]} /><meshBasicMaterial map={rightPanel} {...holo} /></mesh>
             <group position={[-layout.holoW * 0.24, layout.holoH * 0.17, 0.002]} scale={[layout.holoW * 0.52, layout.holoH * 0.095, 1]}><mesh ref={heatBar} geometry={art.bar}><meshBasicMaterial color={HOLO} {...holo} /></mesh></group>
             {Array.from({ length: MAX_PIPS }, (_, i) => i).map(i => <mesh key={i} ref={node => { pips.current[i] = node; }} position={[layout.holoW * 0.02 + i * layout.holoW * 0.058, -layout.holoH * 0.18, 0.002]}><planeGeometry args={[layout.holoW * 0.04, layout.holoH * 0.14]} /><meshBasicMaterial color={PINK} {...holo} /></mesh>)}
-            <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>
+            <mesh position={[layout.holoW * 0.3, 0, 0.003]}><torusGeometry args={[layout.holoW * 0.12, layout.holoW * 0.006, 5, 32]} /><meshBasicMaterial color={glow} {...holo} /></mesh>
           </group>
 
           {/* Wave, kills and throttle share the right recessed screen. */}
@@ -395,7 +509,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   </>;
 }
 
-/** The 3D view. The camera is the pilot's eyes for the whole visit; there is no outside view. */
+/** The 3D view: from the pilot's seat, or from above and behind the craft. */
 export default function DogfightScene({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), []);
   return <Canvas dpr={dpr} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 9000 }} style={{ position: "absolute", inset: 0 }}>

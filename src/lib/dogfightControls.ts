@@ -23,6 +23,8 @@ export const newControls = (touch = false): Controls => ({ keys: new Set(), stic
 export type Rig = {
   state: Dogfight; controls: Controls; calm: boolean; audio: DogfightAudio | null;
   flag: HTMLImageElement | null; flagVersion: number;
+  /** Where the player watches from: the pilot's seat, or above and behind the craft. View only: it never changes the fight. */
+  view: "cockpit" | "aerial";
   /** On-screen frame the rear view is drawn into; the scene shows and hides it. */
   rearFrame: HTMLElement | null;
   onEvent: (event: DogfightEvent, state: Dogfight) => void;

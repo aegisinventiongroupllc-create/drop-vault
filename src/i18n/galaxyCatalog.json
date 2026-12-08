@@ -55,7 +55,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "El pulgar izquierdo dirige. Mantén pulsados los dos botones de disparo para disparar y toca la tercera arma para lanzarla.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "El ratón apunta. W/S velocidad, A/D desplazamiento lateral, Q/E alabeo, Shift turbo, Space dispara, R dispara la segunda arma, clic derecho lanza la tercera arma, 1-2-3 ajusta la potencia.",
     "CHOOSE YOUR CRAFT": "ELIGE TU NAVE",
-    "MY PROFILE COLOR": "COLOR DE MI PERFIL"
+    "MY PROFILE COLOR": "COLOR DE MI PERFIL",
+    "COCKPIT VIEW": "VISTA DE CABINA",
+    "VIEW FROM ABOVE": "VISTA DESDE ARRIBA"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -113,7 +115,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "O polegar esquerdo pilota. Segure os dois botões de armas para atirar e toque na terceira arma para lançá-la.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "O mouse mira. W/S velocidade, A/D esquiva lateral, Q/E rolagem, Shift turbo, Space atira, R dispara a segunda arma, clique com o botão direito lança a terceira arma, 1-2-3 ajusta a potência.",
     "CHOOSE YOUR CRAFT": "ESCOLHA SUA NAVE",
-    "MY PROFILE COLOR": "COR DO MEU PERFIL"
+    "MY PROFILE COLOR": "COR DO MEU PERFIL",
+    "COCKPIT VIEW": "VISTA DA CABINE",
+    "VIEW FROM ABOVE": "VISTA DE CIMA"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -171,7 +175,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Le pouce gauche dirige. Maintenez les deux boutons de tir pour tirer et touchez la troisième arme pour la lancer.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "La souris vise. W/S vitesse, A/D déplacement latéral, Q/E roulis, Shift boost, Space tire, R tire avec la seconde arme, clic droit lance la troisième arme, 1-2-3 règle la puissance.",
     "CHOOSE YOUR CRAFT": "CHOISISSEZ VOTRE VAISSEAU",
-    "MY PROFILE COLOR": "COULEUR DE MON PROFIL"
+    "MY PROFILE COLOR": "COULEUR DE MON PROFIL",
+    "COCKPIT VIEW": "VUE COCKPIT",
+    "VIEW FROM ABOVE": "VUE DU DESSUS"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -229,7 +235,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Der linke Daumen steuert. Halte die zwei Geschütztasten zum Schießen gedrückt und tippe auf die dritte Waffe, um sie abzufeuern.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Maus zielt. W/S Geschwindigkeit, A/D Seitwärtsbewegung, Q/E Rollen, Shift Schub, Space feuert, R feuert das zweite Geschütz ab, Rechtsklick startet die dritte Waffe, 1-2-3 regelt die Energie.",
     "CHOOSE YOUR CRAFT": "WÄHLE DEIN RAUMSCHIFF",
-    "MY PROFILE COLOR": "MEINE PROFILFARBE"
+    "MY PROFILE COLOR": "MEINE PROFILFARBE",
+    "COCKPIT VIEW": "COCKPIT-SICHT",
+    "VIEW FROM ABOVE": "SICHT VON OBEN"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -287,7 +295,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Il pollice sinistro guida. Tieni premuti i due pulsanti delle armi per sparare e tocca la terza arma per lanciarla.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Il mouse mira. W/S velocità, A/D spostamento laterale, Q/E rollio, Shift turbo, Space spara, R aziona la seconda arma, clic destro lancia la terza arma, 1-2-3 imposta la potenza.",
     "CHOOSE YOUR CRAFT": "SCEGLI LA TUA NAVICELLA",
-    "MY PROFILE COLOR": "COLORE DEL MIO PROFILO"
+    "MY PROFILE COLOR": "COLORE DEL MIO PROFILO",
+    "COCKPIT VIEW": "VISTA CABINA",
+    "VIEW FROM ABOVE": "VISTA DALL'ALTO"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -345,7 +355,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Linkerduim stuurt. Houd de twee wapenknoppen ingedrukt om te schieten en tik op het derde wapen om het af te vuren.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Muis mikt. W/S snelheid, A/D zijwaarts bewegen, Q/E rollen, Shift boost, Space vuurt, R vuurt het tweede wapen af, rechtermuisknop lanceert het derde wapen, 1-2-3 regelt de energie.",
     "CHOOSE YOUR CRAFT": "KIES JE RUIMTESCHIP",
-    "MY PROFILE COLOR": "MIJN PROFIELKLEUR"
+    "MY PROFILE COLOR": "MIJN PROFIELKLEUR",
+    "COCKPIT VIEW": "COCKPITZICHT",
+    "VIEW FROM ABOVE": "ZICHT VAN BOVEN"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -403,7 +415,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Левый большой палец управляет. Зажмите обе кнопки орудий для стрельбы и коснитесь третьего оружия для запуска.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Мышь — прицел. W/S скорость, A/D смещение, Q/E крен, Shift ускорение, Space стрельба, R стрельба из второго орудия, правый клик запускает третье оружие, 1-2-3 регулирует питание.",
     "CHOOSE YOUR CRAFT": "ВЫБЕРИТЕ СВОЙ КОРАБЛЬ",
-    "MY PROFILE COLOR": "ЦВЕТ МОЕГО ПРОФИЛЯ"
+    "MY PROFILE COLOR": "ЦВЕТ МОЕГО ПРОФИЛЯ",
+    "COCKPIT VIEW": "ВИД ИЗ КАБИНЫ",
+    "VIEW FROM ABOVE": "ВИД СВЕРХУ"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -461,7 +475,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Lewy kciuk steruje. Przytrzymaj oba przyciski dział, aby strzelać, i dotknij trzeciej broni, aby ją wystrzelić.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Mysz celuje. W/S prędkość, A/D ślizg, Q/E obrót, Shift doładowanie, Space strzał, R strzał z drugiego działa, prawy przycisk myszy odpala trzecią broń, 1-2-3 ustawia moc.",
     "CHOOSE YOUR CRAFT": "WYBIERZ SWÓJ STATEK",
-    "MY PROFILE COLOR": "KOLOR MOJEGO PROFILU"
+    "MY PROFILE COLOR": "KOLOR MOJEGO PROFILU",
+    "COCKPIT VIEW": "WIDOK Z KOKPITU",
+    "VIEW FROM ABOVE": "WIDOK Z GÓRY"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -519,7 +535,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Лівий великий палець керує. Затискай дві кнопки гармат для стрільби й торкнися третьої зброї, щоб запустити її.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Миша цілиться. W/S — швидкість, A/D — зміщення, Q/E — крен, Shift — прискорення, Space — вогонь, R — вогонь із другої гармати, правий клік запускає третю зброю, 1-2-3 — потужність.",
     "CHOOSE YOUR CRAFT": "ОБЕРИ СВІЙ КОРАБЕЛЬ",
-    "MY PROFILE COLOR": "КОЛІР МОГО ПРОФІЛЮ"
+    "MY PROFILE COLOR": "КОЛІР МОГО ПРОФІЛЮ",
+    "COCKPIT VIEW": "ВИД ІЗ КАБІНИ",
+    "VIEW FROM ABOVE": "ВИД ЗВЕРХУ"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -577,7 +595,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Sol başparmak yönlendirir. Ateş etmek için iki silah düğmesini basılı tut ve fırlatmak için üçüncü silaha dokun.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Fare nişan alır. W/S hız, A/D kayma, Q/E yuvarlanma, Shift takviye, Space ateş eder, R ikinci silahı ateşler, sağ tık üçüncü silahı fırlatır, 1-2-3 güç ayarlar.",
     "CHOOSE YOUR CRAFT": "UZAY ARACINI SEÇ",
-    "MY PROFILE COLOR": "PROFİL RENGİM"
+    "MY PROFILE COLOR": "PROFİL RENGİM",
+    "COCKPIT VIEW": "KOKPİT GÖRÜNÜMÜ",
+    "VIEW FROM ABOVE": "YUKARIDAN GÖRÜNÜM"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -635,7 +655,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "الإبهام الأيسر يوجه. اضغط باستمرار على زري المدفع لإطلاق النار والمس السلاح الثالث لإطلاقه.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "الفأرة للتصويب. W/S للسرعة، A/D للانزلاق، Q/E للدوران، Shift للتعزيز، Space لإطلاق النار، R لإطلاق المدفع الثاني، والنقر بزر الفأرة الأيمن يطلق السلاح الثالث، 1-2-3 لضبط الطاقة.",
     "CHOOSE YOUR CRAFT": "اختر مركبتك الفضائية",
-    "MY PROFILE COLOR": "لون ملفي الشخصي"
+    "MY PROFILE COLOR": "لون ملفي الشخصي",
+    "COCKPIT VIEW": "منظر قمرة القيادة",
+    "VIEW FROM ABOVE": "منظر من الأعلى"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -693,7 +715,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "אגודל שמאל מנווט. החזק את שני כפתורי התותחים כדי לירות והקש על הנשק השלישי כדי לשגר אותו.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "העכבר מכוון. W/S מהירות, A/D החלקה, Q/E גלגול, Shift האצה, Space יורה, R יורה בתותח השני, קליק ימני משגר את הנשק השלישי, 1-2-3 מגדיר עוצמה.",
     "CHOOSE YOUR CRAFT": "בחר את החללית שלך",
-    "MY PROFILE COLOR": "צבע הפרופיל שלי"
+    "MY PROFILE COLOR": "צבע הפרופיל שלי",
+    "COCKPIT VIEW": "מבט מתא הטייס",
+    "VIEW FROM ABOVE": "מבט מלמעלה"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -751,7 +775,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "बायां अंगूठा दिशा नियंत्रित करता है। गोली चलाने के लिए दोनों गन बटन दबाकर रखें और तीसरे हथियार को लॉन्च करने के लिए उस पर टैप करें।",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "माउस निशाना लगाता है। W/S गति, A/D स्लाइड, Q/E रोल, Shift बूस्ट, Space फायर करता है, R दूसरी गन चलाता है, राइट-क्लिक तीसरा हथियार लॉन्च करता है, 1-2-3 पावर सेट करता है।",
     "CHOOSE YOUR CRAFT": "अपना अंतरिक्ष यान चुनें",
-    "MY PROFILE COLOR": "मेरा प्रोफ़ाइल रंग"
+    "MY PROFILE COLOR": "मेरा प्रोफ़ाइल रंग",
+    "COCKPIT VIEW": "कॉकपिट दृश्य",
+    "VIEW FROM ABOVE": "ऊपर से दृश्य"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -809,7 +835,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "左手大拇指控制方向。按住两个开火按钮进行射击，点击第三种武器将其发射。",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "鼠标瞄准。W/S 速度，A/D 平移，Q/E 滚转，Shift 加速，Space 开火，R 发射副炮，右键发射第三种武器，1-2-3 调节动力。",
     "CHOOSE YOUR CRAFT": "选择你的飞船",
-    "MY PROFILE COLOR": "我的个人资料颜色"
+    "MY PROFILE COLOR": "我的个人资料颜色",
+    "COCKPIT VIEW": "驾驶舱视角",
+    "VIEW FROM ABOVE": "俯视视角"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -867,7 +895,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "왼쪽 엄지손가락으로 조향합니다. 두 개의 총 버튼을 길게 눌러 발사하고, 세 번째 무기를 탭하여 발사하세요.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "마우스로 조준합니다. W/S 속도, A/D 좌우 이동, Q/E 회전, Shift 부스트, Space 발사, R 보조 무기 발사, 우클릭 세 번째 무기 발사, 1-2-3 동력 설정.",
     "CHOOSE YOUR CRAFT": "우주선 선택",
-    "MY PROFILE COLOR": "내 프로필 색상"
+    "MY PROFILE COLOR": "내 프로필 색상",
+    "COCKPIT VIEW": "조종석 시점",
+    "VIEW FROM ABOVE": "위에서 본 시점"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -925,7 +955,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "左手の親指で操舵します。2つの銃ボタンを長押しして射撃し、3つ目の武器をタップして発射します。",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "マウスで照準。W/S 速度、A/D スライド、Q/E ロール、Shift ブースト、Space 射撃、R 2つ目の銃を発射、右クリック 3つ目の武器を発射、1-2-3 パワー設定。",
     "CHOOSE YOUR CRAFT": "機体を選択",
-    "MY PROFILE COLOR": "マイプロフィールカラー"
+    "MY PROFILE COLOR": "マイプロフィールカラー",
+    "COCKPIT VIEW": "コックピット視点",
+    "VIEW FROM ABOVE": "上空からの視点"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -983,7 +1015,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Ibu jari kiri mengemudi. Tahan dua tombol senjata untuk menembak dan ketuk senjata ketiga untuk meluncurkannya.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Mouse mengarahkan bidikan. W/S kecepatan, A/D geser, Q/E berguling, Shift dorongan, Space menembak, R menembakkan senjata kedua, klik kanan meluncurkan senjata ketiga, 1-2-3 mengatur daya.",
     "CHOOSE YOUR CRAFT": "PILIH WAHANA ANDA",
-    "MY PROFILE COLOR": "WARNA PROFIL SAYA"
+    "MY PROFILE COLOR": "WARNA PROFIL SAYA",
+    "COCKPIT VIEW": "TAMPILAN KOKPIT",
+    "VIEW FROM ABOVE": "TAMPILAN DARI ATAS"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -1041,7 +1075,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Ngón cái bên trái điều khiển hướng. Giữ hai nút súng để bắn và chạm vào vũ khí thứ ba để phóng.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Chuột để ngắm. W/S tốc độ, A/D trượt ngang, Q/E xoay tròn, Shift tăng tốc, Space bắn, R bắn súng thứ hai, nhấp chuột phải phóng vũ khí thứ ba, 1-2-3 thiết lập năng lượng.",
     "CHOOSE YOUR CRAFT": "CHỌN PHI THUYỀN CỦA BẠN",
-    "MY PROFILE COLOR": "MÀU HỒ SƠ CỦA TÔI"
+    "MY PROFILE COLOR": "MÀU HỒ SƠ CỦA TÔI",
+    "COCKPIT VIEW": "GÓC NHÌN BUỒNG LÁI",
+    "VIEW FROM ABOVE": "GÓC NHÌN TỪ TRÊN"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -1099,7 +1135,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "左手拇指控制方向。按住兩個射擊鍵開火，點擊第三種武器發射。",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "滑鼠瞄準。W/S 速度，A/D 側移，Q/E 滾轉，Shift 加速，Space 開火，R 發射副武器，右鍵發射第三種武器，1-2-3 設定動力。",
     "CHOOSE YOUR CRAFT": "選擇你的太空船",
-    "MY PROFILE COLOR": "我的個人檔案顏色"
+    "MY PROFILE COLOR": "我的個人檔案顏色",
+    "COCKPIT VIEW": "駕駛艙視角",
+    "VIEW FROM ABOVE": "俯視視角"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -1157,7 +1195,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "ใช้นิ้วโป้งซ้ายควบคุมทิศทาง กดปุ่มปืนทั้งสองปุ่มค้างไว้เพื่อยิง และแตะอาวุธชิ้นที่สามเพื่อยิงปล่อยออกไป",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "ใช้เมาส์เล็งเป้า W/S ความเร็ว, A/D เลื่อนข้าง, Q/E ควงสว่าน, Shift เร่งความเร็ว, Space ยิง, R ยิงปืนกระบอกที่สอง, คลิกขวายิงอาวุธชิ้นที่สาม, 1-2-3 ปรับระดับพลังงาน",
     "CHOOSE YOUR CRAFT": "เลือกยานของคุณ",
-    "MY PROFILE COLOR": "สีโปรไฟล์ของฉัน"
+    "MY PROFILE COLOR": "สีโปรไฟล์ของฉัน",
+    "COCKPIT VIEW": "มุมมองห้องนักบิน",
+    "VIEW FROM ABOVE": "มุมมองจากด้านบน"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -1215,7 +1255,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Ibu jari kiri mengemudi. Tahan kedua-dua butang senjata untuk menembak dan ketik senjata ketiga untuk melancarkannya.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Tetikus membidik. W/S kelajuan, A/D lungsur, Q/E guling, Shift pecutan, Space menembak, R menembak senjata kedua, klik kanan melancarkan senjata ketiga, 1-2-3 menetapkan kuasa.",
     "CHOOSE YOUR CRAFT": "PILIH PESAWAT ANDA",
-    "MY PROFILE COLOR": "WARNA PROFIL SAYA"
+    "MY PROFILE COLOR": "WARNA PROFIL SAYA",
+    "COCKPIT VIEW": "PANDANGAN KOKPIT",
+    "VIEW FROM ABOVE": "PANDANGAN DARI ATAS"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -1273,7 +1315,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Vänster tumme styr. Håll ned de två vapenknapparna för att skjuta och tryck på det tredje vapnet för att avfyra det.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Musen siktar. W/S hastighet, A/D glid, Q/E roll, Shift boost, Space skjuter, R avfyrar det andra vapnet, högerklick avfyrar det tredje vapnet, 1-2-3 ställer in kraft.",
     "CHOOSE YOUR CRAFT": "VÄLJ DITT SKEPP",
-    "MY PROFILE COLOR": "MIN PROFILFÄRG"
+    "MY PROFILE COLOR": "MIN PROFILFÄRG",
+    "COCKPIT VIEW": "COCKPITVY",
+    "VIEW FROM ABOVE": "VY OVANIFRÅN"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -1331,7 +1375,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Venstre tommel styrer. Hold inne de to våpenknappene for å skyte og trykk på det tredje våpenet for å avfyre det.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Musen sikter. W/S fart, A/D skli, Q/E rull, Shift boost, Space skyter, R avfyrer det andre våpenet, høyreklikk avfyrer det tredje våpenet, 1-2-3 justerer kraft.",
     "CHOOSE YOUR CRAFT": "VELG DITT ROMSKIP",
-    "MY PROFILE COLOR": "MIN PROFILFARGE"
+    "MY PROFILE COLOR": "MIN PROFILFARGE",
+    "COCKPIT VIEW": "COCKPITVISNING",
+    "VIEW FROM ABOVE": "SETT OVENFRA"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -1389,7 +1435,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Kaliwang hinlalaki ang nagtitimon. Pindutin nang matagal ang dalawang button ng baril para bumaril at i-tap ang ikatlong sandata para ilunsad ito.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Mouse ang nagpapatama. W/S bilis, A/D slide, Q/E roll, Shift boost, Space pumuputok, R pumuputok sa pangalawang baril, right-click naglulunsad ng ikatlong sandata, 1-2-3 nagtatakda ng lakas.",
     "CHOOSE YOUR CRAFT": "PILIIN ANG IYONG CRAFT",
-    "MY PROFILE COLOR": "KULAY NG AKING PROFILE"
+    "MY PROFILE COLOR": "KULAY NG AKING PROFILE",
+    "COCKPIT VIEW": "TANAW SA COCKPIT",
+    "VIEW FROM ABOVE": "TANAW MULA SA ITAAS"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -1447,7 +1495,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Venstre tommelfinger styrer. Hold de to skydeknapper nede for at skyde, og tryk på det tredje våben for at affyre det.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Musen sigter. W/S hastighed, A/D glid, Q/E rul, Shift boost, Space skyder, R affyrer den anden kanon, højreklik affyrer det tredje våben, 1-2-3 indstiller kraft.",
     "CHOOSE YOUR CRAFT": "VÆLG DIT RUMSKIB",
-    "MY PROFILE COLOR": "MIN PROFILFARVE"
+    "MY PROFILE COLOR": "MIN PROFILFARVE",
+    "COCKPIT VIEW": "COCKPITVISNING",
+    "VIEW FROM ABOVE": "SET OPPEFRA"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -1505,7 +1555,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Vasen peukalo ohjaa. Pidä kahta tykkipainiketta painettuna ampuaksesi ja napauta kolmatta asetta laukaistaksesi sen.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Hiiri tähtää. W/S nopeus, A/D liuku, Q/E kierre, Shift teho, Space ampuu, R ampuu toisella aseella, hiiren kakkospainike laukaisee kolmannen aseen, 1-2-3 säätää tehoa.",
     "CHOOSE YOUR CRAFT": "VALITSE ALUKSESI",
-    "MY PROFILE COLOR": "PROFIILINI VÄRI"
+    "MY PROFILE COLOR": "PROFIILINI VÄRI",
+    "COCKPIT VIEW": "OHJAAMONÄKYMÄ",
+    "VIEW FROM ABOVE": "NÄKYMÄ YLHÄÄLTÄ"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -1563,7 +1615,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Ο αριστερός αντίχειρας κατευθύνει. Κράτα πατημένα τα δύο κουμπιά όπλων για να πυροβολήσεις και πάτησε το τρίτο όπλο για να το εξαπολύσεις.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Το ποντίκι στοχεύει. W/S ταχύτητα, A/D πλευρική κίνηση, Q/E περιστροφή, Shift επιτάχυνση, Space πυροβολεί, R πυροβολεί το δεύτερο όπλο, δεξί κλικ εκτοξεύει το τρίτο όπλο, 1-2-3 ρυθμίζει την ισχύ.",
     "CHOOSE YOUR CRAFT": "ΔΙΑΛΕΞΕ ΤΟ ΣΚΑΦΟΣ ΣΟΥ",
-    "MY PROFILE COLOR": "ΤΟ ΧΡΩΜΑ ΤΟΥ ΠΡΟΦΙΛ ΜΟΥ"
+    "MY PROFILE COLOR": "ΤΟ ΧΡΩΜΑ ΤΟΥ ΠΡΟΦΙΛ ΜΟΥ",
+    "COCKPIT VIEW": "ΘΕΑ ΠΙΛΟΤΗΡΙΟΥ",
+    "VIEW FROM ABOVE": "ΘΕΑ ΑΠΟ ΨΗΛΑ"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -1621,7 +1675,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Levý palec řídí. Pro střelbu drž dvě tlačítka zbraní a klepnutím na třetí zbraň ji odpálíš.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Myš míří. W/S rychlost, A/D úkrok, Q/E výkrut, Shift zrychlení, Space střílí, R střílí z druhé zbraně, pravé tlačítko myši odpaluje třetí zbraň, 1-2-3 nastavuje výkon.",
     "CHOOSE YOUR CRAFT": "VYBER SI SVOU LOĎ",
-    "MY PROFILE COLOR": "BARVA MÉHO PROFILU"
+    "MY PROFILE COLOR": "BARVA MÉHO PROFILU",
+    "COCKPIT VIEW": "POHLED Z KOKPITU",
+    "VIEW FROM ABOVE": "POHLED SHORA"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -1679,7 +1735,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Degetul mare stâng virează. Ține apăsate cele două butoane ale armelor pentru a trage și atinge a treia armă pentru a o lansa.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Mouse-ul țintește. W/S viteză, A/D glisare, Q/E ruliu, Shift propulsie, Space trage, R trage cu a doua armă, clic dreapta lansează a treia armă, 1-2-3 setează puterea.",
     "CHOOSE YOUR CRAFT": "ALEGE-ȚI NAVA",
-    "MY PROFILE COLOR": "CULOAREA PROFILULUI MEU"
+    "MY PROFILE COLOR": "CULOAREA PROFILULUI MEU",
+    "COCKPIT VIEW": "VEDERE DIN CABINĂ",
+    "VIEW FROM ABOVE": "VEDERE DE SUS"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -1737,7 +1795,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "A bal hüvelykujj kormányoz. Tartsd nyomva a két ágyúgombot a tüzeléshez, és érintsd meg a harmadik fegyvert a kilövéséhez.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Az egér céloz. W/S sebesség, A/D oldalazás, Q/E forgás, Shift gyorsítás, Space tüzel, R tüzel a második fegyverrel, jobb klikk kilövi a harmadik fegyvert, 1-2-3 beállítja az energiát.",
     "CHOOSE YOUR CRAFT": "VÁLASZD KI AZ ŰRHAJÓDAT",
-    "MY PROFILE COLOR": "PROFILOM SZÍNE"
+    "MY PROFILE COLOR": "PROFILOM SZÍNE",
+    "COCKPIT VIEW": "PILÓTAFÜLKE-NÉZET",
+    "VIEW FROM ABOVE": "NÉZET FELÜLRŐL"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -1795,7 +1855,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Левият палец управлява. Задръж двата бутона за стрелба, за да стреляш, и докосни третото оръжие, за да го изстреляш.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Мишката прицелва. W/S скорост, A/D плъзгане, Q/E въртене, Shift ускорение, Space стреля, R стреля с второто оръжие, десен бутон изстрелва третото оръжие, 1-2-3 задава мощност.",
     "CHOOSE YOUR CRAFT": "ИЗБЕРИ СВОЯ КОРАБ",
-    "MY PROFILE COLOR": "ЦВЯТ НА ПРОФИЛА МИ"
+    "MY PROFILE COLOR": "ЦВЯТ НА ПРОФИЛА МИ",
+    "COCKPIT VIEW": "ИЗГЛЕД ОТ КАБИНАТА",
+    "VIEW FROM ABOVE": "ИЗГЛЕД ОТГОРЕ"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -1853,7 +1915,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Levi palac upravlja. Drži dva dugmeta za pucanje da pucaš i dodirni treće oružje da ga ispališ.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Miš nišani. W/S brzina, A/D kretanje u stranu, Q/E rotacija, Shift ubrzanje, Space puca, R puca iz drugog topa, desni klik ispaljuje treće oružje, 1-2-3 podešava snagu.",
     "CHOOSE YOUR CRAFT": "IZABERI SVOJ BROD",
-    "MY PROFILE COLOR": "BOJA MOG PROFILA"
+    "MY PROFILE COLOR": "BOJA MOG PROFILA",
+    "COCKPIT VIEW": "ПОГЛЕД ИЗ КАБИНЕ",
+    "VIEW FROM ABOVE": "ПОГЛЕД ОДОЗГО"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -1911,7 +1975,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Lijevi palac upravlja. Drži dva gumba za pucanje da pucaš i dodirni treće oružje da ga ispališ.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Miš cilja. W/S brzina, A/D bočno kretanje, Q/E rotacija, Shift ubrzanje, Space puca, R puca iz drugog topa, desni klik ispaljuje treće oružje, 1-2-3 postavlja snagu.",
     "CHOOSE YOUR CRAFT": "ODABERI SVOJ BROD",
-    "MY PROFILE COLOR": "BOJA MOG PROFILA"
+    "MY PROFILE COLOR": "BOJA MOG PROFILA",
+    "COCKPIT VIEW": "POGLED IZ KABINE",
+    "VIEW FROM ABOVE": "POGLED ODOZGO"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -1969,7 +2035,9 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Linkerduim stuur. Hou die twee geweerknoppies in om te skiet en tik die derde wapen om dit te lanseer.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Muis mik. W/S spoed, A/D gly, Q/E rol, Shift versnel, Space vuur, R vuur die tweede geweer af, regskliek lanseer die derde wapen, 1-2-3 stel krag.",
     "CHOOSE YOUR CRAFT": "KIES JOU RUIMTETUIG",
-    "MY PROFILE COLOR": "MY PROFIELKLEUR"
+    "MY PROFILE COLOR": "MY PROFIELKLEUR",
+    "COCKPIT VIEW": "KAJUITAANSIG",
+    "VIEW FROM ABOVE": "AANSIG VAN BO"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -2027,6 +2095,8 @@
     "Left thumb steers. Hold the two gun buttons to shoot and tap the third weapon to launch it.": "Kidole gumba cha kushoto huelekeza. Shikilia vitufe viwili vya bunduki ili kupiga risasi na uguse silaha ya tatu ili kuirusha.",
     "Mouse aims. W/S speed, A/D slide, Q/E roll, Shift boost, Space fires, R fires the second gun, right-click launches the third weapon, 1-2-3 sets power.": "Kipanya hulenga. W/S mwendo, A/D teleza kando, Q/E zunguka, Shift ongeza kasi, Space hufyatua risasi, R hufyatua bunduki ya pili, kubofya kulia hurusha silaha ya tatu, 1-2-3 huweka nguvu.",
     "CHOOSE YOUR CRAFT": "CHAGUA CHOMBO CHAKO",
-    "MY PROFILE COLOR": "RANGI YA WASIFU WANGU"
+    "MY PROFILE COLOR": "RANGI YA WASIFU WANGU",
+    "COCKPIT VIEW": "MWONEKANO WA CHUMBA CHA RUBANI",
+    "VIEW FROM ABOVE": "MWONEKANO KUTOKA JUU"
   }
 }

@@ -132,6 +132,8 @@ export const GALAXY_COPY = {
   sound: "SOUND",
   tilt: "Tilt the phone toward you to fly faster, away from you to slow down.",
   rear: "LOOK BACK",
+  cockpitView: "COCKPIT VIEW",
+  aerialView: "VIEW FROM ABOVE",
   crystal: "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.",
   crystalHit: "CRYSTAL HIT",
   shotBy: "SHOT DOWN BY",

@@ -59,6 +59,8 @@ export default function CockpitDogfight() {
   const craft = craftOf(build.craft);
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
+  const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -68,7 +70,7 @@ export default function CockpitDogfight() {
   const bannerTimer = useRef<number>();
 
   const rig = useRef<Rig>();
-  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, rearFrame: null, onEvent: () => undefined };
+  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, view: "cockpit", rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
 
   const announce = (text: string, pilot: Pilot | null = null) => { setBanner(text); setBannerPilot(pilot); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
@@ -80,6 +82,15 @@ export default function CockpitDogfight() {
     else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
+
+  const switchView = () => { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
+  // From above the cockpit dials are out of sight, so the same readings are shown on the screen.
+  useEffect(() => {
+    if (phase !== "flying" || view !== "aerial") return;
+    const read = () => { const s = game.state; setGauges({ shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles }); };
+    read(); const timer = window.setInterval(read, 120);
+    return () => window.clearInterval(timer);
+  }, [phase, view, game]);
 
   // The region check answers a moment after the page opens; pick the country up when it does.
   useEffect(() => {
@@ -118,6 +129,7 @@ export default function CockpitDogfight() {
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
+      if (event.code === "KeyV" && !event.repeat) { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); }
     };
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
     const move = (event: MouseEvent) => { if (flying() && !c.touch) mouseStick(c, event, window.innerWidth, window.innerHeight); };
@@ -202,8 +214,18 @@ export default function CockpitDogfight() {
     <Suspense fallback={null}><DogfightScene rig={game} onReady={() => setReady(true)} /></Suspense>
 
     {flying && <>
-      <button type="button" aria-pressed={!muted} onClick={toggleSound} className={`tap-target absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
+      <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-16">
+        <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`tap-target relative rounded-full border bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest border-primary/60 ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
+        <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} className="tap-target relative rounded-full border bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest border-primary text-primary shadow-[0_0_12px_hsl(var(--primary)/.6)]">{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
+      </div>
       <p data-testid="kill-count" className="pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest text-foreground">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
+
+      {view === "aerial" && <dl data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-primary/50 bg-background/50 px-2 py-1.5 text-[10px] font-bold tracking-widest text-foreground">
+        {([["SHD", gauges.shield, "#7df3ff"], ["HULL", gauges.hull, "hsl(var(--primary))"], ["HEAT", gauges.heat, "#ff5a3d"]] as const).map(([label, value, color]) => <div key={label} className="contents">
+          <dt>{label}</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} /></dd>
+        </div>)}
+        <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
+      </dl>}
 
       {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
       <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
