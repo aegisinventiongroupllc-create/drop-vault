@@ -533,3 +533,6 @@
 - [x] Galaxy Fighter hangar: build your own fighter (body, weapons), neon light color chart, country the pilot represents, pilot emoji
 - [ ] Avatar emojis: pilot emoji added to the hangar; waiting on owner whether profile/chat emojis also need fixing
 - [ ] Galaxy Fighter next parts, owner to choose: real space drift, part-by-part damage, missions
+- [x] Galaxy Fighter: space station (owner's picture) replaces the flag globe, with jets landing and launching near it; the pink DTT globe stays in the galaxy
+- [x] Galaxy Fighter: location marker with the country flag above every fighter jet (the pilot's own and the others)
+- [x] Galaxy Fighter: flag markers also show in the look-back view, so the pilot sees who is on their tail

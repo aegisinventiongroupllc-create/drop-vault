@@ -154,7 +154,32 @@ export function paintPanel(w: number, h: number, lines: Line[], glass = false): 
   return canvas;
 }
 
-/** A country flag wrapped twice around a planet, so the flag faces the pilot from any side. */
+/** A map location marker with a country flag in its round window; DTT's own letters until a flag is known. */
+export function paintPin(flag: HTMLImageElement | null): HTMLCanvasElement {
+  const [canvas, ctx] = board(192, 256), cx = 96, cy = 92, r = 80;
+  ctx.clearRect(0, 0, 192, 256);
+  ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.82, Math.PI * 0.18); ctx.lineTo(cx, 250); ctx.closePath();
+  ctx.fillStyle = PINK; ctx.shadowColor = PINK; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 7; ctx.strokeStyle = "#ffffff"; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.clip();
+  if (flag && flag.naturalWidth > 0) ctx.drawImage(flag, cx - 80, cy - 60, 160, 120);
+  else { ctx.fillStyle = "#7a0040"; ctx.fillRect(0, 0, 192, 256); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 40px ${FONT}`; ctx.fillText("DTT", cx, cy + 3); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+  return canvas;
+}
+
+/** The flag flown above the home station: the pilot's country, or DTT's own colours until one is chosen. */
+export function paintFlag(flag: HTMLImageElement | null): HTMLCanvasElement {
+  const [canvas, ctx] = board(256, 160);
+  ctx.fillStyle = "#7a0040"; ctx.fillRect(0, 0, 256, 160);
+  if (flag && flag.naturalWidth > 0) ctx.drawImage(flag, 0, 0, 256, 160);
+  else { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 64px ${FONT}`; ctx.fillText("DTT", 128, 84); }
+  ctx.strokeStyle = PINK_SOFT; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 152);
+  return canvas;
+}
+
+/** The pink DTT globe that hangs in the galaxy; a flag passed in is wrapped twice around it. */
 export function paintPlanet(flag: HTMLImageElement | null): HTMLCanvasElement {
   const [canvas, ctx] = board(1024, 512);
   const base = ctx.createLinearGradient(0, 0, 0, 512);

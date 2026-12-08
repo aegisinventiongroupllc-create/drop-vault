@@ -5,11 +5,13 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
-import { HOLO, PINK, PINK_SOFT, paintDot, paintPanel, paintPhotoSky, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
+import { HOLO, PINK, PINK_SOFT, paintDot, paintPanel, paintFlag, paintPhotoSky, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import CraftChase from "@/components/dogfight/CraftChase";
+import Station from "@/components/dogfight/Station";
+import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
 const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 12, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
@@ -95,12 +97,12 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const art = useMemo(() => {
     const dot = texture(paintDot());
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
-    const planetCanvas = paintPlanet(null);
+    const flagCanvas = paintFlag(null);
     return {
       sky: texture(paintSky(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
-      dashCanvas, dash: texture(dashCanvas), planetCanvas, planet: texture(planetCanvas),
+      dashCanvas, dash: texture(dashCanvas), flagCanvas, flag: texture(flagCanvas), planet: texture(paintPlanet(null)),
       enemy: interceptor(), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
     };
@@ -112,7 +114,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
-  const bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
+  const pins = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0 });
 
@@ -348,7 +350,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     }
     if (m.flagVersion !== rig.flagVersion) {
       m.flagVersion = rig.flagVersion;
-      art.planetCanvas.getContext("2d")!.drawImage(paintPlanet(rig.flag), 0, 0); art.planet.needsUpdate = true;
+      art.flagCanvas.getContext("2d")!.drawImage(paintFlag(rig.flag), 0, 0); art.flag.needsUpdate = true;
     }
     if (!m.ready) { m.ready = true; onReady(); }
   });
@@ -368,7 +370,10 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     const st = rig.state; rearCam.quaternion.set(st.quat.x, st.quat.y, st.quat.z, st.quat.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z; rearCam.rotateY(Math.PI); rearCam.updateMatrixWorld();
     gl.setViewport(x, y, box.width, box.height); gl.setScissor(x, y, box.width, box.height); gl.setScissorTest(true);
     if (marks.current) marks.current.visible = true;
+    // The look-back frame is small, so the country markers are drawn larger there to show who is on the pilot's tail.
+    pins.current?.children.forEach(pin => pin.scale.set(PIN_SCALE.rear[0], PIN_SCALE.rear[1], 1));
     gl.render(scene, rearCam);
+    pins.current?.children.forEach(pin => pin.scale.set(PIN_SCALE.main[0], PIN_SCALE.main[1], 1));
     if (marks.current) marks.current.visible = false;
     gl.setScissorTest(false); gl.setViewport(0, 0, view.width, view.height);
   }, 1);
@@ -386,7 +391,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       <Lightformer intensity={0.8} color="#ffffff" position={[5, 2, 3]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
     </Environment>
 
-    {/* The pink galaxy: wrapped sky, the spiral itself and the visitor's planet. None of it can be reached. */}
+    {/* The pink galaxy: wrapped sky, the spiral itself and the pink DTT globe. None of it can be reached. */}
     <group ref={skyBox}>
       {photo
         ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
@@ -398,6 +403,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
         <sprite scale={[1000, 1000, 1]} renderOrder={-8}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
     </group>
+
+    {/* The home station, flying the pilot's flag, with fighters launching and landing. Scenery only. */}
+    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} dot={art.dot} flag={art.flag} /></Suspense>
 
     <points ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 3), 3]} /></bufferGeometry>
@@ -445,6 +453,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       </group>
       <Suspense fallback={null}><CraftChase ref={card} craft={craft} glow={glow} /></Suspense>
     </group>
+    <FlagPins ref={pins} rig={rig} count={MAX_ENEMIES} />
     <group ref={marks} visible={false}>
       {Array.from({ length: MAX_ENEMIES }, (_, i) => <sprite key={i} ref={node => { rings.current[i] = node; }} visible={false} renderOrder={7}><spriteMaterial map={art.lock} color="#ff5a4a" transparent depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
     </group>
