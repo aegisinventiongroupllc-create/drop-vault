@@ -333,8 +333,18 @@ export default function CockpitDogfight() {
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.cockpitIntro}</p>
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
           <p className="mt-3 text-sm text-foreground">{touch ? GALAXY_COPY.howTouch : GALAXY_COPY.howKeys}</p>
+          {!touch && <div data-testid="desktop-control-guide" className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-foreground">
+            {([
+              ["V", `${GALAXY_COPY.cockpitView} / ${GALAXY_COPY.aerialView}`],
+              ["C", GALAXY_COPY.rear],
+              ["X", GALAXY_COPY.spin],
+            ] as const).map(([key, label]) => <div key={key} className="hud-panel flex min-w-0 flex-col items-center gap-1 rounded-lg px-2 py-2">
+              <kbd className="notranslate rounded border border-primary/60 px-2 py-0.5 font-display text-sm text-primary" translate="no">{key}</kbd>
+              <span className="leading-tight">{label}</span>
+            </div>)}
+          </div>}
           {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
-          {guided && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.lockHelp}</p>}
+          {guided && <p className="mt-2 text-sm text-foreground">{!touch && <span className="notranslate font-bold text-primary" translate="no">RIGHT CLICK / F · </span>}{GALAXY_COPY.lockHelp}</p>}
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.chase}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.spinHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [X]</span>}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
