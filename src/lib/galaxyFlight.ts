@@ -148,6 +148,8 @@ export const GALAXY_COPY = {
   rockCrash: "You flew into an asteroid.",
   total: "YOUR TOTAL",
   best: "BEST FLIGHT",
+  records: "COUNTRY RECORDS",
+  recordsGuest: "Sign in so your flights count for your country.",
   hangar: "CHOOSE YOUR CRAFT",
   profileGlow: "MY PROFILE COLOR",
   weapons: "WEAPONS",

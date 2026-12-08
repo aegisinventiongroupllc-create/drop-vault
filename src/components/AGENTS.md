@@ -51,3 +51,4 @@
 - Galaxy Fighter's working radar is the on-screen RadarScope (canvas, placement maths in lib/dogfightRadar, tested): one scope for all four craft and both views, clear of every thumb control. The dashboard radar inside the cockpit art is decoration only. Why: on phones the dashboard radar sits under the thumb buttons and each cockpit places it differently.
 
 - Scenes that render a react-three-fiber Canvas import lib/threeSourceTags first. Why: the editor preview adds a dashed source attribute to every element, which crashes Three objects unless they have a development-only target for it.
+- Galaxy Fighter country records are written only through record_galaxy_flight (signed-in, bounded score, spaced flights) and read as country totals through galaxy_country_standings. Why: scores come from the browser, so keep them bounded, anonymous in public and never tied to prizes.

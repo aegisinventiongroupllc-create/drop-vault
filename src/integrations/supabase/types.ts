@@ -2112,6 +2112,43 @@ export type Database = {
         }
         Relationships: []
       }
+      galaxy_pilot_records: {
+        Row: {
+          best: number
+          country: string
+          created_at: string
+          flights: number
+          kills: number
+          pilot_role: string | null
+          updated_at: string
+          user_id: string
+          wins: number
+        }
+        ComputedFields: never
+        Insert: {
+          best?: number
+          country: string
+          created_at?: string
+          flights?: number
+          kills?: number
+          pilot_role?: string | null
+          updated_at?: string
+          user_id: string
+          wins?: number
+        }
+        Update: {
+          best?: number
+          country?: string
+          created_at?: string
+          flights?: number
+          kills?: number
+          pilot_role?: string | null
+          updated_at?: string
+          user_id?: string
+          wins?: number
+        }
+        Relationships: []
+      }
       legal_consents: {
         Row: {
           consent_text: string
@@ -3467,6 +3504,18 @@ export type Database = {
         Args: { _encrypted: string; _id: string }
         Returns: undefined
       }
+      galaxy_country_standings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          creators: number
+          fans: number
+          flights: number
+          kills: number
+          pilots: number
+          wins: number
+        }[]
+      }
       get_active_teasers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3759,6 +3808,10 @@ export type Database = {
       record_creator_withdrawal: {
         Args: { _creator: string; _kind: string; _reason: string }
         Returns: string
+      }
+      record_galaxy_flight: {
+        Args: { _country: string; _kills: number; _won: boolean }
+        Returns: boolean
       }
       release_creator_access_escrow: {
         Args: Record<PropertyKey, never>

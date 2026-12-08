@@ -10,6 +10,7 @@ import { newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power 
 import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
+import { loadStandings, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import RadarScope from "@/components/dogfight/RadarScope";
 import { PILOT_EMOJI, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
@@ -67,6 +68,13 @@ export default function CockpitDogfight() {
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
   const home = build.country ?? located;
   const [shareNote, setShareNote] = useState("");
+  const [records, setRecords] = useState<CountryRecord[]>([]);
+  const [guest, setGuest] = useState(false);
+  const homeRef = useRef(home); homeRef.current = home;
+  /** A finished flight joins the signed-in pilot's country record; everyone then sees the country standings. */
+  const fileFlight = (kills: number, won: boolean) => {
+    void saveFlight(homeRef.current, kills, won).then(result => { setGuest(result === "guest"); return loadStandings(); }).then(setRecords).catch(() => undefined);
+  };
   const [thumb, setThumb] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const bannerTimer = useRef<number>();
 
@@ -82,7 +90,7 @@ export default function CockpitDogfight() {
     else if (event === "boom") { setKills(state.kills); if (state.lastDown) announce(GALAXY_COPY.downed, state.lastDown); }
     else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
     else if (event === "dodge") announce(GALAXY_COPY.dodged);
-    else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
+    else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
 
   const switchView = () => { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
@@ -317,6 +325,18 @@ export default function CockpitDogfight() {
               <dd className="notranslate font-display text-xl font-bold text-primary" translate="no">{value}</dd>
             </div>)}
           </dl>
+          {(records.length > 0 || guest) && <section className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="country-records">
+            <h2 className="text-center text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.records}</h2>
+            {records.length > 0 && <ol className="notranslate mt-2 grid gap-1" translate="no">
+              {standingsFor(records, home).map(row => <li key={row.country} className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-foreground ${row.home ? "bg-primary/25" : ""}`}>
+                <span className="w-5 text-right text-xs text-primary">{row.rank}</span>
+                <span aria-hidden="true">{String.fromCodePoint(...[...row.country].map(letter => 0x1f1a5 + letter.charCodeAt(0)))}</span>
+                <span className="min-w-0 flex-1 truncate">{countryName(row.country, row.country)}</span>
+                <span className="font-display text-primary">{row.kills}</span>
+              </li>)}
+            </ol>}
+            {guest && <p className="mt-2 text-center text-xs text-foreground">{GALAXY_COPY.recordsGuest}</p>}
+          </section>}
           <p className="mt-3 text-sm text-foreground">{GALAXY_COPY.planets}</p>
           <p className="mt-1 text-sm text-foreground">{GALAXY_COPY.creators}</p>
           <div className="mt-4 flex flex-col gap-2">
