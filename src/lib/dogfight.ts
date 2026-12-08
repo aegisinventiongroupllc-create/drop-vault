@@ -180,7 +180,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   let target = s.enemies.find(enemy => enemy.id === s.lockId);
   if (target) { const held = aimAt(target); if (held.gap > DF.lockRange || held.angle > DF.lockCone * 1.35) target = undefined; }
   if (!target && live) {
-    let best = DF.lockCone;
+    let best: number = DF.lockCone;
     for (const enemy of s.enemies) { const seen = aimAt(enemy); if (seen.gap <= DF.lockRange && seen.angle < best) { best = seen.angle; target = enemy; } }
     s.lock = 0;
   }

@@ -21,16 +21,16 @@ export function paintSky(size = 2048): HTMLCanvasElement {
   ctx.globalCompositeOperation = "lighter";
   const tints = ["#ff2d95", "#d81b7a", "#ff6ac1", "#8a2be2", "#b0128f", "#ff9ad5", "#4b3cff"];
   // Clouds gather along a wavy band, like a galaxy seen from inside.
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 210; i++) {
     const x = random() * w, band = h * (0.5 + 0.2 * Math.sin(x / w * Math.PI * 2 + 0.6)), y = band + (random() - 0.5) * h * (random() < 0.7 ? 0.42 : 0.95);
-    const r = (40 + random() * random() * 300) * size / 2048, tint = tints[Math.floor(random() * tints.length)], alpha = 0.04 + random() * 0.13;
+    const r = (40 + random() * random() * 300) * size / 2048, tint = tints[Math.floor(random() * tints.length)], alpha = 0.07 + random() * 0.17;
     for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, tint, alpha);
   }
   for (let i = 0; i < 26; i++) { // bright knots
     const x = random() * w, y = h * (0.25 + random() * 0.5), r = (14 + random() * 46) * size / 2048;
     for (const shift of [-w, 0, w]) { glow(ctx, x + shift, y, r * 3, "#ff5cb8", 0.16); glow(ctx, x + shift, y, r, "#ffe3f4", 0.3); }
   }
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 5200; i++) {
     const x = random() * w, y = random() * h, bright = random(), r = bright > 0.985 ? 1.7 : bright > 0.9 ? 1.1 : 0.6;
     ctx.globalAlpha = 0.25 + bright * 0.75; ctx.fillStyle = bright > 0.6 ? "#ffffff" : random() < 0.5 ? "#ffc4e6" : "#c9d4ff";
     ctx.beginPath(); ctx.arc(x, y, r * size / 2048, 0, Math.PI * 2); ctx.fill();
@@ -49,7 +49,7 @@ export function paintGalaxy(size = 1024): HTMLCanvasElement {
   for (let i = 0; i < 520; i++) { // soft cloud along the arms
     const t = Math.pow(random(), 0.8), arm = Math.floor(random() * arms), angle = arm * Math.PI * 2 / arms + t * turns * Math.PI * 2 + (random() - 0.5) * 0.5;
     const reach = c * (0.06 + t * 0.86), x = c + Math.cos(angle) * reach, y = c + Math.sin(angle) * reach;
-    glow(ctx, x, y, c * (0.05 + random() * 0.1), t < 0.35 ? "#ffb6dd" : t < 0.75 ? "#ff3d9e" : "#a12bd6", 0.05 + random() * 0.06);
+    glow(ctx, x, y, c * (0.05 + random() * 0.1), t < 0.35 ? "#ffb6dd" : t < 0.75 ? "#ff3d9e" : "#a12bd6", 0.09 + random() * 0.1);
   }
   for (let i = 0; i < 9000; i++) { // stars
     const t = Math.pow(random(), 0.7), arm = Math.floor(random() * arms), spread = (random() + random() + random() - 1.5) * (0.25 + t * 0.5);

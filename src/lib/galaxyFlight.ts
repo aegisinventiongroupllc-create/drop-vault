@@ -132,4 +132,5 @@ export const GALAXY_COPY = {
   lost: "FIGHTER DOWN",
   sideways: "Turn your phone sideways for the full cockpit.",
   sound: "SOUND",
+  tilt: "Tilt the phone toward you to fly faster, away from you to slow down.",
 } as const;

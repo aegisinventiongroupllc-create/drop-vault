@@ -12,8 +12,10 @@ export type Controls = {
   mouseFire: boolean; fireBtn: boolean; boostBtn: boolean;
   missileQ: boolean; powerQ: Power | null;
   touch: boolean; locked: boolean;
+  /** Speed wanted by tilting the phone, 0..1; null when the phone gives no tilt. */
+  tilt: number | null;
 };
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, boostBtn: false, missileQ: false, powerQ: null, touch, locked: false });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, boostBtn: false, missileQ: false, powerQ: null, touch, locked: false, tilt: null });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
@@ -34,7 +36,7 @@ export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: nu
     pitch: curve(c.stick.y + c.pad.y) + axis(c.keys, ["ArrowUp"], ["ArrowDown"]),
     yaw: curve(c.stick.x + c.pad.x) + axis(c.keys, ["ArrowRight"], ["ArrowLeft"]),
     roll: axis(c.keys, ["KeyE"], ["KeyQ"]),
-    throttle: c.touch && !c.keys.size ? Math.max(-1, Math.min(1, (TOUCH_CRUISE - state.throttle) * 4)) : axis(c.keys, ["KeyW"], ["KeyS"]),
+    throttle: c.touch && !c.keys.size ? Math.max(-1, Math.min(1, ((c.tilt ?? TOUCH_CRUISE) - state.throttle) * 4)) : axis(c.keys, ["KeyW"], ["KeyS"]),
     strafe: axis(c.keys, ["KeyD"], ["KeyA"]),
     boost: c.boostBtn || c.keys.has("ShiftLeft") || c.keys.has("ShiftRight"),
     fire: c.fireBtn || c.mouseFire || c.keys.has("Space"),
@@ -57,4 +59,15 @@ export function thumbStick(c: Controls, dx: number, dy: number, reach = 56): voi
   let x = dx / reach, y = -dy / reach; const size = Math.hypot(x, y);
   if (size > 1) { x /= size; y /= size; }
   c.pad.x = x; c.pad.y = y;
+}
+
+/** How far the screen leans back, in degrees: 90 lying flat face-up, 0 standing upright. Works sideways or upright. */
+export function screenLean(beta: number, gamma: number): number {
+  const rad = Math.PI / 180;
+  return Math.asin(Math.max(-1, Math.min(1, Math.cos(beta * rad) * Math.cos(gamma * rad)))) / rad;
+}
+export const TILT = { rest: 0.6, range: 22 } as const;
+/** Bringing the top of the phone toward the body (less lean than at the start) speeds up; leaning it away slows down. */
+export function tiltThrottle(lean: number, startLean: number): number {
+  return Math.max(0, Math.min(1, TILT.rest + (startLean - lean) / TILT.range * (1 - TILT.rest)));
 }

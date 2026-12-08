@@ -7,7 +7,7 @@ import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, newDogfight, type Dogfight, type DogfightEvent, type Power } from "@/lib/dogfight";
-import { mouseStick, newControls, thumbStick, type Rig } from "@/lib/dogfightControls";
+import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
@@ -105,10 +105,29 @@ export default function CockpitDogfight() {
     };
   }, [game]);
 
+  // Phone tilt sets the speed. The way the phone is held when the round starts is the resting position.
+  const startLean = useRef<number | null>(null);
+  useEffect(() => {
+    if (!touch) return;
+    const tilted = (event: DeviceOrientationEvent) => {
+      if (event.beta === null || event.gamma === null) return;
+      const lean = screenLean(event.beta, event.gamma);
+      if (startLean.current === null) startLean.current = lean;
+      game.controls.tilt = tiltThrottle(lean, startLean.current);
+    };
+    window.addEventListener("deviceorientation", tilted);
+    return () => window.removeEventListener("deviceorientation", tilted);
+  }, [touch, game]);
+  const askTilt = () => {
+    startLean.current = null; game.controls.tilt = null;
+    const ask = (window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
+    if (touch && typeof ask === "function") void ask.call(window.DeviceOrientationEvent).catch(() => undefined); // iPhones ask first; refusing keeps a steady cruise
+  };
+
   const grabMouse = () => { if (!touch) { try { void stage.current?.requestPointerLock?.(); } catch { /* steering by pointer position still works */ } } };
   const start = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
-    game.audio?.resume();
+    game.audio?.resume(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.boostBtn = c.missileQ = false; c.powerQ = null;
     game.state = newDogfight(); setPower(0); setKills(0); setShareNote(""); setBanner(""); setThumb(null);
     setPhase("flying"); grabMouse();
@@ -156,13 +175,12 @@ export default function CockpitDogfight() {
 
     {flying && <>
       <p role="status" className={`galaxy-neon pointer-events-none absolute inset-x-0 top-16 px-4 text-center font-display text-2xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}>{banner}</p>
-      {touch && tall && <p className="pointer-events-none absolute inset-x-0 top-28 px-6 text-center text-xs font-semibold text-foreground">{GALAXY_COPY.sideways}</p>}
-      <button type="button" aria-pressed={!muted} onClick={toggleSound} className={`tap-target absolute right-4 top-4 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
+      <button type="button" aria-pressed={!muted} onClick={toggleSound} className={`tap-target absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
 
       {touch && <>
         <div data-testid="thumb-zone" className="absolute bottom-0 left-0 h-[62%] w-1/2 touch-none" onPointerDown={thumbDown} onPointerMove={thumbMove} onPointerUp={thumbUp} onPointerCancel={thumbUp}>
-          <div aria-hidden="true" className="pointer-events-none absolute h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/50 bg-background/20"
-            style={thumb ? { left: thumb.x, top: "auto", position: "fixed", transform: "translate(-50%, -50%)", insetBlockStart: thumb.y } : { left: 84, bottom: 28, transform: "none" }}>
+          <div aria-hidden="true" className="pointer-events-none h-28 w-28 rounded-full border border-primary/50 bg-background/20"
+            style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: 28, bottom: 28 }}>
             <div className="absolute left-1/2 top-1/2 h-12 w-12 rounded-full border border-primary bg-primary/40" style={{ transform: `translate(calc(-50% + ${thumb?.dx ?? 0}px), calc(-50% + ${thumb?.dy ?? 0}px))` }} />
           </div>
         </div>
@@ -188,6 +206,7 @@ export default function CockpitDogfight() {
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.cockpitIntro}</p>
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
           <p className="mt-3 text-sm text-foreground">{touch ? GALAXY_COPY.howTouch : GALAXY_COPY.howKeys}</p>
+          {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>
         </div>

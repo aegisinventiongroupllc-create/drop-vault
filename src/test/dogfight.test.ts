@@ -82,7 +82,7 @@ describe("cockpit dogfight rules", () => {
   });
 });
 
-import { mouseStick, newControls, readInput, thumbStick } from "@/lib/dogfightControls";
+import { mouseStick, newControls, readInput, screenLean, thumbStick, tiltThrottle, TILT } from "@/lib/dogfightControls";
 
 describe("cockpit dogfight controls", () => {
   const at = { throttle: 0.5 };
@@ -103,5 +103,17 @@ describe("cockpit dogfight controls", () => {
     expect(next.missile).toBe(false); expect(next.power).toBeNull();
     c.keys.clear(); for (const key of ["KeyS", "KeyA", "KeyQ"]) c.keys.add(key);
     expect(readInput(c, at, 1 / 60)).toMatchObject({ throttle: -1, strafe: -1, roll: -1, boost: false, fire: false });
+  });
+
+  it("tilting the phone toward the body speeds up and away slows down, sideways or upright", () => {
+    expect(screenLean(0, 0)).toBeCloseTo(90); expect(screenLean(90, 0)).toBeCloseTo(0); expect(screenLean(0, 60)).toBeCloseTo(30);
+    const start = screenLean(0, 45);
+    expect(tiltThrottle(start, start)).toBeCloseTo(TILT.rest);
+    expect(tiltThrottle(screenLean(0, 65), start)).toBeGreaterThan(TILT.rest);   // more upright: toward the body
+    expect(tiltThrottle(screenLean(0, 25), start)).toBeLessThan(TILT.rest);      // flatter: away from the body
+    expect(tiltThrottle(screenLean(0, 89), start)).toBe(1); expect(tiltThrottle(screenLean(0, 0), start)).toBe(0);
+    const c = newControls(true); c.tilt = 1;
+    expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeGreaterThan(0);
+    c.tilt = 0; expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeLessThan(0);
   });
 });

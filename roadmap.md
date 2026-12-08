@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Galaxy fighter preview — December 8
+- [x] Phone tilt for speed (owner, December 8): tilting the phone toward the body speeds the fighter up, away slows it; the hold at the start of a round is the resting speed. Rule tested; real phone tilt not tried (the test browser has no motion sensor).
+- [x] Cockpit dogfight (owner picture, December 8): /galaxy is now a 3D first-person fight from inside the DTT-04 cockpit — pink spiral galaxy, crystal asteroids, three enemy waves, cannons with heat, lock-on missiles, shields/hull, 1-2-3 power, radar sphere, sounds; keyboard+mouse and phone thumb controls; new wording in all 36 languages. Checked in the test browser at desktop, wide-phone and tall-phone sizes (every control, win and fighter-down cards). Not checked: real-phone speed, sound, feel. The earlier social clip shows the old top-down round. Open to the owner's edits on the cockpit look.
 - [x] Public try-it round at /galaxy: pink fighter, meteors, 24-second flight to the visitor's country planet, arrival card leading to founding places and the free fan list; wording saved in all 36 languages. Buttons on the first 18+ screen, sign-in screen, founding-creators page and future-plans section. Played through at phone size in the test browser (English and Spanish); not tried on a physical phone.
 - [x] 30-second 1080x1920 clip of a real round (U.S. planet, silent, site address on screen) saved to Files as DTT-Galaxy-Fighter-Clip.mp4. The address in the clip works only after the owner publishes.
 
