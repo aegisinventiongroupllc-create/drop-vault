@@ -1,3 +1,4 @@
+import { selectedPrivateMediaUrl } from "@/lib/selectedPrivateMedia";
 import AdminCountries from "@/components/AdminCountries";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
 import AdminVipLaunchList from '@/components/AdminVipLaunchList';
@@ -189,11 +190,11 @@ const AdminPortal = () => {
       const profileMap: Record<string, { display_name: string | null; email: string | null }> = summary?.profiles ?? {};
 
       const teaserNames = (teaserList.data ?? []).filter((f) => f.name && !f.name.startsWith(".")).map((f) => f.name);
-      const { data: teaserSigned } = teaserNames.length
-        ? await supabase.storage.from("teasers").createSignedUrls(teaserNames, 60 * 60)
-        : { data: [] as { path: string | null; signedUrl: string }[] };
       const teaserUrl: Record<string, string> = {};
-      (teaserSigned ?? []).forEach((t) => { if (t.path) teaserUrl[t.path] = t.signedUrl; });
+      await Promise.all(teaserNames.map(async path => {
+        const url = await selectedPrivateMediaUrl("teasers", path);
+        if (url) teaserUrl[path] = url;
+      }));
       const media: MediaItem[] = [
         ...(vaultList.data ?? []).filter((f) => f.name && !f.name.startsWith(".")).map((f) => ({
           bucket: "vault" as const,

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Selected security fixes — December 8
+- [x] Backdrop, creator portrait/gallery and administrator teaser delivery rechecks current access on every request; revoked-access tests pass, and live missing-auth/forged-link denials were verified.
+- [x] Feed-access checks are caller-scoped; the deployed rule passed isolated self/other/banned-account checks. Only the four selected findings are updated.
+
 ## Galaxy fighter preview — December 8
 - [x] Detailed cockpit replacement (owner's two screenshots, December 8): replaced the simplified geometry with original high-detail DTT-04 interiors, separate wide/portrait fitting, live radar/shields/hull/heat/power and upgraded interceptors; compressed artwork for phone loading. Verified a real upright touch-phone round (FIRE, BOOST and shield power) and desktop/phone renders; fixed an enemy-geometry merge crash found by the phone run. Real-GPU smoothness and physical-phone feel remain unverified.
 - [x] Phone tilt for speed (owner, December 8): tilting the phone toward the body speeds the fighter up, away slows it; the hold at the start of a round is the resting speed. Rule tested; real phone tilt not tried (the test browser has no motion sensor).

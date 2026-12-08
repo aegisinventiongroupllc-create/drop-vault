@@ -6,6 +6,7 @@ import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import { watermarkCreatorMedia } from "@/lib/mediaWatermark";
 import { toast } from "@/hooks/use-toast";
 import { checkPortraitVideo, isVideoPortrait } from "@/lib/creatorPortrait";
+import { selectedPrivateMediaUrl } from "@/lib/selectedPrivateMedia";
 import CreatorPortraitVideo from "@/components/CreatorPortraitVideo";
 
 type CreatorPhoto = {
@@ -40,9 +41,9 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
     onActiveChange?.(rows.find((photo) => photo.is_active)?.storage_path);
     const nextUrls: Record<string, string> = {};
     await Promise.all(rows.map(async (photo) => {
-      const { data: signed } = await supabase.storage.from("creator-profile-photos").createSignedUrl(photo.storage_path, 60);
-      if (signed?.signedUrl) {
-        nextUrls[photo.id] = signed.signedUrl;
+      const url = await selectedPrivateMediaUrl("creator-profile-photos", photo.storage_path);
+      if (url) {
+        nextUrls[photo.id] = url;
       }
     }));
     if (version === loadVersion.current) setUrls(nextUrls);

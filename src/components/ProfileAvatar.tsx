@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { dttColorClass, parseDttColors, type DttLetterColors } from "@/lib/dttIcon";
 import { parseCreatorBackdrop, type CreatorBackdropId } from "@/lib/creatorBackdrop";
 import { isVideoPortrait } from "@/lib/creatorPortrait";
+import { selectedPrivateMediaUrl } from "@/lib/selectedPrivateMedia";
 import CreatorPortraitVideo from "@/components/CreatorPortraitVideo";
 
 export type AvatarFace = "spark" | "rogue" | "nova" | "pixel" | "orbit" | "crown";
@@ -175,8 +176,8 @@ const ProfileAvatar = ({ config, className, label, previewUrl, creatorPhotoPath 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = async () => {
       try {
-        const { data, error } = await supabase.storage.from("creator-profile-photos").createSignedUrl(creatorPhotoPath, 60);
-        if (active) setCreatorPhotoUrl(error ? undefined : data?.signedUrl);
+        const url = await selectedPrivateMediaUrl("creator-profile-photos", creatorPhotoPath);
+        if (active) setCreatorPhotoUrl(url);
       } catch { if (active) setCreatorPhotoUrl(undefined); }
       if (active) timer = setTimeout(() => void refresh(), 50000);
     };
