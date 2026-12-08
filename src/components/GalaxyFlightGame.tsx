@@ -264,7 +264,7 @@ export default function GalaxyFlightGame() {
 
   const place = home ? countryName(home, home) : "DTT";
 
-  return <div ref={stage} data-idle-interactive data-testid="galaxy-flight" data-phase={phase} className="relative h-full w-full select-none overflow-hidden">
+  return <div ref={stage} data-testid="galaxy-flight" data-phase={phase} className="relative h-full w-full select-none overflow-hidden">
     <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full touch-none" />
 
     <div className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-24 transition-opacity duration-300 ${phase === "flying" ? "opacity-100" : "opacity-0"}`} aria-hidden={phase !== "flying"}>
