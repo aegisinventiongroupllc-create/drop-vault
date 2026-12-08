@@ -1,0 +1,62 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Rig } from "@/lib/dogfightControls";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
+import { CRAFT, shipStats } from "@/lib/shipBuild";
+import CockpitDogfight from "@/components/CockpitDogfight";
+
+const mocks = vi.hoisted(() => ({ rig: null as Rig | null, save: vi.fn(), tally: vi.fn(), dispose: vi.fn() }));
+vi.mock("@/components/dogfight/DogfightScene", () => ({ default: ({ rig }: { rig: Rig }) => { mocks.rig = rig; return null; } }));
+vi.mock("@/components/dogfight/RadarScope", () => ({ default: () => null }));
+vi.mock("@/components/dogfight/ShipHangar", () => ({ default: ({ build, onChange }: any) => <div>{CRAFT.map(craft => <button key={craft.id} onClick={() => onChange({ ...build, craft: craft.id })}>{craft.name}</button>)}</div> }));
+vi.mock("@/lib/flagArt", () => ({ loadFlagArt: async () => null }));
+vi.mock("@/lib/shootingStars", () => ({ visitorCountry: () => undefined }));
+vi.mock("@/lib/galaxyRecords", () => ({ saveFlight: mocks.save, loadStandings: async () => [], standingsFor: () => [] }));
+vi.mock("@/lib/dogfightTally", () => ({ readTally: () => ({ total: 0, best: 0 }), recordFlight: mocks.tally }));
+vi.mock("@/lib/dogfightAudio", () => ({ DogfightAudio: class { setMuted() {} resume() {} dispose() { mocks.dispose(); } } }));
+
+describe("return to ship selection", () => {
+  beforeEach(() => {
+    vi.clearAllMocks(); localStorage.clear();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as any);
+  });
+  it.each(["cockpit", "aerial"])("allows changing every craft during %s flight without scoring an abandoned round", async view => {
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    await screen.findByRole("button", { name: GALAXY_COPY.start });
+    for (const craft of CRAFT) {
+      fireEvent.click(screen.getByRole("button", { name: craft.name }));
+      fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.start }));
+      if (mocks.rig!.view !== view) fireEvent.click(screen.getByTestId("view-switch"));
+      expect(mocks.rig!.state.ship).toEqual(shipStats({ craft: craft.id, plasma: 0, glow: null, emoji: 0, country: null }));
+      const controls = mocks.rig!.controls;
+      controls.keys.add("Space"); controls.fireBtn = true; controls.missileQ = true; controls.rearBtn = true;
+      fireEvent.click(screen.getByTestId("return-to-hangar"));
+      expect(screen.getByRole("button", { name: GALAXY_COPY.start })).toBeVisible();
+      expect(mocks.rig!.state.phase).not.toBe("fight");
+      expect(controls.keys.size).toBe(0);
+      expect(controls.fireBtn || controls.missileQ || controls.rearBtn).toBe(false);
+      expect(mocks.rig!.audio).toBeNull();
+    }
+    expect(mocks.save).not.toHaveBeenCalled(); expect(mocks.tally).not.toHaveBeenCalled();
+    expect(mocks.dispose).toHaveBeenCalledTimes(4);
+  });
+  it("also returns from a completed flight", async () => {
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
+    mocks.tally.mockReturnValue({ total: 0, best: 0 }); mocks.save.mockResolvedValue("guest");
+    await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
+    fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
+    expect(screen.getByRole("button", { name: GALAXY_COPY.start })).toBeVisible();
+    expect(mocks.save).toHaveBeenCalledTimes(1);
+  });
+  it("returns with H while keyboard steering is active", async () => {
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
+    mocks.rig!.controls.locked = true;
+    fireEvent.keyDown(window, { code: "KeyH" });
+    expect(screen.getByRole("button", { name: GALAXY_COPY.start })).toBeVisible();
+    expect(mocks.rig!.controls.locked).toBe(false);
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+});

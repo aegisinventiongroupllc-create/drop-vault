@@ -159,6 +159,7 @@ export default function CockpitDogfight() {
     const flying = () => game.state.phase === "fight";
     const keyDown = (event: KeyboardEvent) => {
       if (!flying()) return;
+      if (event.code === "KeyH" && !event.repeat) { event.preventDefault(); returnToHangar(); return; }
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
@@ -199,6 +200,16 @@ export default function CockpitDogfight() {
   };
 
   const grabMouse = () => { if (!touch) { try { void stage.current?.requestPointerLock?.(); } catch { /* steering by pointer position still works */ } } };
+  const returnToHangar = () => {
+    // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
+    game.state = parked();
+    Object.assign(game.controls, newControls(touch));
+    game.audio?.dispose(); game.audio = null;
+    if (document.pointerLockElement) document.exitPointerLock();
+    window.clearTimeout(bannerTimer.current);
+    setThumb(null); setBanner(""); setBannerPilot(null); setKiller(null); setKills(0);
+    setShareNote(""); setPhase("ready");
+  };
   const start = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume(); askTilt();
@@ -255,9 +266,10 @@ export default function CockpitDogfight() {
     <div aria-hidden="true" className="flight-lens" />
 
     {flying && <>
-      <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-16">
+      <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-3">
         <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
         <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} data-on="" className={chip}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
+        <button type="button" data-testid="return-to-hangar" onPointerDown={event => event.stopPropagation()} onClick={returnToHangar} className={`${chip} max-w-[42%] leading-tight`}>{GALAXY_COPY.hangar}</button>
       </div>
       <p data-testid="kill-count" className="hud-panel pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 max-w-[46%] px-3 py-1.5 text-[11px] font-bold leading-tight tracking-widest">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
       {/* Display frame and the speed scale. */}
@@ -338,6 +350,7 @@ export default function CockpitDogfight() {
               ["V", `${GALAXY_COPY.cockpitView} / ${GALAXY_COPY.aerialView}`],
               ["C", GALAXY_COPY.rear],
               ["X", GALAXY_COPY.spin],
+              ["H", GALAXY_COPY.hangar],
             ] as const).map(([key, label]) => <div key={key} className="hud-panel flex min-w-0 flex-col items-center gap-1 rounded-lg px-2 py-2">
               <kbd className="notranslate rounded border border-primary/60 px-2 py-0.5 font-display text-sm text-primary" translate="no">{key}</kbd>
               <span className="leading-tight">{label}</span>
@@ -391,6 +404,7 @@ export default function CockpitDogfight() {
           <p className="mt-3 text-sm text-foreground">{GALAXY_COPY.planets}</p>
           <p className="mt-1 text-sm text-foreground">{GALAXY_COPY.creators}</p>
           <div className="mt-4 flex flex-col gap-2">
+            <Button type="button" variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={returnToHangar}>{GALAXY_COPY.hangar}</Button>
             {phase === "down" && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={start}>{GALAXY_COPY.again}</Button>}
             <Button variant={phase === "won" ? "neon" : "outline"} asChild className="h-auto min-h-12 whitespace-normal"><Link to="/founding-creators">{GALAXY_COPY.claim}</Link></Button>
             <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_WAITLIST_URL}>{GALAXY_COPY.fans}</Link></Button>
