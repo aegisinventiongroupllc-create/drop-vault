@@ -6,7 +6,7 @@ const STEP = 1 / 60;
 const run = (s: Dogfight, seconds: number, input = IDLE_INPUT, random = seeded()) => { for (let i = 0; i < seconds * 60; i++) stepDogfight(s, input, STEP, random); };
 /** A quiet round: no rocks, no waves on the way. */
 function quiet(): Dogfight { const s = newDogfight(seeded()); s.rocks = []; s.waveIn = 9999; return s; }
-const dummy = (z: number, extra: Partial<Enemy> = {}): Enemy => ({ id: 900, pos: v3(0, 0, z), dir: v3(0, 0, -1), speed: 0, hp: DF.enemyHp, mode: "break", modeT: 999, breakDir: v3(0, 0, -1), phase: 0, fireIn: 999, bank: 0, ...extra });
+const dummy = (z: number, extra: Partial<Enemy> = {}): Enemy => ({ pilot: { name: "TEST-01", country: "US" }, id: 900, pos: v3(0, 0, z), dir: v3(0, 0, -1), speed: 0, hp: DF.enemyHp, mode: "break", modeT: 999, breakDir: v3(0, 0, -1), phase: 0, fireIn: 999, bank: 0, ...extra });
 
 describe("cockpit dogfight rules", () => {
   it("steers the way the stick says: up lifts the nose, right turns right, E rolls right", () => {
@@ -115,5 +115,63 @@ describe("cockpit dogfight controls", () => {
     const c = newControls(true); c.tilt = 1;
     expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeGreaterThan(0);
     c.tilt = 0; expect(readInput(c, { throttle: 0.5 }, 1 / 60).throttle).toBeLessThan(0);
+  });
+});
+
+import { addFlight, parseTally } from "@/lib/dogfightTally";
+import { rearOpen } from "@/lib/dogfightControls";
+
+describe("crystal shards, the rear view and who shot whom", () => {
+  it("breaking a pink asteroid throws shards at the nearest interceptor and destroys it, opening the rear view when it is behind", () => {
+    const s = quiet(); s.speed = 0; s.throttle = 0;
+    s.rocks.push({ id: 1, pos: v3(0, 0, -120), r: 6, hp: 1, spin: 0, seed: 0.5 });
+    s.enemies.push(dummy(200, { pilot: { name: "NOVA-07", country: "BR" } }));
+    let opened = false;
+    for (let i = 0; i < 60 * 8 && s.kills === 0; i++) { stepDogfight(s, { ...IDLE_INPUT, fire: s.rocksBroken === 0 }, STEP, seeded(i + 1)); opened ||= s.rearView > 0; }
+    expect(s.rocksBroken).toBe(1);
+    expect(s.kills).toBe(1); expect(s.shardKills).toBe(1);
+    expect(s.lastDown).toEqual({ name: "NOVA-07", country: "BR" });
+    expect(opened).toBe(true);
+    expect(rearOpen(newControls(), s)).toBe(true);
+  });
+
+  it("a broken asteroid does nothing when no interceptor is in reach", () => {
+    const s = quiet();
+    s.rocks.push({ id: 1, pos: v3(0, 0, -120), r: 6, hp: 1, spin: 0, seed: 0.5 });
+    s.enemies.push(dummy(-DF.shardRange - 900, { pilot: { name: "ECHO-01", country: "US" } }));
+    for (let i = 0; i < 120 && s.rocksBroken === 0; i++) stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded(i + 1));
+    expect(s.rocksBroken).toBe(1); expect(s.shards).toHaveLength(0); expect(s.rearView).toBe(0);
+  });
+
+  it("opens the rear view only in flight, while its control is held", () => {
+    const s = quiet(), c = newControls(true);
+    expect(rearOpen(c, s)).toBe(false);
+    c.rearBtn = true; expect(rearOpen(c, s)).toBe(true);
+    s.phase = "down"; expect(rearOpen(c, s)).toBe(false);
+  });
+
+  it("names the pilot whose shot ended the round, or the asteroid", () => {
+    const shot = quiet(); shot.shield = 0; shot.hull = 1;
+    shot.bolts.push({ pos: v3(0, 0, -10), vel: v3(0, 0, 300), life: 2, mine: false, by: { name: "VIPER-22", country: "JP" } });
+    run(shot, 0.3);
+    expect(shot.phase).toBe("down"); expect(shot.downedBy).toEqual({ name: "VIPER-22", country: "JP" });
+    const crash = quiet(); crash.shield = 0; crash.hull = 1;
+    crash.rocks.push({ id: 1, pos: v3(0, 0, -12), r: 8, hp: 3, spin: 0, seed: 0.5 });
+    run(crash, 0.3);
+    expect(crash.downedBy).toBe("rock");
+  });
+
+  it("gives every interceptor a call sign and a home flag", () => {
+    const s = newDogfight(seeded()); s.rocks = [];
+    for (let i = 0; i < 600 && s.enemies.length === 0; i++) stepDogfight(s, IDLE_INPUT, STEP, seeded(2));
+    for (const enemy of s.enemies) { expect(enemy.pilot.name).toMatch(/^[A-Z]+-\d{2}$/); expect(enemy.pilot.country).toMatch(/^[A-Z]{2}$/); expect(["CU", "IR", "KP", "SY"]).not.toContain(enemy.pilot.country); }
+  });
+
+  it("keeps a running kill count and best flight, ignoring damaged saves", () => {
+    let tally = parseTally(null);
+    tally = addFlight(tally, 3); tally = addFlight(tally, 5); tally = addFlight(tally, 1);
+    expect(tally).toEqual({ total: 9, best: 5, flights: 3 });
+    expect(parseTally("{bad")).toEqual({ total: 0, best: 0, flights: 0 });
+    expect(parseTally('{"total":-4,"best":"x"}')).toEqual({ total: 0, best: 0, flights: 0 });
   });
 });

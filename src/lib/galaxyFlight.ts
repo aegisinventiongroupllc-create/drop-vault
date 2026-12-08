@@ -133,4 +133,12 @@ export const GALAXY_COPY = {
   sideways: "Turn your phone sideways for the full cockpit.",
   sound: "SOUND",
   tilt: "Tilt the phone toward you to fly faster, away from you to slow down.",
+  rear: "LOOK BACK",
+  crystal: "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.",
+  crystalHit: "CRYSTAL HIT",
+  shotBy: "SHOT DOWN BY",
+  cpu: "Computer pilot",
+  rockCrash: "You flew into an asteroid.",
+  total: "YOUR TOTAL",
+  best: "BEST FLIGHT",
 } as const;

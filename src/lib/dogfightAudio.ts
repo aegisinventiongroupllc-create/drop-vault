@@ -60,6 +60,8 @@ export class DogfightAudio {
       case "hit": this.tone("triangle", 900, 420, 0.06, 0.1); break;
       case "boom": this.noise(2600, 70, 0.75, 0.6); this.tone("sine", 150, 34, 0.55, 0.45); break;
       case "rock": this.noise(3800, 500, 0.3, 0.3); this.tone("triangle", 1500, 2600, 0.14, 0.07); break;
+      case "shard": this.tone("triangle", 2200, 3400, 0.22, 0.08); this.tone("sine", 1400, 2100, 0.3, 0.06, 0.05); break;
+      case "shardHit": [1319, 1760, 2349].forEach((f, i) => this.tone("triangle", f, f, 0.12, 0.1, i * 0.06)); break;
       case "missile": this.noise(500, 5200, 0.5, 0.3); this.tone("sawtooth", 180, 760, 0.45, 0.1); break;
       case "deny": this.tone("square", 170, 150, 0.12, 0.08); break;
       case "lock": this.tone("square", 1320, 1320, 0.07, 0.09); this.tone("square", 1760, 1760, 0.1, 0.09, 0.09); break;

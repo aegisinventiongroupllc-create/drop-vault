@@ -30,7 +30,15 @@
   "FIGHTER DOWN": "CAZA DERRIBADO",
   "Turn your phone sideways for the full cockpit.": "Gira el teléfono para ver la cabina completa.",
   "SOUND": "SONIDO",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclina el teléfono hacia ti para volar más rápido y aléjalo para frenar."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclina el teléfono hacia ti para volar más rápido y aléjalo para frenar.",
+  "LOOK BACK": "MIRAR ATRÁS",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Destroza un asteroide rosa y sus fragmentos de cristal perseguirán al enemigo más cercano.",
+  "CRYSTAL HIT": "IMPACTO DE CRISTAL",
+  "SHOT DOWN BY": "DERRIBADO POR",
+  "Computer pilot": "Piloto controlado por la computadora",
+  "You flew into an asteroid.": "Chocaste contra un asteroide.",
+  "YOUR TOTAL": "TU TOTAL",
+  "BEST FLIGHT": "MEJOR VUELO"
  },
  "pt": {
   "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -63,7 +71,15 @@
   "FIGHTER DOWN": "CAÇA ABATIDO",
   "Turn your phone sideways for the full cockpit.": "Vire o telefone de lado para ver a cabine inteira.",
   "SOUND": "SOM",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Incline o telefone na sua direção para voar mais rápido e para longe para desacelerar."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Incline o telefone na sua direção para voar mais rápido e para longe para desacelerar.",
+  "LOOK BACK": "OLHAR PARA TRÁS",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Destrua um asteroide rosa e os fragmentos de cristal perseguem o inimigo mais próximo.",
+  "CRYSTAL HIT": "ACERTO DE CRISTAL",
+  "SHOT DOWN BY": "ABATIDO POR",
+  "Computer pilot": "Piloto controlado pelo computador",
+  "You flew into an asteroid.": "Você bateu em um asteroide.",
+  "YOUR TOTAL": "SEU TOTAL",
+  "BEST FLIGHT": "MELHOR VOO"
  },
  "fr": {
   "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -96,7 +112,15 @@
   "FIGHTER DOWN": "CHASSEUR ABATTU",
   "Turn your phone sideways for the full cockpit.": "Tournez votre téléphone pour voir tout le cockpit.",
   "SOUND": "SON",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclinez le téléphone vers vous pour accélérer, loin de vous pour ralentir."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclinez le téléphone vers vous pour accélérer, loin de vous pour ralentir.",
+  "LOOK BACK": "REGARDER DERRIÈRE",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Pulvérisez un astéroïde rose et ses éclats de cristal poursuivent l'ennemi le plus proche.",
+  "CRYSTAL HIT": "IMPACT DE CRISTAL",
+  "SHOT DOWN BY": "ABATTU PAR",
+  "Computer pilot": "Pilote contrôlé par l'ordinateur",
+  "You flew into an asteroid.": "Vous avez percuté un astéroïde.",
+  "YOUR TOTAL": "VOTRE TOTAL",
+  "BEST FLIGHT": "MEILLEUR VOL"
  },
  "de": {
   "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -129,7 +153,15 @@
   "FIGHTER DOWN": "JÄGER ABGESCHOSSEN",
   "Turn your phone sideways for the full cockpit.": "Dreh dein Handy quer für das ganze Cockpit.",
   "SOUND": "TON",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Neige das Handy zu dir, um schneller zu fliegen, und von dir weg, um langsamer zu werden."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Neige das Handy zu dir, um schneller zu fliegen, und von dir weg, um langsamer zu werden.",
+  "LOOK BACK": "NACH HINTEN",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Zerschieße einen rosa Asteroiden, und seine Kristallsplitter jagen den nächsten Gegner.",
+  "CRYSTAL HIT": "KRISTALLTREFFER",
+  "SHOT DOWN BY": "ABGESCHOSSEN VON",
+  "Computer pilot": "Computerpilot",
+  "You flew into an asteroid.": "Du bist in einen Asteroiden geflogen.",
+  "YOUR TOTAL": "DEIN GESAMTSTAND",
+  "BEST FLIGHT": "BESTER FLUG"
  },
  "it": {
   "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -162,7 +194,15 @@
   "FIGHTER DOWN": "CACCIA ABBATTUTO",
   "Turn your phone sideways for the full cockpit.": "Gira il telefono in orizzontale per vedere tutta la cabina.",
   "SOUND": "AUDIO",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclina il telefono verso di te per volare più veloce, lontano da te per rallentare."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inclina il telefono verso di te per volare più veloce, lontano da te per rallentare.",
+  "LOOK BACK": "GUARDA INDIETRO",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Distruggi un asteroide rosa e le sue schegge di cristallo inseguono il nemico più vicino.",
+  "CRYSTAL HIT": "COLPO DI CRISTALLO",
+  "SHOT DOWN BY": "ABBATTUTO DA",
+  "Computer pilot": "Pilota controllato dal computer",
+  "You flew into an asteroid.": "Hai colpito un asteroide.",
+  "YOUR TOTAL": "IL TUO TOTALE",
+  "BEST FLIGHT": "MIGLIOR VOLO"
  },
  "nl": {
   "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -195,7 +235,15 @@
   "FIGHTER DOWN": "JAGER NEERGEHAALD",
   "Turn your phone sideways for the full cockpit.": "Draai je telefoon een kwartslag voor de hele cockpit.",
   "SOUND": "GELUID",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kantel je telefoon naar je toe om sneller te vliegen, van je af om te vertragen."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kantel je telefoon naar je toe om sneller te vliegen, van je af om te vertragen.",
+  "LOOK BACK": "ACHTEROM KIJKEN",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Schiet een roze asteroïde kapot en de kristalscherven jagen op de dichtstbijzijnde vijand.",
+  "CRYSTAL HIT": "KRISTALTREFFER",
+  "SHOT DOWN BY": "NEERGESCHOTEN DOOR",
+  "Computer pilot": "Computerpiloot",
+  "You flew into an asteroid.": "Je vloog tegen een asteroïde.",
+  "YOUR TOTAL": "JOUW TOTAAL",
+  "BEST FLIGHT": "BESTE VLUCHT"
  },
  "ru": {
   "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -228,7 +276,15 @@
   "FIGHTER DOWN": "ИСТРЕБИТЕЛЬ СБИТ",
   "Turn your phone sideways for the full cockpit.": "Поверните телефон боком, чтобы увидеть всю кабину.",
   "SOUND": "ЗВУК",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Наклоните телефон к себе, чтобы лететь быстрее, от себя — чтобы замедлиться."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Наклоните телефон к себе, чтобы лететь быстрее, от себя — чтобы замедлиться.",
+  "LOOK BACK": "ВЗГЛЯД НАЗАД",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Разбейте розовый астероид — и его кристальные осколки погонятся за ближайшим врагом.",
+  "CRYSTAL HIT": "КРИСТАЛЛ ПОПАЛ",
+  "SHOT DOWN BY": "ВАС СБИЛ",
+  "Computer pilot": "Пилот-компьютер",
+  "You flew into an asteroid.": "Вы врезались в астероид.",
+  "YOUR TOTAL": "ВАШ ИТОГ",
+  "BEST FLIGHT": "ЛУЧШИЙ ПОЛЁТ"
  },
  "pl": {
   "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -261,7 +317,15 @@
   "FIGHTER DOWN": "MYŚLIWIEC ZESTRZELONY",
   "Turn your phone sideways for the full cockpit.": "Obróć telefon bokiem, aby zobaczyć cały kokpit.",
   "SOUND": "DŹWIĘK",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Przechyl telefon do siebie, aby lecieć szybciej, od siebie, aby zwolnić."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Przechyl telefon do siebie, aby lecieć szybciej, od siebie, aby zwolnić.",
+  "LOOK BACK": "SPÓJRZ W TYŁ",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Rozbij różową asteroidę, a jej kryształowe odłamki ruszą za najbliższym wrogiem.",
+  "CRYSTAL HIT": "TRAFIENIE KRYSZTAŁEM",
+  "SHOT DOWN BY": "ZESTRZELONY PRZEZ",
+  "Computer pilot": "Pilot komputerowy",
+  "You flew into an asteroid.": "Wleciałeś w asteroidę.",
+  "YOUR TOTAL": "TWÓJ WYNIK ŁĄCZNY",
+  "BEST FLIGHT": "NAJLEPSZY LOT"
  },
  "uk": {
   "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -294,7 +358,15 @@
   "FIGHTER DOWN": "ВИНИЩУВАЧ ЗБИТО",
   "Turn your phone sideways for the full cockpit.": "Поверніть телефон боком, щоб побачити всю кабіну.",
   "SOUND": "ЗВУК",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Нахиліть телефон до себе, щоб летіти швидше, від себе — щоб сповільнитися."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Нахиліть телефон до себе, щоб летіти швидше, від себе — щоб сповільнитися.",
+  "LOOK BACK": "ПОГЛЯД НАЗАД",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Розбийте рожевий астероїд — і його кришталеві уламки поженуться за найближчим ворогом.",
+  "CRYSTAL HIT": "КРИСТАЛ ВЛУЧИВ",
+  "SHOT DOWN BY": "ВАС ЗБИВ",
+  "Computer pilot": "Пілот-комп'ютер",
+  "You flew into an asteroid.": "Ви врізалися в астероїд.",
+  "YOUR TOTAL": "ВАШ ПІДСУМОК",
+  "BEST FLIGHT": "НАЙКРАЩИЙ ПОЛІТ"
  },
  "tr": {
   "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -327,7 +399,15 @@
   "FIGHTER DOWN": "UÇAK DÜŞTÜ",
   "Turn your phone sideways for the full cockpit.": "Tüm kokpit için telefonunu yan çevir.",
   "SOUND": "SES",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Daha hızlı uçmak için telefonu kendine doğru, yavaşlamak için kendinden uzağa eğ."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Daha hızlı uçmak için telefonu kendine doğru, yavaşlamak için kendinden uzağa eğ.",
+  "LOOK BACK": "ARKAYA BAK",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Pembe bir asteroidi parçala, kristal parçaları en yakın düşmanın peşine düşsün.",
+  "CRYSTAL HIT": "KRİSTAL İSABETİ",
+  "SHOT DOWN BY": "SENİ VURAN",
+  "Computer pilot": "Bilgisayar pilotu",
+  "You flew into an asteroid.": "Bir asteroide çarptın.",
+  "YOUR TOTAL": "TOPLAMIN",
+  "BEST FLIGHT": "EN İYİ UÇUŞ"
  },
  "ar": {
   "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -360,7 +440,15 @@
   "FIGHTER DOWN": "سقطت المقاتلة",
   "Turn your phone sideways for the full cockpit.": "أدر هاتفك أفقيًا لرؤية قمرة القيادة كاملة.",
   "SOUND": "الصوت",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "أمِل الهاتف نحوك للطيران أسرع، وبعيدًا عنك للإبطاء."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "أمِل الهاتف نحوك للطيران أسرع، وبعيدًا عنك للإبطاء.",
+  "LOOK BACK": "انظر للخلف",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "حطّم كويكبًا ورديًا وستطارد شظاياه البلورية أقرب عدو.",
+  "CRYSTAL HIT": "إصابة بلورية",
+  "SHOT DOWN BY": "أسقطك",
+  "Computer pilot": "طيار يتحكم به الحاسوب",
+  "You flew into an asteroid.": "اصطدمت بكويكب.",
+  "YOUR TOTAL": "مجموعك",
+  "BEST FLIGHT": "أفضل رحلة"
  },
  "he": {
   "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -393,7 +481,15 @@
   "FIGHTER DOWN": "המטוס הופל",
   "Turn your phone sideways for the full cockpit.": "סובבו את הטלפון לרוחב כדי לראות את כל תא הטייס.",
   "SOUND": "קול",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "הטו את הטלפון אליכם כדי לטוס מהר יותר, והרחק מכם כדי להאט."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "הטו את הטלפון אליכם כדי לטוס מהר יותר, והרחק מכם כדי להאט.",
+  "LOOK BACK": "מבט לאחור",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "רסקו אסטרואיד ורוד ורסיסי הקריסטל שלו ירדפו אחרי האויב הקרוב ביותר.",
+  "CRYSTAL HIT": "פגיעת קריסטל",
+  "SHOT DOWN BY": "הופלת על ידי",
+  "Computer pilot": "טייס ממוחשב",
+  "You flew into an asteroid.": "התנגשתם באסטרואיד.",
+  "YOUR TOTAL": "הסך שלך",
+  "BEST FLIGHT": "הטיסה הטובה ביותר"
  },
  "hi": {
   "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -426,7 +522,15 @@
   "FIGHTER DOWN": "विमान गिरा",
   "Turn your phone sideways for the full cockpit.": "पूरा कॉकपिट देखने के लिए फ़ोन को आड़ा घुमाएँ।",
   "SOUND": "आवाज़",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "तेज़ उड़ने के लिए फ़ोन को अपनी ओर झुकाएँ, धीमा होने के लिए अपने से दूर।"
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "तेज़ उड़ने के लिए फ़ोन को अपनी ओर झुकाएँ, धीमा होने के लिए अपने से दूर।",
+  "LOOK BACK": "पीछे देखें",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "गुलाबी क्षुद्रग्रह को तोड़ें और उसके क्रिस्टल के टुकड़े सबसे नज़दीकी दुश्मन का पीछा करेंगे।",
+  "CRYSTAL HIT": "क्रिस्टल का वार",
+  "SHOT DOWN BY": "आपको गिराया",
+  "Computer pilot": "कंप्यूटर पायलट",
+  "You flew into an asteroid.": "आप एक क्षुद्रग्रह से टकरा गए।",
+  "YOUR TOTAL": "आपका कुल",
+  "BEST FLIGHT": "सर्वश्रेष्ठ उड़ान"
  },
  "zh-cn": {
   "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -459,7 +563,15 @@
   "FIGHTER DOWN": "战机被击落",
   "Turn your phone sideways for the full cockpit.": "将手机横过来查看完整座舱。",
   "SOUND": "声音",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "将手机向自己倾斜可加速，向外倾斜可减速。"
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "将手机向自己倾斜可加速，向外倾斜可减速。",
+  "LOOK BACK": "向后看",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "击碎粉色小行星，水晶碎片会追击最近的敌机。",
+  "CRYSTAL HIT": "水晶命中",
+  "SHOT DOWN BY": "击落你的是",
+  "Computer pilot": "电脑飞行员",
+  "You flew into an asteroid.": "你撞上了小行星。",
+  "YOUR TOTAL": "你的总数",
+  "BEST FLIGHT": "最佳飞行"
  },
  "ko": {
   "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -492,7 +604,15 @@
   "FIGHTER DOWN": "전투기 격추됨",
   "Turn your phone sideways for the full cockpit.": "전체 조종석을 보려면 휴대폰을 가로로 돌리세요.",
   "SOUND": "소리",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "휴대폰을 몸 쪽으로 기울이면 빨라지고, 바깥쪽으로 기울이면 느려집니다."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "휴대폰을 몸 쪽으로 기울이면 빨라지고, 바깥쪽으로 기울이면 느려집니다.",
+  "LOOK BACK": "뒤 보기",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "분홍 소행성을 부수면 수정 파편이 가장 가까운 적을 쫓아갑니다.",
+  "CRYSTAL HIT": "수정 명중",
+  "SHOT DOWN BY": "나를 격추한 상대",
+  "Computer pilot": "컴퓨터 조종사",
+  "You flew into an asteroid.": "소행성에 부딪혔습니다.",
+  "YOUR TOTAL": "내 누적",
+  "BEST FLIGHT": "최고 비행"
  },
  "ja": {
   "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -525,7 +645,15 @@
   "FIGHTER DOWN": "戦闘機が撃墜された",
   "Turn your phone sideways for the full cockpit.": "スマホを横向きにするとコックピット全体が見えます。",
   "SOUND": "サウンド",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "スマホを手前に傾けると加速、向こうへ傾けると減速します。"
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "スマホを手前に傾けると加速、向こうへ傾けると減速します。",
+  "LOOK BACK": "後方を見る",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "ピンクの小惑星を撃ち砕くと、クリスタルの破片が一番近い敵を追います。",
+  "CRYSTAL HIT": "クリスタル命中",
+  "SHOT DOWN BY": "撃墜した相手",
+  "Computer pilot": "コンピューターのパイロット",
+  "You flew into an asteroid.": "小惑星に衝突しました。",
+  "YOUR TOTAL": "あなたの合計",
+  "BEST FLIGHT": "ベストフライト"
  },
  "id": {
   "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -558,7 +686,15 @@
   "FIGHTER DOWN": "PESAWAT JATUH",
   "Turn your phone sideways for the full cockpit.": "Putar ponsel ke samping untuk melihat seluruh kokpit.",
   "SOUND": "SUARA",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Miringkan ponsel ke arahmu untuk terbang lebih cepat, menjauh darimu untuk melambat."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Miringkan ponsel ke arahmu untuk terbang lebih cepat, menjauh darimu untuk melambat.",
+  "LOOK BACK": "LIHAT KE BELAKANG",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Hancurkan asteroid merah muda dan pecahan kristalnya mengejar musuh terdekat.",
+  "CRYSTAL HIT": "KRISTAL KENA",
+  "SHOT DOWN BY": "DITEMBAK JATUH OLEH",
+  "Computer pilot": "Pilot komputer",
+  "You flew into an asteroid.": "Kamu menabrak asteroid.",
+  "YOUR TOTAL": "TOTAL KAMU",
+  "BEST FLIGHT": "PENERBANGAN TERBAIK"
  },
  "vi": {
   "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -591,7 +727,15 @@
   "FIGHTER DOWN": "CHIẾN ĐẤU CƠ BỊ HẠ",
   "Turn your phone sideways for the full cockpit.": "Xoay ngang điện thoại để thấy toàn bộ buồng lái.",
   "SOUND": "ÂM THANH",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nghiêng điện thoại về phía bạn để bay nhanh hơn, nghiêng ra xa để chậm lại."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nghiêng điện thoại về phía bạn để bay nhanh hơn, nghiêng ra xa để chậm lại.",
+  "LOOK BACK": "NHÌN PHÍA SAU",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Bắn vỡ một tiểu hành tinh hồng và các mảnh pha lê sẽ đuổi theo kẻ địch gần nhất.",
+  "CRYSTAL HIT": "PHA LÊ TRÚNG ĐÍCH",
+  "SHOT DOWN BY": "BỊ BẮN HẠ BỞI",
+  "Computer pilot": "Phi công máy tính",
+  "You flew into an asteroid.": "Bạn đã đâm vào tiểu hành tinh.",
+  "YOUR TOTAL": "TỔNG CỦA BẠN",
+  "BEST FLIGHT": "CHUYẾN BAY TỐT NHẤT"
  },
  "zh-tw": {
   "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -624,7 +768,15 @@
   "FIGHTER DOWN": "戰機被擊落",
   "Turn your phone sideways for the full cockpit.": "將手機橫放以查看完整座艙。",
   "SOUND": "聲音",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "將手機朝自己傾斜可加速，向外傾斜可減速。"
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "將手機朝自己傾斜可加速，向外傾斜可減速。",
+  "LOOK BACK": "向後看",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "擊碎粉色小行星，水晶碎片會追擊最近的敵機。",
+  "CRYSTAL HIT": "水晶命中",
+  "SHOT DOWN BY": "擊落你的是",
+  "Computer pilot": "電腦飛行員",
+  "You flew into an asteroid.": "你撞上了小行星。",
+  "YOUR TOTAL": "你的總數",
+  "BEST FLIGHT": "最佳飛行"
  },
  "th": {
   "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -657,7 +809,15 @@
   "FIGHTER DOWN": "เครื่องบินถูกยิงตก",
   "Turn your phone sideways for the full cockpit.": "หมุนโทรศัพท์เป็นแนวนอนเพื่อดูห้องนักบินเต็มจอ",
   "SOUND": "เสียง",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "เอียงโทรศัพท์เข้าหาตัวเพื่อบินเร็วขึ้น เอียงออกจากตัวเพื่อชะลอ"
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "เอียงโทรศัพท์เข้าหาตัวเพื่อบินเร็วขึ้น เอียงออกจากตัวเพื่อชะลอ",
+  "LOOK BACK": "มองหลัง",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "ยิงดาวเคราะห์น้อยสีชมพูให้แตก แล้วเศษคริสตัลจะไล่ตามศัตรูที่ใกล้ที่สุด",
+  "CRYSTAL HIT": "คริสตัลเข้าเป้า",
+  "SHOT DOWN BY": "ถูกยิงตกโดย",
+  "Computer pilot": "นักบินคอมพิวเตอร์",
+  "You flew into an asteroid.": "คุณชนดาวเคราะห์น้อย",
+  "YOUR TOTAL": "ยอดรวมของคุณ",
+  "BEST FLIGHT": "เที่ยวบินที่ดีที่สุด"
  },
  "ms": {
   "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -690,7 +850,15 @@
   "FIGHTER DOWN": "PESAWAT DITEMBAK JATUH",
   "Turn your phone sideways for the full cockpit.": "Pusingkan telefon ke sisi untuk melihat seluruh kokpit.",
   "SOUND": "BUNYI",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Condongkan telefon ke arah anda untuk terbang lebih laju, jauh daripada anda untuk perlahan."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Condongkan telefon ke arah anda untuk terbang lebih laju, jauh daripada anda untuk perlahan.",
+  "LOOK BACK": "LIHAT BELAKANG",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Pecahkan asteroid merah jambu dan serpihan kristalnya mengejar musuh terdekat.",
+  "CRYSTAL HIT": "KRISTAL KENA",
+  "SHOT DOWN BY": "DITEMBAK JATUH OLEH",
+  "Computer pilot": "Juruterbang komputer",
+  "You flew into an asteroid.": "Anda terlanggar asteroid.",
+  "YOUR TOTAL": "JUMLAH ANDA",
+  "BEST FLIGHT": "PENERBANGAN TERBAIK"
  },
  "sv": {
   "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -723,7 +891,15 @@
   "FIGHTER DOWN": "PLANET NEDSKJUTET",
   "Turn your phone sideways for the full cockpit.": "Vrid telefonen på sidan för hela cockpiten.",
   "SOUND": "LJUD",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Luta telefonen mot dig för att flyga fortare, bort från dig för att sakta ner."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Luta telefonen mot dig för att flyga fortare, bort från dig för att sakta ner.",
+  "LOOK BACK": "TITTA BAKÅT",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Skjut sönder en rosa asteroid så jagar kristallskärvorna närmaste fiende.",
+  "CRYSTAL HIT": "KRISTALLTRÄFF",
+  "SHOT DOWN BY": "NEDSKJUTEN AV",
+  "Computer pilot": "Datorpilot",
+  "You flew into an asteroid.": "Du flög in i en asteroid.",
+  "YOUR TOTAL": "DITT TOTALA",
+  "BEST FLIGHT": "BÄSTA FLYGNING"
  },
  "no": {
   "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -756,7 +932,15 @@
   "FIGHTER DOWN": "FLYET SKUTT NED",
   "Turn your phone sideways for the full cockpit.": "Snu telefonen sidelengs for hele cockpiten.",
   "SOUND": "LYD",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Vipp telefonen mot deg for å fly fortere, bort fra deg for å bremse."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Vipp telefonen mot deg for å fly fortere, bort fra deg for å bremse.",
+  "LOOK BACK": "SE BAKOVER",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Skyt en rosa asteroide i stykker, så jager krystallskårene nærmeste fiende.",
+  "CRYSTAL HIT": "KRYSTALLTREFF",
+  "SHOT DOWN BY": "SKUTT NED AV",
+  "Computer pilot": "Datapilot",
+  "You flew into an asteroid.": "Du fløy inn i en asteroide.",
+  "YOUR TOTAL": "DIN TOTAL",
+  "BEST FLIGHT": "BESTE FLYGING"
  },
  "tl": {
   "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -789,7 +973,15 @@
   "FIGHTER DOWN": "BUMAGSAK ANG FIGHTER",
   "Turn your phone sideways for the full cockpit.": "Ipihit nang pahiga ang telepono para makita ang buong cockpit.",
   "SOUND": "TUNOG",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Ikiling ang telepono papalapit sa iyo para bumilis, palayo sa iyo para bumagal."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Ikiling ang telepono papalapit sa iyo para bumilis, palayo sa iyo para bumagal.",
+  "LOOK BACK": "TUMINGIN SA LIKOD",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Barilin at basagin ang pink na asteroid at hahabulin ng mga kristal nito ang pinakamalapit na kalaban.",
+  "CRYSTAL HIT": "TAMA NG KRISTAL",
+  "SHOT DOWN BY": "PINABAGSAK NI",
+  "Computer pilot": "Pilotong computer",
+  "You flew into an asteroid.": "Bumangga ka sa asteroid.",
+  "YOUR TOTAL": "KABUUAN MO",
+  "BEST FLIGHT": "PINAKAMAHUSAY NA LIPAD"
  },
  "da": {
   "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -822,7 +1014,15 @@
   "FIGHTER DOWN": "JAGEREN SKUDT NED",
   "Turn your phone sideways for the full cockpit.": "Vend telefonen på siden for hele cockpittet.",
   "SOUND": "LYD",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Vip telefonen mod dig for at flyve hurtigere, væk fra dig for at sænke farten."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Vip telefonen mod dig for at flyve hurtigere, væk fra dig for at sænke farten.",
+  "LOOK BACK": "SE BAGUD",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Skyd en lyserød asteroide i stykker, så jager krystalskårene den nærmeste fjende.",
+  "CRYSTAL HIT": "KRYSTALTRÆFFER",
+  "SHOT DOWN BY": "SKUDT NED AF",
+  "Computer pilot": "Computerpilot",
+  "You flew into an asteroid.": "Du fløj ind i en asteroide.",
+  "YOUR TOTAL": "DIN TOTAL",
+  "BEST FLIGHT": "BEDSTE FLYVNING"
  },
  "fi": {
   "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -855,7 +1055,15 @@
   "FIGHTER DOWN": "HÄVITTÄJÄ PUDOTETTU",
   "Turn your phone sideways for the full cockpit.": "Käännä puhelin vaakaan nähdäksesi koko ohjaamon.",
   "SOUND": "ÄÄNI",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kallista puhelinta itseäsi kohti lentääksesi nopeammin, poispäin hidastaaksesi."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kallista puhelinta itseäsi kohti lentääksesi nopeammin, poispäin hidastaaksesi.",
+  "LOOK BACK": "KATSO TAAKSE",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Ammu vaaleanpunainen asteroidi hajalle, niin sen kristallisirpaleet jahtaavat lähintä vihollista.",
+  "CRYSTAL HIT": "KRISTALLIOSUMA",
+  "SHOT DOWN BY": "SINUT AMPUI ALAS",
+  "Computer pilot": "Tietokonelentäjä",
+  "You flew into an asteroid.": "Lensit asteroidiin.",
+  "YOUR TOTAL": "YHTEENSÄ",
+  "BEST FLIGHT": "PARAS LENTO"
  },
  "el": {
   "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -888,7 +1096,15 @@
   "FIGHTER DOWN": "ΤΟ ΜΑΧΗΤΙΚΟ ΚΑΤΑΡΡΙΦΘΗΚΕ",
   "Turn your phone sideways for the full cockpit.": "Γύρνα το τηλέφωνο οριζόντια για ολόκληρο το πιλοτήριο.",
   "SOUND": "ΗΧΟΣ",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Γείρε το τηλέφωνο προς το μέρος σου για να πετάξεις πιο γρήγορα, μακριά σου για να επιβραδύνεις."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Γείρε το τηλέφωνο προς το μέρος σου για να πετάξεις πιο γρήγορα, μακριά σου για να επιβραδύνεις.",
+  "LOOK BACK": "ΚΟΙΤΑ ΠΙΣΩ",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Διάλυσε έναν ροζ αστεροειδή και τα κρυστάλλινα θραύσματά του κυνηγούν τον πιο κοντινό εχθρό.",
+  "CRYSTAL HIT": "ΚΡΥΣΤΑΛΛΙΝΟ ΧΤΥΠΗΜΑ",
+  "SHOT DOWN BY": "ΣΕ ΚΑΤΕΡΡΙΨΕ",
+  "Computer pilot": "Πιλότος υπολογιστή",
+  "You flew into an asteroid.": "Έπεσες πάνω σε αστεροειδή.",
+  "YOUR TOTAL": "ΤΟ ΣΥΝΟΛΟ ΣΟΥ",
+  "BEST FLIGHT": "ΚΑΛΥΤΕΡΗ ΠΤΗΣΗ"
  },
  "cs": {
   "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -921,7 +1137,15 @@
   "FIGHTER DOWN": "STÍHAČKA SESTŘELENA",
   "Turn your phone sideways for the full cockpit.": "Otoč telefon na šířku, ať vidíš celý kokpit.",
   "SOUND": "ZVUK",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nakloň telefon k sobě a poletíš rychleji, od sebe zpomalíš."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nakloň telefon k sobě a poletíš rychleji, od sebe zpomalíš.",
+  "LOOK BACK": "POHLED DOZADU",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Rozstřel růžový asteroid a jeho krystalové střepy se pustí za nejbližším nepřítelem.",
+  "CRYSTAL HIT": "ZÁSAH KRYSTALEM",
+  "SHOT DOWN BY": "SESTŘELIL TĚ",
+  "Computer pilot": "Počítačový pilot",
+  "You flew into an asteroid.": "Narazil jsi do asteroidu.",
+  "YOUR TOTAL": "TVŮJ SOUČET",
+  "BEST FLIGHT": "NEJLEPŠÍ LET"
  },
  "ro": {
   "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -954,7 +1178,15 @@
   "FIGHTER DOWN": "AVION DOBORÂT",
   "Turn your phone sideways for the full cockpit.": "Întoarce telefonul pe lateral pentru toată cabina.",
   "SOUND": "SUNET",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Înclină telefonul spre tine ca să zbori mai repede, departe de tine ca să încetinești."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Înclină telefonul spre tine ca să zbori mai repede, departe de tine ca să încetinești.",
+  "LOOK BACK": "PRIVEȘTE ÎNAPOI",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Sparge un asteroid roz și cioburile lui de cristal urmăresc cel mai apropiat inamic.",
+  "CRYSTAL HIT": "LOVITURĂ DE CRISTAL",
+  "SHOT DOWN BY": "DOBORÂT DE",
+  "Computer pilot": "Pilot controlat de calculator",
+  "You flew into an asteroid.": "Ai intrat într-un asteroid.",
+  "YOUR TOTAL": "TOTALUL TĂU",
+  "BEST FLIGHT": "CEL MAI BUN ZBOR"
  },
  "hu": {
   "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -987,7 +1219,15 @@
   "FIGHTER DOWN": "A VADÁSZGÉPET LELŐTTÉK",
   "Turn your phone sideways for the full cockpit.": "Fordítsd el a telefont fekvő helyzetbe a teljes pilótafülkéhez.",
   "SOUND": "HANG",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Döntsd magad felé a telefont a gyorsításhoz, magadtól el a lassításhoz."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Döntsd magad felé a telefont a gyorsításhoz, magadtól el a lassításhoz.",
+  "LOOK BACK": "NÉZZ HÁTRA",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Lőj szét egy rózsaszín aszteroidát, és a kristályszilánkjai a legközelebbi ellenséget üldözik.",
+  "CRYSTAL HIT": "KRISTÁLYTALÁLAT",
+  "SHOT DOWN BY": "LELŐTT",
+  "Computer pilot": "Számítógépes pilóta",
+  "You flew into an asteroid.": "Aszteroidának repültél.",
+  "YOUR TOTAL": "ÖSSZESEN",
+  "BEST FLIGHT": "LEGJOBB REPÜLÉS"
  },
  "bg": {
   "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -1020,7 +1260,15 @@
   "FIGHTER DOWN": "ИЗТРЕБИТЕЛЯТ Е СВАЛЕН",
   "Turn your phone sideways for the full cockpit.": "Завъртете телефона настрани за цялата кабина.",
   "SOUND": "ЗВУК",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Наклонете телефона към себе си, за да летите по-бързо, и от себе си, за да забавите."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Наклонете телефона към себе си, за да летите по-бързо, и от себе си, за да забавите.",
+  "LOOK BACK": "ПОГЛЕД НАЗАД",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Разбийте розов астероид и кристалните му отломки ще подгонят най-близкия враг.",
+  "CRYSTAL HIT": "КРИСТАЛНО ПОПАДЕНИЕ",
+  "SHOT DOWN BY": "СВАЛИ ВИ",
+  "Computer pilot": "Компютърен пилот",
+  "You flew into an asteroid.": "Блъснахте се в астероид.",
+  "YOUR TOTAL": "ВАШИЯТ СБОР",
+  "BEST FLIGHT": "НАЙ-ДОБЪР ПОЛЕТ"
  },
  "sr": {
   "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -1053,7 +1301,15 @@
   "FIGHTER DOWN": "ЛОВАЦ ОБОРЕН",
   "Turn your phone sideways for the full cockpit.": "Окрените телефон положено за целу кабину.",
   "SOUND": "ЗВУК",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Нагните телефон ка себи да летите брже, од себе да успорите."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Нагните телефон ка себи да летите брже, од себе да успорите.",
+  "LOOK BACK": "ПОГЛЕД УНАЗАД",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Разбијте ружичасти астероид и његови кристални крхотини појуриће најближег непријатеља.",
+  "CRYSTAL HIT": "КРИСТАЛНИ ПОГОДАК",
+  "SHOT DOWN BY": "ОБОРИО ВАС ЈЕ",
+  "Computer pilot": "Рачунарски пилот",
+  "You flew into an asteroid.": "Ударили сте у астероид.",
+  "YOUR TOTAL": "ВАШ ЗБИР",
+  "BEST FLIGHT": "НАЈБОЉИ ЛЕТ"
  },
  "hr": {
   "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -1086,7 +1342,15 @@
   "FIGHTER DOWN": "LOVAC OBOREN",
   "Turn your phone sideways for the full cockpit.": "Okrenite telefon vodoravno za cijelu kabinu.",
   "SOUND": "ZVUK",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nagnite telefon prema sebi da letite brže, od sebe da usporite."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Nagnite telefon prema sebi da letite brže, od sebe da usporite.",
+  "LOOK BACK": "POGLED UNATRAG",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Razbijte ružičasti asteroid i njegove kristalne krhotine pojurit će najbližeg neprijatelja.",
+  "CRYSTAL HIT": "KRISTALNI POGODAK",
+  "SHOT DOWN BY": "OBORIO VAS JE",
+  "Computer pilot": "Računalni pilot",
+  "You flew into an asteroid.": "Udarili ste u asteroid.",
+  "YOUR TOTAL": "VAŠ ZBROJ",
+  "BEST FLIGHT": "NAJBOLJI LET"
  },
  "af": {
   "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -1119,7 +1383,15 @@
   "FIGHTER DOWN": "VEGTER AFGESKIET",
   "Turn your phone sideways for the full cockpit.": "Draai jou foon dwars vir die volle kajuit.",
   "SOUND": "KLANK",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kantel die foon na jou toe om vinniger te vlieg, weg van jou om stadiger te gaan."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Kantel die foon na jou toe om vinniger te vlieg, weg van jou om stadiger te gaan.",
+  "LOOK BACK": "KYK AGTERTOE",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Skiet 'n pienk asteroïde stukkend en sy kristalskerwe jaag die naaste vyand.",
+  "CRYSTAL HIT": "KRISTALTREFFER",
+  "SHOT DOWN BY": "AFGESKIET DEUR",
+  "Computer pilot": "Rekenaarvlieënier",
+  "You flew into an asteroid.": "Jy het in 'n asteroïde vasgevlieg.",
+  "YOUR TOTAL": "JOU TOTAAL",
+  "BEST FLIGHT": "BESTE VLUG"
  },
  "sw": {
   "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -1152,6 +1424,14 @@
   "FIGHTER DOWN": "NDEGE IMEANGUSHWA",
   "Turn your phone sideways for the full cockpit.": "Geuza simu yako kwa upande ili kuona chumba chote cha rubani.",
   "SOUND": "SAUTI",
-  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inamisha simu kuelekea kwako ili kuruka haraka, mbali nawe ili kupunguza kasi."
+  "Tilt the phone toward you to fly faster, away from you to slow down.": "Inamisha simu kuelekea kwako ili kuruka haraka, mbali nawe ili kupunguza kasi.",
+  "LOOK BACK": "TAZAMA NYUMA",
+  "Shoot a pink asteroid apart and its crystal shards chase the nearest enemy.": "Vunja asteroidi ya waridi na vipande vyake vya fuwele vitamfukuza adui aliye karibu zaidi.",
+  "CRYSTAL HIT": "PIGO LA FUWELE",
+  "SHOT DOWN BY": "UMEANGUSHWA NA",
+  "Computer pilot": "Rubani wa kompyuta",
+  "You flew into an asteroid.": "Umegonga asteroidi.",
+  "YOUR TOTAL": "JUMLA YAKO",
+  "BEST FLIGHT": "SAFARI BORA"
  }
 }

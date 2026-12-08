@@ -6,18 +6,30 @@ import GalaxyFlightGame from "@/components/GalaxyFlightGame";
 import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { DF, newDogfight, type Dogfight, type DogfightEvent, type Power } from "@/lib/dogfight";
+import { newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power } from "@/lib/dogfight";
 import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
+import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
+import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
 
 const DogfightScene = lazy(() => import("@/components/dogfight/DogfightScene"));
 const SHARE_URL = "https://dropthatthing.com/galaxy";
 type Phase = "ready" | "flying" | "won" | "down";
-const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ShiftLeft", "ShiftRight"]);
+const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "ShiftLeft", "ShiftRight"]);
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
+
+/** A computer pilot's home flag and call sign, as shown when they are shot down or win the fight. */
+function PilotTag({ pilot, large = false }: { pilot: Pilot; large?: boolean }) {
+  const [art, setArt] = useState<string | null>(null);
+  useEffect(() => { let current = true; setArt(null); if (pilot.country) void loadFlagArt(pilot.country).then(url => { if (current) setArt(url); }); return () => { current = false; }; }, [pilot.country]);
+  return <span className="notranslate inline-flex items-center justify-center gap-2" translate="no" data-testid="pilot-tag">
+    {art ? <img src={art} alt={pilot.country} className={`${large ? "h-9 w-12" : "h-5 w-7"} rounded-sm border border-foreground/40 object-cover`} /> : pilot.country ? <span aria-hidden="true">{countryFlag(pilot.country)}</span> : null}
+    <span className={`font-display font-bold tracking-wider ${large ? "galaxy-neon text-2xl" : ""}`}>{pilot.name}</span>
+  </span>;
+}
 
 function canRender3d() {
   try { const probe = document.createElement("canvas"); return !!(probe.getContext("webgl2") || probe.getContext("webgl")); } catch { return false; }
@@ -36,6 +48,9 @@ export default function CockpitDogfight() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [ready, setReady] = useState(false);
   const [banner, setBanner] = useState("");
+  const [bannerPilot, setBannerPilot] = useState<Pilot | null>(null);
+  const [killer, setKiller] = useState<Pilot | "rock" | null>(null);
+  const [tally, setTally] = useState<Tally>(() => readTally());
   const [kills, setKills] = useState(0);
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
@@ -46,15 +61,17 @@ export default function CockpitDogfight() {
   const bannerTimer = useRef<number>();
 
   const rig = useRef<Rig>();
-  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, onEvent: () => undefined };
+  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
 
-  const announce = (text: string) => { setBanner(text); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
+  const announce = (text: string, pilot: Pilot | null = null) => { setBanner(text); setBannerPilot(pilot); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
   game.onEvent = (event: DogfightEvent, state: Dogfight) => {
     if (event === "wave") announce(`${GALAXY_COPY.wave} ${state.wave}`);
     else if (event === "cleared") announce(GALAXY_COPY.waveCleared);
     else if (event === "power") setPower(state.power);
-    else if (event === "won" || event === "down") { setKills(state.kills); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
+    else if (event === "boom") { setKills(state.kills); if (state.lastDown) announce(GALAXY_COPY.downed, state.lastDown); }
+    else if (event === "shardHit") announce(GALAXY_COPY.crystalHit);
+    else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); setPhase(event); }
   };
 
   // The region check answers a moment after the page opens; pick the country up when it does.
@@ -76,10 +93,14 @@ export default function CockpitDogfight() {
   }, [home, game]);
 
   useEffect(() => {
-    const fit = () => setTall(window.innerHeight > window.innerWidth);
-    fit(); window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
+    // Turning the phone re-fits the cockpit and the thumb controls; a held thumb is let go so the stick cannot stay stuck.
+    const fit = () => {
+      const next = window.innerHeight > window.innerWidth;
+      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.boostBtn = c.rearBtn = false; } return next; });
+    };
+    fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
+    return () => { window.removeEventListener("resize", fit); window.removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit); };
+  }, [game]);
 
   // Keyboard and mouse. Handlers only record; the game loop reads once per frame.
   useEffect(() => {
@@ -94,7 +115,7 @@ export default function CockpitDogfight() {
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
     const move = (event: MouseEvent) => { if (flying() && !c.touch) mouseStick(c, event, window.innerWidth, window.innerHeight); };
     const lock = () => { c.locked = document.pointerLockElement === stage.current; if (!c.locked) { c.stick.x = 0; c.stick.y = 0; } };
-    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.boostBtn = false; };
+    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.boostBtn = false; c.rearBtn = false; };
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp); window.addEventListener("mousemove", move);
     document.addEventListener("pointerlockchange", lock); window.addEventListener("blur", blur);
     return () => {
@@ -128,8 +149,8 @@ export default function CockpitDogfight() {
   const start = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.boostBtn = c.missileQ = false; c.powerQ = null;
-    game.state = newDogfight(); setPower(0); setKills(0); setShareNote(""); setBanner(""); setThumb(null);
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.boostBtn = c.rearBtn = c.missileQ = false; c.powerQ = null;
+    game.state = newDogfight(); setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
@@ -148,8 +169,8 @@ export default function CockpitDogfight() {
     thumbStick(game.controls, dx, dy); setThumb({ ...thumb, dx: dx * cap, dy: dy * cap });
   };
   const thumbUp = () => { setThumb(null); thumbStick(game.controls, 0, 0); };
-  const hold = (key: "fireBtn" | "boostBtn") => ({
-    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => { event.currentTarget.setPointerCapture(event.pointerId); game.controls[key] = true; },
+  const hold = (key: "fireBtn" | "boostBtn" | "rearBtn") => ({
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => { game.controls[key] = true; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the press still counts without capture */ } },
     onPointerUp: () => { game.controls[key] = false; }, onPointerCancel: () => { game.controls[key] = false; },
   });
 
@@ -174,26 +195,34 @@ export default function CockpitDogfight() {
     <Suspense fallback={null}><DogfightScene rig={game} onReady={() => setReady(true)} /></Suspense>
 
     {flying && <>
-      <p role="status" className={`galaxy-neon pointer-events-none absolute inset-x-0 top-16 px-4 text-center font-display text-2xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}>{banner}</p>
       <button type="button" aria-pressed={!muted} onClick={toggleSound} className={`tap-target absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest ${muted ? "text-foreground/60 line-through" : "text-primary"}`}>{GALAXY_COPY.sound}</button>
+      <p data-testid="kill-count" className="pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 rounded-full border border-primary/60 bg-background/60 px-3 py-1.5 text-[11px] font-bold tracking-widest text-foreground">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
+
+      {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
+      <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
+        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative aspect-[2.2/1] rounded-xl border-2 border-primary shadow-[0_0_18px_hsl(var(--primary)/0.7)] ${tall ? "w-[58vw] max-w-[300px]" : "w-[24vw] max-w-[320px]"}`}>
+          <span className="absolute left-2 top-1 rounded bg-background/60 px-1.5 text-[10px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
+        </div>
+        <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+      </div>
 
       {touch && <>
         <div data-testid="thumb-zone" className="absolute bottom-0 left-0 h-[62%] w-1/2 touch-none" onPointerDown={thumbDown} onPointerMove={thumbMove} onPointerUp={thumbUp} onPointerCancel={thumbUp}>
           <div aria-hidden="true" className="pointer-events-none h-28 w-28 rounded-full border border-primary/50 bg-background/20"
-            style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: 28, bottom: 28 }}>
+            style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: "max(1.5rem, env(safe-area-inset-left))", bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
             <div className="absolute left-1/2 top-1/2 h-12 w-12 rounded-full border border-primary bg-primary/40" style={{ transform: `translate(calc(-50% + ${thumb?.dx ?? 0}px), calc(-50% + ${thumb?.dy ?? 0}px))` }} />
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-5 right-4 flex flex-col items-end gap-3">
+        {/* Four thumb buttons in an even two-by-two block, the same in either direction the phone is held. */}
+        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-2 gap-3 [&>*]:place-self-center">
+          <button type="button" {...hold("rearBtn")} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 px-1 text-[9px] leading-tight text-foreground`}>{GALAXY_COPY.rear}</button>
           <button type="button" {...hold("boostBtn")} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.boost}</button>
-          <div className="flex items-end gap-3">
-            <button type="button" onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.missile}</button>
-            <button type="button" {...hold("fireBtn")} className={`${round} h-24 w-24 border-primary bg-primary/35 text-sm text-foreground`}>{GALAXY_COPY.fire}</button>
-          </div>
+          <button type="button" onPointerDown={() => { game.controls.missileQ = true; }} className={`${round} h-16 w-16 border-foreground/50 bg-background/40 text-[10px] text-foreground`}>{GALAXY_COPY.missile}</button>
+          <button type="button" {...hold("fireBtn")} className={`${round} h-20 w-20 border-primary bg-primary/35 text-sm text-foreground`}>{GALAXY_COPY.fire}</button>
         </div>
-        <div className="pointer-events-none absolute left-4 top-16 flex gap-1">
+        <div data-testid="power-buttons" className={`pointer-events-none absolute grid grid-cols-3 gap-3 ${tall ? "inset-x-0 bottom-[13.25rem] mx-auto w-[min(17rem,calc(100%-2rem))]" : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 w-48 -translate-x-1/2"}`}>
           {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}
-            className={`notranslate pointer-events-auto h-11 w-12 touch-none rounded-lg border font-display text-[10px] font-bold ${power === index ? "border-primary bg-primary/40 text-foreground" : "border-foreground/40 bg-background/40 text-foreground/80"}`}>{code}</button>)}
+            className={`notranslate pointer-events-auto h-11 touch-none rounded-lg border font-display text-[10px] font-bold ${power === index ? "border-primary bg-primary/40 text-foreground" : "border-foreground/40 bg-background/40 text-foreground/80"}`}>{code}</button>)}
         </div>
       </>}
     </>}
@@ -207,6 +236,7 @@ export default function CockpitDogfight() {
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
           <p className="mt-3 text-sm text-foreground">{touch ? GALAXY_COPY.howTouch : GALAXY_COPY.howKeys}</p>
           {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
+          <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>
         </div>
@@ -220,7 +250,19 @@ export default function CockpitDogfight() {
           <p className="text-xs font-bold tracking-widest text-primary">{phase === "won" ? GALAXY_COPY.arrived : GALAXY_COPY.lost}</p>
           <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no">{place}</p>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
-          <p className="mt-3 text-sm font-bold text-foreground">{GALAXY_COPY.downed}: <span className="notranslate text-primary" translate="no">{kills}</span></p>
+          {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
+            {killer === "rock" ? <p className="text-sm font-bold text-foreground">{GALAXY_COPY.rockCrash}</p> : <>
+              <p className="text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.shotBy}</p>
+              <div className="mt-2 text-foreground"><PilotTag pilot={killer} large /></div>
+              <p className="mt-1 text-xs text-foreground">{GALAXY_COPY.cpu}</p>
+            </>}
+          </div>}
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center" data-testid="kill-tally">
+            {([[GALAXY_COPY.downed, kills], [GALAXY_COPY.total, tally.total], [GALAXY_COPY.best, tally.best]] as const).map(([label, value]) => <div key={label} className="rounded-lg border border-foreground/30 px-1 py-2">
+              <dt className="text-[10px] font-bold leading-tight tracking-wider text-foreground">{label}</dt>
+              <dd className="notranslate font-display text-xl font-bold text-primary" translate="no">{value}</dd>
+            </div>)}
+          </dl>
           <p className="mt-3 text-sm text-foreground">{GALAXY_COPY.planets}</p>
           <p className="mt-1 text-sm text-foreground">{GALAXY_COPY.creators}</p>
           <div className="mt-4 flex flex-col gap-2">

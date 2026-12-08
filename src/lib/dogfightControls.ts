@@ -10,23 +10,30 @@ export type Controls = {
   /** Touch thumb stick, -1..1. x right, y up. */
   pad: { x: number; y: number };
   mouseFire: boolean; fireBtn: boolean; boostBtn: boolean;
+  /** Held to open the rear view. View only: it never changes the fight. */
+  rearBtn: boolean;
   missileQ: boolean; powerQ: Power | null;
   touch: boolean; locked: boolean;
   /** Speed wanted by tilting the phone, 0..1; null when the phone gives no tilt. */
   tilt: number | null;
 };
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, boostBtn: false, missileQ: false, powerQ: null, touch, locked: false, tilt: null });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, boostBtn: false, rearBtn: false, missileQ: false, powerQ: null, touch, locked: false, tilt: null });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
   state: Dogfight; controls: Controls; calm: boolean; audio: DogfightAudio | null;
   flag: HTMLImageElement | null; flagVersion: number;
+  /** On-screen frame the rear view is drawn into; the scene shows and hides it. */
+  rearFrame: HTMLElement | null;
   onEvent: (event: DogfightEvent, state: Dogfight) => void;
 };
 
 const TOUCH_CRUISE = 0.72;
 const curve = (value: number) => Math.sign(value) * Math.pow(Math.min(1, Math.abs(value)), 1.4);
 const axis = (keys: Set<string>, plus: string[], minus: string[]) => (plus.some(k => keys.has(k)) ? 1 : 0) - (minus.some(k => keys.has(k)) ? 1 : 0);
+
+/** The rear view opens while its button or C is held, or while crystal shards chase an interceptor behind the fighter. */
+export const rearOpen = (c: Controls, state: Pick<Dogfight, "phase" | "rearView">) => state.phase === "fight" && (state.rearView > 0 || c.rearBtn || c.keys.has("KeyC"));
 
 /** One merged input per frame from mouse, keyboard and touch. Up on any stick lifts the nose; right turns right. */
 export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: number): DogfightInput {

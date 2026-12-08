@@ -4,12 +4,12 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
-import { readInput, type Rig } from "@/lib/dogfightControls";
+import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintGalaxy, paintPanel, paintPlanet, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 6, MAX_SHARDS = 6, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -79,7 +79,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   useEffect(() => () => { for (const item of Object.values(art)) { if (Array.isArray(item)) item.forEach(map => map.dispose()); else if ("dispose" in item && typeof item.dispose === "function") item.dispose(); } }, [art]);
 
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
-  const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
+  const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
@@ -172,6 +172,15 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       }
       missiles.current.instanceMatrix.needsUpdate = true;
     }
+    if (shards.current) {
+      for (let i = 0; i < MAX_SHARDS; i++) {
+        const shard = s.shards[i];
+        if (shard) { o.position.set(shard.pos.x, shard.pos.y, shard.pos.z); o.up.set(0, 1, 0); o.lookAt(shard.pos.x + shard.dir.x, shard.pos.y + shard.dir.y, shard.pos.z + shard.dir.z); o.rotateZ(s.t * 9 + i); o.scale.setScalar(1); }
+        else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
+        o.updateMatrix(); shards.current.setMatrixAt(i, o.matrix);
+      }
+      shards.current.instanceMatrix.needsUpdate = true;
+    }
     if (rocks.current) {
       for (let i = 0; i < DF.rocks; i++) {
         const rock = s.rocks[i];
@@ -246,6 +255,23 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     if (!m.ready) { m.ready = true; onReady(); }
   });
 
+  // Rear view: a second look out of the back of the same cockpit, drawn into its on-screen frame. Still the pilot's seat, never an outside view.
+  const rearCam = useMemo(() => new THREE.PerspectiveCamera(74, 2.2, 1, 9000), []);
+  useFrame(({ gl, scene }) => {
+    gl.render(scene, camera);
+    const frame = rig.rearFrame, open = rearOpen(rig.controls, rig.state);
+    if (frame) frame.style.visibility = open ? "visible" : "hidden";
+    if (!frame || !open) return;
+    const box = frame.getBoundingClientRect(), view = gl.domElement.getBoundingClientRect();
+    if (box.width < 8 || box.height < 8) return;
+    const x = box.left - view.left, y = view.bottom - box.bottom;
+    rearCam.aspect = box.width / box.height; rearCam.updateProjectionMatrix();
+    rearCam.position.copy(camera.position); rearCam.quaternion.copy(camera.quaternion); rearCam.rotateY(Math.PI); rearCam.updateMatrixWorld();
+    gl.setViewport(x, y, box.width, box.height); gl.setScissor(x, y, box.width, box.height); gl.setScissorTest(true);
+    gl.render(scene, rearCam);
+    gl.setScissorTest(false); gl.setViewport(0, 0, view.width, view.height);
+  }, 1);
+
   const holo = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide } as const;
   const glassZ = -COCKPIT_DISTANCE + 0.008;
 
@@ -292,6 +318,10 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     </instancedMesh>
     <instancedMesh ref={missiles} args={[art.missile, undefined, MAX_MISSILES]} frustumCulled={false}>
       <meshBasicMaterial color="#ffffff" toneMapped={false} />
+    </instancedMesh>
+    <instancedMesh ref={shards} args={[undefined, undefined, MAX_SHARDS]} frustumCulled={false}>
+      <octahedronGeometry args={[1, 0]} onUpdate={(geometry: THREE.BufferGeometry) => { if (!geometry.userData.cut) { geometry.scale(1.5, 1.5, 6.5); geometry.userData.cut = true; } }} />
+      <meshBasicMaterial color="#ffb3e6" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
     <points ref={sparks} frustumCulled={false}>
       <bufferGeometry>
