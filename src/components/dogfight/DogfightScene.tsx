@@ -87,7 +87,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
   const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1 });
 
   const tools = useMemo(() => ({
-    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), mine: new THREE.Color("#ff8ad0"), theirs: new THREE.Color("#ff2a18"),
+    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
     locked: new THREE.Color("#ffffff"), seeking: new THREE.Color(PINK), hot: new THREE.Color("#ff3020"), cool: new THREE.Color(HOLO),
@@ -153,6 +153,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
       enemies.current.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
     }
     if (bolts.current) {
+      if (tools.plasma !== s.ship.plasma) { tools.plasma = s.ship.plasma; tools.mine.set(s.ship.plasma); }
       for (let i = 0; i < MAX_BOLTS; i++) {
         const bolt = s.bolts[i];
         if (bolt) {
@@ -217,8 +218,8 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     }
 
     // Dashboard instruments.
-    if (shieldBar.current) shieldBar.current.scale.x = Math.max(0.001, s.shield / DF.shield);
-    if (hullBar.current) hullBar.current.scale.x = Math.max(0.001, s.hull / DF.hull);
+    if (shieldBar.current) shieldBar.current.scale.x = Math.max(0.001, s.shield / s.ship.shield);
+    if (hullBar.current) hullBar.current.scale.x = Math.max(0.001, s.hull / s.ship.hull);
     if (heatBar.current) { heatBar.current.scale.x = Math.max(0.001, s.heat); (heatBar.current.material as THREE.MeshBasicMaterial).color.copy(s.overheated ? tools.hot : tools.cool).lerp(tools.hot, s.overheated ? 0 : s.heat * 0.8); }
     if (throttleBar.current) throttleBar.current.scale.x = Math.max(0.001, Math.min(1, s.speed / (DF.maxSpeed * DF.boost * DF.engineBoost)));
     pips.current.forEach((pip, i) => { if (pip) pip.visible = i < s.missiles; });

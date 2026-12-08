@@ -3,6 +3,8 @@
  * Space uses the usual 3D convention: the fighter looks down -Z, +Y is up, +X is right.
  * It is a free look at a future game: nothing is saved, bought or won.
  */
+import { STOCK, type ShipStats } from "@/lib/shipBuild";
+
 export type V3 = { x: number; y: number; z: number };
 export type Q = { x: number; y: number; z: number; w: number };
 /** 0 weapons, 1 shields, 2 engines. */
@@ -44,6 +46,8 @@ export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 
 
 export type Dogfight = {
   t: number; phase: "fight" | "won" | "down";
+  /** The fighter the player built in the hangar. */
+  ship: ShipStats;
   pos: V3; quat: Q; rates: { p: number; y: number; r: number }; speed: number; throttle: number; slide: number; boosting: boolean;
   shield: number; hull: number; sinceHit: number; jolt: number; joltKind: 0 | 1;
   heat: number; overheated: boolean; power: Power; fireIn: number; fired: number;
@@ -122,12 +126,12 @@ function placeRock(s: Dogfight, rock: Rock, random: () => number, far: boolean) 
   rock.r = 6 + random() * random() * 24; rock.hp = Math.ceil(rock.r / 6); rock.spin = (random() - 0.5) * 0.8; rock.seed = random();
 }
 
-export function newDogfight(random: () => number = Math.random): Dogfight {
+export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK): Dogfight {
   const s: Dogfight = {
-    t: 0, phase: "fight", pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
-    shield: DF.shield, hull: DF.hull, sinceHit: 99, jolt: 0, joltKind: 0,
+    t: 0, phase: "fight", ship, pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
+    shield: ship.shield, hull: ship.hull, sinceHit: 99, jolt: 0, joltKind: 0,
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0,
-    missiles: DF.rack, missileIn: 0, reloadIn: DF.reload, lockId: 0, lock: 0,
+    missiles: ship.rack, missileIn: 0, reloadIn: ship.reload, lockId: 0, lock: 0,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
@@ -189,22 +193,22 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (live && input.power !== null && input.power !== s.power) { s.power = input.power; s.events.push("power"); }
   s.throttle = clamp(s.throttle + stick.throttle * DF.throttleRate * dt, 0, 1);
   const snap = ease(DF.stickSnap, dt);
-  s.rates.p += (clamp(stick.pitch, -1, 1) * DF.pitch - s.rates.p) * snap;
-  s.rates.y += (clamp(stick.yaw, -1, 1) * DF.yaw - s.rates.y) * snap;
-  s.rates.r += (clamp(stick.roll, -1, 1) * DF.roll - s.rates.r) * snap;
+  s.rates.p += (clamp(stick.pitch, -1, 1) * DF.pitch * s.ship.turn - s.rates.p) * snap;
+  s.rates.y += (clamp(stick.yaw, -1, 1) * DF.yaw * s.ship.turn - s.rates.y) * snap;
+  s.rates.r += (clamp(stick.roll, -1, 1) * DF.roll * s.ship.turn - s.rates.r) * snap;
   let q = qmul(s.quat, qmul(qmul(turn("x", s.rates.p * dt), turn("y", -s.rates.y * dt)), turn("z", -s.rates.r * dt)));
   const ql = Math.hypot(q.x, q.y, q.z, q.w) || 1; q = { x: q.x / ql, y: q.y / ql, z: q.z / ql, w: q.w / ql };
   s.quat = q;
   const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
   s.boosting = live && stick.boost;
-  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) : 14;
+  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) : 14;
   s.speed += (cruise - s.speed) * ease(2.4, dt);
   s.slide += (clamp(stick.strafe, -1, 1) * DF.strafe - s.slide) * ease(5, dt);
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   s.pos = add(s.pos, vel, dt);
   s.jolt = Math.max(0, s.jolt - dt * 2.4);
   s.sinceHit += dt;
-  if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(DF.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);
+  if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(s.ship.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);
 
   // --- Target lock: the interceptor nearest the crosshair ---
   const aimAt = (enemy: Enemy) => { const to = sub(enemy.pos, s.pos), gap = length(to); return { gap, angle: Math.acos(clamp(dot(to, ahead) / (gap || 1), -1, 1)) }; };
@@ -223,7 +227,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (s.overheated && s.heat < DF.heatResume) s.overheated = false;
   s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt);
   if (live && input.fire && !s.overheated && s.fireIn <= 0) {
-    s.fireIn = DF.fireEvery; s.fired = 0.06; s.heat += DF.heatPerShot;
+    s.fireIn = DF.fireEvery * s.ship.fireEvery; s.fired = 0.06; s.heat += DF.heatPerShot * s.ship.heat;
     if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }
     let aim = add(s.pos, ahead, DF.converge);
     if (target) {
@@ -239,10 +243,10 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
 
   // --- Lock-on missiles ---
   s.missileIn -= dt;
-  if (s.missiles < DF.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = DF.reload; } }
+  if (s.missiles < s.ship.rack) { s.reloadIn -= dt; if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = s.ship.reload; } }
   if (live && input.missile && s.missileIn <= 0) {
     if (s.missiles > 0 && target && s.lock >= 1) {
-      if (s.missiles === DF.rack) s.reloadIn = DF.reload;
+      if (s.missiles === s.ship.rack) s.reloadIn = s.ship.reload;
       s.missiles -= 1; s.missileIn = DF.missileGap; s.events.push("missile");
       s.missilesOut.push({ pos: add(add(s.pos, up, -1.2), ahead, 3), dir: ahead, target: target.id, life: DF.missileLife });
     } else s.events.push("deny");
@@ -311,7 +315,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (bolt.mine) {
       for (const enemy of s.enemies) {
         if (enemy.hp <= 0 || pathGap(from, bolt.pos, enemy.pos) > DF.enemyR) continue;
-        bolt.life = 0; enemy.hp -= DF.boltDamage * (s.power === 0 ? DF.weaponBoost : 1);
+        bolt.life = 0; enemy.hp -= DF.boltDamage * s.ship.damage * (s.power === 0 ? DF.weaponBoost : 1);
         burst(s, enemy.pos, 6, 30, 0, random); s.events.push("hit");
         if (enemy.hp <= 0) destroy(s, enemy, random);
         break;

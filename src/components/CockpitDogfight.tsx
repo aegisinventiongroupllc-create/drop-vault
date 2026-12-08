@@ -10,6 +10,8 @@ import { newDogfight, type Dogfight, type DogfightEvent, type Pilot, type Power 
 import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
+import ShipHangar from "@/components/dogfight/ShipHangar";
+import { PILOT_EMOJI, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
@@ -52,10 +54,14 @@ export default function CockpitDogfight() {
   const [killer, setKiller] = useState<Pilot | "rock" | null>(null);
   const [tally, setTally] = useState<Tally>(() => readTally());
   const [kills, setKills] = useState(0);
+  const [build, setBuild] = useState<ShipBuild>(() => readBuild());
+  const changeBuild = (next: ShipBuild) => { setBuild(next); saveBuild(next); };
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [tall, setTall] = useState(false);
-  const [home, setHome] = useState<string | undefined>(() => visitorCountry());
+  const [located, setHome] = useState<string | undefined>(() => visitorCountry());
+  /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
+  const home = build.country ?? located;
   const [shareNote, setShareNote] = useState("");
   const [thumb, setThumb] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const bannerTimer = useRef<number>();
@@ -150,7 +156,7 @@ export default function CockpitDogfight() {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.boostBtn = c.rearBtn = c.missileQ = false; c.powerQ = null;
-    game.state = newDogfight(); setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(Math.random, shipStats(build)); setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
@@ -238,6 +244,7 @@ export default function CockpitDogfight() {
           {touch && <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.tilt}</p>}
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
+          <ShipHangar build={build} home={home} onChange={changeBuild} />
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>
         </div>
         <p className="mt-3 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
@@ -248,7 +255,7 @@ export default function CockpitDogfight() {
       <div className="flex min-h-full flex-col items-center justify-center px-6 pb-10 pt-16 text-center">
         <div className="galaxy-plate w-full max-w-xs rounded-2xl px-5 py-5" data-testid="galaxy-arrived">
           <p className="text-xs font-bold tracking-widest text-primary">{phase === "won" ? GALAXY_COPY.arrived : GALAXY_COPY.lost}</p>
-          <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no">{place}</p>
+          <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no"><span aria-hidden="true">{PILOT_EMOJI[build.emoji]} </span>{place}</p>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
           {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
             {killer === "rock" ? <p className="text-sm font-bold text-foreground">{GALAXY_COPY.rockCrash}</p> : <>

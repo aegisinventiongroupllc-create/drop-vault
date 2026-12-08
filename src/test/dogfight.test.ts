@@ -175,3 +175,44 @@ describe("crystal shards, the rear view and who shot whom", () => {
     expect(parseTally('{"total":-4,"best":"x"}')).toEqual({ total: 0, best: 0, flights: 0 });
   });
 });
+
+import { BODIES, DEFAULT_BUILD, STOCK, WEAPONS, parseBuild, shipStats } from "@/lib/shipBuild";
+
+describe("hangar: the fighter a player builds", () => {
+  const fly = (build = DEFAULT_BUILD) => { const s = newDogfight(seeded(), shipStats(build)); s.rocks = []; s.waveIn = 9999; return s; };
+
+  it("the default build is the stock fighter, so an untouched hangar changes nothing", () => {
+    expect(shipStats(DEFAULT_BUILD)).toEqual(STOCK);
+  });
+
+  it("the scout is faster with less armor, the bulwark slower with more", () => {
+    const top = (body: "scout" | "striker" | "bulwark") => { const s = fly({ ...DEFAULT_BUILD, body }); run(s, 6, { ...IDLE_INPUT, throttle: 1 }); return s; };
+    const scout = top("scout"), striker = top("striker"), bulwark = top("bulwark");
+    expect(scout.speed).toBeGreaterThan(striker.speed); expect(striker.speed).toBeGreaterThan(bulwark.speed);
+    expect(scout.hull + scout.shield).toBeLessThan(striker.hull + striker.shield);
+    expect(bulwark.hull + bulwark.shield).toBeGreaterThan(striker.hull + striker.shield);
+  });
+
+  it("lance cannons fire slower but one hit does more, and carry fewer missiles", () => {
+    const shots = (weapon: "pulse" | "lance") => { const s = fly({ ...DEFAULT_BUILD, weapon }); s.power = 1; s.enemies.push(dummy(-150, { hp: 1000 })); run(s, 0.5, { ...IDLE_INPUT, fire: true }); return s; };
+    const pulse = shots("pulse"), lance = shots("lance");
+    const fires = (state: Dogfight) => state.events.filter(event => event === "fire").length;
+    expect(fires(lance)).toBeGreaterThan(0); expect(fires(pulse)).toBeGreaterThan(fires(lance));
+    expect(shipStats({ ...DEFAULT_BUILD, weapon: "lance" }).damage).toBeGreaterThan(2);
+    expect(fly({ ...DEFAULT_BUILD, weapon: "lance" }).missiles).toBe(2);
+    expect(pulse.missiles).toBe(4);
+    expect(shipStats({ ...DEFAULT_BUILD, weapon: "lance" }).fireEvery).toBeGreaterThan(1);
+  });
+
+  it("no body or weapon is better at everything", () => {
+    for (const body of BODIES) if (body.id !== "striker") expect((body.speed - 1) * (body.hull - 100)).toBeLessThan(0);
+    for (const weapon of WEAPONS) if (weapon.id !== "pulse") expect(weapon.damage > 1 ? weapon.fireEvery > 1 && weapon.rack < 4 : weapon.damage < 1 && weapon.reload < 7).toBe(true);
+  });
+
+  it("a tampered or broken saved build falls back to the stock fighter", () => {
+    expect(parseBuild('{"body":"deathstar","weapon":"nuke","plasma":99,"emoji":-3,"country":"<b>"}')).toEqual(DEFAULT_BUILD);
+    expect(parseBuild('{"country":"IR"}').country).toBeNull();
+    expect(parseBuild("not json")).toEqual(DEFAULT_BUILD);
+    expect(parseBuild('{"body":"scout","weapon":"hunter","plasma":11,"emoji":4,"country":"BR"}')).toEqual({ body: "scout", weapon: "hunter", plasma: 11, emoji: 4, country: "BR" });
+  });
+});
