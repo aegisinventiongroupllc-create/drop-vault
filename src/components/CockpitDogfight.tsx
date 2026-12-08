@@ -11,6 +11,7 @@ import { mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import ShipHangar from "@/components/dogfight/ShipHangar";
+import RadarScope from "@/components/dogfight/RadarScope";
 import { PILOT_EMOJI, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
@@ -236,6 +237,12 @@ export default function CockpitDogfight() {
         <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
       </dl>}
 
+      {/* Radar: one scope for every craft and both views, top right under the power keys on an upright phone. */}
+      <div className={`pointer-events-none absolute right-[max(0.75rem,env(safe-area-inset-right))] flex flex-col items-center ${tall && touch ? "top-[6.25rem]" : "top-14"}`}>
+        <RadarScope rig={game} tall={tall} glow={game.state.ship.plasma} label={GALAXY_COPY.radar} />
+        <p aria-hidden="true" className="hud-label -mt-0.5 text-[8px]">{GALAXY_COPY.radar}</p>
+      </div>
+
       {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
       <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
         <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative border-2 border-[hsl(var(--hud))] shadow-[0_0_18px_hsl(var(--primary)/0.7),inset_0_0_14px_hsl(var(--hud)/0.5)] ${tall ? "aspect-[2.2/1] w-[84vw] max-w-[460px]" : "aspect-[2.6/1] w-[38vw] max-w-[480px]"}`}>
@@ -285,7 +292,8 @@ export default function CockpitDogfight() {
           <ShipHangar build={build} home={home} onChange={changeBuild} />
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>
         </div>
-        <p className="mt-3 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
+        <p data-testid="galaxy-evolving" className="hud-label mt-4 max-w-xs text-xs leading-snug">{GALAXY_COPY.evolving}</p>
+        <p className="mt-2 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
       </div>
     </div>}
 
@@ -321,7 +329,8 @@ export default function CockpitDogfight() {
           </div>
           {shareNote && <p role="status" className="mt-2 break-all text-xs text-foreground">{shareNote}</p>}
         </div>
-        <p className="mt-4 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
+        <p className="hud-label mt-4 max-w-xs text-xs leading-snug">{GALAXY_COPY.evolving}</p>
+        <p className="mt-2 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>
       </div>
     </div>}
   </div>;

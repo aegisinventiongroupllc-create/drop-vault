@@ -1,5 +1,8 @@
 import { DF, type Q, type V3 } from "@/lib/dogfight";
 
+/** Where the home station floats in the battle. It is scenery: nothing collides with it and it never changes the fight. */
+export const STATION_AT = [1400, 220, -2600] as const;
+
 /** One thing on the radar scope, as the pilot sees it: x right, y ahead, each -1..1 with the fighter at the centre. */
 export type RadarContact = { x: number; y: number; /** Higher (1) or lower (-1) than the fighter, 0 when level. */ level: -1 | 0 | 1; /** Past the edge of the scope and pinned to its rim. */ far: boolean };
 

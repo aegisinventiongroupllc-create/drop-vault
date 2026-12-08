@@ -5,8 +5,8 @@ import * as THREE from "three";
 import picture from "@/assets/cockpit/dtt-station.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
 
-/** Where the station floats in the battle. It is scenery: nothing collides with it and it never changes the fight. */
-export const STATION_AT = [1400, 220, -2600] as const;
+import { STATION_AT } from "@/lib/dogfightRadar";
+export { STATION_AT };
 const SIZE = [900, 600] as const, REACH = 3000, JETS = 9, LOOP = 11, RUN = 640;
 /** Each hangar mouth on the picture and the way its flight deck points: x, y, then direction. */
 const BAYS = [[-309, 130, -0.93, 0.36], [-309, -63, -0.86, -0.5], [294, -104, 0.86, -0.5]] as const;

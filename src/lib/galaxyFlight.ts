@@ -128,6 +128,8 @@ export const GALAXY_COPY = {
   holdFire: "HOLD TO FIRE",
   tapLaunch: "TAP TO LAUNCH",
   powerTo: "POWER",
+  radar: "RADAR",
+  evolving: "Galaxy Fighter keeps evolving. Every update makes it bigger and more epic, so keep coming back.",
   wave: "WAVE",
   waveCleared: "WAVE CLEARED",
   downed: "ENEMIES DOWN",

@@ -300,3 +300,39 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(parseBuild('{"craft":"solnova","plasma":-1,"glow":"#12AB34","emoji":4,"country":"BR"}')).toEqual({ craft: "solnova", plasma: -1, glow: "#12ab34", emoji: 4, country: "BR" });
   });
 });
+
+describe("radar scope", () => {
+  const level = { x: 0, y: 0, z: 0, w: 1 }, here = { x: 0, y: 0, z: 0 };
+  it("puts what is ahead at the top, what is behind at the bottom and what is to the right on the right", async () => {
+    const { radarContact } = await import("@/lib/dogfightRadar");
+    const ahead = radarContact(here, level, { x: 0, y: 0, z: -400 }, 800);
+    expect(ahead.x).toBeCloseTo(0); expect(ahead.y).toBeCloseTo(0.5);
+    expect(radarContact(here, level, { x: 0, y: 0, z: 400 }, 800).y).toBeCloseTo(-0.5);
+    expect(radarContact(here, level, { x: 400, y: 0, z: 0 }, 800).x).toBeCloseTo(0.5);
+  });
+  it("follows the fighter as it turns: after a quarter turn to the right, something that was ahead shows on the left", async () => {
+    const { radarContact } = await import("@/lib/dogfightRadar");
+    const turnedRight = { x: 0, y: -Math.SQRT1_2, z: 0, w: Math.SQRT1_2 };
+    const c = radarContact(here, turnedRight, { x: 0, y: 0, z: -400 }, 800);
+    expect(c.x).toBeCloseTo(-0.5); expect(c.y).toBeCloseTo(0);
+  });
+  it("pins a contact past its range to the rim and marks one that is higher or lower", async () => {
+    const { radarContact } = await import("@/lib/dogfightRadar");
+    const far = radarContact(here, level, { x: 0, y: 0, z: -5000 }, 800);
+    expect(far.far).toBe(true); expect(Math.hypot(far.x, far.y)).toBeCloseTo(1);
+    expect(radarContact(here, level, { x: 0, y: 300, z: -300 }, 800).level).toBe(1);
+    expect(radarContact(here, level, { x: 0, y: -300, z: -300 }, 800).level).toBe(-1);
+    expect(radarContact(here, level, { x: 0, y: 10, z: -300 }, 800).level).toBe(0);
+  });
+  it("shows every interceptor of a wave for each of the four craft", async () => {
+    const { radarContact } = await import("@/lib/dogfightRadar");
+    const { newDogfight, stepDogfight } = await import("@/lib/dogfight");
+    const { CRAFT, shipStats, DEFAULT_BUILD } = await import("@/lib/shipBuild");
+    for (const craft of CRAFT) {
+      const s = newDogfight(() => 0.5, shipStats({ ...DEFAULT_BUILD, craft: craft.id }));
+      for (let i = 0; i < 240 && !s.enemies.length; i++) stepDogfight(s, { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, power: null }, 1 / 60, () => 0.5);
+      expect(s.enemies.length, craft.id).toBeGreaterThan(0);
+      for (const enemy of s.enemies) { const c = radarContact(s.pos, s.quat, enemy.pos); expect(Math.hypot(c.x, c.y), craft.id).toBeLessThanOrEqual(1.0001); expect(Number.isFinite(c.x + c.y)).toBe(true); }
+    }
+  });
+});

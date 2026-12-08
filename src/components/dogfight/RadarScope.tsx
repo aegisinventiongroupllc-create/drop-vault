@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { Rig } from "@/lib/dogfightControls";
 import { rearOpen } from "@/lib/dogfightControls";
-import { RADAR_TURN, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
+import { RADAR_TURN, STATION_AT, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
 import { DF } from "@/lib/dogfight";
-import { STATION_AT } from "@/components/dogfight/Station";
 
 const STATION = { x: STATION_AT[0], y: STATION_AT[1], z: STATION_AT[2] };
 const TAU = Math.PI * 2;
