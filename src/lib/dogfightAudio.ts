@@ -1,115 +1,189 @@
 import type { DogfightEvent } from "@/lib/dogfight";
+import impact from "@/assets/dogfight-audio/impact.asset.json";
+import metal from "@/assets/dogfight-audio/metal.asset.json";
+import mechanism from "@/assets/dogfight-audio/mechanism.asset.json";
 
-/** Arcade sounds made on the device with Web Audio: no files. One mixer: sounds → master → limiter → speakers. */
+const RECORDINGS = { impact: impact.url, metal: metal.url, mechanism: mechanism.url };
+export const DOGFIGHT_AUDIO = { master: 0.48, maxVoices: 32 } as const;
+
+/** Cockpit sound: mechanical recordings, pressure transients and turbine noise, not arcade jingles.
+ * All layers share one limiter; loops and one-shots stop when the flight is disposed. */
 export class DogfightAudio {
   private ctx: AudioContext;
   private master: GainNode;
+  private analyser: AnalyserNode;
   private hiss: AudioBuffer;
-  private hum: OscillatorNode;
-  private humGain: GainNode;
+  private rumble: AudioBuffer;
+  private engineGain: GainNode;
+  private turbineGain: GainNode;
+  private turbineFilter: BiquadFilterNode;
+  private turbine: AudioBufferSourceNode;
+  private core: OscillatorNode;
+  private voices = new Set<AudioScheduledSourceNode>();
+  private recordings: Partial<Record<keyof typeof RECORDINGS, AudioBuffer>> = {};
+  private abort = new AbortController();
+  private disposed = false;
   private last: Partial<Record<DogfightEvent, number>> = {};
   muted = false;
-  /** Which craft is flying: each has its own gun voices. */
   craft = "stock";
 
   constructor() {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.ctx = new Ctor();
     const limiter = this.ctx.createDynamicsCompressor();
-    limiter.threshold.value = -10; limiter.ratio.value = 12;
-    this.master = this.ctx.createGain(); this.master.gain.value = 0.55;
-    this.master.connect(limiter).connect(this.ctx.destination);
-    this.hiss = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
-    const data = this.hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    this.hum = this.ctx.createOscillator(); this.hum.type = "sawtooth"; this.hum.frequency.value = 48;
-    const soft = this.ctx.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 220;
-    this.humGain = this.ctx.createGain(); this.humGain.gain.value = 0;
-    this.hum.connect(soft).connect(this.humGain).connect(this.master); this.hum.start();
+    limiter.threshold.value = -8; limiter.knee.value = 6; limiter.ratio.value = 16;
+    limiter.attack.value = 0.003; limiter.release.value = 0.18;
+    this.master = this.ctx.createGain(); this.master.gain.value = DOGFIGHT_AUDIO.master;
+    this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 1024;
+    this.master.connect(limiter).connect(this.analyser).connect(this.ctx.destination);
+    this.hiss = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+    this.rumble = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+    const white = this.hiss.getChannelData(0), brown = this.rumble.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < white.length; i++) {
+      white[i] = Math.random() * 2 - 1;
+      low = (low + white[i] * 0.025) / 1.025; brown[i] = low * 4;
+    }
+    this.engineGain = this.ctx.createGain(); this.engineGain.gain.value = 0;
+    this.turbineGain = this.ctx.createGain(); this.turbineGain.gain.value = 0;
+    this.turbineFilter = this.ctx.createBiquadFilter(); this.turbineFilter.type = "lowpass"; this.turbineFilter.frequency.value = 380;
+    this.turbine = this.ctx.createBufferSource(); this.turbine.buffer = this.rumble; this.turbine.loop = true;
+    this.turbine.connect(this.turbineFilter).connect(this.turbineGain).connect(this.master); this.turbine.start();
+    this.core = this.ctx.createOscillator(); this.core.type = "sine"; this.core.frequency.value = 36;
+    this.core.connect(this.engineGain).connect(this.master); this.core.start();
+    // Loading never blocks combat; old browsers/offline flights retain the procedural mix.
+    for (const [name, url] of Object.entries(RECORDINGS)) {
+      void fetch(url, { signal: this.abort.signal }).then(response => {
+        if (!response.ok) throw new Error("Sound layer unavailable");
+        return response.arrayBuffer();
+      }).then(bytes => this.ctx.decodeAudioData(bytes)).then(buffer => {
+        if (!this.disposed) this.recordings[name as keyof typeof RECORDINGS] = buffer;
+      }).catch(() => { /* original procedural layers remain audible */ });
+    }
   }
 
-  resume() { if (this.ctx.state !== "running") void this.ctx.resume(); }
-  setMuted(muted: boolean) { this.muted = muted; this.master.gain.setTargetAtTime(muted ? 0 : 0.55, this.ctx.currentTime, 0.03); }
-  dispose() { try { this.hum.stop(); } catch { /* already stopped */ } void this.ctx.close(); }
+  resume() { if (!this.disposed && this.ctx.state !== "running") void this.ctx.resume().catch(() => {}); }
+  setMuted(muted: boolean) {
+    this.muted = muted;
+    if (!this.disposed) this.master.gain.setTargetAtTime(muted ? 0 : DOGFIGHT_AUDIO.master, this.ctx.currentTime, 0.03);
+  }
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true; this.abort.abort();
+    for (const voice of [this.core, this.turbine, ...this.voices]) { try { voice.stop(); } catch { /* already ended */ } }
+    this.voices.clear(); void this.ctx.close().catch(() => {});
+  }
+  /** Measured output, not a claim that the sandbox can hear the mix. */
+  levels() {
+    const data = new Float32Array(this.analyser.fftSize); this.analyser.getFloatTimeDomainData(data);
+    let peak = 0, sum = 0;
+    for (const value of data) { peak = Math.max(peak, Math.abs(value)); sum += value * value; }
+    return { peak, rms: Math.sqrt(sum / data.length), voices: this.voices.size };
+  }
 
-  /** Engine hum follows speed (0..1); boost lifts the pitch. */
   engine(level: number, boost: boolean, on: boolean) {
-    const now = this.ctx.currentTime;
-    this.humGain.gain.setTargetAtTime(on ? 0.05 + level * 0.09 : 0, now, 0.15);
-    this.hum.frequency.setTargetAtTime(42 + level * 46 + (boost ? 34 : 0), now, 0.12);
+    if (this.disposed) return;
+    const now = this.ctx.currentTime, throttle = Math.max(0, Math.min(1, Number.isFinite(level) ? level : 0));
+    const active = on && !document.hidden;
+    this.engineGain.gain.setTargetAtTime(active ? 0.045 + throttle * 0.045 : 0, now, 0.18);
+    this.turbineGain.gain.setTargetAtTime(active ? 0.13 + throttle * 0.16 + (boost ? 0.1 : 0) : 0, now, 0.2);
+    this.core.frequency.setTargetAtTime(36 + throttle * 22 + (boost ? 12 : 0), now, 0.2);
+    this.turbineFilter.frequency.setTargetAtTime(320 + throttle * 640 + (boost ? 800 : 0), now, 0.2);
+    this.turbine.playbackRate.setTargetAtTime(0.8 + throttle * 0.4 + (boost ? 0.2 : 0), now, 0.2);
   }
 
-  private tone(type: OscillatorType, from: number, to: number, time: number, volume: number, delay = 0) {
-    const at = this.ctx.currentTime + delay, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(from, at); osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + time);
-    gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(volume, at + 0.008); gain.gain.exponentialRampToValueAtTime(0.0001, at + time);
-    osc.connect(gain).connect(this.master); osc.start(at); osc.stop(at + time + 0.02);
+  private voice(source: AudioScheduledSourceNode, tail: AudioNode[]) {
+    if (this.voices.size >= DOGFIGHT_AUDIO.maxVoices) {
+      const oldest = this.voices.values().next().value;
+      if (oldest) { try { oldest.stop(); } catch { /* ended */ } this.voices.delete(oldest); }
+    }
+    this.voices.add(source);
+    source.onended = () => { this.voices.delete(source); source.disconnect(); tail.forEach(node => node.disconnect()); };
   }
-  private noise(from: number, to: number, time: number, volume: number) {
-    const at = this.ctx.currentTime, src = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
-    src.buffer = this.hiss; filter.type = "lowpass"; filter.frequency.setValueAtTime(from, at); filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), at + time);
-    gain.gain.setValueAtTime(volume, at); gain.gain.exponentialRampToValueAtTime(0.0001, at + time);
-    src.connect(filter).connect(gain).connect(this.master); src.start(at, Math.random() * 0.5, time + 0.05);
+  /** Low-frequency pressure body; no square waves or musical success melodies. */
+  private body(from: number, to: number, duration: number, volume: number, delay = 0) {
+    const at = this.ctx.currentTime + delay, source = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    source.type = "sine"; source.frequency.setValueAtTime(from, at);
+    source.frequency.exponentialRampToValueAtTime(Math.max(24, to), at + duration);
+    gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(volume, at + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    source.connect(gain).connect(this.master); this.voice(source, [gain]); source.start(at); source.stop(at + duration + 0.02);
   }
-
-  /** Rocket motor: an ignition pop, then a roar of filtered hiss that opens up and fades as the rocket flies away, over a low rumble. */
-  private rocket(time: number, volume: number, low = 70) {
-    const at = this.ctx.currentTime, src = this.ctx.createBufferSource(), band = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
-    src.buffer = this.hiss; src.loop = true; band.type = "bandpass"; band.Q.value = 0.6;
-    band.frequency.setValueAtTime(260, at); band.frequency.exponentialRampToValueAtTime(2400, at + 0.2); band.frequency.exponentialRampToValueAtTime(420, at + time);
-    gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(volume, at + 0.07); gain.gain.exponentialRampToValueAtTime(volume * 0.4, at + 0.45); gain.gain.exponentialRampToValueAtTime(0.0001, at + time);
-    src.connect(band).connect(gain).connect(this.master); src.start(at, Math.random() * 0.5); src.stop(at + time + 0.05);
-    this.noise(3200, 300, 0.09, volume * 0.6); this.tone("sawtooth", low * 1.7, low * 0.7, time * 0.8, volume * 0.3);
+  private texture(from: number, to: number, duration: number, volume: number, low = false, delay = 0, attack = 0.004) {
+    const at = this.ctx.currentTime + delay, source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    source.buffer = low ? this.rumble : this.hiss; source.loop = true;
+    filter.type = "lowpass"; filter.Q.value = 0.5; filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(45, to), at + duration);
+    gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(volume, at + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]);
+    source.start(at, Math.random()); source.stop(at + duration + 0.03);
+  }
+  private sample(name: keyof typeof RECORDINGS, volume: number, rate = 1) {
+    const buffer = this.recordings[name]; if (!buffer) return;
+    const source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    source.buffer = buffer; source.playbackRate.value = rate * (0.97 + Math.random() * 0.06);
+    filter.type = "lowpass"; filter.frequency.value = 2400; gain.gain.value = volume;
+    source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]); source.start();
+  }
+  private cannon(heavy: boolean, energy = false) {
+    const variation = 0.94 + Math.random() * 0.12;
+    this.texture(energy ? 1800 : 6200, 350, heavy ? 0.26 : 0.12, heavy ? 0.3 : 0.23);
+    this.body((energy ? 170 : 110) * variation, 32, heavy ? 0.28 : 0.16, heavy ? 0.22 : 0.14);
+    this.texture(460, 80, heavy ? 0.48 : 0.22, 0.15, true, 0.015);
+    this.sample("mechanism", 0.065, heavy ? 0.8 : 1.1);
+  }
+  private explosion(strength: number, duration = 0.95) {
+    this.texture(3400, 90, duration, strength * 0.48);
+    this.texture(380, 50, duration * 1.5, strength * 0.5, true);
+    this.body(95, 27, duration * 0.75, strength * 0.32);
+    this.sample("impact", strength * 0.17, 0.7);
+  }
+  private rocket(heavy: boolean, volume = 0.36) {
+    this.texture(5600, 450, 0.12, volume * 0.75); // launch tube ignition
+    this.body(82, 30, 0.42, volume * 0.4);
+    this.texture(1700, 160, heavy ? 2.2 : 1.5, volume, true, 0.025, 0.1);
+    this.texture(3400, 260, heavy ? 1.7 : 1.1, volume * 0.42, false, 0.05, 0.12);
+  }
+  private cue(urgent = false) {
+    // Brief restrained avionics pulse, not a melodic pickup/reward sound.
+    this.body(urgent ? 680 : 460, urgent ? 680 : 460, 0.075, urgent ? 0.075 : 0.055);
+    this.texture(1300, 500, 0.045, 0.035);
+    if (urgent) this.body(680, 680, 0.075, 0.075, 0.18);
   }
 
   play(event: DogfightEvent) {
-    if (this.muted || document.hidden || this.ctx.state !== "running") return;
-    const now = this.ctx.currentTime, gap = event === "missile" ? 0.09 : event === "fire" || event === "alt" ? 0.05 : event === "enemyFire" || event === "hit" ? 0.07 : 0.03;
-    if (now - (this.last[event] ?? -1) < gap) return; // never stack the same sound
+    if (this.disposed || this.muted || document.hidden || this.ctx.state !== "running") return;
+    const now = this.ctx.currentTime;
+    const gap = event === "fire" || event === "alt" ? 0.055 : event === "enemyFire" || event === "hit" ? 0.09 : event === "torpedo" || event === "incoming" ? 0.5 : 0.05;
+    if (now - (this.last[event] ?? -1) < gap) return;
     this.last[event] = now;
     switch (event) {
-      case "fire":
-        if (this.craft === "aegis") { this.noise(4200, 300, 0.12, 0.3); this.tone("square", 420, 70, 0.16, 0.16); } // railgun crack
-        else if (this.craft === "viper") { this.tone("sine", 2400, 1500, 0.07, 0.1); this.noise(6000, 1200, 0.04, 0.12); } // ion zip
-        else if (this.craft === "storm") { this.tone("sawtooth", 90, 900, 0.32, 0.18); this.noise(700, 5200, 0.34, 0.22); } // lance discharge
-        else if (this.craft === "solnova") { this.tone("triangle", 880, 330, 0.13, 0.13); this.tone("sine", 1760, 660, 0.1, 0.05); this.noise(3500, 500, 0.06, 0.14); } // plasma blaster
-        else { this.noise(4000, 400, 0.07, 0.2); this.tone("square", 320, 80, 0.1, 0.12); }
-        break;
-      case "alt":
-        if (this.craft === "aegis") { this.noise(3000, 600, 0.04, 0.14); this.tone("square", 190, 90, 0.05, 0.1); } // rotary turret
-        else if (this.craft === "viper") { this.tone("square", 1900, 1700, 0.035, 0.05); this.noise(5000, 1500, 0.03, 0.08); } // pulse lasers
-        else if (this.craft === "storm") { this.noise(1200, 200, 0.16, 0.3); this.tone("square", 150, 80, 0.14, 0.14); } // flak thump
-        else { this.noise(2600, 300, 0.09, 0.22); this.tone("square", 220, 70, 0.12, 0.14); } // fusion autocannon
-        break;
-      case "flak": this.noise(2400, 180, 0.3, 0.32); this.tone("sine", 240, 60, 0.25, 0.2); break;
-      case "enemyFire": this.tone("sawtooth", 520, 130, 0.16, 0.05); this.noise(2500, 400, 0.06, 0.06); break;
-      case "hit": this.tone("triangle", 900, 420, 0.06, 0.1); break;
-      case "boom": this.noise(2600, 70, 0.75, 0.6); this.tone("sine", 150, 34, 0.55, 0.45); break;
-      case "rock": this.noise(3800, 500, 0.3, 0.3); this.tone("triangle", 1500, 2600, 0.14, 0.07); break;
-      case "shard": this.tone("triangle", 2200, 3400, 0.22, 0.08); this.tone("sine", 1400, 2100, 0.3, 0.06, 0.05); break;
-      case "shardHit": [1319, 1760, 2349].forEach((f, i) => this.tone("triangle", f, f, 0.12, 0.1, i * 0.06)); break;
-      case "missile":
-        if (this.craft === "solnova") { this.noise(6000, 1500, 0.14, 0.34); this.tone("square", 1500, 500, 0.1, 0.08); } // flechette burst
-        else if (this.craft === "viper") this.rocket(2, 0.55, 42); // heavy torpedo motor
-        else this.rocket(1.3, 0.5);
-        break;
-      case "arm": this.tone("triangle", 520, 880, 0.08, 0.12); this.tone("square", 1100, 1100, 0.05, 0.06, 0.08); break;
-      case "incoming": [0, 0.16, 0.32].forEach(delay => this.tone("square", 880, 620, 0.1, 0.1, delay)); break;
-      case "torpedo": [0, 0.11, 0.22, 0.33].forEach(delay => this.tone("square", 1180, 1180, 0.07, 0.11, delay)); this.rocket(1.1, 0.22, 46); break;
-      case "spin": this.noise(900, 5200, 0.28, 0.2); this.tone("sine", 240, 620, 0.26, 0.1); break;
-      case "spun": this.noise(5200, 600, 0.3, 0.22); [784, 1047, 1568].forEach((f, i) => this.tone("triangle", f, f, 0.1, 0.1, i * 0.05)); break;
-      case "torpHit": this.noise(2800, 60, 0.8, 0.65); this.tone("sine", 130, 30, 0.6, 0.45); break;
-      case "evade": this.noise(1800, 5200, 0.22, 0.14); this.tone("triangle", 660, 990, 0.12, 0.08); break;
-      case "deny": this.tone("square", 170, 150, 0.12, 0.08); break;
-      case "lock": this.tone("square", 1320, 1320, 0.07, 0.09); this.tone("square", 1760, 1760, 0.1, 0.09, 0.09); break;
-      case "shield": this.tone("sine", 620, 210, 0.22, 0.22); this.noise(1800, 300, 0.16, 0.14); break;
-      case "hull": this.noise(900, 80, 0.32, 0.5); this.tone("square", 110, 48, 0.28, 0.24); break;
-      case "crash": this.noise(600, 60, 0.45, 0.6); this.tone("sine", 90, 30, 0.4, 0.4); break;
-      case "overheat": this.noise(5200, 900, 0.5, 0.16); this.tone("square", 300, 190, 0.3, 0.07); break;
-      case "power": this.tone("triangle", 660, 990, 0.09, 0.12); break;
-      case "wave": [392, 523, 659].forEach((f, i) => this.tone("square", f, f, 0.14, 0.09, i * 0.13)); break;
-      case "cleared": [523, 659, 784, 1047].forEach((f, i) => this.tone("triangle", f, f, 0.16, 0.12, i * 0.1)); break;
-      case "won": [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone("square", f, f, 0.24, 0.1, i * 0.15)); break;
-      case "down": this.noise(3000, 50, 1.4, 0.7); this.tone("sawtooth", 320, 30, 1.2, 0.28); break;
+      case "fire": this.cannon(this.craft === "aegis" || this.craft === "storm", this.craft === "viper" || this.craft === "solnova" || this.craft === "storm"); break;
+      case "alt": this.cannon(this.craft === "storm" || this.craft === "solnova", this.craft === "viper"); break;
+      case "flak": this.cannon(true); this.texture(1200, 90, 0.5, 0.23, true); break;
+      case "enemyFire": this.texture(1600, 260, 0.15, 0.09); this.body(100, 38, 0.13, 0.045); break;
+      case "hit": this.texture(2300, 600, 0.09, 0.12); this.sample("metal", 0.1, 0.85); break;
+      case "boom": this.explosion(0.8); break;
+      case "rock": this.texture(5400, 200, 0.5, 0.32); this.body(120, 38, 0.25, 0.1); this.sample("metal", 0.13, 0.65); break;
+      case "shard": this.texture(4800, 750, 0.28, 0.15); break;
+      case "shardHit": this.explosion(0.6, 0.6); break;
+      case "missile": if (this.craft === "solnova") this.cannon(true); else this.rocket(this.craft === "viper"); break;
+      case "arm": case "power": this.sample("mechanism", 0.12); this.texture(1400, 320, 0.08, 0.08); break;
+      case "incoming": this.cue(true); break;
+      case "torpedo": this.cue(true); this.rocket(true, 0.13); break;
+      case "spin": this.texture(2700, 500, 0.6, 0.26, false, 0, 0.07); this.texture(450, 85, 0.7, 0.22, true); break;
+      case "spun": case "evade": case "dodge": this.texture(4200, 250, 0.4, 0.2, false, 0, 0.025); break;
+      case "torpHit": this.explosion(1, 1.15); break;
+      case "deny": this.body(210, 160, 0.12, 0.06); break;
+      case "lock": this.cue(); this.sample("mechanism", 0.075, 0.85); break;
+      case "shield": this.texture(2100, 130, 0.4, 0.24); this.body(140, 48, 0.3, 0.12); break;
+      case "hull": this.texture(1600, 65, 0.48, 0.33); this.body(95, 30, 0.38, 0.24); this.sample("metal", 0.25, 0.7); break;
+      case "crash": this.explosion(0.8, 0.65); break;
+      case "overheat": this.texture(3800, 800, 0.8, 0.2, false, 0, 0.025); this.cue(true); break;
+      case "wave": case "cleared": this.texture(900, 180, 0.35, 0.12, true); this.cue(); break;
+      case "won": this.texture(1400, 220, 1.2, 0.21, true, 0, 0.12); this.cue(); break;
+      case "down": this.explosion(0.95, 1.5); break;
     }
   }
 }
