@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import CockpitDogfight from "@/components/CockpitDogfight";
 import sky from "@/assets/brb/stars-cluster.jpg";
+import { getAutoLang } from "@/lib/siteTranslate";
+import { uiTranslation } from "@/lib/uiTranslation";
 
 const description = "Climb into the DTT-04 fighter and dogfight through the pink galaxy. A free look at a future Drop That Thing game. No prizes, nothing to buy.";
 
@@ -18,9 +20,14 @@ export default function GalaxyPreview() {
     </Helmet>
     <img src={sky} alt="" className="absolute inset-0 h-full w-full object-cover" />
     <div className="absolute inset-0 bg-background/35" aria-hidden="true" />
-    <main className="relative h-full w-full">
+    <header className="relative z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-primary/30 bg-background/90 px-4 pt-[env(safe-area-inset-top)]">
+      <Link to="/?nointro=1" data-testid="game-back" translate="no" className="notranslate flex min-h-11 items-center rounded-lg border border-primary/60 px-4 font-display text-sm font-bold tracking-widest text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        {uiTranslation("BACK", getAutoLang() || "en")}
+      </Link>
+      <span translate="no" className="notranslate font-display text-sm font-bold text-foreground">DTT™<span className="text-primary">.</span></span>
+    </header>
+    <main className="relative h-[calc(100%-3.5rem-env(safe-area-inset-top))] w-full">
       <CockpitDogfight />
-      <Link to="/?nointro=1" translate="no" className="notranslate tap-target absolute left-4 top-4 z-10 font-display text-sm font-bold text-foreground">DTT™<span className="text-primary">.</span></Link>
     </main>
   </div>;
 }

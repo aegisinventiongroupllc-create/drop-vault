@@ -59,4 +59,14 @@ describe("return to ship selection", () => {
     expect(mocks.rig!.controls.locked).toBe(false);
     expect(mocks.save).not.toHaveBeenCalled();
   });
+  it("releases mouse steering with Escape so desktop pilots can reach BACK without ending the flight", async () => {
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
+    const c = mocks.rig!.controls;
+    c.locked = true; c.mouseFire = true; c.keys.add("Space");
+    fireEvent.keyDown(window, { code: "Escape" });
+    expect(c.locked).toBe(false); expect(c.mouseFire).toBe(false); expect(c.keys.size).toBe(0);
+    expect(mocks.rig!.state.phase).toBe("fight");
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
 });

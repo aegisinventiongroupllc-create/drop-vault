@@ -1,5 +1,8 @@
 # Roadmap
 
+## Game back navigation — December 10
+- [x] Persistent translated BACK on the hangar, battle, results and simple-flight fallback. Phone/desktop hangar and battle exits plus fallback exit passed in the browser (animation clock paused to avoid software-GPU stalls); results and unmount navigation are covered by tests. Escape releases desktop mouse steering without ending the flight. Physical devices not checked.
+
 ## Selected security fixes — December 8
 - [x] Backdrop, creator portrait/gallery and administrator teaser delivery rechecks current access on every request; revoked-access tests pass, and live missing-auth/forged-link denials were verified.
 - [x] Feed-access checks are caller-scoped; the deployed rule passed isolated self/other/banned-account checks. Only the four selected findings are updated.

@@ -179,6 +179,12 @@ export default function CockpitDogfight() {
     const flying = () => game.state.phase === "fight";
     const keyDown = (event: KeyboardEvent) => {
       if (!flying()) return;
+      if (event.code === "Escape") {
+        if (document.pointerLockElement) document.exitPointerLock();
+        c.locked = false; c.keys.clear(); c.mouseFire = false;
+        c.stick.x = c.stick.y = 0;
+        return;
+      }
       if (event.code === "KeyH" && !event.repeat) { event.preventDefault(); returnToHangar(); return; }
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;

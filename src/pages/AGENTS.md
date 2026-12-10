@@ -1,1 +1,2 @@
 - AdminPortal tabs (lib/adminTabs, ?tab=) only show/hide panels that stay mounted. Why: reorganising must not change loading, realtime refresh or any admin action.
+- GalaxyPreview owns a persistent translated BACK link outside the game viewport in every phase, including the no-WebGL fallback; CockpitDogfight releases mouse steering on Escape without scoring or ending the flight. Why: pilots can reach navigation without covering combat controls or relying on browser history.
