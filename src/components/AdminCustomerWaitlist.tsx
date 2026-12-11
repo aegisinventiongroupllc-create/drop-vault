@@ -5,7 +5,9 @@ import { COUNTRIES } from "./GlobalPassport";
 import { waitlistEntryForecast } from "@/lib/waitlistForecast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { customerWaitlistTicket } from '@/lib/customerWaitlistTicket';
-type Data = { total: number; countries: { country: string; total: number }[]; entries: { user_id: string; email: string | null; country: string; language: string; joined_at: string }[] };
+type Data = { total: number; countries: { country: string; total: number }[]; entries: { user_id: string; email: string | null; country: string; language: string; joined_at: string }[]; flagged_total?: number; flagged?: { user_id: string; email: string | null; country: string; joined_at: string; reason: string }[] };
+// Server-decided reasons an entry is kept off the real-customer count.
+const REASONS: Record<string, string> = { account_removed: 'Account no longer exists', banned: 'Account is banned', not_customer: 'Not a customer account', email_unconfirmed: 'Email never confirmed', disposable_email: 'Throwaway email address' };
 const name = (code: string) => COUNTRIES.find(c => c.code === code)?.name ?? code;
 export default function AdminCustomerWaitlist() {
   const [data, setData] = useState<Data | null>(null);
@@ -83,7 +85,7 @@ export default function AdminCustomerWaitlist() {
     {busy && <p role="status">Loading waiting list…</p>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {data && <>
-      <p className="font-semibold text-gold">{data.total} customers{country ? ` · ${name(country)}` : " · all countries"}</p>
+      <p className="font-semibold text-gold">{data.total} confirmed customers{country ? ` · ${name(country)}` : " · all countries"}</p>
       <div className="space-y-3 border-y border-border py-4">
         <h3 className="font-display font-semibold">Annual entry sales scenarios</h3>
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -102,6 +104,16 @@ export default function AdminCustomerWaitlist() {
         <p className="notranslate break-all font-mono text-xs" translate="no">{customerWaitlistTicket(e)?.number ?? "Ticket unavailable"}</p>
       </article>)}</div>
       <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="outline" disabled={!offset || busy} onClick={() => setOffset(n => Math.max(0, n - 50))}>PREVIOUS</Button><span className="text-xs">{data.entries.length ? offset + 1 : 0}–{Math.min(offset + data.entries.length, data.total)} of {data.total}</span><Button variant="outline" disabled={offset + 50 >= data.total || busy} onClick={() => setOffset(n => n + 50)}>NEXT</Button></div>
+      {!!data.flagged_total && <section aria-label="Entries not counted" className="space-y-2 border-y border-border py-4">
+        <h3 className="font-semibold">Not counted · {data.flagged_total}</h3>
+        <p className="text-sm text-muted-foreground">These entries failed a real-customer check, so they are left out of the totals, sales scenarios and launch invitations. Nothing is deleted.</p>
+        <div className="divide-y divide-border">{(data.flagged ?? []).map(e => <article key={e.user_id} className="py-3">
+          <p className="break-all text-sm">{e.email ?? "Account email unavailable"}</p>
+          <p className="text-sm font-semibold text-destructive">{REASONS[e.reason] ?? 'Needs review'}</p>
+          <p className="text-xs text-muted-foreground">{name(e.country)} · Joined {new Date(e.joined_at).toLocaleString()}</p>
+        </article>)}</div>
+        {data.flagged_total > (data.flagged?.length ?? 0) && <p className="text-xs text-muted-foreground">Showing the newest {data.flagged?.length ?? 0}.</p>}
+      </section>}
     </>}
     <Dialog open={confirmSend} onOpenChange={setConfirmSend}><DialogContent><DialogTitle>Invite all waiting customers to pay?</DialogTitle><DialogDescription>This sends an email and adds an account invitation across all countries—not just the country currently selected. Each customer chooses whether to buy their $10 annual entry. Email usage charges may apply; large lists continue in batches with saved progress.</DialogDescription><Button variant="neon" onClick={() => void sendInvitations()}>CONFIRM & SEND INVITATIONS</Button></DialogContent></Dialog>
   </section>;

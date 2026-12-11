@@ -1716,6 +1716,22 @@ export type Database = {
         }
         Relationships: []
       }
+      disposable_email_domains: {
+        Row: {
+          added_at: string
+          domain: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          domain: string
+        }
+        Update: {
+          added_at?: string
+          domain?: string
+        }
+        Relationships: []
+      }
       dmca_requests: {
         Row: {
           accuracy_statement: boolean
@@ -3484,6 +3500,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      customer_waitlist_flag: { Args: { _user: string }; Returns: string }
       dtt_evidence_referenced: {
         Args: { _bucket: string; _path: string }
         Returns: boolean
@@ -3496,6 +3513,7 @@ export type Database = {
         Args: { _path: string }
         Returns: boolean
       }
+      email_is_disposable: { Args: { _email: string }; Returns: boolean }
       fifth_video_storage_access: {
         Args: { _bucket: string; _path: string }
         Returns: boolean

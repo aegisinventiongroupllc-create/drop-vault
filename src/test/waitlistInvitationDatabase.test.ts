@@ -9,9 +9,10 @@ async function fixture(sql: postgres.TransactionSql) {
   for (const name of names.slice(0, 3)) await sql.unsafe(`CREATE TEMP TABLE ${name} (LIKE public.${name} INCLUDING ALL) ON COMMIT DROP`);
   await sql.unsafe('CREATE TEMP TABLE profiles(user_id uuid,email text) ON COMMIT DROP; CREATE TEMP TABLE entry_passes(user_id uuid,status text,expires_at timestamptz) ON COMMIT DROP');
   await sql.unsafe("CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS 'SELECT $2::text=current_setting(''test.role'') OR $2::text=''customer'''");
+  await sql.unsafe("CREATE FUNCTION pg_temp.customer_waitlist_flag(uuid) RETURNS text LANGUAGE sql AS 'SELECT CASE WHEN $1::text=current_setting(''test.flagged'',true) THEN ''disposable_email'' END'");
   for (const fn of ['start_customer_waitlist_campaign(uuid)','customer_waitlist_campaign_batch()','my_customer_waitlist_invitation()','admin_customer_launch_waitlist(text,integer)']) {
     const [row] = await sql`SELECT pg_get_functiondef(${`public.${fn}`}::regprocedure) AS d`;
-    let definition = row.d.replaceAll(`public.${fn.split('(')[0]}`, `pg_temp.${fn.split('(')[0]}`).replaceAll('public.has_role','pg_temp.has_role').replaceAll('auth.uid()',"current_setting('test.user')::uuid").replaceAll('auth.role()',"current_setting('test.auth')");
+    let definition = row.d.replaceAll(`public.${fn.split('(')[0]}`, `pg_temp.${fn.split('(')[0]}`).replaceAll('public.has_role','pg_temp.has_role').replaceAll('public.customer_waitlist_flag','pg_temp.customer_waitlist_flag').replaceAll('auth.uid()',"current_setting('test.user')::uuid").replaceAll('auth.role()',"current_setting('test.auth')");
     for (const name of names) definition = definition.replaceAll(`public.${name}`, `pg_temp.${name}`);
     await sql.unsafe(definition);
   }
@@ -43,6 +44,18 @@ describe.skipIf(!db)('private invitation campaign rules', () => {
       expect(a).toHaveLength(25); expect(b).toHaveLength(25); expect(c).toHaveLength(5);
       expect(new Set([...a,...b,...c].map(r => r.user_id)).size).toBe(55);
       expect(await sql`SELECT * FROM pg_temp.customer_waitlist_campaign_batch()`).toHaveLength(0);
+    });
+  });
+  it('never emails a launch invitation to a flagged entry', async () => {
+    if (!db) throw Error('Database required');
+    await db.begin(async sql => {
+      await fixture(sql);
+      const bad = crypto.randomUUID();
+      await sql`SELECT set_config('test.flagged',${bad},true)`;
+      await sql.unsafe(`INSERT INTO pg_temp.customer_launch_waitlist(user_id,country,language,joined_at) VALUES('${bad}','US','en',now()-interval '1 day'),(gen_random_uuid(),'US','en',now()-interval '1 day'); INSERT INTO pg_temp.customer_waitlist_campaign(id,started_by) VALUES(true,current_setting('test.user')::uuid)`);
+      await sql`SELECT set_config('test.auth','service_role',true)`;
+      const batch = await sql`SELECT * FROM pg_temp.customer_waitlist_campaign_batch()`;
+      expect(batch).toHaveLength(1); expect(batch[0].user_id).not.toBe(bad);
     });
   });
   it('shows invitations only to the joined account and stops showing after paid entry', async () => {

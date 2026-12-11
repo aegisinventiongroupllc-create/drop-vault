@@ -545,3 +545,4 @@
 - [x] Galaxy Fighter: location marker with the country flag above every fighter jet (the pilot's own and the others)
 - [x] Galaxy Fighter: flag markers also show in the look-back view, so the pilot sees who is on their tail
 - [x] Galaxy Fighter: Jarvis-style display with DTT pink, captioned controls, missiles launch without a lock, gun flashes from above
+- [x] Customer waiting list: only confirmed, permanent-email customer accounts count; failed entries listed separately as Not counted and never invited

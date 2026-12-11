@@ -77,7 +77,13 @@ export default function CustomerLaunchWaitlist() {
       setCelebrate(shouldCelebrateWaitlistJoin(joined, true));
       setJoined(true);
       void reportSignupProgress('waitlist_joined');
-    } catch { void reportSignupProgress('issue', 'waitlist_join'); setError("Your spot was not saved. Please check your country and try again."); }
+    } catch (failure) {
+      void reportSignupProgress('issue', 'waitlist_join');
+      const reason = failure && typeof failure === "object" && "message" in failure ? String((failure as { message: unknown }).message) : "";
+      setError(reason.includes("Confirmed email required") ? "Please confirm your email first — open the link we emailed you, then try again."
+        : reason.includes("Permanent email address required") ? "Temporary email addresses can't hold a founding ticket. Please sign up with your regular email."
+        : "Your spot was not saved. Please check your country and try again.");
+    }
     finally { setBusy(false); }
   };
   const downloadTicket = () => {

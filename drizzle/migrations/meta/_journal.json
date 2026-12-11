@@ -1079,6 +1079,20 @@
       "when": 1796761947085,
       "tag": "0153_galaxy_country_records",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1796947803375,
+      "tag": "0154_customer_waitlist_real_account_safeguards",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1796947881591,
+      "tag": "0155_lock_disposable_email_domain_list",
+      "breakpoints": true
     }
   ]
 }
