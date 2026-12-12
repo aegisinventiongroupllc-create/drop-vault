@@ -3792,6 +3792,10 @@ export type Database = {
         Args: { _action?: string; _country?: string; _language?: string }
         Returns: Json
       }
+      my_customer_waitlist_eligibility: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       my_customer_waitlist_invitation: {
         Args: Record<PropertyKey, never>
         Returns: Json

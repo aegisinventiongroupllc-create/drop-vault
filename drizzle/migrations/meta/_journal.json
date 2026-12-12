@@ -1093,6 +1093,13 @@
       "when": 1796947881591,
       "tag": "0155_lock_disposable_email_domain_list",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1797042816303,
+      "tag": "0156_customer_waitlist_eligibility_notice",
+      "breakpoints": true
     }
   ]
 }

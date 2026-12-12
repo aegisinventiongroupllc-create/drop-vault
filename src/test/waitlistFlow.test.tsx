@@ -68,6 +68,35 @@ describe("customer waiting-list recovery and updates", () => {
   });
 });
 
+describe("customer waiting-list email safeguards", () => {
+  const as = (reason: string | null) => mocks.rpc.mockImplementation(async (fn: string) => ({ data: fn === "my_customer_waitlist_eligibility" ? reason : null, error: null }));
+  it("asks a throwaway-email account for a regular email instead of an ID", async () => {
+    as("disposable_email");
+    render(<CustomerLaunchWaitlist />);
+    expect(await screen.findByText(/Temporary email addresses can't hold a founding ticket/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "APPROVE IDENTITY" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Your country"), { target: { value: "US" } });
+    expect(screen.getByRole("button", { name: "REGULAR EMAIL REQUIRED FOR TICKET" })).toBeDisabled();
+  });
+  it("asks an unconfirmed account to confirm its email instead of an ID", async () => {
+    as("email_unconfirmed");
+    render(<CustomerLaunchWaitlist />);
+    expect(await screen.findByText(/Please confirm your email first/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "APPROVE IDENTITY" })).toBeNull();
+  });
+  it("lets a real-email customer verify and join", async () => {
+    mocks.rpc.mockImplementation(async (fn: string, args?: { _action?: string }) => ({ data: fn === "my_customer_launch_waitlist" && args?._action === "join" ? saved : null, error: null }));
+    render(<CustomerLaunchWaitlist />);
+    fireEvent.click(await screen.findByRole("button", { name: "APPROVE IDENTITY" }));
+    fireEvent.change(await screen.findByLabelText("Your country"), { target: { value: "US" } });
+    const join = await screen.findByRole("button", { name: "JOIN FREE & GET MY DTT TICKET" });
+    await waitFor(() => expect(join).toBeEnabled());
+    fireEvent.click(join);
+    expect(await screen.findByText("Your DTT ticket")).toBeInTheDocument();
+    expect(screen.queryByText(/Temporary email addresses/)).toBeNull();
+  });
+});
+
 describe("admin waiting-list country selection", () => {
   it("resets pagination when selecting a country and returns to all countries", async () => {
     const data = { total: 55, countries: [{ country: "US", total: 52 }, { country: "CA", total: 3 }], entries: [] };

@@ -20,7 +20,14 @@ import LockScreenWallpaper from "./LockScreenWallpaper";
 import { reportSignupProgress } from '@/lib/signupProgress';
 import CreatorIdVerification from './CreatorIdVerification';
 
+// Server-decided email reasons an account cannot hold a founding ticket; shown before any ID is requested.
+const EMAIL_BLOCKS: Record<string, string> = {
+  email_unconfirmed: "Please confirm your email first — open the link we emailed you, then try again.",
+  disposable_email: "Temporary email addresses can't hold a founding ticket. Please sign up with your regular email.",
+};
+
 export default function CustomerLaunchWaitlist() {
+  const [emailBlock, setEmailBlock] = useState("");
   const [country, setCountry] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [identityApproved, setIdentityApproved] = useState(false);
@@ -48,9 +55,11 @@ export default function CustomerLaunchWaitlist() {
   useEffect(() => {
     let active = true;
     setBusy(true); setStatusError(false); setError("");
-    void Promise.all([supabase.rpc("my_customer_launch_waitlist", { _action: "status" }), supabase.auth.getUser()]).then(([{ data, error }, { data: auth }]) => {
+    void Promise.all([supabase.rpc("my_customer_launch_waitlist", { _action: "status" }), supabase.auth.getUser(), supabase.rpc("my_customer_waitlist_eligibility")]).then(([{ data, error }, { data: auth }, eligibility]) => {
       if (!active) return;
       setUserId(auth.user?.id ?? null);
+      // A failed read leaves the form open; the server still refuses the join itself.
+      setEmailBlock(typeof eligibility?.data === "string" && eligibility.data in EMAIL_BLOCKS ? eligibility.data : "");
       if (error) { void reportSignupProgress('issue', 'waitlist_status'); setStatusError(true); setError("Your waiting-list status could not be loaded. Please retry."); }
       else if (data && typeof data === "object" && !Array.isArray(data) && typeof data.country === "string") {
         setCountry(data.country); setJoined(true);
@@ -80,8 +89,8 @@ export default function CustomerLaunchWaitlist() {
     } catch (failure) {
       void reportSignupProgress('issue', 'waitlist_join');
       const reason = failure && typeof failure === "object" && "message" in failure ? String((failure as { message: unknown }).message) : "";
-      setError(reason.includes("Confirmed email required") ? "Please confirm your email first — open the link we emailed you, then try again."
-        : reason.includes("Permanent email address required") ? "Temporary email addresses can't hold a founding ticket. Please sign up with your regular email."
+      setError(reason.includes("Confirmed email required") ? EMAIL_BLOCKS.email_unconfirmed
+        : reason.includes("Permanent email address required") ? EMAIL_BLOCKS.disposable_email
         : "Your spot was not saved. Please check your country and try again.");
     }
     finally { setBusy(false); }
@@ -115,7 +124,8 @@ export default function CustomerLaunchWaitlist() {
       <CreatorLaunchCountdown audience="customer" />
       <div className="mb-6"><LockScreenWallpaper /></div>
       {!joined && <div className="mb-6 space-y-2"><p className="text-3xl font-semibold text-foreground">$10 <span className="text-base">/ year for life</span></p><p className="text-sm text-foreground/80">Join before launch for half the standard $20 yearly entry to the global twerking feed.</p><p className="text-xs text-foreground/70">365 days per paid pass. Nothing due today. Creator libraries use separate Bit-Tokens.</p></div>}
-      {!joined && userId && <section className="mb-6 text-left" aria-label="Verify before receiving your ticket"><p className="mb-4 text-sm text-foreground">A DTT adult-identity approval is required before your ticket. Customer ID photos and face videos are intended for deletion immediately after a pass/fail decision, within 24 hours.</p><CreatorIdVerification userId={userId} audience="customer" onApproved={identityReady} /></section>}
+      {!joined && emailBlock && <section className="mb-6 border-y border-destructive/50 py-4 text-left" aria-label="Email needed before your ticket"><h2 className="text-base font-semibold">One step before your ticket</h2><p role="alert" className="mt-2 text-sm text-foreground">{EMAIL_BLOCKS[emailBlock]}</p><p className="mt-2 text-xs text-foreground/70">No ID is needed from this account. Sign out and create your account with an email you keep.</p></section>}
+      {!joined && !emailBlock && userId && <section className="mb-6 text-left" aria-label="Verify before receiving your ticket"><p className="mb-4 text-sm text-foreground">A DTT adult-identity approval is required before your ticket. Customer ID photos and face videos are intended for deletion immediately after a pass/fail decision, within 24 hours.</p><CreatorIdVerification userId={userId} audience="customer" onApproved={identityReady} /></section>}
       {ticket && <article ref={ticketRef} tabIndex={-1} aria-label="DTT founding customer ticket" className="dtt-waitlist-ticket mb-6 overflow-hidden text-left">
         <div className="border-b border-dashed border-primary/50 px-5 py-4">
           <p className="font-display text-lg font-bold text-primary notranslate" translate="no">DTT™</p>
@@ -152,7 +162,7 @@ export default function CustomerLaunchWaitlist() {
       </select>
       <p className="my-3 text-left text-xs text-foreground/70">Your account, country, language, joining date and identity evidence stay private to you and authorized DTT administrators. Addresses printed on ID documents are not published.</p>
       {error && <p role="alert" className="my-3 text-sm text-destructive">{error}</p>}
-      {statusError ? <Button variant="outline" disabled={busy} onClick={() => setStatusAttempt(n => n + 1)} className="w-full">RETRY WAITING LIST</Button> : <Button variant={joined ? "outline" : "neon"} disabled={busy || !country || (!joined && !identityApproved) || (joined && country === ticket?.country)} onClick={() => void join()} className="h-auto min-h-12 w-full whitespace-normal">{busy ? "PLEASE WAIT…" : joined ? "UPDATE MY COUNTRY" : identityApproved ? "JOIN FREE & GET MY DTT TICKET" : "DTT APPROVAL REQUIRED FOR TICKET"}</Button>}
+      {statusError ? <Button variant="outline" disabled={busy} onClick={() => setStatusAttempt(n => n + 1)} className="w-full">RETRY WAITING LIST</Button> : <Button variant={joined ? "outline" : "neon"} disabled={busy || !country || (!joined && (!identityApproved || !!emailBlock)) || (joined && country === ticket?.country)} onClick={() => void join()} className="h-auto min-h-12 w-full whitespace-normal">{busy ? "PLEASE WAIT…" : joined ? "UPDATE MY COUNTRY" : emailBlock ? "REGULAR EMAIL REQUIRED FOR TICKET" : identityApproved ? "JOIN FREE & GET MY DTT TICKET" : "DTT APPROVAL REQUIRED FOR TICKET"}</Button>}
       {joined && <p role="status" className="mt-3 text-xs text-foreground/80">{country === ticket?.country ? "Your ticket and $10 yearly rate are saved. We’ll invite you when launch payments open; nothing to pay now." : "Save your new country below your ticket. Your ticket number and yearly rate stay the same."}</p>}
       <section className="mt-8 border-t border-border py-5">
         <h2 className="text-base font-semibold">Joining as a creator?</h2>

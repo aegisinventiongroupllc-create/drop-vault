@@ -98,6 +98,59 @@ describe.skipIf(!db)("customer waiting-list database", () => {
     const [g] = await db`SELECT has_function_privilege('authenticated','public.customer_waitlist_flag(uuid)','EXECUTE') AS flag,has_table_privilege('anon','public.disposable_email_domains','SELECT') AS list,has_table_privilege('authenticated','public.disposable_email_domains','INSERT') AS write`;
     expect(g.flag).toBe(false); expect(g.list).toBe(false); expect(g.write).toBe(false);
   });
+  it("walks an unconfirmed, a throwaway and an approved customer through the real rules together", async () => {
+    if (!db) throw Error("Database required");
+    await db.begin(async sql => {
+      await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
+      await sql.unsafe("CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE users(id uuid,email text,email_confirmed_at timestamptz,is_anonymous boolean) ON COMMIT DROP; CREATE TEMP TABLE account_bans(user_id uuid) ON COMMIT DROP; CREATE TEMP TABLE roles(user_id uuid,role text) ON COMMIT DROP; CREATE TEMP TABLE profiles(user_id uuid,email text) ON COMMIT DROP; CREATE TEMP TABLE dtt_identity_reviews(user_id uuid,audience text,status text,identity_confirmed boolean,face_confirmed boolean,reviewer_id uuid,reviewed_at timestamptz,document_expires_on date,date_of_birth date) ON COMMIT DROP;");
+      await sql.unsafe("CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS 'SELECT EXISTS(SELECT 1 FROM pg_temp.roles r WHERE r.user_id=$1 AND r.role=$2::text)'");
+      const names = ["email_is_disposable", "customer_waitlist_flag", "customer_identity_approved", "guard_new_customer_ticket", "my_customer_launch_waitlist", "my_customer_waitlist_eligibility", "admin_customer_launch_waitlist", "customer_entry_price", "customer_launch_waitlist", "account_bans", "profiles", "dtt_identity_reviews", "has_role"];
+      for (const fn of ["public.email_is_disposable(text)", "public.customer_waitlist_flag(uuid)", "public.customer_identity_approved(uuid)", "public.guard_new_customer_ticket()", "public.my_customer_launch_waitlist(text,text,text)", "public.my_customer_waitlist_eligibility()", "public.admin_customer_launch_waitlist(text,integer)", "public.customer_entry_price(uuid)"]) {
+        const [row] = await sql`SELECT pg_get_functiondef(${fn}::regprocedure) AS d`;
+        let d = row.d.replaceAll("auth.uid()", "current_setting('test.user')::uuid").replaceAll("auth.users", "pg_temp.users");
+        for (const name of names) d = d.replaceAll(`public.${name}`, `pg_temp.${name}`);
+        await sql.unsafe(d);
+      }
+      // The provider list itself is the live one, so last night's domain is checked for real.
+      await sql.unsafe("CREATE TRIGGER test_ticket_gate BEFORE INSERT ON pg_temp.customer_launch_waitlist FOR EACH ROW EXECUTE FUNCTION pg_temp.guard_new_customer_ticket()");
+      const admin = crypto.randomUUID();
+      await sql`INSERT INTO pg_temp.roles VALUES(${admin},'admin')`;
+      const account = async (email: string, confirmed: boolean, approved: boolean) => {
+        const id = crypto.randomUUID();
+        await sql`INSERT INTO pg_temp.users VALUES(${id},${email},${confirmed ? new Date() : null},false)`;
+        await sql`INSERT INTO pg_temp.roles VALUES(${id},'customer')`;
+        await sql`INSERT INTO pg_temp.profiles VALUES(${id},${email})`;
+        if (approved) await sql`INSERT INTO pg_temp.dtt_identity_reviews VALUES(${id},'customer','approved',true,true,${admin},now(),current_date+365,'1990-01-01')`;
+        return id;
+      };
+      const as = (id: string) => sql`SELECT set_config('test.user',${id},true)`;
+      const join = () => sql.savepoint(tx => tx`SELECT pg_temp.my_customer_launch_waitlist('join','US','en') AS r`);
+      const eligibility = async () => (await sql`SELECT pg_temp.my_customer_waitlist_eligibility() AS r`)[0].r;
+      const list = async () => { await as(admin); return (await sql`SELECT pg_temp.admin_customer_launch_waitlist() AS r`)[0].r; };
+      // Even with an approved ID, the email rules still refuse the first two.
+      const unconfirmed = await account("fan@gmail.com", false, true);
+      const throwaway = await account("victno52093684@orcagator.com", true, true);
+      const real = await account("realfan@gmail.com", true, true);
+      const unreviewed = await account("newfan@gmail.com", true, false);
+      await as(unconfirmed); expect(await eligibility()).toBe("email_unconfirmed"); await expect(join()).rejects.toThrow("Confirmed email required");
+      await as(throwaway); expect(await eligibility()).toBe("disposable_email"); await expect(join()).rejects.toThrow("Permanent email address required");
+      await as(unreviewed); expect(await eligibility()).toBeNull(); await expect(join()).rejects.toThrow("DTT adult identity approval required");
+      for (const id of [unconfirmed, throwaway, unreviewed]) expect((await sql`SELECT pg_temp.customer_entry_price(${id}::uuid) AS p`)[0].p).toBe("20");
+      await as(real); expect(await eligibility()).toBeNull();
+      const [ticket] = await join(); expect(ticket.r.country).toBe("US");
+      expect((await sql`SELECT pg_temp.customer_entry_price(${real}::uuid) AS p`)[0].p).toBe("10");
+      let seen = await list();
+      expect(seen.total).toBe(1); expect(seen.flagged_total).toBe(0); expect(seen.entries.map((e: { email: string }) => e.email)).toEqual(["realfan@gmail.com"]);
+      // A counted customer who later switches to a throwaway address, or is banned, leaves the count.
+      await sql`UPDATE pg_temp.users SET email='realfan@sub.mailinator.com' WHERE id=${real}`;
+      seen = await list(); expect(seen.total).toBe(0); expect(seen.flagged[0].reason).toBe("disposable_email");
+      await sql`UPDATE pg_temp.users SET email='realfan@gmail.com' WHERE id=${real}`;
+      await sql`INSERT INTO pg_temp.account_bans VALUES(${real})`;
+      seen = await list(); expect(seen.total).toBe(0); expect(seen.flagged[0].reason).toBe("banned");
+    });
+    const [g] = await db`SELECT has_function_privilege('anon','public.my_customer_waitlist_eligibility()','EXECUTE') AS anon,has_function_privilege('authenticated','public.my_customer_waitlist_eligibility()','EXECUTE') AS member`;
+    expect(g.anon).toBe(false); expect(g.member).toBe(true);
+  });
   it("denies creator joining and non-admin reading and rejects unsupported countries", async () => {
     if (!db) throw Error("Database required");
     await db.begin(async sql => {
