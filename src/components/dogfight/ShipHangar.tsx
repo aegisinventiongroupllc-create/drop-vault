@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CRAFT, PILOT_EMOJI, PLASMA, buildGlow, craftOf, shipGauges, shipStats, type CraftId, type ShipBuild } from "@/lib/shipBuild";
 import { hasPersonalGlobe, loadTheme } from "@/lib/userTheme";
-import aegisArt from "@/assets/cockpit/dtt-craft-aegis.webp.asset.json";
+import aegisArt from "@/assets/cockpit/aegis-titanium.webp.asset.json";
 import viperArt from "@/assets/cockpit/dtt-craft-viper.webp.asset.json";
 import stormArt from "@/assets/cockpit/dtt-craft-storm.webp.asset.json";
 import solnovaArt from "@/assets/cockpit/dtt-craft-solnova.webp.asset.json";
@@ -15,9 +15,9 @@ const PICTURES: Record<CraftId, string> = { aegis: aegisArt.url, viper: viperArt
 /** The chosen craft, lit from behind by the pilot's neon colour. */
 function ShipPicture({ build }: { build: ShipBuild }) {
   const craft = craftOf(build.craft), glow = buildGlow(build);
-  return <div className="relative mx-auto mt-2 flex h-36 w-full items-center justify-center" data-testid="ship-picture" data-craft={craft.id} data-glow={glow}>
-    <span aria-hidden="true" className="absolute inset-x-6 inset-y-4 rounded-full blur-2xl motion-safe:animate-pulse" style={{ background: glow, opacity: 0.55 }} />
-    <img src={PICTURES[craft.id]} alt={craft.name} className="relative max-h-full max-w-full object-contain" style={{ filter: `drop-shadow(0 0 3px ${glow}) drop-shadow(0 0 14px ${glow})` }} />
+  return <div className={`relative mx-auto mt-2 flex w-full items-center justify-center ${craft.id === "aegis" ? "h-52 sm:h-64" : "h-36"}`} data-testid="ship-picture" data-craft={craft.id} data-glow={glow}>
+    <span aria-hidden="true" className={`absolute inset-x-6 inset-y-4 rounded-full blur-2xl ${craft.id === "aegis" ? "" : "motion-safe:animate-pulse"}`} style={{ background: glow, opacity: craft.id === "aegis" ? 0.16 : 0.55 }} />
+    <img src={PICTURES[craft.id]} alt={craft.name} className="relative max-h-full max-w-full object-contain" style={{ filter: craft.id === "aegis" ? `drop-shadow(0 0 2px ${glow})` : `drop-shadow(0 0 3px ${glow}) drop-shadow(0 0 14px ${glow})` }} />
   </div>;
 }
 
