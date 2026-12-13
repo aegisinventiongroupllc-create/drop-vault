@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CRAFT, PILOT_EMOJI, PLASMA, buildGlow, craftOf, shipGauges, shipStats, type CraftId, type ShipBuild } from "@/lib/shipBuild";
 import { hasPersonalGlobe, loadTheme } from "@/lib/userTheme";
-import aegisArt from "@/assets/cockpit/aegis-titanium.webp.asset.json";
+import aegisArt from "@/assets/cockpit/aegis-original-panel.webp.asset.json";
 import viperArt from "@/assets/cockpit/dtt-craft-viper.webp.asset.json";
 import stormArt from "@/assets/cockpit/dtt-craft-storm.webp.asset.json";
 import solnovaArt from "@/assets/cockpit/dtt-craft-solnova.webp.asset.json";
