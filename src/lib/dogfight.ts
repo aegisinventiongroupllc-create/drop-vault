@@ -665,7 +665,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       }
       // A flak shell that reaches the end of its range bursts there.
       if (bolt.blast && bolt.life <= 0 && bolt.life > -1) { explode(s, bolt.pos, bolt.blast, bolt.dmg ?? 1, bolt.stun ?? 0, random); bolt.life = -2; }
-    } else if (live && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }); }
+    } else if (live && !ghost && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }); }
     if (bolt.life <= 0) continue;
     // The pilot's guns can break incoming debris apart.
     const chunk = bolt.mine ? s.debris.find(item => item.life > 0 && pathGap(from, bolt.pos, item.pos) < item.r + 2) : undefined;

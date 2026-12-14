@@ -693,6 +693,9 @@ describe("health bars and asteroid perks", () => {
     const s = quiet(); open(s, "ghost"); s.speed = 0; s.throttle = 0; s.enemies.push({ ...hunter(), pos: v3(s.pos.x, s.pos.y, s.pos.z - 200) });
     const before = s.shield + s.hull;
     expect(fired(s)).toBe(0); expect(s.shield + s.hull).toBe(before); expect(s.perk).toBe("ghost");
+    // A shot fired just before the fighter vanished passes without doing damage.
+    s.bolts.push({ pos: v3(s.pos.x, s.pos.y, s.pos.z - 30), vel: v3(0, 0, 300), life: 1, mine: false, by: { name: "RAZOR-09", country: "BR" } }); step(s, 0.5, brake);
+    expect(s.shield + s.hull).toBe(before);
     // A missile launched before the fighter vanished flies on blind and never hits.
     s.torpedoes.push({ id: 760, pos: v3(s.pos.x, s.pos.y, s.pos.z + 60), dir: v3(0, 0, -1), life: 5, by: { name: "RAZOR-09", country: "BR" } });
     step(s, 2, brake);
