@@ -145,7 +145,7 @@ describe("cockpit dogfight rules", () => {
   });
 });
 
-import { gravityLean, mouseStick, newControls, readInput, screenLean, thumbStick, tiltThrottle, TILT } from "@/lib/dogfightControls";
+import { rearHeld, gravityLean, mouseStick, newControls, readInput, screenLean, thumbStick, tiltThrottle, TILT } from "@/lib/dogfightControls";
 
 describe("cockpit dogfight controls", () => {
   const at = { throttle: 0.5 };
@@ -255,6 +255,51 @@ describe("crystal shards, the rear view and who shot whom", () => {
     expect(s.spin).toBeGreaterThan(0);
     run(s, 2);
     expect(s.evaded).toBe(1); expect(s.shield).toBe(s.ship.shield); expect(s.hull).toBe(s.ship.hull);
+  });
+
+  it("any craft can brake to a quick stop, stand still while the brake is held, and fly on when it is let go", () => {
+    for (const craft of CRAFT) {
+      const s = newDogfight(seeded(), shipStats({ ...DEFAULT_BUILD, craft: craft.id })); s.rocks = []; s.waveIn = 9999;
+      run(s, 2, { ...IDLE_INPUT, throttle: 1, boost: true });
+      expect(s.speed, craft.id).toBeGreaterThan(60);
+      run(s, 1, { ...IDLE_INPUT, throttle: 1, boost: true, strafe: 1, brake: true });
+      expect(s.speed, craft.id).toBe(0);
+      const at = { ...s.pos };
+      run(s, 2, { ...IDLE_INPUT, throttle: 1, boost: true, strafe: 1, brake: true });
+      expect(length(v3(s.pos.x - at.x, s.pos.y - at.y, s.pos.z - at.z)), craft.id).toBeLessThan(0.5);
+      run(s, 2);
+      expect(s.speed, craft.id).toBeGreaterThan(DF.minSpeed);
+    }
+  });
+
+  it("a backflip ends level and facing back the way the craft came, and cannot be chained", () => {
+    const s = quiet(), before = forward(s.quat);
+    stepDogfight(s, { ...IDLE_INPUT, flip: true }, STEP, seeded());
+    expect(s.flip).toBeGreaterThan(0);
+    run(s, DF.flipTime + 0.1);
+    const after = forward(s.quat);
+    expect(after.x * before.x + after.y * before.y + after.z * before.z).toBeLessThan(-0.98);
+    expect(Math.abs(toLocal(s.quat, v3(0, 1, 0)).y)).toBeGreaterThan(0.98);
+    expect(toLocal(s.quat, v3(0, 1, 0)).y).toBeGreaterThan(0);
+    s.events.length = 0; stepDogfight(s, { ...IDLE_INPUT, flip: true }, STEP, seeded());
+    expect(s.flip).toBe(0); expect(s.events).toContain("deny");
+    run(s, DF.flipGap); stepDogfight(s, { ...IDLE_INPUT, flip: true }, STEP, seeded());
+    expect(s.flip).toBeGreaterThan(0);
+  });
+
+  it("a backflip right before impact throws the torpedo off", () => {
+    const s = quiet(); torpedoBehind(s);
+    untilEta(s, DF.spinCue);
+    stepDogfight(s, { ...IDLE_INPUT, flip: true }, STEP, seeded());
+    run(s, 2);
+    expect(s.evaded).toBe(1); expect(s.shield).toBe(s.ship.shield); expect(s.hull).toBe(s.ship.hull);
+  });
+
+  it("the look-back that opens by itself is the small mirror; only the pilot holding it makes it large", () => {
+    const c = newControls(true);
+    expect(rearHeld(c)).toBe(false);
+    c.rearBtn = true; expect(rearHeld(c)).toBe(true);
+    c.rearBtn = false; c.keys.add("KeyC"); expect(rearHeld(c)).toBe(true);
   });
 
   it("a spin made too early is over before the torpedo arrives and cannot be repeated in time", () => {

@@ -549,6 +549,7 @@
 - [x] Triple-tap the DTT logo (feed wordmark or dashboard avatar) previews the pink-globe sign-in page; triple-tap inside exits back — verified signed-in both ways.
 - [x] Galaxy Fighter hangar: build your own fighter (body, weapons), neon light color chart, country the pilot represents, pilot emoji
 - [x] Game hangar: neon color wheel instead of the color chart; emoji removed; pilot portrait from a photo with three choices before creating (Look-alike, Discreet cartoon, The real you)
+- [x] Game: no overlapping flight buttons, small automatic look-back mirror, STOP (stand still) and FLIP (backflip) for every craft; portrait try-then-SAVE flow
 - [ ] Pilot portrait: a real signed-in creation of the Look-alike and Discreet styles still needs the owner to try it (it uses AI credits)
 - [ ] Galaxy Fighter next parts, owner to choose: real space drift, part-by-part damage, missions
 - [x] Galaxy Fighter: space station (owner's picture) replaces the flag globe, with jets landing and launching near it; the pink DTT globe stays in the galaxy

@@ -631,3 +631,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @media (prefers-reduced-motion: reduce) { .dtt-neon-sign, .dtt-cloth-flag > i, .dtt-cloth-flag > i::after { animation: none; } }
 .footer-star-still { display: none; }
 @media (prefers-reduced-motion: reduce) { .footer-shooting-star, .footer-star-catch { display: none; } .footer-star-still { display: inline-flex; } }
+
+/* Look-back frame in the game: a small mirror when it opens by itself, large below the top rows while the pilot holds LOOK BACK. */
+.rear-frame { position: relative; width: 100%; max-width: 13rem; aspect-ratio: 2.2 / 1; border: 2px solid hsl(var(--hud)); box-shadow: 0 0 12px hsl(var(--primary) / .7), inset 0 0 10px hsl(var(--hud) / .5); }
+.rear-frame[data-held="1"] { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: min(100%, 24rem); max-width: none; aspect-ratio: auto; box-shadow: 0 0 18px hsl(var(--primary) / .7), inset 0 0 14px hsl(var(--hud) / .5); }
+.rear-row:has(.rear-frame[data-held="1"]) .rear-aside { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 520px) { .rear-frame[data-held="1"] { bottom: auto; height: 5.25rem; width: min(100%, 20rem); } }

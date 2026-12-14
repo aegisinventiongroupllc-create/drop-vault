@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Rig } from "@/lib/dogfightControls";
-import { rearOpen } from "@/lib/dogfightControls";
+import { rearHeld } from "@/lib/dogfightControls";
 import { RADAR_TURN, STATION_AT, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
 import { DF, LANDMARKS } from "@/lib/dogfight";
 
@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
  * The radar scope on the display, the same for every craft and in both views. It looks down on the fighter, nose up:
  * a turning sweep repaints each contact as it passes, and the contact fades until the next pass like a real scope.
  * Interceptors are red arrows pointing the way they fly, the locked one is ringed, asteroids are faint specks and the home station is a pink diamond.
- * It only reads the fight; `tall` tells it the rear view covers its spot on an upright phone.
+ * It only reads the fight; it steps aside while the pilot holds the large look-back open over its row.
  */
 export default function RadarScope({ rig, tall, glow, label, className = "" }: { rig: Rig; tall: boolean; glow: string; label: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -31,7 +31,7 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
     const draw = (ms: number) => {
       frame = requestAnimationFrame(draw);
       const s = rig.state, t = ms / 1000;
-      node.style.visibility = tall && rearOpen(rig.controls, s) ? "hidden" : "visible";
+      node.style.visibility = s.phase === "fight" && rearHeld(rig.controls) ? "hidden" : "visible";
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, side, side); ctx.translate(side / 2, side / 2);
 
       // Glass, rim and bearing marks.

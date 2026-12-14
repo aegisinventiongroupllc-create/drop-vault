@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
-import { readInput, rearOpen, type Rig } from "@/lib/dogfightControls";
+import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
@@ -412,8 +412,8 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   useFrame(({ gl, scene }) => {
     gl.render(scene, camera);
     const frame = rig.rearFrame, open = rearOpen(rig.controls, rig.state);
-    if (frame) frame.style.visibility = open ? "visible" : "hidden";
-    if (rig.gaugeBox) rig.gaugeBox.style.visibility = open ? "hidden" : "visible";
+    // Opened by itself it is a small mirror that leaves the flying view clear; held open by the pilot it is the large look-back.
+    if (frame) { frame.style.visibility = open ? "visible" : "hidden"; const held = rearHeld(rig.controls) ? "1" : "0"; if (frame.dataset.held !== held) frame.dataset.held = held; }
     if (!frame || !open) return;
     const box = frame.getBoundingClientRect(), view = gl.domElement.getBoundingClientRect();
     if (box.width < 8 || box.height < 8) return;

@@ -41,6 +41,9 @@ export const DF = {
   // The spin: a roll lasting spinTime that throws off a torpedo only if it arrives during the roll; spinGap is the wait from one spin to the next,
   // so a spin made too early cannot be repeated in time. spinCue is the seconds-to-impact at which the display says to spin.
   spinTime: 0.5, spinGap: 1.6, spinCue: 0.42,
+  // The brake: held, any craft stops quickly and stays still. The backflip: a half loop then a half roll, ending level and facing back the way
+  // it came; like the spin it throws off a torpedo that arrives while it is under way. flipGap is the wait from one flip to the next.
+  brakeRate: 7, flipTime: 0.7, flipLoop: 0.7, flipGap: 2.5,
 } as const;
 
 /**
@@ -67,8 +70,8 @@ export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: num
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
 export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down";
-export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; power: Power | null };
-export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, power: null };
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null };
+export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
 export type Dogfight = {
   t: number; phase: "fight" | "won" | "down";
@@ -86,6 +89,8 @@ export type Dogfight = {
   torpedoes: Torpedo[]; torpIn: number;
   /** Seconds left of the spin in progress, seconds until the next spin is allowed, and which way it rolls. */
   spin: number; spinIn: number; spinDir: 1 | -1;
+  /** Seconds left of the backflip in progress and seconds until the next one is allowed. */
+  flip: number; flipIn: number;
   /** Seconds before another asteroid crash can hurt, so scraping along one rock counts once. */
   bumpIn: number;
   /** Seconds until the nearest torpedo arrives if nothing changes, or null when none is closing. For the display only. */
@@ -171,7 +176,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
     missiles: ship.heavy.rack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0, armed: false,
     debris: [], debrisIn: DF.debrisEvery, evaded: 0,
-    torpedoes: [], torpIn: 8, spin: 0, spinIn: 0, spinDir: 1, eta: null, bumpIn: 0,
+    torpedoes: [], torpIn: 8, spin: 0, spinIn: 0, spinDir: 1, flip: 0, flipIn: 0, eta: null, bumpIn: 0,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
@@ -254,14 +259,30 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.rates.p += (clamp(stick.pitch, -1, 1) * DF.pitch * s.ship.turn - s.rates.p) * snap;
   s.rates.y += (clamp(stick.yaw, -1, 1) * DF.yaw * s.ship.turn - s.rates.y) * snap;
   s.rates.r += (clamp(stick.roll, -1, 1) * DF.roll * s.ship.turn - s.rates.r) * snap;
-  let q = qmul(s.quat, qmul(qmul(turn("x", s.rates.p * dt), turn("y", -s.rates.y * dt)), turn("z", -s.rates.r * dt)));
+  // --- Backflip: the nose comes up and over, then the craft rolls level, facing the way it came ---
+  s.flipIn = Math.max(0, s.flipIn - dt);
+  if (live && input.flip) {
+    if (s.flipIn > 0 || s.flip > 0) s.events.push("deny");
+    else { s.flip = DF.flipTime; s.flipIn = DF.flipGap; s.events.push("spin"); }
+  }
+  let loop = 0, level = 0;
+  if (s.flip > 0) {
+    const from = DF.flipTime - s.flip, to = Math.min(DF.flipTime, from + dt), over = DF.flipTime * DF.flipLoop;
+    loop = Math.PI * (clamp(to, 0, over) - clamp(from, 0, over)) / over;
+    level = Math.PI * (clamp(to, over, DF.flipTime) - clamp(from, over, DF.flipTime)) / (DF.flipTime - over);
+    s.flip = Math.max(0, s.flip - dt);
+  }
+  let q = qmul(s.quat, qmul(qmul(turn("x", s.rates.p * dt + loop), turn("y", -s.rates.y * dt)), turn("z", -s.rates.r * dt + level)));
   const ql = Math.hypot(q.x, q.y, q.z, q.w) || 1; q = { x: q.x / ql, y: q.y / ql, z: q.z / ql, w: q.w / ql };
   s.quat = q;
   const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
   s.boosting = live && stick.boost;
   const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) : 14;
-  s.speed += (cruise - s.speed) * ease(2.4, dt);
-  s.slide += (clamp(stick.strafe, -1, 1) * DF.strafe - s.slide) * ease(5, dt);
+  // The brake overrides throttle and boost: the craft stops quickly, stays still while it is held and flies on when it is let go.
+  const braking = live && !!stick.brake;
+  s.speed += ((braking ? 0 : cruise) - s.speed) * ease(braking ? DF.brakeRate : 2.4, dt);
+  if (braking && s.speed < 0.5) s.speed = 0;
+  s.slide += ((braking ? 0 : clamp(stick.strafe, -1, 1) * DF.strafe) - s.slide) * ease(braking ? DF.brakeRate : 5, dt);
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   s.pos = add(s.pos, vel, dt);
   for (const mark of Object.values(LANDMARKS)) {
@@ -496,8 +517,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (!live) continue;
     const off = sub(s.pos, torp.pos), gap = length(off), reach = DF.playerR + DF.torpReach;
     if (pathGap(from, torp.pos, s.pos) < reach) {
-      // Arriving during a spin it slides past and loses the fighter; at any other moment it hits.
-      if (s.spin > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
+      // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.
+      if (s.spin > 0 || s.flip > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
       else { torp.life = 0; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, DF.torpDamage, random, torp.by); }
       continue;
     }

@@ -24,7 +24,7 @@ import { countryName } from "@/lib/siteTranslate";
 const DogfightScene = lazy(() => import("@/components/dogfight/DogfightScene"));
 const SHARE_URL = "https://dropthatthing.com/galaxy";
 type Phase = "ready" | "flying" | "won" | "down";
-const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "ShiftLeft", "ShiftRight"]);
+const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "KeyB", "ShiftLeft", "ShiftRight"]);
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
 /** Seconds of torpedo flight the timing bar shows from end to end. */
@@ -173,7 +173,7 @@ export default function CockpitDogfight() {
     // Turning the phone re-fits the cockpit and the thumb controls; a held thumb is let go so the stick cannot stay stuck.
     const fit = () => {
       const next = window.innerHeight > window.innerWidth;
-      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = false; } return next; });
+      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false; } return next; });
     };
     fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
     return () => { window.removeEventListener("resize", fit); window.removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit); };
@@ -196,12 +196,13 @@ export default function CockpitDogfight() {
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
       if (event.code === "KeyX" && !event.repeat) c.spinQ = true;
+      if (event.code === "KeyG" && !event.repeat) c.flipQ = true;
       if (event.code === "KeyV" && !event.repeat) { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); }
     };
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
     const move = (event: MouseEvent) => { if (flying() && !c.touch) mouseStick(c, event, window.innerWidth, window.innerHeight); };
     const lock = () => { c.locked = document.pointerLockElement === stage.current; if (!c.locked) { c.stick.x = 0; c.stick.y = 0; } };
-    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.altBtn = false; c.boostBtn = false; c.rearBtn = false; };
+    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.altBtn = false; c.boostBtn = false; c.brakeBtn = false; c.rearBtn = false; };
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp); window.addEventListener("mousemove", move);
     document.addEventListener("pointerlockchange", lock); window.addEventListener("blur", blur);
     return () => {
@@ -270,7 +271,7 @@ export default function CockpitDogfight() {
   };
   const start = () => {
     primeAudio(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = c.missileQ = c.spinQ = false; c.powerQ = null;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
     game.state = newDogfight(Math.random, shipStats(build)); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
@@ -290,7 +291,7 @@ export default function CockpitDogfight() {
     thumbStick(game.controls, dx, dy); setThumb({ ...thumb, dx: dx * cap, dy: dy * cap });
   };
   const thumbUp = () => { setThumb(null); thumbStick(game.controls, 0, 0); };
-  const hold = (key: "fireBtn" | "altBtn" | "boostBtn" | "rearBtn") => ({
+  const hold = (key: "fireBtn" | "altBtn" | "boostBtn" | "brakeBtn" | "rearBtn") => ({
     onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => { game.controls[key] = true; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the press still counts without capture */ } },
     onPointerUp: () => { game.controls[key] = false; }, onPointerCancel: () => { game.controls[key] = false; },
   });
@@ -309,7 +310,7 @@ export default function CockpitDogfight() {
   const place = home ? countryName(home, home) : "DTT";
   const flying = phase === "flying";
   const round = "hud-key pointer-events-auto flex touch-none select-none flex-col items-center justify-center rounded-full font-display font-bold tracking-wider active:scale-95";
-  const chip = "hud-panel tap-target relative px-3 py-1.5 text-[11px] font-bold tracking-widest";
+  const chip = "hud-panel tap-target pointer-events-auto relative flex min-h-9 min-w-0 items-center justify-center px-1.5 py-1 text-center text-[10px] font-bold leading-tight tracking-wider";
   const speedMark = Math.max(0, Math.min(1, touch ? gauges.throttle : gauges.speed / 150));
   /** The target card shows while the green or red box is on a jet; craft with no box to switch on show it for the jet in their sights. */
   /** Guided third weapons are switched on first, then fired once the target box is red; flechettes fire at once. */
@@ -324,15 +325,62 @@ export default function CockpitDogfight() {
     <div aria-hidden="true" className="flight-lens" />
 
     {flying && <>
-      <div className="absolute inset-x-0 top-4 flex items-center justify-center gap-2 px-3">
-        <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
-        <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} data-on="" className={chip}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
-        <button type="button" data-testid="return-to-hangar" onPointerDown={event => event.stopPropagation()} onClick={returnToHangar} className={`${chip} max-w-[42%] leading-tight`}>{GALAXY_COPY.hangar}</button>
-      </div>
-      <p data-testid="kill-count" className="hud-panel pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-12 max-w-[46%] px-3 py-1.5 text-[11px] font-bold leading-tight tracking-widest">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>
-      {/* Display frame and the speed scale. */}
+      {/* Display frame. */}
       {([["left-2 top-2 border-b-0 border-r-0"], ["right-2 top-2 border-b-0 border-l-0"], ["bottom-2 left-2 border-r-0 border-t-0"], ["bottom-2 right-2 border-l-0 border-t-0"]] as const).map(([at]) => <span key={at} aria-hidden="true" className={`hud-corner ${at}`} />)}
-      <div data-testid="speed-scale" className="pointer-events-none absolute left-[max(0.6rem,env(safe-area-inset-left))] top-[44%] z-10 flex items-center gap-1.5">
+      {/* Everything along the top sits in rows that cannot cover each other: keys, score and power, then readings, mirror and radar, then alerts. */}
+      {(() => {
+        const keys = <div data-testid="flight-keys" className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
+          <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
+          <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} data-on="" className={chip}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
+          <button type="button" data-testid="return-to-hangar" onPointerDown={event => event.stopPropagation()} onClick={returnToHangar} className={chip}>{GALAXY_COPY.hangar}</button>
+        </div>;
+        const score = <p data-testid="kill-count" className="hud-panel flex min-h-9 shrink-0 items-center gap-1.5 px-2 py-1 text-[10px] font-bold leading-tight tracking-wider">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>;
+        const powerKeys = touch && <div data-testid="power-buttons" className="flex shrink-0 items-center gap-1">
+          <p className="hud-label mr-0.5 text-[8px]">{GALAXY_COPY.powerTo}</p>
+          {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}
+            className="hud-panel notranslate pointer-events-auto h-9 w-10 touch-none font-display text-[9px] font-bold">{code}</button>)}
+        </div>;
+        const card = (guided ? gauges.armed : true) && gauges.target && <TargetCard target={gauges.target} color={lockColor} cpu={GALAXY_COPY.cpu} />;
+        return <div data-testid="flight-top" className="pointer-events-none absolute inset-x-0 top-3 flex flex-col gap-1.5 px-[max(0.75rem,env(safe-area-inset-left))]">
+          {tall ? <><div className="flex">{keys}</div><div className="flex items-center justify-between gap-2">{score}{powerKeys}</div></> : <div className="flex items-stretch gap-2">{score}{keys}{powerKeys}</div>}
+          <div className="rear-row relative flex items-start gap-2">
+            <div className="rear-aside flex shrink-0 items-start gap-2">
+              {view === "aerial" && <dl data-testid="aerial-gauges" translate="no" className="notranslate hud-panel grid w-28 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 px-2 py-1.5 text-[10px] font-bold tracking-widest">
+                {([["SHD", gauges.shield, "#7df3ff"], ["HULL", gauges.hull, "hsl(var(--primary))"], ["HEAT", gauges.heat, "#ff5a3d"]] as const).map(([label, value, color]) => <div key={label} className="contents">
+                  <dt>{label}</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} /></dd>
+                </div>)}
+                <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
+              </dl>}
+              {!tall && card}
+            </div>
+            {/* Rear view frame: the scene draws the look back into it and decides when it shows. By itself it is a small mirror; held, it is large. */}
+            <div className="flex min-w-0 flex-1 justify-center">
+              <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" data-held="0" style={{ visibility: "hidden" }} className="rear-frame">
+                <span className="absolute left-1 top-0.5 rounded bg-background/60 px-1 text-[8px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
+              </div>
+            </div>
+            {/* Radar: one scope for every craft and both views. */}
+            <div className="flex shrink-0 flex-col items-center">
+              <RadarScope rig={game} tall={tall} glow={game.state.ship.plasma} label={GALAXY_COPY.radar} />
+              <p aria-hidden="true" className="hud-label -mt-0.5 text-[8px]">{GALAXY_COPY.radar}</p>
+            </div>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+            {/* Torpedo timer: the marker runs to the red zone; inside it is the moment to spin. */}
+            <div ref={meter} data-testid="torpedo-meter" data-state="clear" role="status" className="torpedo-meter w-[min(78vw,320px)]">
+              <p className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-widest">
+                <span className="torpedo-wait">{GALAXY_COPY.torpedo}</span>
+                <span className="torpedo-now">{GALAXY_COPY.spinNow}{!touch && <span className="notranslate" translate="no"> [X]</span>}</span>
+                <span ref={clock} className="notranslate font-display text-base" translate="no">0.0</span>
+              </p>
+              <div aria-hidden="true" className="torpedo-track"><span className="torpedo-zone" style={{ width: `${(DF.spinCue / TIMER_SPAN) * 100}%` }} /><span ref={needle} className="torpedo-needle" /></div>
+            </div>
+          </div>
+        </div>;
+      })()}
+      {/* Speed scale: upright it sits on the left edge above the stick; sideways on a phone it stands beside the stick. */}
+      <div data-testid="speed-scale" className={`pointer-events-none absolute z-10 flex items-center gap-1.5 ${!tall && touch ? "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[calc(max(1rem,env(safe-area-inset-left))+8rem)]" : "left-[max(0.6rem,env(safe-area-inset-left))] top-[44%]"}`}>
         <div data-testid="speed-bar" role={touch ? "slider" : undefined} aria-label={touch ? GALAXY_COPY.speed : undefined} aria-valuemin={touch ? 0 : undefined} aria-valuemax={touch ? 100 : undefined} aria-valuenow={touch ? Math.round(gauges.throttle * 100) : undefined}
           onPointerDown={touch ? speedSet : undefined} onPointerMove={touch ? speedSet : undefined}
           className={touch ? "pointer-events-auto -my-2 flex touch-none justify-center px-3 py-2" : undefined}>
@@ -341,65 +389,34 @@ export default function CockpitDogfight() {
         <p className="hud-label text-[8px] leading-tight">{GALAXY_COPY.speed}<br /><span className="notranslate font-display text-sm text-foreground" translate="no">{Math.round(gauges.speed * 10)}</span>
           {touch && <><br /><span data-testid="tilt-light" data-live={tiltLive ? "" : undefined} translate="no" className={`notranslate ${tiltLive ? "text-primary" : "opacity-40 line-through"}`}>TILT</span></>}</p>
       </div>
-
-      {view === "aerial" && <dl ref={node => { game.gaugeBox = node; }} data-testid="aerial-gauges" translate="no" className="notranslate pointer-events-none absolute left-[max(1rem,env(safe-area-inset-left))] top-[5.25rem] hud-panel grid w-36 grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 px-2 py-1.5 text-[10px] font-bold tracking-widest">
-        {([["SHD", gauges.shield, "#7df3ff"], ["HULL", gauges.hull, "hsl(var(--primary))"], ["HEAT", gauges.heat, "#ff5a3d"]] as const).map(([label, value, color]) => <div key={label} className="contents">
-          <dt>{label}</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} /></dd>
-        </div>)}
-        <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
-      </dl>}
-
-      {(guided ? gauges.armed : true) && gauges.target && <div className={`pointer-events-none absolute ${tall ? "left-[max(0.6rem,env(safe-area-inset-left))] top-[calc(44%+6.25rem)]" : "left-[22%] top-14"}`}>
+      {tall && (guided ? gauges.armed : true) && gauges.target && <div className="pointer-events-none absolute left-[max(0.6rem,env(safe-area-inset-left))] top-[calc(44%+6.25rem)]">
         <TargetCard target={gauges.target} color={lockColor} cpu={GALAXY_COPY.cpu} />
       </div>}
-
-      {/* Radar: one scope for every craft and both views, top right under the power keys on an upright phone. */}
-      <div className={`pointer-events-none absolute right-[max(0.75rem,env(safe-area-inset-right))] flex flex-col items-center ${tall && touch ? "top-[6.25rem]" : "top-14"}`}>
-        <RadarScope rig={game} tall={tall} glow={game.state.ship.plasma} label={GALAXY_COPY.radar} />
-        <p aria-hidden="true" className="hud-label -mt-0.5 text-[8px]">{GALAXY_COPY.radar}</p>
-      </div>
-
-      {/* Rear view frame: the scene draws the look back into it and decides when it shows. */}
-      <div className={`pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-4 ${tall ? "top-24" : "top-14"}`}>
-        <div ref={node => { game.rearFrame = node; }} data-testid="rear-view" style={{ visibility: "hidden" }} className={`relative border-2 border-[hsl(var(--hud))] shadow-[0_0_18px_hsl(var(--primary)/0.7),inset_0_0_14px_hsl(var(--hud)/0.5)] ${tall ? "aspect-[2.2/1] w-[84vw] max-w-[460px]" : "aspect-[2.6/1] w-[38vw] max-w-[480px]"}`}>
-          <span className="absolute left-2 top-1 rounded bg-background/60 px-1.5 text-[10px] font-bold tracking-widest text-primary">{GALAXY_COPY.rear}</span>
-        </div>
-        <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
-        {/* Torpedo timer: the marker runs to the red zone; inside it is the moment to spin. */}
-        <div ref={meter} data-testid="torpedo-meter" data-state="clear" role="status" className="torpedo-meter w-[min(78vw,320px)]">
-          <p className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-widest">
-            <span className="torpedo-wait">{GALAXY_COPY.torpedo}</span>
-            <span className="torpedo-now">{GALAXY_COPY.spinNow}{!touch && <span className="notranslate" translate="no"> [X]</span>}</span>
-            <span ref={clock} className="notranslate font-display text-base" translate="no">0.0</span>
-          </p>
-          <div aria-hidden="true" className="torpedo-track"><span className="torpedo-zone" style={{ width: `${(DF.spinCue / TIMER_SPAN) * 100}%` }} /><span ref={needle} className="torpedo-needle" /></div>
-        </div>
-      </div>
 
       {touch && <>
         <div data-testid="thumb-zone" className="absolute bottom-0 left-0 h-[62%] w-1/2 touch-none" onPointerDown={thumbDown} onPointerMove={thumbMove} onPointerUp={thumbUp} onPointerCancel={thumbUp}>
           <div aria-hidden="true" className="hud-key pointer-events-none h-28 w-28 rounded-full"
-            style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: "max(1.5rem, env(safe-area-inset-left))", bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
+            style={thumb ? { position: "fixed", left: thumb.x - 56, top: thumb.y - 56 } : { position: "absolute", left: "max(1rem, env(safe-area-inset-left))", bottom: "max(1.75rem, env(safe-area-inset-bottom))" }}>
             <div className="absolute left-1/2 top-1/2 h-12 w-12 rounded-full border border-primary bg-primary/40" style={{ transform: `translate(calc(-50% + ${thumb?.dx ?? 0}px), calc(-50% + ${thumb?.dy ?? 0}px))` }} />
           </div>
         </div>
-        <p aria-hidden="true" className="hud-label pointer-events-none absolute bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-[max(1.5rem,env(safe-area-inset-left))] w-28 text-center text-[9px]">{GALAXY_COPY.steer}</p>
-        {/* Thumb buttons in an even block, the same in either direction the phone is held: look back and boost on top, then what each weapon button needs, then the craft's three weapons. */}
-        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] grid grid-cols-6 gap-x-2 gap-y-2 [&>*]:place-self-center">
-          <button type="button" {...hold("rearBtn")} className={`${round} col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.rear}</button>
-          <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
-          <button type="button" {...hold("boostBtn")} className={`${round} col-span-2 h-14 w-14 text-[10px]`}>{GALAXY_COPY.boost}</button>
-          <p data-testid="heavy-hint" className="hud-label col-span-2 w-16 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>
-          <p className="hud-label col-span-4 w-36 text-center text-[8px] leading-tight">{GALAXY_COPY.holdFire}</p>
-          <button type="button" data-testid="weapon-heavy" data-lock={lockState} translate="no" aria-label={craft.heavy.name} aria-pressed={guided ? gauges.armed : undefined} onPointerDown={() => { game.controls.missileQ = true; }} style={lockColor ? { borderColor: lockColor, boxShadow: `0 0 16px ${lockColor}, inset 0 0 10px ${lockColor}66` } : undefined} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
-          <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} data-fire="" {...hold("altBtn")} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[9px] leading-tight`}>{craft.secondary.code}</button>
-          <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} data-fire="" {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-[4.5rem] w-[4.5rem] px-1 text-[10px] leading-tight`}>{craft.primary.code}</button>
-        </div>
-        {/* Power: upright it sits along the top, clear of the craft; sideways it sits bottom centre. */}
-        <div data-testid="power-buttons" className={`pointer-events-none absolute flex items-center gap-1 ${tall ? "right-[max(0.75rem,env(safe-area-inset-right))] top-11" : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2"}`}>
-          <p className="hud-label mr-0.5 text-[8px]">{GALAXY_COPY.powerTo}</p>
-          {POWER_CODES.map((code, index) => <button key={code} type="button" translate="no" aria-pressed={power === index} onPointerDown={() => { game.controls.powerQ = index as Power; }}
-            className={`hud-panel notranslate pointer-events-auto h-11 touch-none font-display text-[9px] font-bold ${tall ? "w-10" : "w-14"}`}>{code}</button>)}
+        <p aria-hidden="true" className="hud-label pointer-events-none absolute bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] w-28 text-center text-[9px]">{GALAXY_COPY.steer}</p>
+        {/* Thumb buttons, the same in either direction the phone is held: the five moves on top, then what each weapon button needs, then the craft's three weapons. */}
+        <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
+          <div data-testid="move-buttons" className={`grid gap-2 ${tall ? "grid-cols-3" : "grid-cols-5"}`}>
+            <button type="button" data-testid="rear-button" {...hold("rearBtn")} className={`${round} h-12 w-12 px-1 text-[8px] leading-tight`}>{GALAXY_COPY.rear}</button>
+            <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
+            <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>
+            <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight ${tall ? "col-start-2" : ""}`}>{GALAXY_COPY.stop}</button>
+            <button type="button" data-testid="boost-button" {...hold("boostBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
+          </div>
+          <div className="grid grid-cols-6 gap-x-1.5 gap-y-2 [&>*]:place-self-center">
+          <p data-testid="heavy-hint" className="hud-label col-span-2 w-14 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>
+          <p className="hud-label col-span-4 w-32 text-center text-[8px] leading-tight">{GALAXY_COPY.holdFire}</p>
+          <button type="button" data-testid="weapon-heavy" data-lock={lockState} translate="no" aria-label={craft.heavy.name} aria-pressed={guided ? gauges.armed : undefined} onPointerDown={() => { game.controls.missileQ = true; }} style={lockColor ? { borderColor: lockColor, boxShadow: `0 0 16px ${lockColor}, inset 0 0 10px ${lockColor}66` } : undefined} className={`${round} notranslate col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{craft.heavy.code}<span className="text-xs text-primary">{gauges.heavy}</span></button>
+          <button type="button" data-testid="weapon-secondary" translate="no" aria-label={craft.secondary.name} data-fire="" {...hold("altBtn")} className={`${round} notranslate col-span-2 h-14 w-14 px-1 text-[9px] leading-tight`}>{craft.secondary.code}</button>
+          <button type="button" data-testid="weapon-primary" translate="no" aria-label={craft.primary.name} data-fire="" {...hold("fireBtn")} className={`${round} notranslate col-span-2 h-16 w-16 px-1 text-[10px] leading-tight`}>{craft.primary.code}</button>
+          </div>
         </div>
       </>}
     </>}
@@ -423,6 +440,8 @@ export default function CockpitDogfight() {
               ["V", `${GALAXY_COPY.cockpitView} / ${GALAXY_COPY.aerialView}`],
               ["C", GALAXY_COPY.rear],
               ["X", GALAXY_COPY.spin],
+              ["G", GALAXY_COPY.flip],
+              ["B", GALAXY_COPY.stop],
               ["H", GALAXY_COPY.hangar],
             ] as const).map(([key, label]) => <div key={key} className="hud-panel flex min-w-0 flex-col items-center gap-1 rounded-lg px-2 py-2">
               <kbd className="notranslate rounded border border-primary/60 px-2 py-0.5 font-display text-sm text-primary" translate="no">{key}</kbd>

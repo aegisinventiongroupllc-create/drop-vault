@@ -10,11 +10,15 @@ export type Controls = {
   /** Touch thumb stick, -1..1. x right, y up. */
   pad: { x: number; y: number };
   mouseFire: boolean; fireBtn: boolean; altBtn: boolean; boostBtn: boolean;
+  /** Held to stop and stand still. */
+  brakeBtn: boolean;
   /** Held to open the rear view. View only: it never changes the fight. */
   rearBtn: boolean;
   missileQ: boolean; powerQ: Power | null;
   /** One press of the spin control, read once. */
   spinQ: boolean;
+  /** One press of the backflip control, read once. */
+  flipQ: boolean;
   touch: boolean; locked: boolean;
   /** Speed wanted by tilting the phone, 0..1; null when the phone gives no tilt. */
   tilt: number | null;
@@ -22,7 +26,7 @@ export type Controls = {
   cruise: number;
 };
 const TOUCH_CRUISE = 0.72;
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, brakeBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, flipQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
@@ -40,6 +44,8 @@ export type Rig = {
 const curve = (value: number) => Math.sign(value) * Math.pow(Math.min(1, Math.abs(value)), 1.4);
 const axis = (keys: Set<string>, plus: string[], minus: string[]) => (plus.some(k => keys.has(k)) ? 1 : 0) - (minus.some(k => keys.has(k)) ? 1 : 0);
 
+/** The pilot is holding the look-back control: the large look-back. Without it the look-back opens by itself as a small mirror. */
+export const rearHeld = (c: Controls) => c.rearBtn || c.keys.has("KeyC");
 /** The rear view opens while its button or C is held, or while asteroid debris closes on an interceptor behind the fighter. */
 export const rearOpen = (c: Controls, state: Pick<Dogfight, "phase" | "rearView">) => state.phase === "fight" && (state.rearView > 0 || c.rearBtn || c.keys.has("KeyC"));
 
@@ -56,9 +62,9 @@ export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: nu
     boost: c.boostBtn || c.keys.has("ShiftLeft") || c.keys.has("ShiftRight"),
     fire: c.fireBtn || c.mouseFire || c.keys.has("Space"),
     alt: c.altBtn || c.keys.has("KeyR"),
-    missile: c.missileQ, spin: c.spinQ, power: c.powerQ,
+    missile: c.missileQ, spin: c.spinQ, brake: c.brakeBtn || c.keys.has("KeyB"), flip: c.flipQ, power: c.powerQ,
   };
-  c.missileQ = false; c.spinQ = false; c.powerQ = null;
+  c.missileQ = false; c.spinQ = false; c.flipQ = false; c.powerQ = null;
   return input;
 }
 
