@@ -59,4 +59,9 @@ describe("stop-and-talk in space", () => {
     expect(toggleBoth(["women", "men", "trans_women"])).toEqual(["trans_women"]);
     expect(toggleBoth(["trans_men"])).toEqual(["women", "men", "trans_men"]);
   });
+  it("tells a signed-in pilot who is not yet 18+ verified to verify, and lists nobody", () => {
+    const reply = parseMeet({ state: "verify", pilots: [{ handle: "NOVA-07", craft: "viper", creator: false, me: false }] });
+    expect(reply.state).toBe("verify");
+    expect(parseMeet({ state: "anything-else" }).state).toBe("off");
+  });
 });

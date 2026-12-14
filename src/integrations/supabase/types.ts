@@ -2772,6 +2772,25 @@ export type Database = {
         }
         Relationships: []
       }
+      space_meet_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       space_meet_messages: {
         Row: {
           body: string
@@ -2846,6 +2865,37 @@ export type Database = {
           user_id?: string
           want?: string | null
           want_at?: string | null
+        }
+        Relationships: []
+      }
+      space_meet_reports: {
+        Row: {
+          created_at: string
+          handle: string
+          id: number
+          messages: NonNullable<Json>
+          reported_id: string
+          reporter_id: string
+          room: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handle: string
+          id?: never
+          messages?: NonNullable<Json>
+          reported_id: string
+          reporter_id: string
+          room: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
+          id?: never
+          messages?: NonNullable<Json>
+          reported_id?: string
+          reporter_id?: string
+          room?: string
         }
         Relationships: []
       }
@@ -4209,12 +4259,14 @@ export type Database = {
         }[]
       }
       shooting_star_photo: { Args: { _handle: string }; Returns: string }
+      space_meet_account_ok: { Args: { _uid: string }; Returns: boolean }
       space_meet_advance: { Args: { _creator: string }; Returns: undefined }
       space_meet_allowed: { Args: { _uid: string }; Returns: boolean }
       space_meet_ask: { Args: { _handle: string }; Returns: boolean }
       space_meet_end: { Args: Record<PropertyKey, never>; Returns: undefined }
       space_meet_is_creator: { Args: { _uid: string }; Returns: boolean }
       space_meet_leave: { Args: Record<PropertyKey, never>; Returns: undefined }
+      space_meet_report: { Args: { _handle: string }; Returns: boolean }
       space_meet_send: {
         Args: { _body: string; _kind: string; _room: string }
         Returns: boolean
@@ -4231,6 +4283,10 @@ export type Database = {
         Returns: Json
       }
       space_meet_tags: { Args: { _uid: string }; Returns: string[] }
+      space_meet_visible: {
+        Args: { _other: string; _viewer: string }
+        Returns: boolean
+      }
       spend_access_token: { Args: { _user: string }; Returns: string }
       start_customer_waitlist_campaign: {
         Args: { _actor: string }

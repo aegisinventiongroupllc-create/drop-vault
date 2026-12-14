@@ -458,7 +458,7 @@ export default function CockpitDogfight() {
             className="hud-panel notranslate pointer-events-auto h-9 w-10 touch-none font-display text-[9px] font-bold">{code}</button>)}
         </div>;
         const card = (guided ? gauges.armed : true) && gauges.target && <TargetCard target={gauges.target} color={lockColor} cpu={GALAXY_COPY.cpu} />;
-        return <div data-testid="flight-top" className="pointer-events-none absolute inset-x-0 top-3 flex flex-col gap-1.5 px-[max(0.75rem,env(safe-area-inset-left))]">
+        return <div data-testid="flight-top" className="pointer-events-none absolute inset-x-0 top-3 z-10 flex flex-col gap-1.5 px-[max(0.75rem,env(safe-area-inset-left))]">
           {tall ? <><div className="flex">{keys}</div><div className="flex items-center justify-between gap-2">{score}{powerKeys}</div></> : <div className="flex items-stretch gap-2">{score}{keys}{powerKeys}</div>}
           <div className="rear-row relative flex items-start gap-2">
             <div className="rear-aside flex shrink-0 items-start gap-2">

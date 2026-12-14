@@ -14,8 +14,8 @@ export type MeetLook = "girl" | "boy";
 /** busy: a creator who is in a talk. partner: the pilot I am talking with. waiting/place: the creator I am in line for and my turn. link: a creator's own library handle. */
 export type MeetPilot = { handle: string; craft: string; look: MeetLook | null; creator: boolean; me: boolean; busy: boolean; partner: boolean; waiting: boolean; place: number | null; link: string | null };
 export type MeetMessage = { id: number; handle: string; look: MeetLook | null; kind: "text" | "emoji" | "link"; body: string; mine: boolean; /** Sent inside a one-to-one talk. */ private: boolean };
-/** signin: no usable account. picks: nothing chosen to look for yet. ok: talking. off: the server could not be reached. */
-export type MeetState = "signin" | "picks" | "ok" | "off";
+/** signin: no usable account. verify: signed in, but DTT has not yet confirmed this person is an adult (or approved this creator). picks: nothing chosen to look for yet. ok: talking. off: the server could not be reached. */
+export type MeetState = "signin" | "verify" | "picks" | "ok" | "off";
 /** hidden: this creator's craft is incognito. talk: the handle of the pilot I am talking with. queue: fans waiting for this creator. */
 export type MeetSync = { state: MeetState; creator: boolean; hidden: boolean; talk: string | null; queue: number; pilots: MeetPilot[]; messages: MeetMessage[] };
 
@@ -33,7 +33,7 @@ export function meetText(value: string): string | null {
 /** Server replies are outside data: anything malformed is dropped rather than shown. */
 export function parseMeet(data: unknown): MeetSync {
   const raw = (data ?? {}) as Record<string, unknown>;
-  const state: MeetState = raw.state === "ok" || raw.state === "picks" || raw.state === "signin" ? raw.state : "off";
+  const state: MeetState = raw.state === "ok" || raw.state === "picks" || raw.state === "signin" || raw.state === "verify" ? raw.state : "off";
   const list = (value: unknown) => Array.isArray(value) ? value as Record<string, unknown>[] : [];
   const pilots = list(raw.pilots).filter(p => p && typeof p.handle === "string" && HANDLE.test(p.handle))
     .map(p => ({ handle: p.handle as string, craft: typeof p.craft === "string" ? p.craft : "", look: lookOf(p.look), creator: p.creator === true, me: p.me === true,
@@ -71,6 +71,11 @@ export async function askMeet(handle: string): Promise<boolean> {
 /** Ends the talk, or leaves the line. */
 export async function endMeet(): Promise<void> {
   try { await supabase.rpc("space_meet_end"); } catch { /* the talk ends on its own when a pilot leaves */ }
+}
+
+/** Blocks another stopped pilot and files a report for DTT: the two no longer see each other or each other's messages. */
+export async function reportMeet(handle: string): Promise<boolean> {
+  try { const { data, error } = await supabase.rpc("space_meet_report", { _handle: handle }); return !error && data === true; } catch { return false; }
 }
 
 export async function leaveMeet(): Promise<void> {
