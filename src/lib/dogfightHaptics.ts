@@ -1,0 +1,28 @@
+import type { DogfightEvent } from "@/lib/dogfight";
+
+/** Phone vibration, in milliseconds (buzz, pause, buzz...), for the moments the pilot's own craft is hit or scores a kill. */
+export const BUZZ: Partial<Record<DogfightEvent, number | number[]>> = {
+  shield: 25,              // a bullet stopped by the shield
+  hull: 45,                // a bullet biting the hull
+  crash: 70,               // an asteroid or its debris
+  torpHit: [80, 40, 80],   // a missile impact
+  down: [150, 60, 250],    // the craft is destroyed
+  boom: 30,                // an enemy blown up
+  shardHit: 30,            // debris took out a chaser
+};
+/** Light bullet buzzes are spaced out so rapid fire does not become one long hum; heavy hits always come through. */
+const GAP = 70;
+let last = 0;
+
+/**
+ * Vibrates the phone for a game event. Silent where the browser has no vibration (iPhones, computers),
+ * with reduced motion, and while the page is hidden. Returns whether a buzz was asked for.
+ */
+export function buzz(event: DogfightEvent, calm: boolean, now = Date.now()): boolean {
+  const pattern = BUZZ[event];
+  if (pattern === undefined || calm || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return false;
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+  if (typeof pattern === "number" && now - last < GAP) return false;
+  last = now;
+  try { return navigator.vibrate(pattern); } catch { return false; }
+}

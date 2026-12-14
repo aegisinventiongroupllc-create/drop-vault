@@ -1,3 +1,4 @@
+import { buzz } from "@/lib/dogfightHaptics";
 import "@/lib/threeSourceTags";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -147,7 +148,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     const dt = Math.min(delta, 0.05), m = memo.current, c = rig.controls, { o, v, q } = tools;
     stepDogfight(rig.state, rig.state.phase === "fight" ? readInput(c, rig.state, dt) : IDLE_INPUT, dt);
     const s = rig.state, live = s.phase === "fight", calm = rig.calm;
-    for (const event of s.events) { rig.audio?.play(event); rig.onEvent(event, s); }
+    for (const event of s.events) { rig.audio?.play(event); buzz(event, rig.calm); rig.onEvent(event, s); }
     s.events.length = 0;
     rig.audio?.engine(Math.min(1, s.speed / 150), s.boosting, live);
 
