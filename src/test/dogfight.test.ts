@@ -390,10 +390,11 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(darts.missiles).toBe(4);
   });
 
-  it("no craft is better at everything: the fastest carries the least armor and the toughest is the slowest", () => {
+  it("every craft flies at the same fast speed, and the toughest still turns the slowest", () => {
+    expect(new Set(CRAFT.map(craft => craft.speed)).size).toBe(1);
+    expect(CRAFT[0].speed).toBeGreaterThanOrEqual(1.2);
     const by = (score: (craft: (typeof CRAFT)[number]) => number) => [...CRAFT].sort((one, two) => score(two) - score(one)).map(craft => craft.id);
-    expect(by(craft => craft.speed)[0]).toBe(by(craft => craft.hull + craft.shield)[3]);
-    expect(by(craft => craft.hull + craft.shield)[0]).toBe(by(craft => craft.speed)[3]);
+    expect(by(craft => craft.hull + craft.shield)[0]).toBe(by(craft => craft.turn)[3]);
   });
 
   it("only the neon glow is the pilot's: a chart colour or their saved profile colour", () => {

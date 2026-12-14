@@ -196,7 +196,8 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     const turned = s.spin > 0 && !calm ? 1 - s.spin / DF.spinTime : 0, roll = -s.spinDir * Math.PI * 2 * turned * turned * (3 - 2 * turned);
     if (!aerial && roll) cam.quaternion.multiply(tools.tip.setFromAxisAngle(tools.into, roll));
     m.aerial = aerial;
-    if (cockpit.current) cockpit.current.visible = !aerial;
+    // The cockpit shows only while flying: the start and end cards sit on open space.
+    if (cockpit.current) cockpit.current.visible = !aerial && live;
     if (ship.current) {
       ship.current.visible = aerial && s.phase !== "down";
       ship.current.position.set(s.pos.x, s.pos.y, s.pos.z); ship.current.quaternion.copy(shipQ);

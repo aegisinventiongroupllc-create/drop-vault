@@ -1,10 +1,10 @@
 import { forwardRef, useEffect, useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import aegis from "@/assets/cockpit/dtt-chase-aegis.webp.asset.json";
-import viper from "@/assets/cockpit/dtt-chase-viper.webp.asset.json";
-import storm from "@/assets/cockpit/dtt-chase-storm.webp.asset.json";
-import solnova from "@/assets/cockpit/dtt-chase-solnova.webp.asset.json";
+import aegis from "@/assets/cockpit/dtt-flight-aegis.webp.asset.json";
+import viper from "@/assets/cockpit/dtt-flight-viper.webp.asset.json";
+import storm from "@/assets/cockpit/dtt-flight-storm.webp.asset.json";
+import solnova from "@/assets/cockpit/dtt-flight-solnova.webp.asset.json";
 import { FRAGMENT, VERTEX } from "@/components/dogfight/DetailedCockpit";
 
 /** Each craft's own artwork seen from behind and above, matching its hangar picture. Only the one in use is downloaded. */

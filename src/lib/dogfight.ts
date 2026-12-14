@@ -296,7 +296,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (s.overheated && s.heat < DF.heatResume) s.overheated = false;
   s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt); s.altIn -= dt; s.altFired = Math.max(0, s.altFired - dt);
   const boost = () => (s.power === 0 ? DF.weaponBoost : 1);
-  const leadOn = (enemy: Enemy, speed: number) => add(enemy.pos, enemy.dir, enemy.speed * length(sub(enemy.pos, s.pos)) / speed);
+  // Bolts carry the craft's own speed, so the aim point allows for it as well as for the target's flight.
+  const leadOn = (enemy: Enemy, speed: number) => { const time = length(sub(enemy.pos, s.pos)) / speed; return add(add(enemy.pos, enemy.dir, enemy.speed * time), vel, -time); };
   const shoot = (gun: Gun) => {
     s.heat += gun.heat;
     if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }

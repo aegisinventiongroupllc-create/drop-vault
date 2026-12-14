@@ -253,6 +253,12 @@
 .dtt-founding-invitation, .dtt-customer-waitlist, .dtt-galaxy-preview { --primary: var(--consent-pink); --ring: var(--consent-pink); }
 /* Galaxy fighter preview: neon title and a soft dark plate so words stay readable over the sky. */
 .galaxy-neon { color: hsl(330 100% 86%); text-shadow: 0 0 4px #fff, 0 0 14px hsl(var(--primary)), 0 0 34px hsl(var(--primary)), 0 0 70px hsl(var(--primary) / .7); }
+/* Game title: polished chrome-to-pink letters with a neon halo, on a soft dark pool so the sky never fights it. */
+.galaxy-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .9rem 1.25rem 1.1rem; line-height: 1; background: radial-gradient(ellipse at center, hsl(var(--background) / .82) 0%, hsl(var(--background) / .55) 55%, transparent 76%); filter: drop-shadow(0 0 8px hsl(var(--primary) / .95)) drop-shadow(0 0 26px hsl(var(--primary) / .55)); }
+.galaxy-title span { background: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(330 100% 90%) 34%, hsl(var(--primary)) 60%, hsl(322 100% 36%) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px hsl(330 100% 94% / .55); }
+.galaxy-title-mark { font-size: clamp(3.4rem, 17vw, 5.5rem); letter-spacing: .14em; margin-right: -.14em; }
+.galaxy-title-name { position: relative; font-size: clamp(1.05rem, 5.4vw, 1.75rem); letter-spacing: .3em; margin-right: -.3em; padding-top: .7rem; }
+.galaxy-title-name::before { content: ""; position: absolute; top: 0; left: -4%; right: 4%; height: 2px; background: linear-gradient(90deg, transparent, hsl(var(--primary)) 20%, hsl(0 0% 100%) 50%, hsl(var(--primary)) 80%, transparent); box-shadow: 0 0 10px hsl(var(--primary)); }
 .galaxy-plate { background: hsl(var(--background) / .72); border: 1px solid hsl(var(--primary) / .55); box-shadow: 0 0 28px hsl(var(--primary) / .35), inset 0 0 22px hsl(var(--primary) / .12); backdrop-filter: blur(6px); }
 /* Galaxy fighter heads-up display: thin holographic cyan instrument lines around DTT pink. Scoped to the game. */
 .dtt-galaxy-preview { --hud: 187 100% 74%; }

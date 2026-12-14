@@ -397,7 +397,10 @@ export default function CockpitDogfight() {
     {phase === "ready" && <div className="absolute inset-0 overflow-y-auto">
       <div className="flex min-h-full flex-col items-center justify-center px-6 pb-8 pt-16 text-center">
         <p className="text-xs font-bold tracking-widest text-gold">{GALAXY_COPY.kicker}</p>
-        <h1 className="galaxy-neon mt-2 font-display text-3xl font-bold leading-tight">{GALAXY_COPY.title}</h1>
+        <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate mt-3 font-display font-bold">
+          <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
+          <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
+        </h1>
         <div className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.cockpitIntro}</p>
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
