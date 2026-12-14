@@ -8,7 +8,9 @@ import { DF } from "@/lib/dogfight";
 
 /** A location marker carrying the pilot's country flag above every fighter: the computer pilots', and the player's own in the view from above. View only. */
 /** Marker size as a share of the view's height: normal, and larger for the small look-back frame. */
-export const PIN_SCALE = { main: [0.054, 0.072], rear: [0.105, 0.14] } as const;
+export const PIN_SCALE = { main: [0.042, 0.056], rear: [0.105, 0.14] } as const;
+/** How far above a jet its marker and health bar float, so they never sit on the jet itself. */
+const PIN_LIFT = 13;
 
 /** Health bar under each marker, as a share of the view's height, and how many steps it empties in. */
 export const BAR_SCALE = [0.075, 0.0125] as const, BAR_STEPS = 10;
@@ -55,10 +57,10 @@ const FlagPins = forwardRef<THREE.Group, { rig: Rig; count: number }>(({ rig, co
       const bar = own ? null : bars.current[i];
       if (bar) {
         bar.visible = !!enemy;
-        if (enemy) { const map = levels[barStep(enemy.hp)]; if (bar.material.map !== map) bar.material.map = map; bar.position.set(enemy.pos.x + up.x * 5, enemy.pos.y + up.y * 5, enemy.pos.z + up.z * 5); }
+        if (enemy) { const map = levels[barStep(enemy.hp)]; if (bar.material.map !== map) bar.material.map = map; bar.position.set(enemy.pos.x + up.x * PIN_LIFT, enemy.pos.y + up.y * PIN_LIFT, enemy.pos.z + up.z * PIN_LIFT); }
       }
       pin.visible = show; if (!show) continue;
-      const at = own ? s.pos : enemy!.pos, lift = own ? 19 : 5, map = own ? kit.own.map : pinFor(enemy!.pilot.country);
+      const at = own ? s.pos : enemy!.pos, lift = own ? 19 : PIN_LIFT, map = own ? kit.own.map : pinFor(enemy!.pilot.country);
       if (pin.material.map !== map) pin.material.map = map;
       pin.position.set(at.x + up.x * lift, at.y + up.y * lift, at.z + up.z * lift);
     }

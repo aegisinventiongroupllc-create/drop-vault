@@ -17,7 +17,9 @@ import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 const CHASE_SEAT = { up: 48, back: 145 } as const;
 /** How far the galaxy photo is dimmed, so open space is dark and lit craft, shots and blasts stand out against it. */
-const SKY_DIM = "#8a7f8c";
+const SKY_DIM = "#575058";
+/** Interceptors are drawn larger than their hit size so a jet ahead reads as a jet, not a speck. View-only. */
+const JET_SHOWN = 1.5;
 import CraftChase from "@/components/dogfight/CraftChase";
 import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
@@ -235,8 +237,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         const enemy = s.enemies[i];
         if (enemy) {
           o.position.set(enemy.pos.x, enemy.pos.y, enemy.pos.z); o.up.set(0, 1, 0);
-          o.lookAt(enemy.pos.x + enemy.dir.x, enemy.pos.y + enemy.dir.y, enemy.pos.z + enemy.dir.z); o.rotateZ(-enemy.bank); o.scale.setScalar(1);
-          glow.setXYZ(i, enemy.pos.x - enemy.dir.x * 6.5, enemy.pos.y - enemy.dir.y * 6.5, enemy.pos.z - enemy.dir.z * 6.5);
+          o.lookAt(enemy.pos.x + enemy.dir.x, enemy.pos.y + enemy.dir.y, enemy.pos.z + enemy.dir.z); o.rotateZ(-enemy.bank); o.scale.setScalar(JET_SHOWN);
+          glow.setXYZ(i, enemy.pos.x - enemy.dir.x * 6.5 * JET_SHOWN, enemy.pos.y - enemy.dir.y * 6.5 * JET_SHOWN, enemy.pos.z - enemy.dir.z * 6.5 * JET_SHOWN);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); glow.setXYZ(i, 0, -1e6, 0); }
         o.updateMatrix(); enemies.current.setMatrixAt(i, o.matrix);
         // A ring around each interceptor, shown only in the look-back window so a pursuer is easy to pick out.
@@ -460,6 +462,9 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       {photo
         ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} color={SKY_DIM} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
         : <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>}
+      {/* The sun the key light comes from: a hot core inside a wide soft glare, so lit faces have a visible source. */}
+      <sprite position={[2194, 3191, 2393]} scale={[2300, 2300, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#ffb98a" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
+      <sprite position={[2194, 3191, 2393]} scale={[430, 430, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#fff6e8" blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
       <points geometry={stars} renderOrder={-9}><pointsMaterial map={art.dot} vertexColors size={2.6} sizeAttenuation={false} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></points>
     </group>
 

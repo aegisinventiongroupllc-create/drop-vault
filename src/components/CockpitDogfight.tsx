@@ -87,6 +87,9 @@ function parked(): Dogfight { const state = newDogfight(); state.phase = "won"; 
  * First-person cockpit dogfight: a free look at a future DTT game. Nothing is saved, bought or won.
  * The view never leaves the pilot's seat. Phones without 3D support get the simple flight instead.
  */
+/** Filming view: with ?clean in the address the controls work but are not drawn. It changes nothing about the fight. */
+const CLEAN_VIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("clean");
+
 export default function CockpitDogfight() {
   const supported = useMemo(canRender3d, []);
   const touch = useMemo(() => window.matchMedia?.("(pointer: coarse)").matches ?? false, []);
@@ -426,7 +429,7 @@ export default function CockpitDogfight() {
     {gauges.perk && <p data-testid="perk-active" data-perk={gauges.perk} translate="no" role="status" className="hud-panel notranslate pointer-events-none px-2 py-1 text-[10px] font-bold tracking-wider" style={{ borderColor: buildGlow(build), boxShadow: `0 0 12px ${buildGlow(build)}` }}>{PERK_CODES[gauges.perk]} <span className="font-display text-primary">{Math.ceil(gauges.perkLeft)}</span></p>}
   </div>;
 
-  return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-scene-ready={ready ? "" : undefined}
+  return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
     <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} onReady={() => setReady(true)} /></Suspense>

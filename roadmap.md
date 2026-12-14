@@ -591,3 +591,6 @@
 - [x] Space comms (Dec 14): BOTH added and a choice made before sign-in is saved to the account; replace GIRL / BOY with "who are you looking for" (women, men and the other categories), used to match who a pilot meets
 - [x] Hubs (Dec 14): a jet flying full speed into a hub is caught and held; chasing missiles hit the hub and explode while the hub shakes; more futuristic look with visible repair of the craft's outside; "HEALTH AND AMMO HUB" written at the top of every hub
 - [ ] Advertising reel (Dec 14): 1-minute reel of real DTT Space Galaxy visuals: jets fighting and running from each other, flying, talking in space, travelling to other country stations and opening their news feed; storyboard first, then render
+- [x] Epic pass 2 (Dec 14, night): much darker space with a visible sun, larger enemy jets with markers lifted clear of them, thin glass thumb controls, invincible glow kept to the screen edge, smaller launch countdown over the globe, and a clean filming view (address ends ?clean)
+- [ ] Reel v5: record again from the darker game with the clean view; still missing in v4: asteroid debris taking out the chaser, another country's station, the creator feed opened
+- [ ] Owner to try the darker game on a real phone (smoothness and look were only seen in a test browser without a graphics chip)

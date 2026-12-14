@@ -289,10 +289,10 @@
 .hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(135deg, hsl(var(--primary) / .3), hsl(var(--background) / .45)); border-color: hsl(var(--primary) / .8); color: hsl(var(--foreground)); text-shadow: 0 0 3px hsl(var(--primary) / .7); }
 /* Secondary flight keys (sound, view, hangar) stay reachable but sit back, so the fight and the weapons lead the eye. */
 .hud-quiet, .hud-quiet[aria-pressed="true"] { background: hsl(var(--background) / .3); border-color: hsl(var(--hud) / .24); color: hsl(var(--hud) / .72); text-shadow: none; backdrop-filter: none; font-size: 9px; }
-.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .5); background: radial-gradient(circle, hsl(var(--background) / .25), hsl(var(--background) / .55) 78%); box-shadow: inset 0 0 10px hsl(var(--hud) / .14); backdrop-filter: blur(6px); color: hsl(var(--foreground) / .95); text-shadow: 0 0 3px hsl(var(--background)); }
-.hud-key::before { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 1px solid hsl(var(--hud) / .22); pointer-events: none; }
-.hud-key[data-fire] { border-color: hsl(var(--primary) / .85); background: radial-gradient(circle, hsl(var(--primary) / .22), hsl(var(--background) / .5) 78%); box-shadow: inset 0 0 10px hsl(var(--primary) / .28); }
-.hud-key[data-fire]::before { border-color: hsl(var(--primary) / .35); }
+/* Thumb controls are thin tactical glass: the fight shows through them and only the weapon keys carry colour. */
+.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .3); background: hsl(var(--background) / .16); color: hsl(var(--foreground) / .82); text-shadow: 0 0 3px hsl(var(--background)); }
+.hud-key[data-fire] { border-color: hsl(var(--primary) / .7); background: hsl(var(--primary) / .1); }
+.hud-key:active { background: hsl(var(--primary) / .32); border-color: hsl(var(--primary)); }
 .torpedo-meter { padding: .35rem .6rem .45rem; border: 1px solid hsl(var(--hud) / .6); background: hsl(var(--background) / .6); backdrop-filter: blur(6px); color: hsl(var(--hud)); text-shadow: 0 0 3px hsl(var(--background)); }
 .torpedo-meter[data-state="clear"] { display: none; }
 .torpedo-meter .torpedo-now, .torpedo-meter[data-state="now"] .torpedo-wait { display: none; }
@@ -313,14 +313,16 @@
 .missile-alert[data-state="launch"] { --alert: .9; animation: missile-alert .5s ease-in-out infinite; }
 /* The perk in use tints the whole view: the pilot's own colour while nothing can hurt the craft, a cold dim veil while it is invisible. */
 .perk-aura { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s, box-shadow .25s; }
-.perk-aura[data-perk="armor"] { opacity: 1; background: radial-gradient(ellipse at 50% 50%, transparent 42%, color-mix(in srgb, var(--perk-glow) 34%, transparent) 100%); box-shadow: inset 0 0 70px var(--perk-glow), inset 0 0 170px color-mix(in srgb, var(--perk-glow) 55%, transparent); animation: perk-shine 1.6s ease-in-out infinite; }
+.perk-aura[data-perk="armor"] { opacity: 1; background: radial-gradient(ellipse at 50% 50%, transparent 66%, color-mix(in srgb, var(--perk-glow) 16%, transparent) 100%); box-shadow: inset 0 0 26px var(--perk-glow), inset 0 0 70px color-mix(in srgb, var(--perk-glow) 30%, transparent); animation: perk-shine 1.6s ease-in-out infinite; }
 .perk-aura[data-perk^="ghost"] { opacity: 1; background: rgb(8 10 22 / .3); box-shadow: inset 0 0 80px rgb(170 200 255 / .22); }
 .perk-aura[data-perk="ghost-show"] { box-shadow: inset 0 0 90px rgb(205 228 255 / .75); }
 @keyframes perk-shine { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
 @media (prefers-reduced-motion: reduce) { .perk-aura[data-perk="armor"] { animation: none; } }
 @keyframes missile-alert { 0%, 100% { opacity: 0; } 50% { opacity: var(--alert); } }
 @media (prefers-reduced-motion: reduce) { .missile-alert[data-state="lock"], .missile-alert[data-state="launch"] { animation: none; opacity: calc(var(--alert) * .5); } }
-.flight-lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, hsl(var(--background) / .5) 100%); }
+.flight-lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 46%, hsl(var(--background) / .72) 100%); }
+/* Clean view (address ends ?clean): every control still works but is not drawn, for filming the flight. */
+[data-clean] [data-testid="flight-top"], [data-clean] [data-testid="thumb-buttons"], [data-clean] [data-testid="thumb-zone"], [data-clean] [data-testid="speed-scale"], [data-clean] .hud-label { opacity: 0; }
 
 /* The language button steps aside only while a round is being flown: it sat on the fire buttons. It is back on the hangar and result screens. */
 body:has([data-testid="cockpit-dogfight"][data-phase="flying"]) [data-language-pill] { display: none; }
