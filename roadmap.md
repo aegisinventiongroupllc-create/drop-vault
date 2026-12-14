@@ -600,7 +600,8 @@
 - [x] Game (Dec 14, late): aiming circle rides on the target and the guns shoot where it points; richer pink sky like the 18+ entry page; asteroid debris reaches from far asteroids as glowing rock chunks; jets break away farther from the pilot; missile on the tail larger with a thicker trail; torn-metal wreckage instead of flat orange tiles
 - [ ] Reel v8: full Take 1 music uncut (one minute), FIND MATCH lobby screens, far asteroid with debris flying past and blowing up jets behind, missile visible on the tail, fights farther from the pilot's craft, rich pink sky, smooth globe on the 18+ entry page
 - [x] Game: backflip is visible in the behind view (camera holds, the jet turns over)
-- [ ] Reel v10: clean flip over a missile recorded from the fixed game, smooth globe (18+ page and end card), United States instead of Japan, a target lock with a missile launch blowing up a jet, hub shot without the view jump
+- [x] Reel v10 delivered (Dec 14): clean flip over a missile, United States instead of Japan, lock and missile kill, one-shot hub stop, smooth end-card globe
+- [ ] Reel, still open: 18+ page shows no spinning globe, hub shows no recharge, masked visitor flag row, title touching the target card, enemy flags in fight shots unchecked
 - [x] Admin dashboard (Dec 14): Space Galaxy gamers counted per country, split by who fans are looking for (Women, Men, Trans Women, Trans Men, both, not picked), with creators and fans
 - [x] Player details (Dec 14): customers can add a short bio, interests and an age range in space comms (ABOUT ME); only creators they meet see them
 - [ ] Owner to try ABOUT ME with a verified customer account and a creator account (not checked with real accounts)
