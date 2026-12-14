@@ -7,7 +7,7 @@ import type { Rig } from "@/lib/dogfightControls";
 /** How hard a nearby blast is shaking the view right now; the scene adds it to the camera and lets it die away. View only. */
 export const fxShake = { v: 0 };
 
-const BLASTS = 6, CHUNKS = 10, SMOKE = 320, FIRE = 1100, BLAST_LIFE = 2.8;
+const BLASTS = 6, CHUNKS = 16, SMOKE = 320, FIRE = 1100, BLAST_LIFE = 2.8;
 /** Where the engines sit on the pilot's own craft, in the craft's own directions. */
 const ENGINES = [[-2.3, -1, 9.5], [2.3, -1, 9.5]] as const;
 
@@ -50,6 +50,13 @@ function paintRing(): HTMLCanvasElement {
   ctx.fillStyle = paint; ctx.fillRect(0, 0, 256, 256);
   return canvas;
 }
+/** A torn piece of hull: an uneven, bent slab of metal instead of a neat tile. */
+function wreckage(): THREE.BufferGeometry {
+  const slab = new THREE.DodecahedronGeometry(1, 0), at = slab.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i); at.setXYZ(i, x * 1.5 + z * 0.35, y * 0.3 + Math.sin(x * 2.4) * 0.16, z * 0.85 - x * 0.2); }
+  slab.computeVertexNormals();
+  return slab;
+}
 type Blast = { t: number; x: number; y: number; z: number; big: number; vx: number; vy: number; vz: number };
 type Seen = { x: number; y: number; z: number; vx: number; vy: number; vz: number; tx: number; ty: number; tz: number; stamp: number; smokeIn: number };
 
@@ -64,7 +71,7 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
     const ring = new THREE.CanvasTexture(paintRing());
     const uniforms = { map: { value: dot }, px: { value: 600 } };
     const make = (blending: THREE.Blending) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, blending, toneMapped: false });
-    return { ring, uniforms, smoke: cloud(SMOKE), fire: cloud(FIRE), smokePaint: make(THREE.NormalBlending), firePaint: make(THREE.AdditiveBlending), plate: new THREE.BoxGeometry(1.7, 0.22, 1.1) };
+    return { ring, uniforms, smoke: cloud(SMOKE), fire: cloud(FIRE), smokePaint: make(THREE.NormalBlending), firePaint: make(THREE.AdditiveBlending), plate: wreckage() };
   }, [dot]);
   useEffect(() => () => { art.ring.dispose(); art.smoke.geometry.dispose(); art.fire.geometry.dispose(); art.smokePaint.dispose(); art.firePaint.dispose(); art.plate.dispose(); }, [art]);
 
@@ -154,7 +161,7 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
         o.updateMatrix(); plates.current?.setMatrixAt(i * CHUNKS + c, o.matrix);
       }
     });
-    if (plates.current) { plates.current.instanceMatrix.needsUpdate = true; (plates.current.material as THREE.MeshStandardMaterial).emissiveIntensity = newest ? Math.max(0, 1.3 - (newest as Blast).t * 0.9) : 0; }
+    if (plates.current) { plates.current.instanceMatrix.needsUpdate = true; (plates.current.material as THREE.MeshStandardMaterial).emissiveIntensity = newest ? Math.max(0, 0.5 - (newest as Blast).t * 0.6) : 0; }
     if (lamp.current) {
       const lit = newest as Blast | null, glow = lit && lit.t < 0.6 ? (1 - lit.t / 0.6) ** 2 : 0;
       lamp.current.intensity = 2600 * glow * (lit?.big ?? 1); if (lit) lamp.current.position.set(lit.x, lit.y, lit.z);
@@ -165,7 +172,7 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
     <points geometry={art.smoke.geometry} material={art.smokePaint} frustumCulled={false} renderOrder={2} />
     <points geometry={art.fire.geometry} material={art.firePaint} frustumCulled={false} renderOrder={3} />
     <instancedMesh ref={plates} args={[art.plate, undefined, BLASTS * CHUNKS]} frustumCulled={false}>
-      <meshStandardMaterial color="#4a4e58" roughness={0.45} metalness={0.75} envMapIntensity={1.4} emissive="#ff6a1e" emissiveIntensity={0} />
+      <meshStandardMaterial color="#6b707a" roughness={0.38} metalness={0.85} envMapIntensity={1.8} emissive="#ff5a14" emissiveIntensity={0} flatShading />
     </instancedMesh>
     <pointLight ref={lamp} color="#ffb070" intensity={0} distance={700} decay={1.2} />
     {blasts.map((_, i) => <group key={i}>

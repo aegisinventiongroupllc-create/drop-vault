@@ -5,7 +5,7 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
+import { DF, IDLE_INPUT, gunSight, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import HealthHubs from "@/components/dogfight/HealthHubs";
 import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
@@ -16,8 +16,8 @@ import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 const CHASE_SEAT = { up: 48, back: 145 } as const;
-/** How far the galaxy photo is dimmed, so open space is dark and lit craft, shots and blasts stand out against it. */
-const SKY_DIM = "#575058";
+/** How far the galaxy photo is dimmed: the pink clouds stay rich (the owner's pick) while lit craft, shots and blasts still stand out. */
+const SKY_DIM = "#b6a6b4";
 /** Interceptors are drawn larger than their hit size so a jet ahead reads as a jet, not a speck. View-only. */
 const JET_SHOWN = 1.5;
 import CraftChase from "@/components/dogfight/CraftChase";
@@ -25,7 +25,7 @@ import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
 import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 14, MAX_TORPS = DF.torpMax, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_PERKS = 14, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 14, MAX_TORPS = DF.torpMax, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 16, MAX_DEBRIS = 9, MAX_PERKS = 14, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -86,7 +86,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const art = useMemo(() => {
     const dot = texture(paintDot());
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
-    const flagCanvas = paintFlag(null), [stone, seams] = paintRock(), jet = paintJetSkin();
+    const flagCanvas = paintFlag(null), [stone, seams] = paintRock(1024), jet = paintJetSkin();
     return {
       rock: asteroid(), stone: texture(stone), seams: texture(seams),
       sky: texture(paintSky(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
@@ -206,8 +206,11 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
     }
     if (aim.current) {
-      const far = aerial ? 420 : 2;
-      aim.current.position.set(s.pos.x + ahead.x * far, s.pos.y + ahead.y * far, s.pos.z + ahead.z * far); aim.current.quaternion.copy(cam.quaternion); aim.current.scale.setScalar(aerial ? 30 : 0.13);
+      // The aiming circle rides on the point the guns will hit for the jet in the target box; with no jet it rests straight ahead.
+      const sight = gunSight(s), far = aerial ? 420 : 2;
+      if (sight) { aim.current.position.set(sight.x, sight.y, sight.z); aim.current.scale.setScalar(Math.max(aerial ? 30 : 0.13, cam.position.distanceTo(aim.current.position) * (aerial ? 0.06 : 0.065))); }
+      else { aim.current.position.set(s.pos.x + ahead.x * far, s.pos.y + ahead.y * far, s.pos.z + ahead.z * far); aim.current.scale.setScalar(aerial ? 30 : 0.13); }
+      aim.current.quaternion.copy(cam.quaternion); (aim.current.material as THREE.MeshBasicMaterial).opacity = sight ? 1 : 0.55;
     }
     m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
     const fov = m.baseFov + (calm ? 0 : m.kick * 7);
@@ -281,15 +284,15 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
           if (torp) { ring.position.set(torp.pos.x, torp.pos.y, torp.pos.z); ring.scale.setScalar(Math.max(16, far * 0.11) * (calm ? 1 : 1 + Math.sin(s.t * 16) * 0.12)); ring.material.rotation = calm ? 0 : s.t * 2; }
           // A hot glow on the torpedo itself, kept large enough to pick out while it is still far behind.
           const hot = torpGlows.current[i - own];
-          if (hot) { hot.visible = ring.visible; if (torp) { hot.position.set(torp.pos.x, torp.pos.y, torp.pos.z); hot.scale.setScalar(Math.max(9, far * 0.05) * (calm ? 1 : 1 + Math.sin(s.t * 30) * 0.15)); } }
+          if (hot) { hot.visible = ring.visible; if (torp) { hot.position.set(torp.pos.x, torp.pos.y, torp.pos.z); hot.scale.setScalar(Math.max(16, far * 0.07) * (calm ? 1 : 1 + Math.sin(s.t * 30) * 0.15)); } }
         }
         if (missile) {
-          const big = torp ? 2.4 : mine!.blast > 0 ? 1.7 : 1;
+          const big = torp ? 3.6 : mine!.blast > 0 ? 1.7 : 1;
           o.position.set(missile.pos.x, missile.pos.y, missile.pos.z); o.up.set(0, 1, 0); o.lookAt(missile.pos.x + missile.dir.x, missile.pos.y + missile.dir.y, missile.pos.z + missile.dir.z); o.rotateZ(s.t * 5 + i); o.scale.setScalar(big);
           const tx = missile.pos.x - missile.dir.x * 3.4 * big, ty = missile.pos.y - missile.dir.y * 3.4 * big, tz = missile.pos.z - missile.dir.z * 3.4 * big;
           fire.setXYZ(i, tx, ty, tz);
-          for (let k = 0; k < 2; k++) {
-            const slot = m.puff = (m.puff + 1) % TRAIL, back = k * missile.speed * dt * 0.5, wobble = 0.5 * big;
+          for (let k = 0; k < (torp ? 4 : 2); k++) {
+            const slot = m.puff = (m.puff + 1) % TRAIL, back = k * missile.speed * dt * (torp ? 0.25 : 0.5), wobble = 0.5 * big;
             life[slot] = 1; place.setXYZ(slot, tx - missile.dir.x * back + (Math.random() - 0.5) * wobble, ty - missile.dir.y * back + (Math.random() - 0.5) * wobble, tz - missile.dir.z * back + (Math.random() - 0.5) * wobble);
           }
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); fire.setXYZ(i, 0, -1e6, 0); }
@@ -300,7 +303,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (shards.current) {
       for (let i = 0; i < MAX_SHARDS; i++) {
         const shard = s.shards[i];
-        if (shard) { o.position.set(shard.pos.x, shard.pos.y, shard.pos.z); o.up.set(0, 1, 0); o.lookAt(shard.pos.x + shard.dir.x, shard.pos.y + shard.dir.y, shard.pos.z + shard.dir.z); o.rotateZ(s.t * 9 + i); o.scale.setScalar(1); }
+        if (shard) { o.position.set(shard.pos.x, shard.pos.y, shard.pos.z); o.up.set(0, 1, 0); o.lookAt(shard.pos.x + shard.dir.x, shard.pos.y + shard.dir.y, shard.pos.z + shard.dir.z); o.rotateZ(s.t * 9 + i); o.rotateX(s.t * 4 + i * 2); o.scale.setScalar(3.2 + (i % 3) * 1.1); }
         else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
         o.updateMatrix(); shards.current.setMatrixAt(i, o.matrix);
       }
@@ -542,9 +545,9 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     {Array.from({ length: MAX_TORPS }, (_, i) => <sprite key={i} ref={node => { torpRings.current[i] = node; }} visible={false} renderOrder={8}><spriteMaterial map={art.lock} color="#ff2a2a" transparent depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
     {Array.from({ length: MAX_TORPS }, (_, i) => <sprite key={i} ref={node => { torpGlows.current[i] = node; }} visible={false} renderOrder={7}><spriteMaterial map={art.dot} color="#ff6a2a" transparent blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}
     <mesh ref={aim} renderOrder={6}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.cross} color={glow} {...holo} depthTest={false} /></mesh>
-    <instancedMesh ref={shards} args={[undefined, undefined, MAX_SHARDS]} frustumCulled={false}>
-      <octahedronGeometry args={[1, 0]} onUpdate={(geometry: THREE.BufferGeometry) => { if (!geometry.userData.cut) { geometry.scale(1.5, 1.5, 6.5); geometry.userData.cut = true; } }} />
-      <meshBasicMaterial color="#ffb3e6" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
+    {/* Asteroid debris: tumbling chunks of the broken rock, their crystal seams still glowing, so they read as they fly past. */}
+    <instancedMesh ref={shards} args={[art.rock, undefined, MAX_SHARDS]} frustumCulled={false}>
+      <meshStandardMaterial map={art.stone} color="#8d8088" bumpMap={art.stone} bumpScale={2.4} emissiveMap={art.seams} emissive="#ff5fb8" emissiveIntensity={3.2} roughness={0.9} metalness={0.05} envMapIntensity={0.6} />
     </instancedMesh>
     <points ref={sparks} frustumCulled={false}>
       <bufferGeometry>

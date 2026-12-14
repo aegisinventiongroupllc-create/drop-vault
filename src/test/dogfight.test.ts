@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BAR_STEPS, barStep } from "@/components/dogfight/FlagPins";
-import { DF, HALOS, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
+import { DF, HALOS, IDLE_INPUT, LANDMARKS, forward, gunSight, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -777,5 +777,21 @@ describe("health and ammo hubs catch a craft", () => {
     expect(s.hull).toBeGreaterThanOrEqual(hull); expect(s.shield).toBeGreaterThanOrEqual(shield); expect(s.torpHits).toBe(0);
     for (let i = 0; i < 120; i++) stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, () => 0.5);
     expect(s.haloHit).toBe(0);
+  });
+  it("the aiming circle sits on the jet in the target box, and the guns shoot where it points", () => {
+    const s = quiet(); expect(gunSight(s)).toBeNull();
+    // A jet off to one side, still inside the target box: the circle leaves the middle of the screen and goes to it.
+    s.enemies.push(dummy(-300, { pos: v3(40, 18, -300) })); run(s, 0.1);
+    const sight = gunSight(s)!; expect(sight).not.toBeNull();
+    expect(Math.hypot(sight.x - s.enemies[0].pos.x, sight.y - s.enemies[0].pos.y)).toBeLessThan(6);
+    for (let i = 0; i < 600 && s.kills === 0; i++) stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded());
+    expect(s.kills).toBe(1);
+    // A jet far outside the box gets no circle: it rests straight ahead.
+    const wide = quiet(); wide.enemies.push(dummy(-300, { pos: v3(260, 0, -300) })); run(wide, 0.1); expect(gunSight(wide)).toBeNull();
+  });
+
+  it("debris from an asteroid broken far ahead still reaches a jet behind the fighter", () => {
+    expect(DF.shardSpeed * DF.shardLife).toBeGreaterThan(DF.boltSpeed * DF.boltLife);
+    expect(DF.breakAt).toBeGreaterThanOrEqual(120);
   });
 });

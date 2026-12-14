@@ -16,7 +16,8 @@ export const DF = {
   minSpeed: 18, maxSpeed: 85, boost: 1.75, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
   // Cannons
   fireEvery: 0.14, boltSpeed: 1100, boltLife: 0.845, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
-  boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.075,
+  boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.2,
+  // assistCone matches lockCone: while a jet is in the target box the guns aim at the point the aiming circle marks (gunSight).
   muzzle: { x: 1.1, y: -0.26, z: -3.7 },
   // Missiles
   missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
@@ -25,11 +26,11 @@ export const DF = {
   shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
   // Interceptors
   waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
-  enemyAim: 0.09, enemyRange: 460, breakAt: 75, radar: 800,
+  enemyAim: 0.09, enemyRange: 460, breakAt: 125, radar: 800,
   // Asteroids
   rocks: 46, field: 520, maxSparks: 520,
   // Asteroid debris: a broken asteroid throws unguided crystal chunks at the interceptor on the fighter's tail, who tries to dodge them
-  shardRange: 440, shardSpeed: 290, shardLife: 2.6, shardReach: 12, shardCount: 5, shardSpread: 0.06, rearHold: 1.8,
+  shardRange: 440, shardSpeed: 290, shardLife: 3.4, shardReach: 12, shardCount: 5, shardSpread: 0.06, rearHold: 1.8,
   // How far ahead (seconds of debris flight) the sharpest pilot reacts, how close a chunk must pass to matter, and how hard they turn away
   dodgeSee: 0.7, dodgeGap: 26, dodgeTurn: 2,
   // Jets that turn and run so the pilot can chase them: how long they run, how far they get, and how much slower they fly
@@ -320,6 +321,23 @@ function throwShards(s: Dogfight, from: V3, random: () => number) {
   s.events.push("shard");
 }
 
+/** Where a shot must be sent to meet a jet: ahead of it by its own flight, less the shooter's own drift. */
+function leadPoint(from: V3, vel: V3, enemy: Enemy, speed: number): V3 { const time = length(sub(enemy.pos, from)) / speed; return add(add(enemy.pos, enemy.dir, enemy.speed * time), vel, -time); }
+const inAssist = (from: V3, ahead: V3, lead: V3) => Math.acos(clamp(dot(unit(sub(lead, from)), ahead), -1, 1)) < DF.assistCone;
+/**
+ * Where the aiming circle belongs: on the point the main guns will shoot at for the jet in the target box, or null when no jet is
+ * in reach of the guns' aim (the circle then rests straight ahead). The guns use the same point, so the circle never lies.
+ */
+export function gunSight(s: Dogfight): V3 | null {
+  if (s.phase !== "fight") return null;
+  const target = s.enemies.find(enemy => enemy.id === s.lockId && enemy.hp > 0);
+  if (!target) return null;
+  const ahead = forward(s.quat), right = rotate(s.quat, v3(1, 0, 0));
+  const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
+  const lead = leadPoint(s.pos, vel, target, s.ship.primary.speed);
+  return inAssist(s.pos, ahead, lead) ? lead : null;
+}
+
 /** Advance the fight by dt seconds. */
 /** A pilot can dock once their craft is close to the station's hull. */
 export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
@@ -418,7 +436,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.fireIn -= dt; s.fired = Math.max(0, s.fired - dt); s.altIn -= dt; s.altFired = Math.max(0, s.altFired - dt);
   const boost = () => (s.power === 0 ? DF.weaponBoost : 1);
   // Bolts carry the craft's own speed, so the aim point allows for it as well as for the target's flight.
-  const leadOn = (enemy: Enemy, speed: number) => { const time = length(sub(enemy.pos, s.pos)) / speed; return add(add(enemy.pos, enemy.dir, enemy.speed * time), vel, -time); };
+  const leadOn = (enemy: Enemy, speed: number) => leadPoint(s.pos, vel, enemy, speed);
   const shoot = (gun: Gun) => {
     s.heat += gun.heat * (salvo ? 0.5 : 1);
     if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }
@@ -430,7 +448,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       if (prey) aim = leadOn(prey, gun.speed);
     } else if (target) {
       const lead = leadOn(target, gun.speed);
-      if (Math.acos(clamp(dot(unit(sub(lead, s.pos)), ahead), -1, 1)) < DF.assistCone) aim = lead;
+      if (inAssist(s.pos, ahead, lead)) aim = lead;
     }
     for (let i = 0; i < gun.barrels; i++) {
       const side = gun.barrels === 1 ? 0 : (i / (gun.barrels - 1)) * 2 - 1;

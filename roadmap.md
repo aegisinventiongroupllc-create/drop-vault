@@ -597,3 +597,5 @@
 - [x] Flags (Dec 14): results and caught-star flags hold still with no pole; a visited station flies that country's flag; filming view also hides the red missile wash, look-back mirror and globe countdown
 - [ ] Reel v6: no red missile wash, no pink mirror, no countdown over the globe, one country (Japan) on every screen, still flag with no pole
 - [x] Be Right Back (Dec 14): station, flag and jets removed at the owner's request; original screen restored
+- [x] Game (Dec 14, late): aiming circle rides on the target and the guns shoot where it points; richer pink sky like the 18+ entry page; asteroid debris reaches from far asteroids as glowing rock chunks; jets break away farther from the pilot; missile on the tail larger with a thicker trail; torn-metal wreckage instead of flat orange tiles
+- [ ] Reel v8: full Take 1 music uncut (one minute), FIND MATCH lobby screens, far asteroid with debris flying past and blowing up jets behind, missile visible on the tail, fights farther from the pilot's craft, rich pink sky, smooth globe on the 18+ entry page
