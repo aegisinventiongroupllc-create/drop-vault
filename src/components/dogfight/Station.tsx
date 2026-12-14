@@ -33,6 +33,7 @@ export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL OR
   useEffect(() => () => board.dispose(), [board]);
   const map = useTexture(picture.url) as THREE.Texture;
   useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true; }, [map]);
+  const lamps = useRef<(THREE.Sprite | null)[]>([]);
   const root = useRef<THREE.Group>(null), jets = useRef<THREE.InstancedMesh>(null), burn = useRef<THREE.Points>(null);
   const tools = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3() }), []);
   useFrame(({ camera, clock }) => {
@@ -43,6 +44,8 @@ export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL OR
     const k = Math.min(1, REACH / (v.length() || 1));
     group.position.set(s.pos.x + v.x * k, s.pos.y + v.y * k, s.pos.z + v.z * k); group.scale.setScalar(k * grow);
     group.up.set(0, 1, 0); group.lookAt(camera.position);
+    // Docking lights: steady green at each hangar mouth, red runway beacons that blink in turn, and a white strobe on the tower.
+    lamps.current.forEach((lamp, i) => { if (lamp) lamp.material.opacity = rig.calm || i < 3 ? 0.9 : i === 6 ? (clock.elapsedTime % 1.6 < 0.12 ? 1 : 0.08) : 0.25 + 0.75 * Math.max(0, Math.sin(clock.elapsedTime * 3 - i * 1.3)); });
     if (!jets.current || !burn.current) return;
     const t = rig.calm ? 0 : clock.elapsedTime, spots = burn.current.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < JETS; i++) {
@@ -59,6 +62,9 @@ export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL OR
     <mesh><planeGeometry args={[SIZE[0], SIZE[1]]} /><meshBasicMaterial map={map} alphaTest={0.5} toneMapped={false} /></mesh>
     <mesh position={[0, 352, 4]}><planeGeometry args={[132, 82]} /><meshBasicMaterial map={flag} transparent opacity={0.92} depthWrite={false} toneMapped={false} /></mesh>
     {([[640, 285], [-640, 5]] as const).map(([x, y]) => <mesh key={x} position={[x, y, 6]}><planeGeometry args={[300, 140]} /><meshBasicMaterial map={board} toneMapped={false} /></mesh>)}
+    {[...BAYS.map(bay => [bay[0], bay[1], "#5dff9a", 46] as const), ...BAYS.map(bay => [bay[0] + bay[2] * 150, bay[1] + bay[3] * 150, "#ff3838", 40] as const), [0, 300, "#ffffff", 64] as const].map(([x, y, color, size], i) => <sprite key={i} ref={node => { lamps.current[i] = node; }} position={[x, y, 12]} scale={[size, size, 1]}>
+      <spriteMaterial map={dot} color={color} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </sprite>)}
     <instancedMesh ref={jets} args={[jet, undefined, JETS]} frustumCulled={false}>
       <meshStandardMaterial vertexColors map={skin} roughness={0.42} metalness={0.45} envMapIntensity={1.6} emissive="#aeb4c4" emissiveIntensity={0.12} side={THREE.DoubleSide} />
     </instancedMesh>

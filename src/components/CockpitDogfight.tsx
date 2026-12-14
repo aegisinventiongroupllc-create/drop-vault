@@ -442,14 +442,12 @@ export default function CockpitDogfight() {
     </div>}
 
     {flying && <>
-      {/* Display frame. */}
-      {([["left-2 top-2 border-b-0 border-r-0"], ["right-2 top-2 border-b-0 border-l-0"], ["bottom-2 left-2 border-r-0 border-t-0"], ["bottom-2 right-2 border-l-0 border-t-0"]] as const).map(([at]) => <span key={at} aria-hidden="true" className={`hud-corner ${at}`} />)}
       {/* Everything along the top sits in rows that cannot cover each other: keys, score and power, then readings, mirror and radar, then alerts. */}
       {(() => {
         const keys = <div data-testid="flight-keys" className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
-          <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
-          <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} data-on="" className={chip}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
-          <button type="button" data-testid="return-to-hangar" onPointerDown={event => event.stopPropagation()} onClick={returnToHangar} className={chip}>{GALAXY_COPY.hangar}</button>
+          <button type="button" aria-pressed={!muted} onPointerDown={event => event.stopPropagation()} onClick={toggleSound} className={`${chip} hud-quiet ${muted ? "line-through opacity-70" : ""}`}>{GALAXY_COPY.sound}</button>
+          <button type="button" data-testid="view-switch" data-view={view} onPointerDown={event => event.stopPropagation()} onClick={switchView} className={`${chip} hud-quiet`}>{view === "cockpit" ? GALAXY_COPY.aerialView : GALAXY_COPY.cockpitView}</button>
+          <button type="button" data-testid="return-to-hangar" onPointerDown={event => event.stopPropagation()} onClick={returnToHangar} className={`${chip} hud-quiet`}>{GALAXY_COPY.hangar}</button>
         </div>;
         const score = <p data-testid="kill-count" className="hud-panel flex min-h-9 shrink-0 items-center gap-1.5 px-2 py-1 text-[10px] font-bold leading-tight tracking-wider">{GALAXY_COPY.downed} <span className="notranslate text-primary" translate="no">{kills}</span></p>;
         const powerKeys = touch && <div data-testid="power-buttons" className="flex shrink-0 items-center gap-1">
@@ -484,7 +482,7 @@ export default function CockpitDogfight() {
             </div>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-xl font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+            <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-base font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
             {/* Torpedo timer: the marker runs to the red zone; inside it is the moment to spin. */}
             <div ref={meter} data-testid="torpedo-meter" data-state="clear" role="status" className="torpedo-meter w-[min(78vw,320px)]">
               <p className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-widest">

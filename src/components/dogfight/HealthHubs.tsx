@@ -14,9 +14,13 @@ function paintName(): HTMLCanvasElement {
   const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 128;
   const ctx = canvas.getContext("2d"); if (!ctx) return canvas;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 64px Syncopate, sans-serif";
-  ctx.shadowColor = "#ff2d95"; ctx.shadowBlur = 22; ctx.fillStyle = "#ffffff";
-  ctx.fillText("HEALTH AND AMMO HUB", 512, 66, 980);
-  ctx.shadowBlur = 0; ctx.strokeStyle = "#ff4fb0"; ctx.lineWidth = 4; ctx.strokeRect(6, 6, 1012, 116);
+  // A station sign: a dark metal plate with a lit pink edge, bolted corners and the name in white.
+  const plate = ctx.createLinearGradient(0, 0, 0, 128); plate.addColorStop(0, "rgba(38,42,54,.92)"); plate.addColorStop(1, "rgba(10,12,18,.92)");
+  ctx.fillStyle = plate; ctx.fillRect(6, 6, 1012, 116);
+  ctx.strokeStyle = "#ff4fb0"; ctx.lineWidth = 4; ctx.strokeRect(6, 6, 1012, 116);
+  ctx.fillStyle = "#7df3ff"; for (const [x, y] of [[22, 22], [1002, 22], [22, 106], [1002, 106]]) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.shadowColor = "#ff2d95"; ctx.shadowBlur = 14; ctx.fillStyle = "#ffffff";
+  ctx.fillText("HEALTH AND AMMO HUB", 512, 66, 940); ctx.shadowBlur = 0;
   return canvas;
 }
 
@@ -78,7 +82,7 @@ export default function HealthHubs({ rig, dot }: { rig: Rig; dot: THREE.Texture 
       <mesh ref={node => { gyroB.current[i] = node; }}><torusGeometry args={[R * 1.2, 0.8, 8, 72]} /><meshBasicMaterial color={CYAN} transparent opacity={0.55} toneMapped={false} fog={false} /></mesh>
       <mesh ref={node => { shields.current[i] = node; }}><sphereGeometry args={[R * 0.97, 32, 16]} /><meshBasicMaterial color="#ff5cb8" transparent opacity={0.08} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} fog={false} /></mesh>
       <sprite scale={[R * 4.4, R * 4.4, 1]} renderOrder={-6}><spriteMaterial map={dot} color="#ff2d95" opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} /></sprite>
-      <sprite position={[0, R * 1.2 + 16, 0]} scale={[R * 2.6, R * 0.325, 1]}><spriteMaterial map={name} transparent depthWrite={false} toneMapped={false} fog={false} /></sprite>
+      <sprite position={[0, R * 1.2 + 10, 0]} scale={[R * 1.7, R * 0.2125, 1]}><spriteMaterial map={name} transparent depthWrite={false} toneMapped={false} fog={false} /></sprite>
     </group>)}
 
     <group ref={repair} visible={false}>

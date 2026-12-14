@@ -1,5 +1,13 @@
 # Roadmap
 
+## Epic look for DTT Space Galaxy — December 14
+- [x] Combat: every kill is a flash, shock ring, fireball that cools into smoke and tumbling hull plates; damaged jets trail smoke, then fire; broken asteroids leave dust; nearby blasts shake the view. Seen in the test browser, upright and sideways.
+- [x] Flying: engine trails behind every craft (the pilot's in their colour), speed streaks that lengthen with speed, the behind view pulls back on boost.
+- [x] World: darker space behind the pink galaxy, a hard sun plus pink edge light on jets and rocks, docking lights on the station, hub names as small metal signs.
+- [x] Flight screen: sound, view and hangar keys sit back; corner frames removed; smaller kill banner.
+- [ ] Not checked: real-phone smoothness and look (test browser has no real graphics chip). Start view stays the cockpit and the behind camera stays far, as the owner asked earlier.
+- [ ] New reel showing chase, blast, hub, station, docked feed and meeting a creator: started after this build.
+
 ## Game security, careers and halo hubs — December 14
 - [x] Teaser files need the dashboard code: the administrator role alone no longer lists or reads them; the dashboard lists them through the code-checked admin service. Checked: the storage rules now name only pass holders and creators. Not opened signed in as the owner.
 - [x] Game scores a real flight could not produce are refused (dry run: no start, too soon, 13 kills, win with 5 all refused; a real 5-kill flight saved once).

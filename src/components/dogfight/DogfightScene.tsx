@@ -7,6 +7,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import HealthHubs from "@/components/dogfight/HealthHubs";
+import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
@@ -15,6 +16,8 @@ import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 const CHASE_SEAT = { up: 48, back: 145 } as const;
+/** How far the galaxy photo is dimmed, so open space is dark and lit craft, shots and blasts stand out against it. */
+const SKY_DIM = "#8a7f8c";
 import CraftChase from "@/components/dogfight/CraftChase";
 import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
@@ -98,7 +101,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
-  const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
+  const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.LineSegments>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
@@ -152,8 +155,9 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (aerial) {
       if (!m.aerial) chase.copy(shipQ);
       chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
-      const rattle = calm ? 0 : s.jolt * 1.2;
-      cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
+      // Hits and nearby blasts rattle the camera; boosting lets the craft pull away from it.
+      const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5;
+      cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back + (calm ? 0 : m.kick * 24)).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
     } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
     // Shot down: the pilot's eyes stay at the wreck and follow the winner as it comes past and flies on.
@@ -171,6 +175,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     const turned = s.spin > 0 && !calm ? 1 - s.spin / DF.spinTime : 0, roll = -s.spinDir * Math.PI * 2 * turned * turned * (3 - 2 * turned);
     if (!aerial && roll) cam.quaternion.multiply(tools.tip.setFromAxisAngle(tools.into, roll));
     m.aerial = aerial;
+    fxShake.v = Math.max(0, fxShake.v - dt * 1.7);
     // The cockpit shows only while flying: the start and end cards sit on open space.
     if (cockpit.current) cockpit.current.visible = !aerial && live;
     if (ship.current) {
@@ -212,7 +217,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (cockpit.current && sway.current) {
       cockpit.current.position.copy(cam.position); cockpit.current.quaternion.copy(cam.quaternion);
       const push = THREE.MathUtils.clamp((s.speed - m.speed) * 0.004, -0.03, 0.03); m.speed += (s.speed - m.speed) * (1 - Math.exp(-3 * dt));
-      const shake = calm ? 0 : s.jolt * 0.035;
+      const shake = calm ? 0 : s.jolt * 0.035 + fxShake.v * 0.02;
       if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); }
       else {
         sway.current.rotation.set(s.rates.p * 0.03, -s.rates.y * 0.035, -s.rates.y * 0.06 - s.rates.r * 0.045);
@@ -340,8 +345,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     }
     if (dust.current) {
       const place = dust.current.geometry.attributes.position as THREE.BufferAttribute, seed = tools.dustSeed, wrap = (value: number) => ((value % DUST_BOX) + DUST_BOX) % DUST_BOX - DUST_BOX / 2;
-      for (let i = 0; i < DUST; i++) place.setXYZ(i, s.pos.x + wrap(seed[i * 3] - s.pos.x), s.pos.y + wrap(seed[i * 3 + 1] - s.pos.y), s.pos.z + wrap(seed[i * 3 + 2] - s.pos.z));
-      place.needsUpdate = true;
+      // Each mote is a short streak drawn back along the craft's path: the faster the flight, the longer the streak.
+      const streak = calm ? 0.5 : 0.5 + Math.max(0, s.speed - 25) * (s.boosting ? 0.11 : 0.06);
+      for (let i = 0; i < DUST; i++) {
+        const x = s.pos.x + wrap(seed[i * 3] - s.pos.x), y = s.pos.y + wrap(seed[i * 3 + 1] - s.pos.y), z = s.pos.z + wrap(seed[i * 3 + 2] - s.pos.z);
+        place.setXYZ(i * 2, x, y, z); place.setXYZ(i * 2 + 1, x - ahead.x * streak, y - ahead.y * streak, z - ahead.z * streak);
+      }
+      place.needsUpdate = true; (dust.current.material as THREE.LineBasicMaterial).opacity = 0.28 + Math.min(0.4, s.speed / 320);
     }
 
     // Target bracket in space.
@@ -434,9 +444,11 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const glassZ = -COCKPIT_DISTANCE + 0.008;
 
   return <>
-    <ambientLight color="#d8b8ff" intensity={0.55} />
-    <hemisphereLight args={["#ff9ad5", "#2a0a3a", 0.7]} />
-    <directionalLight color="#ffe3f3" intensity={1.45} position={[0.3, 0.5, -1]} />
+    {/* One hard warm sun and a pink light off the galaxy from the far side: metal and rock get a lit face, a dark face and a pink edge. */}
+    <ambientLight color="#c9b3e6" intensity={0.34} />
+    <hemisphereLight args={["#ffb3dd", "#1a0626", 0.5]} />
+    <directionalLight color="#fff1e6" intensity={2.5} position={[0.55, 0.8, 0.6]} />
+    <directionalLight color="#ff4fb0" intensity={1.25} position={[-0.6, -0.25, -0.8]} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={3} color="#ff5cb8" position={[0, 4, -6]} scale={[12, 6, 1]} />
       <Lightformer intensity={1.2} color="#8a5cff" position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[10, 6, 1]} />
@@ -446,7 +458,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     {/* The pink galaxy: the wrapped sky and its stars. It travels with the pilot and can never be reached. */}
     <group ref={skyBox}>
       {photo
-        ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
+        ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} color={SKY_DIM} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
         : <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>}
       <points geometry={stars} renderOrder={-9}><pointsMaterial map={art.dot} vertexColors size={2.6} sizeAttenuation={false} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></points>
     </group>
@@ -460,13 +472,16 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     {/* Health and ammo hubs on the outer edge: they catch a craft, shield it, repair and rearm it. */}
     <HealthHubs rig={rig} dot={art.dot} />
 
-    <points ref={dust} frustumCulled={false}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 3), 3]} /></bufferGeometry>
-      <pointsMaterial map={art.dot} color="#ffd6ee" size={0.5} sizeAttenuation transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-    </points>
+    <lineSegments ref={dust} frustumCulled={false}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>
+      <lineBasicMaterial color="#ffd6ee" transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </lineSegments>
+
+    {/* Blasts, smoke, hull plates and engine trails. */}
+    <CombatFx rig={rig} dot={art.dot} />
 
     <instancedMesh ref={rocks} args={[art.rock, undefined, DF.rocks]} frustumCulled={false}>
-      <meshStandardMaterial map={art.stone} color="#6f666c" bumpMap={art.stone} bumpScale={2.4} emissiveMap={art.seams} emissive="#ff3fa4" emissiveIntensity={1.9} roughness={0.95} metalness={0.04} envMapIntensity={0.35} />
+      <meshStandardMaterial map={art.stone} color="#6f666c" bumpMap={art.stone} bumpScale={2.4} emissiveMap={art.seams} emissive="#ff3fa4" emissiveIntensity={1.9} roughness={0.95} metalness={0.04} envMapIntensity={0.55} />
     </instancedMesh>
     <instancedMesh ref={debris} args={[art.rock, undefined, MAX_DEBRIS]} frustumCulled={false}>
       <meshStandardMaterial map={art.stone} color="#b8a59a" bumpMap={art.stone} bumpScale={2.4} emissive="#ff5a1e" emissiveIntensity={0.85} roughness={0.9} metalness={0.05} envMapIntensity={0.4} />
