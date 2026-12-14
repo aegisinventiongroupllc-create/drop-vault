@@ -15,6 +15,8 @@ import { levelFor, mergeAccount, readCareer, recordCareerFlight, saveCareer, sta
 import { stationScale, type StationCount } from "@/lib/galaxyStations";
 import { CareerCard, FlightLog, ScoreTable } from "@/components/dogfight/CareerPanels";
 import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
+import StationDock from "@/components/dogfight/StationDock";
+import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
@@ -106,7 +108,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1 });
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -151,6 +153,7 @@ export default function CockpitDogfight() {
   const [watching, setWatching] = useState(false);
   const watchTimer = useRef<number>();
 
+  const dockRef = useRef<() => void>(() => undefined);
   const rig = useRef<Rig>();
   if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, view: "cockpit", rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
@@ -179,7 +182,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); setGauges({ throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); setGauges({ dock: canDock(s), throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -248,6 +251,7 @@ export default function CockpitDogfight() {
         c.stick.x = c.stick.y = 0;
         return;
       }
+      if (event.code === "KeyL" && !event.repeat) { event.preventDefault(); dockRef.current(); return; }
       if (event.code === "KeyH" && !event.repeat) { event.preventDefault(); returnToHangar(); return; }
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
@@ -311,7 +315,19 @@ export default function CockpitDogfight() {
   };
 
   const grabMouse = () => { if (!touch) { try { void stage.current?.requestPointerLock?.(); } catch { /* steering by pointer position still works */ } } };
+  /** Docking at the station freezes the fight; deploying resumes it, at this station or another country's. */
+  const [docked, setDocked] = useState(false);
+  const dock = () => {
+    if (!canDock(game.state)) return;
+    game.state.docked = true;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    setThumb(null); setDocked(true);
+  };
+  dockRef.current = dock;
+  const deploy = (code: string) => { setSector(code); game.state.docked = false; setDocked(false); grabMouse(); };
   const returnToHangar = () => {
+    setDocked(false);
     // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
     if (game.state.phase === "fight" && game.state.t > 45) useDemo();
     game.state = parked();
@@ -382,7 +398,8 @@ export default function CockpitDogfight() {
   const lockColor = lockState === "locked" ? "#ff2a2a" : lockState === "tracking" ? "#3dff7a" : undefined;
 
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && (gauges.perk || gauges.halo) && <div className="pointer-events-none flex flex-col items-start gap-1">
+  const perkBar = flying && (gauges.perk || gauges.halo || (gauges.dock && !docked)) && <div className="pointer-events-none flex flex-col items-start gap-1">
+    {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
     {gauges.halo && <p data-testid="halo-active" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.halo} <span translate="no" className="notranslate font-display text-primary">{Math.round(gauges.charge * 100)}%</span></p>}
     {gauges.perk && <p data-testid="perk-active" data-perk={gauges.perk} translate="no" role="status" className="hud-panel notranslate pointer-events-none px-2 py-1 text-[10px] font-bold tracking-wider" style={{ borderColor: buildGlow(build), boxShadow: `0 0 12px ${buildGlow(build)}` }}>{PERK_CODES[gauges.perk]} <span className="font-display text-primary">{Math.ceil(gauges.perkLeft)}</span></p>}
   </div>;
@@ -394,6 +411,7 @@ export default function CockpitDogfight() {
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={aura} aria-hidden="true" data-testid="perk-aura" data-perk="none" className="perk-aura" style={{ "--perk-glow": buildGlow(build) } as CSSProperties} />}
+    {flying && docked && <StationDock code={sectorCode} members={stations.find(row => row.country === sectorCode)?.members ?? 0} onDeploy={deploy} />}
     {flying && <div ref={alarm} aria-hidden="true" data-testid="missile-alert" data-state="clear" className="missile-alert" />}
     {watching && phase === "down" && killer && killer !== "rock" && <div data-testid="flyby" role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4 text-center">
       <p className="galaxy-neon font-display text-lg font-bold tracking-widest">{GALAXY_COPY.shotBy}</p>
@@ -543,6 +561,7 @@ export default function CockpitDogfight() {
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           <p data-testid="perk-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.perkHelp}</p>
           <p data-testid="halo-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.haloHelp}</p>
+          <p data-testid="dock-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.dockHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} onChange={changeBuild} />
           {locked ? <Button variant="neon" size="lg" asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>

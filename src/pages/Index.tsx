@@ -2,6 +2,7 @@ import AdminPinkBackdrop from "@/components/AdminPinkBackdrop";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import { GlobeOverrideContext } from "@/lib/userTheme";
 import { allowedVaults } from "@/lib/customerPreference";
+import { stationVisit } from "@/lib/stationVisit";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import ContentFilterMenu from "@/components/ContentFilterMenu";
 import { CATEGORY_LABELS, isCreatorCategory, type CreatorCategory } from "@/lib/creatorCategories";
@@ -113,6 +114,9 @@ const Index = () => {
   const [showLegal, setShowLegal] = useState(false);
   const { balance: tokenBalance, bitCents, refresh: refreshTokenBalance } = useTokenBalance();
   const [countryFilter, setCountryFilterState] = useState(() => {
+    // Arriving from a country station in the game opens that country for the day.
+    const visit = stationVisit(window.location.search);
+    if (visit) { try { localStorage.setItem("dtt_country_day", JSON.stringify({ code: visit, day: new Date().toDateString() })); } catch { /* ignore */ } return visit; }
     // The globe pick lasts for the day, then resets to GLOBAL.
     try {
       const saved = JSON.parse(localStorage.getItem("dtt_country_day") || "null");

@@ -55,6 +55,8 @@ export const DF = {
   // on top of what is left. Halo hubs float haloRing out from the start: inside one (within haloR) nothing can hurt the craft, and shield,
   // hull and missiles refill from empty to full in haloCharge seconds.
   missileRack: 4, perkMissiles: 4, haloR: 70, haloRing: 950, haloCharge: 10,
+  // How close to the station's hull a craft must be to dock.
+  dockReach: 260,
 } as const;
 
 /** The pink halo hubs on the outer edge of the battle: one dead ahead of the start, the others spread evenly round the ring. */
@@ -130,6 +132,8 @@ export type Dogfight = {
   foes: Pilot[]; spawned: number; board: Record<string, ScoreLine>;
   /** Inside a halo hub right now, and the part of the next missile already refilled there. */
   inHalo: boolean; haloFill: number;
+  /** Docked at the station: the whole fight stands still until the pilot deploys again. */
+  docked?: boolean;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -313,7 +317,11 @@ function throwShards(s: Dogfight, from: V3, random: () => number) {
 }
 
 /** Advance the fight by dt seconds. */
+/** A pilot can dock once their craft is close to the station's hull. */
+export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
+
 export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, random: () => number = Math.random): void {
+  if (s.docked) return;
   s.t += dt;
   const live = s.phase === "fight";
   const stick = live ? input : IDLE_INPUT;

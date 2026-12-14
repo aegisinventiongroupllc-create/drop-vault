@@ -284,7 +284,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
         </section>
       )}
 
-      {activeTab === "feed" && <NewsFeed role="customer" countryFilter={countryFilter} onOpenCreator={onCreatorClick} />}
+      {activeTab === "feed" && <NewsFeed role="customer" countryFilter={countryFilter} onOpenCreator={onCreatorClick} categories={visibleVaults} />}
       {!section && <DttFutureAnnouncement />}
 
       {/* Expiration notification */}

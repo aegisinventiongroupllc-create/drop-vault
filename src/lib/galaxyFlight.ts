@@ -219,5 +219,10 @@ export const GALAXY_COPY = {
   level: "LEVEL",
   levelUp: "LEVEL UP",
   flights: "YOUR FLIGHTS",
+  dockNow: "DOCK AT STATION",
+  docked: "DOCKED",
+  deploy: "DEPLOY TO SPACE",
+  anyCountry: "ANOTHER COUNTRY",
+  dockHelp: "Fly to the station and press DOCK to open that country's creator feed, shown only for the creator types you picked, or deploy to another country's station.",
   perkHelp: "A few asteroids hide a perk. Shoot one apart and it is yours for one minute: nothing can hurt you, double missiles with both guns firing together, or invisible.",
 } as const;

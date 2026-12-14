@@ -16,6 +16,7 @@ import { allowedVaults, type CustomerPreference } from "@/lib/customerPreference
 import type { AdaptiveTag } from "@/lib/adaptiveTags";
 import type { VaultType } from "@/lib/tokenEconomy";
 import { openGlobeDestination } from "@/lib/globeMenu";
+import { stationVisit } from "@/lib/stationVisit";
 
 interface Props {
   preview?: boolean;
@@ -59,7 +60,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
     onCreatorClick={setCreator} onNavigateHome={() => openGlobeDestination("countries")} countryFilter={props.country} />;
   if (id === "feed" || id === "trending") return <>
     {props.sharedCreator && <div className="px-4 pb-4"><Button variant="outline" onClick={() => setCreator(props.sharedCreator ?? null)}>VIEW @{props.sharedCreator}</Button></div>}
-    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} />
+    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} categories={allowedVaults(props.preference)} onPreferences={props.prelaunch ? undefined : props.onPreferences} />
   </>;
   if (id === "countries") return <Countries {...props} onCreator={setCreator} />;
   if (id === "library") return <>
@@ -87,6 +88,6 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
 
 export default function CustomerExperience(props: Props) {
   // A "join the fan list" link opens straight on the waiting-list ticket instead of the globe.
-  const start = props.prelaunch && !props.preview && isCustomerSignup(window.location.search) ? "feed" : null;
+  const start = props.prelaunch && !props.preview && isCustomerSignup(window.location.search) ? "feed" : stationVisit(window.location.search) ? "feed" : null;
   return <CustomerGlobeHub preview={props.preview} start={start} renderPage={id => <CustomerDestination key={id} id={id} props={props} />} />;
 }

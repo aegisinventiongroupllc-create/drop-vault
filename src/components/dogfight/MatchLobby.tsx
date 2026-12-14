@@ -7,6 +7,8 @@ import { craftOf, type CraftId } from "@/lib/shipBuild";
 import { joinLobby, type LobbySeat } from "@/lib/dogfightSupabase";
 import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, rosterByCountry, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
 import { rankName } from "@/lib/galaxyCareer";
+import { stationFeedLink } from "@/lib/stationVisit";
+import StationSelect from "@/components/dogfight/StationSelect";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
 
@@ -37,7 +39,9 @@ function Seat({ pilot, mine = false }: { pilot?: LobbyPilot; mine?: boolean }) {
  * otherwise, and for every open seat, computer pilots fill the roster. The match itself is the cockpit battle.
  */
 export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDeploy }: Props) {
-  const stations = useMemo(() => stationsFor(home), [home]);
+  /** Any other country the pilot picked from the full list joins the station choices. */
+  const [extra, setExtra] = useState<string | null>(null);
+  const stations = useMemo(() => [...new Set([...stationsFor(home), ...(extra ? [extra] : [])])], [home, extra]);
   const picked = useRef(false);
   const [station, setStation] = useState(stations[0]);
   useEffect(() => { if (!picked.current || !stations.includes(station)) setStation(stations[0]); }, [stations]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,6 +113,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           <span className="min-w-0 break-words"><StationName code={code} /></span>
         </button>)}
       </div>
+      <StationSelect value={station} disabled={busy} onPick={code => { picked.current = true; setExtra(code); setStation(code); }} />
 
       <div className="mt-3 grid grid-cols-2 gap-2" data-testid="station-billboards">
         <Link to="/founding-creators" className="lobby-board flex min-h-[4.5rem] flex-col justify-between px-2.5 py-2">
@@ -116,7 +121,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           <span className="text-[11px] font-bold leading-tight text-foreground">{GALAXY_COPY.featured}</span>
           <span className="text-[10px] font-bold tracking-wider text-primary">{GALAXY_COPY.spaceOpen}</span>
         </Link>
-        <Link to="/?nointro=1" className="lobby-board flex min-h-[4.5rem] flex-col justify-between px-2.5 py-2">
+        <Link to={stationFeedLink(station)} data-testid="station-feed" className="lobby-board flex min-h-[4.5rem] flex-col justify-between px-2.5 py-2">
           <span className="lobby-holo text-[9px] font-bold tracking-widest"><StationName code={station} /></span>
           <span className="text-[11px] font-bold leading-tight text-primary">{GALAXY_COPY.openFeed}</span>
         </Link>

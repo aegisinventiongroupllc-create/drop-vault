@@ -1,4 +1,5 @@
 import NewsFeed from "@/components/NewsFeed";
+import { stationVisit } from "@/lib/stationVisit";
 import FoundingCongrats from "@/components/FoundingCongrats";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import ContentEmojiReactions from "@/components/ContentEmojiReactions";
@@ -104,7 +105,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     onBack();
   };
 
-  const [activeSection, setActiveSection] = useState<Section>("verification");
+  const [activeSection, setActiveSection] = useState<Section>(stationVisit(window.location.search) ? "feed" : "verification");
   const [sectionHistory, setSectionHistory] = useState<Section[]>([]);
   const [reactionRevision, setReactionRevision] = useState(0);
   // A picked destination opens at its own start, not at the countdown and setup notice above it.
@@ -571,7 +572,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       {!adminPreview && <PersonalSkyBackdrop />}
       <CreatorLaunchCountdown compact hideGlobe />
       {!uploadEligible && <div className="mx-4 mt-4 border border-primary/40 rounded-md p-3"><p className="text-sm font-semibold text-primary">{kycStatus === "rejected" ? "Account Verification Declined — Publishing and draft uploads are unavailable." : "Private creator setup — Complete identity review first. Eligible accounts can prepare private drafts; publishing also requires age-at-recording evidence and content-specific consent for everyone appearing."}</p><div className="mt-1 flex flex-wrap gap-x-4"><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("verification")}>OPEN IDENTITY VERIFICATION</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("drafts")}>PRIVATE DRAFTS</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("overview")}>VIP WAITING LIST</Button></div></div>}
-      {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" /></div>}
+      {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" countryFilter={stationVisit(window.location.search) ?? undefined} /></div>}
       {activeSection === "drafts" && authUserId && <div className="px-4"><CreatorDrafts userId={authUserId} approved={uploadEligible} /></div>}
       {authUserId && <FoundingCongrats userId={authUserId} />}
       <CreatorWelcomeBack summary={rewardPreview ?? welcomeBack.summary} preview={rewardPreview !== null} onDismiss={dismissReward} onAnalytics={() => {

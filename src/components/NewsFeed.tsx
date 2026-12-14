@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePersonalGlobe } from "@/lib/userTheme";
 import { signTeaser } from "@/lib/teaserUrls";
-import { FEED_CATEGORIES, FeedCategory, FeedTab, feedCountry, flagOf, plainCaption, postLink } from "@/lib/feed";
+import { FEED_CATEGORIES, FeedCategory, FeedTab, feedActive, feedCountry, feedTabs, flagOf, plainCaption, postLink } from "@/lib/feed";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -115,7 +115,7 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
   </section>;
 }
 
-export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator, initialTab = "latest" }: { role: "creator" | "customer"; countryFilter?: string; onCountry?: (code: string) => void; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
+export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator, initialTab = "latest", categories, onPreferences }: { role: "creator" | "customer"; /** The creator categories this member picked: only these are offered. Left out for creators. */ categories?: string[]; onPreferences?: () => void; countryFilter?: string; onCountry?: (code: string) => void; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
   const { tone } = usePersonalGlobe();
   const [me, setMe] = useState<string | null>(null);
   const [category, setCategory] = useState<FeedCategory>(() => (localStorage.getItem("dtt_feed_category") as FeedCategory) || "women");
@@ -129,16 +129,18 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const [picked, setPicked] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const country = feedCountry(onCountry ? countryFilter : picked ?? countryFilter);
+  // A member only ever gets the categories they picked, in every country; a saved tab outside them falls back to their first pick.
+  const tabs = feedTabs(categories), active = feedActive(category, categories);
   useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMe(data.user?.id ?? null)); }, []);
   useEffect(() => { localStorage.setItem("dtt_feed_category", category); }, [category]);
   const load = useCallback(async (from: number) => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("get_feed_posts", { _country: country, _category: category, _tab: tab, _offset: from });
+    const { data, error } = await supabase.rpc("get_feed_posts", { _country: country, _category: active, _tab: tab, _offset: from });
     setLoading(false);
     if (error) { toast.error("Couldn't load the feed."); return; }
     const rows = (data ?? []) as Post[];
     setPosts(p => from === 0 ? rows : [...p, ...rows]); setOffset(from + rows.length); setMore(rows.length === 20);
-  }, [country, category, tab]);
+  }, [country, active, tab]);
   useEffect(() => { void load(0); }, [load]);
   const pill = (active: boolean) => active ? { background: tone, color: "hsl(var(--background))" } : { borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` };
   return <div className="mx-auto w-full max-w-xl space-y-4 px-4 pb-8" data-testid="news-feed">
@@ -147,10 +149,11 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
       <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary/60" style={{ borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` }}>{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`} ▾</button>
     </div>
     {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
-    <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="tap-target relative -my-1 py-2 text-left text-[11px] font-bold tracking-widest hover:underline" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === category)?.label}`}</button>
+    <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="tap-target relative -my-1 py-2 text-left text-[11px] font-bold tracking-widest hover:underline" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === active)?.label}`}</button>
     {showCats && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category page">
-      {FEED_CATEGORIES.map(c => <button key={c.id} role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)} className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground hover:bg-secondary/60" style={pill(category === c.id)}>{c.label}</button>)}
+      {tabs.map(c => <button key={c.id} role="tab" aria-selected={active === c.id} onClick={() => setCategory(c.id)} className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground hover:bg-secondary/60" style={pill(active === c.id)}>{c.label}</button>)}
     </div>}
+    {categories && <p data-testid="feed-picks" className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">You only see the creator types you picked.{onPreferences && <button type="button" onClick={onPreferences} className="tap-target relative font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>LOOKING FOR ▾</button>}</p>}
     <div className="-my-2 flex gap-4 text-xs font-bold tracking-widest" role="tablist" aria-label="Feed order">
       {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 py-3 ${tab === t ? "underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
     </div>

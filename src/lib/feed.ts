@@ -4,6 +4,15 @@ export const FEED_CATEGORIES = [
   { id: "adaptive", label: "HANDICAP" },
 ] as const;
 export type FeedCategory = typeof FEED_CATEGORIES[number]["id"];
+/** The category pages a member is offered: only the creator categories they picked (plus the adaptive page, which the server also limits to their picks). Creators pass nothing and get every page. */
+export function feedTabs(categories?: readonly string[]) {
+  return categories ? FEED_CATEGORIES.filter(c => c.id === "adaptive" || categories.includes(c.id)) : [...FEED_CATEGORIES];
+}
+/** The page to show: the saved one when it is among the member's picks, otherwise their first pick. */
+export function feedActive(saved: string, categories?: readonly string[]): FeedCategory {
+  const tabs = feedTabs(categories);
+  return tabs.find(c => c.id === saved)?.id ?? tabs[0].id;
+}
 export type FeedTab = "trending" | "following" | "latest";
 /** Country passed to the feed: "WW" means Worldwide within the active category only. */
 export function feedCountry(filter: string | null | undefined): string {
