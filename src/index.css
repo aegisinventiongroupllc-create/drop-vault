@@ -650,3 +650,30 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .rear-frame[data-held="1"] { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: min(100%, 24rem); max-width: none; aspect-ratio: auto; box-shadow: 0 0 18px hsl(var(--primary) / .7), inset 0 0 14px hsl(var(--hud) / .5); }
 .rear-row:has(.rear-frame[data-held="1"]) .rear-aside { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 520px) { .rear-frame[data-held="1"] { bottom: auto; height: 5.25rem; width: min(100%, 20rem); } }
+
+/* Stop-and-talk panel in the game: dark glass with a pink glow. A girl's plane is pink, a boy's the cyan instrument colour. */
+.comms-panel { background: linear-gradient(160deg, hsl(var(--primary) / .22), hsl(var(--background) / .94) 38%, hsl(var(--background) / .97)); border: 1px solid hsl(var(--primary) / .7); border-radius: 1.25rem; box-shadow: 0 0 28px hsl(var(--primary) / .45), inset 0 0 22px hsl(var(--primary) / .12); backdrop-filter: blur(10px); }
+.comms-title { color: hsl(var(--primary)); text-shadow: 0 0 10px hsl(var(--primary) / .8); }
+.comms-thread { background: hsl(var(--background) / .55); border: 1px solid hsl(var(--primary) / .25); border-radius: 1rem; }
+.comms-pilot { background: hsl(var(--background) / .6); border: 1px solid hsl(var(--primary) / .35); border-radius: .9rem; }
+.comms-pilot[data-me] { border-color: hsl(var(--primary)); box-shadow: 0 0 10px hsl(var(--primary) / .5); }
+.comms-plane { color: hsl(var(--foreground) / .8); filter: drop-shadow(0 0 6px currentColor); }
+.comms-plane[data-look="girl"] { color: hsl(var(--primary)); }
+.comms-plane[data-look="boy"] { color: hsl(var(--hud, 187 100% 74%)); }
+.comms-bubble { background: hsl(var(--foreground) / .1); border: 1px solid hsl(var(--foreground) / .18); border-radius: 1.1rem 1.1rem 1.1rem .3rem; color: hsl(var(--foreground)); }
+.comms-bubble[data-mine] { background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / .65)); border-color: transparent; border-radius: 1.1rem 1.1rem .3rem 1.1rem; color: hsl(var(--primary-foreground)); box-shadow: 0 0 12px hsl(var(--primary) / .5); }
+.comms-link { display: inline-flex; align-items: center; gap: .35rem; border-color: hsl(var(--primary)); }
+.comms-emoji { filter: drop-shadow(0 0 8px hsl(var(--primary) / .7)); }
+.comms-emoji-key { border-radius: 9999px; background: hsl(var(--foreground) / .08); border: 1px solid hsl(var(--primary) / .5); }
+.comms-emoji-key:active { transform: scale(.9); }
+.comms-input { background: hsl(var(--background) / .7); border: 1px solid hsl(var(--primary) / .5); border-radius: 9999px; }
+.comms-look { border-radius: 9999px; border: 1px solid hsl(var(--foreground) / .3); color: hsl(var(--foreground)); background: transparent; }
+.comms-look[data-look="girl"][aria-checked="true"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: transparent; }
+.comms-look[data-look="boy"][aria-checked="true"] { background: hsl(var(--hud, 187 100% 74%)); color: hsl(var(--background)); border-color: transparent; }
+.comms-grid { display: flex; flex-direction: column; gap: .5rem; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .comms-panel.comms-grid { display: grid; grid-template-columns: 14rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: .75rem; max-width: 44rem; padding-top: .5rem; padding-bottom: .5rem; }
+  .comms-side { grid-column: 1; grid-row: 1; overflow: hidden; }
+  .comms-foot { grid-column: 1; grid-row: 2; }
+  .comms-main { grid-column: 2; grid-row: 1 / span 2; }
+}

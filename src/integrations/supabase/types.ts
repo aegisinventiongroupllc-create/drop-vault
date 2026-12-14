@@ -2772,6 +2772,68 @@ export type Database = {
         }
         Relationships: []
       }
+      space_meet_messages: {
+        Row: {
+          body: string
+          created_at: string
+          handle: string
+          id: number
+          kind: string
+          look: string | null
+          room: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          handle: string
+          id?: never
+          kind: string
+          look?: string | null
+          room: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          handle?: string
+          id?: never
+          kind?: string
+          look?: string | null
+          room?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
+      space_meet_presence: {
+        Row: {
+          craft: string
+          handle: string
+          last_seen: string
+          look: string | null
+          room: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          craft: string
+          handle: string
+          last_seen?: string
+          look?: string | null
+          room: string
+          user_id: string
+        }
+        Update: {
+          craft?: string
+          handle?: string
+          last_seen?: string
+          look?: string | null
+          room?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           autorenew: boolean
@@ -4132,6 +4194,23 @@ export type Database = {
         }[]
       }
       shooting_star_photo: { Args: { _handle: string }; Returns: string }
+      space_meet_allowed: { Args: { _uid: string }; Returns: boolean }
+      space_meet_leave: { Args: Record<PropertyKey, never>; Returns: undefined }
+      space_meet_send: {
+        Args: { _body: string; _kind: string; _room: string }
+        Returns: boolean
+      }
+      space_meet_sync: {
+        Args: {
+          _after: number
+          _craft: string
+          _handle: string
+          _look: string
+          _room: string
+        }
+        Returns: Json
+      }
+      space_meet_tags: { Args: { _uid: string }; Returns: string[] }
       spend_access_token: { Args: { _user: string }; Returns: string }
       start_customer_waitlist_campaign: {
         Args: { _actor: string }
