@@ -6,6 +6,9 @@ project_id = "qptebakrgbjoxdlatloa"
   [functions.cryptocloud-webhook]
     verify_jwt = false
 
+  [functions.galaxy-welcome]
+    verify_jwt = true
+
   [functions.preview-transactional-email]
     verify_jwt = false
 

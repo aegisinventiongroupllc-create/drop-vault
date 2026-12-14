@@ -178,6 +178,9 @@ export class DogfightAudio {
       case "spin": this.texture(2700, 500, 0.6, 0.26, false, 0, 0.07); this.texture(450, 85, 0.7, 0.22, true); break;
       case "spun": case "evade": case "dodge": this.texture(4200, 250, 0.4, 0.2, false, 0, 0.025); break;
       case "torpHit": this.explosion(1, 1.15); break;
+      // Being locked: a faint tick. Missile in flight: a two-tone cockpit alarm.
+      case "locking": case "lockTick": this.body(1250, 1250, 0.05, 0.028); break;
+      case "alarm": this.body(900, 900, 0.16, 0.1); this.body(640, 640, 0.16, 0.1, 0.2); break;
       case "deny": this.body(210, 160, 0.12, 0.06); break;
       case "lock": this.cue(); this.sample("mechanism", 0.075, 0.85); break;
       case "shield": this.texture(2100, 130, 0.4, 0.24); this.body(140, 48, 0.3, 0.12); break;

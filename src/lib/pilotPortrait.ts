@@ -1,12 +1,9 @@
 /**
- * The pilot's portrait for DTT Space Galaxy, made from a photo of the pilot in the look they chose:
- * a look-alike, a discreet cartoon, or their own photo unchanged.
- * It is kept on this device only, under the account that made it, and never sent to the game lobby.
+ * The pilot's badge for DTT Space Galaxy: their own photo unchanged, or the DTT logo in the neon colour they picked.
+ * The photo is made on this device, kept on this device only, and never sent to the game lobby. Nobody has to sign in for either.
  */
-export const PILOT_LOOKS = ["lookalike", "discreet", "real"] as const;
+export const PILOT_LOOKS = ["real", "logo"] as const;
 export type PilotLook = (typeof PILOT_LOOKS)[number];
-/** Only the unchanged photo is made on the device; the other looks are drawn for signed-in pilots. */
-export const lookNeedsAccount = (look: PilotLook) => look !== "real";
 /** A visitor's own-photo portrait is kept apart from every account's. */
 export const GUEST_PILOT = "guest";
 const PREFIX = "dtt-galaxy-pilot:";

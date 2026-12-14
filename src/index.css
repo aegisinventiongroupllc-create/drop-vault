@@ -305,6 +305,12 @@
 .hud-corner { position: absolute; width: 16px; height: 16px; border: 1px solid hsl(var(--hud) / .5); pointer-events: none; }
 .hud-ladder { background: repeating-linear-gradient(0deg, hsl(var(--hud) / .8) 0 1px, transparent 1px 9px); border-left: 1px solid hsl(var(--hud) / .8); }
 /* A camera-lens finish over the battle: darker corners so the eye stays on the fight. */
+/* Missile warning: the whole view blinks red, slowly while an enemy locks on and faster once the missile is in flight. Never more than two blinks a second. */
+.missile-alert { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgb(255 20 20 / .14) 25%, rgb(255 0 0 / .62) 100%); box-shadow: inset 0 0 90px rgb(255 0 0 / .85); }
+.missile-alert[data-state="lock"] { --alert: .42; animation: missile-alert 1s ease-in-out infinite; }
+.missile-alert[data-state="launch"] { --alert: .9; animation: missile-alert .5s ease-in-out infinite; }
+@keyframes missile-alert { 0%, 100% { opacity: 0; } 50% { opacity: var(--alert); } }
+@media (prefers-reduced-motion: reduce) { .missile-alert[data-state="lock"], .missile-alert[data-state="launch"] { animation: none; opacity: calc(var(--alert) * .5); } }
 .flight-lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, hsl(var(--background) / .5) 100%); }
 
 /* The language button steps aside only while a round is being flown: it sat on the fire buttons. It is back on the hangar and result screens. */

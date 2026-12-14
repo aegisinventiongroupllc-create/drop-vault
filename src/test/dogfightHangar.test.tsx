@@ -41,13 +41,15 @@ describe("return to ship selection", () => {
     expect(mocks.save).not.toHaveBeenCalled(); expect(mocks.tally).not.toHaveBeenCalled();
     expect(mocks.dispose).toHaveBeenCalledTimes(4);
   });
-  it("also returns from a completed flight", async () => {
+  it("also returns from a completed flight, where a visitor is asked to sign up before flying again", async () => {
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
     fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
     mocks.tally.mockReturnValue({ total: 0, best: 0 }); mocks.save.mockResolvedValue("guest");
     await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
     fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
-    expect(screen.getByRole("button", { name: GALAXY_COPY.start })).toBeVisible();
+    // A visitor's one free flight is now used: the hangar asks for an account instead of offering another start.
+    expect(await screen.findByTestId("demo-gate")).toBeVisible();
+    expect(screen.queryByRole("button", { name: GALAXY_COPY.start })).toBeNull();
     expect(mocks.save).toHaveBeenCalledTimes(1);
   });
   it("returns with H while keyboard steering is active", async () => {

@@ -138,7 +138,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
-  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0 });
+  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false });
 
   // Pin-sharp stars over the photo, so the sky stays crisp on any screen.
   const stars = useMemo(() => {
@@ -154,7 +154,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   useEffect(() => () => stars.dispose(), [stars]);
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
-    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
+    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), watch: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
     trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
@@ -192,6 +192,17 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
       cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
     } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
+    // Shot down: the pilot's eyes stay at the wreck and follow the winner as it comes past and flies on.
+    const victor = s.phase === "down" && s.flyby !== null ? s.enemies.find(enemy => enemy.id === s.flyby) : undefined;
+    if (victor) {
+      if (!m.watching) { m.watching = true; tools.watch.copy(shipQ); }
+      cam.position.set(s.pos.x, s.pos.y, s.pos.z);
+      if (v.set(victor.pos.x - s.pos.x, victor.pos.y - s.pos.y, victor.pos.z - s.pos.z).dot(ahead) > 0) {
+        cam.quaternion.copy(shipQ); cam.up.set(0, 1, 0).applyQuaternion(shipQ); cam.lookAt(victor.pos.x, victor.pos.y, victor.pos.z); cam.up.set(0, 1, 0);
+        tools.watch.slerp(cam.quaternion, calm ? 1 : 1 - Math.exp(-5 * dt));
+      }
+      cam.quaternion.copy(tools.watch);
+    } else m.watching = false;
     // The spin: one full roll, eased in and out. With reduced motion the view holds still and only the rules count it.
     const turned = s.spin > 0 && !calm ? 1 - s.spin / DF.spinTime : 0, roll = -s.spinDir * Math.PI * 2 * turned * turned * (3 - 2 * turned);
     if (!aerial && roll) cam.quaternion.multiply(tools.tip.setFromAxisAngle(tools.into, roll));
@@ -419,12 +430,21 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
     if (box.width < 8 || box.height < 8) return;
     const x = box.left - view.left, y = view.bottom - box.bottom;
     rearCam.aspect = box.width / box.height; rearCam.updateProjectionMatrix();
-    const st = rig.state; rearCam.quaternion.set(st.quat.x, st.quat.y, st.quat.z, st.quat.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z; rearCam.rotateY(Math.PI); rearCam.updateMatrixWorld();
+    const st = rig.state; rearCam.quaternion.set(st.quat.x, st.quat.y, st.quat.z, st.quat.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z;
+    // The mirror follows the danger: the nearest missile in flight, or before that the jet locking on. With neither it looks straight back.
+    let danger: { x: number; y: number; z: number } | undefined, near = Infinity;
+    for (const torp of st.torpedoes) { if (torp.spent || torp.life <= 0) continue; const gap = Math.hypot(torp.pos.x - st.pos.x, torp.pos.y - st.pos.y, torp.pos.z - st.pos.z); if (gap < near) { near = gap; danger = torp.pos; } }
+    if (!danger && st.threat) danger = st.enemies.find(enemy => enemy.id === st.threat!.id)?.pos;
+    if (danger) { rearCam.up.set(0, 1, 0).applyQuaternion(rearCam.quaternion); rearCam.lookAt(danger.x, danger.y, danger.z); } else rearCam.rotateY(Math.PI);
+    rearCam.updateMatrixWorld();
+    // The cockpit belongs to the forward view only, so it never fills a mirror that has turned to follow a missile ahead.
+    const seat = cockpit.current, seated = seat?.visible ?? false; if (seat) seat.visible = false;
     gl.setViewport(x, y, box.width, box.height); gl.setScissor(x, y, box.width, box.height); gl.setScissorTest(true);
     if (marks.current) marks.current.visible = true;
     // The look-back frame is small, so the country markers are drawn larger there to show who is on the pilot's tail.
     pins.current?.children.forEach(pin => pin.scale.set(PIN_SCALE.rear[0], PIN_SCALE.rear[1], 1));
     gl.render(scene, rearCam);
+    if (seat) seat.visible = seated;
     pins.current?.children.forEach(pin => pin.scale.set(PIN_SCALE.main[0], PIN_SCALE.main[1], 1));
     if (marks.current) marks.current.visible = false;
     gl.setScissorTest(false); gl.setViewport(0, 0, view.width, view.height);

@@ -237,14 +237,45 @@ describe("crystal shards, the rear view and who shot whom", () => {
   const untilEta = (s: Dogfight, seconds: number) => { for (let i = 0; i < 600 && !(s.eta !== null && s.eta <= seconds); i++) stepDogfight(s, IDLE_INPUT, STEP, seeded()); };
 
   it("an attacking interceptor on the tail launches a torpedo, the look-back opens, and it hits a fighter that does nothing", () => {
-    const s = quiet(); s.wave = 1; s.torpIn = 0;
+    const s = quiet(); s.wave = 1; s.torpIn = 0; s.debrisIn = 9999;
     s.enemies.push(dummy(300, { mode: "attack", pilot: { name: "RAZOR-09", country: "BR" } }));
     stepDogfight(s, IDLE_INPUT, STEP, seeded());
-    expect(s.torpedoes).toHaveLength(1); expect(s.torpedoes[0].by.name).toBe("RAZOR-09"); expect(s.events).toContain("torpedo");
+    // First the three-second lock, with its warning; only then the launch and the alarm.
+    expect(s.torpedoes).toHaveLength(0); expect(s.threat?.by.name).toBe("RAZOR-09"); expect(s.events).toContain("locking"); expect(s.alert).toBe(1);
+    run(s, DF.torpLock - 0.2); expect(s.torpedoes).toHaveLength(0); expect(rearOpen(newControls(true), s)).toBe(true);
+    s.events.length = 0; run(s, 0.3);
+    expect(s.torpedoes).toHaveLength(1); expect(s.torpedoes[0].by.name).toBe("RAZOR-09"); expect(s.events).toContain("torpedo"); expect(s.events).toContain("alarm"); expect(s.alert).toBe(2);
     s.enemies = [];
     run(s, 0.2); expect(rearOpen(newControls(true), s)).toBe(true); expect(s.eta).toBeGreaterThan(0);
     run(s, 6);
     expect(s.shield).toBeLessThan(s.ship.shield); expect(s.evaded).toBe(0); expect(s.torpedoes).toHaveLength(0);
+  });
+
+  it("shooting the locking jet down before three seconds breaks the lock", () => {
+    const s = quiet(); s.wave = 1; s.torpIn = 0;
+    s.enemies.push(dummy(300, { mode: "attack" }));
+    run(s, 1); expect(s.alert).toBe(1);
+    s.enemies = []; run(s, 3);
+    expect(s.threat).toBeNull(); expect(s.torpedoes).toHaveLength(0); expect(s.alert).toBe(0);
+  });
+
+  it("a second missile hit destroys the fighter whatever shield is left, and the winner flies by", () => {
+    const s = quiet(); s.enemies.push(dummy(900, { pilot: { name: "RAZOR-09", country: "BR" } }));
+    torpedoBehind(s); run(s, 3);
+    expect(s.torpHits).toBe(1); expect(s.phase).toBe("fight");
+    torpedoBehind(s); for (let i = 0; i < 600 && s.phase === "fight"; i++) stepDogfight(s, IDLE_INPUT, STEP, seeded());
+    expect(s.torpHits).toBe(2); expect(s.phase).toBe("down"); expect(s.downedBy).toEqual({ name: "RAZOR-09", country: "BR" });
+    expect(s.flyby).toBe(900);
+    const winner = s.enemies[0], before = length({ x: winner.pos.x - s.pos.x, y: winner.pos.y - s.pos.y, z: winner.pos.z - s.pos.z });
+    expect(before).toBeLessThan(DF.flybyFrom + 60);
+    run(s, 1); expect(length({ x: winner.pos.x - s.pos.x, y: winner.pos.y - s.pos.y, z: winner.pos.z - s.pos.z })).toBeLessThan(before);
+  });
+
+  it("an enemy craft explodes on its second missile hit", () => {
+    const s = quiet(); s.enemies.push(dummy(-200, { hp: 1000 }));
+    const fire = () => { s.missilesOut.push({ pos: v3(0, 0, -150), dir: v3(0, 0, -1), target: 900, life: 3, dmg: 1, blast: 0, speed: 200, turn: 2 }); run(s, 1); };
+    fire(); expect(s.enemies).toHaveLength(1); expect(s.enemies[0].hits).toBe(1);
+    fire(); expect(s.kills).toBe(1);
   });
 
   it("a spin right before impact throws the torpedo off; the display says to spin only inside that window", () => {

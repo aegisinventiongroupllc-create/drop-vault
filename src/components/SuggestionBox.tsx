@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getTargetLang } from "@/components/AutoTranslator";
 
-const SuggestionBox = ({ role = "creator" }: { role?: "creator" | "customer" }) => {
+/** `topic` marks where the idea was sent from, so staff can tell game ideas from the rest. */
+const SuggestionBox = ({ role = "creator", topic }: { role?: "creator" | "customer"; topic?: string }) => {
   const [text, setText] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -15,7 +16,7 @@ const SuggestionBox = ({ role = "creator" }: { role?: "creator" | "customer" }) 
     setSending(true);
     setError(null);
     const { data, error: err } = await supabase.functions.invoke("submit-suggestion", {
-      body: { text, anonymous, role, lang: getTargetLang() },
+      body: { text: topic ? `[${topic}] ${text}` : text, anonymous, role, lang: getTargetLang() },
     });
     setSending(false);
     if (err || !data?.ok) { setError("Could not send. Please try again."); return; }

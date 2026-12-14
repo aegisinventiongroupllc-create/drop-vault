@@ -550,10 +550,12 @@
 - [x] Galaxy Fighter hangar: build your own fighter (body, weapons), neon light color chart, country the pilot represents, pilot emoji
 - [x] Game hangar: neon color wheel instead of the color chart; emoji removed; pilot portrait from a photo with three choices before creating (Look-alike, Discreet cartoon, The real you)
 - [x] Game: no overlapping flight buttons, small automatic look-back mirror, STOP (stand still) and FLIP (backflip) for every craft; portrait try-then-SAVE flow
-- [ ] Pilot portrait: a real signed-in creation of the Look-alike and Discreet styles still needs the owner to try it (it uses AI credits)
 - [ ] Galaxy Fighter next parts, owner to choose: real space drift, part-by-part damage, missions
 - [x] Galaxy Fighter: space station (owner's picture) replaces the flag globe, with jets landing and launching near it; the pink DTT globe stays in the galaxy
 - [x] Galaxy Fighter: location marker with the country flag above every fighter jet (the pilot's own and the others)
 - [x] Galaxy Fighter: flag markers also show in the look-back view, so the pilot sees who is on their tail
 - [x] Galaxy Fighter: Jarvis-style display with DTT pink, captioned controls, missiles launch without a lock, gun flashes from above
 - [x] Customer waiting list: only confirmed, permanent-email customer accounts count; failed entries listed separately as Not counted and never invited
+- [x] Game demo (Dec 14): portrait is The real you or DTT logo only, no sign-in for the first flight, sign-up/sign-in after one flight, welcome email (stations, creators, feed, updates, suggestion box, New Year countdown in the game), suggestion box on the game page
+- [x] Game missiles (Dec 14): 3-second lock warning with red blink and faint tick, alarm and red blink at launch, mirror follows the missile, two missile hits destroy any craft, shot-down pilot watches the winner fly by
+- [ ] Welcome email: a real send to a newly signed-up pilot still needs the owner to try it with a real account

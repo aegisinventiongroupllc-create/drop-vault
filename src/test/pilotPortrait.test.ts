@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { GUEST_PILOT, PILOT_LOOKS, clearPilotPortrait, lookNeedsAccount, openPilotPortrait, savePilotPortrait, shownPilot, validPortrait } from "@/lib/pilotPortrait";
+import { GUEST_PILOT, PILOT_LOOKS, clearPilotPortrait, openPilotPortrait, savePilotPortrait, shownPilot, validPortrait } from "@/lib/pilotPortrait";
 
 const PICTURE = "data:image/jpeg;base64,AAAA";
 
 describe("pilot portrait", () => {
   beforeEach(() => { localStorage.clear(); openPilotPortrait(GUEST_PILOT); });
 
-  it("offers three looks; only the unchanged photo works without an account", () => {
-    expect([...PILOT_LOOKS]).toEqual(["lookalike", "discreet", "real"]);
-    expect(PILOT_LOOKS.filter(look => !lookNeedsAccount(look))).toEqual(["real"]);
+  it("offers only the pilot's own photo or the DTT logo", () => {
+    expect([...PILOT_LOOKS]).toEqual(["real", "logo"]);
   });
 
   it("accepts only a small embedded picture", () => {

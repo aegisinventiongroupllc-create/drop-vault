@@ -5,6 +5,7 @@ import { template as securityAccessDenied } from './security-access-denied.tsx'
 import { template as customerPayNow } from './customer-pay-now.tsx'
 import { template as creatorSignupStarted } from './creator-signup-started.tsx'
 import { template as signupProgress } from './signup-progress.tsx'
+import { template as galaxyWelcome } from './galaxy-welcome.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -30,4 +31,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'customer-pay-now': customerPayNow,
   'creator-signup-started': creatorSignupStarted,
   'signup-progress': signupProgress,
+  'galaxy-welcome': galaxyWelcome,
 }
