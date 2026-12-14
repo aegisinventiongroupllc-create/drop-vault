@@ -9,6 +9,7 @@ import AdminFinanceBreakdown, { type FinanceCategory } from "@/components/AdminF
 import { useEffect, useState } from "react";
 import { ADMIN_TABS, adminTabFrom, type AdminTab } from "@/lib/adminTabs";
 import TopCreatorsBoard from "@/components/TopCreatorsBoard";
+import AdminSpaceReports from "@/components/AdminSpaceReports";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -411,7 +412,7 @@ const AdminPortal = () => {
             </div>
           </div>
 
-          <nav role="tablist" aria-label="Admin sections" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <nav role="tablist" aria-label="Admin sections" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {(Object.keys(ADMIN_TABS) as AdminTab[]).map((id) => (
               <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? "default" : "outline"} className="h-auto min-h-11 whitespace-normal px-2 text-xs font-bold" onClick={() => setTab(id)}>{ADMIN_TABS[id]}</Button>
             ))}
@@ -667,6 +668,9 @@ const AdminPortal = () => {
           <div role="tabpanel" aria-label={ADMIN_TABS.overview} className={tab === "overview" ? "space-y-4" : "hidden"}>
           <TopCreatorsBoard callFinance={callFinance} />
 
+          </div>
+          <div role="tabpanel" aria-label={ADMIN_TABS.space} className={tab === "space" ? "space-y-4" : "hidden"}>
+          <AdminSpaceReports callFinance={callFinance} />
           </div>
           <div role="tabpanel" aria-label={ADMIN_TABS.logs} className={tab === "logs" ? "space-y-4" : "hidden"}>
           {/* Legal Consent Audit Trail */}

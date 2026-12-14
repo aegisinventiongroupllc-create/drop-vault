@@ -129,6 +129,25 @@ Deno.serve(async (req) => {
       return json({ creators: list.map((p) => ({ ...p, ...stats[p.user_id] })) });
     }
 
+    // Block reports from space meetings: who reported whom, where, and what the reported pilot had written.
+    if (action === "space_reports") {
+      const { data, error } = await supabase.from("space_meet_reports").select("id, reporter_id, reported_id, room, handle, messages, created_at").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
+      if (error) return json({ error: "Reports unavailable" }, 500);
+      const rows = data ?? [];
+      const reported = [...new Set(rows.map(r => r.reported_id))];
+      const people = await loadProfiles([...new Set(rows.flatMap(r => [r.reporter_id, r.reported_id]))]);
+      const totals: Record<string, number> = {};
+      await Promise.all(reported.map(async id => {
+        const { count } = await supabase.from("space_meet_reports").select("id", { count: "exact", head: true }).eq("reported_id", id);
+        totals[id] = count ?? 0;
+      }));
+      const { count: all } = await supabase.from("space_meet_reports").select("id", { count: "exact", head: true });
+      return json({ total: all ?? rows.length, reports: rows.map(r => ({
+        id: r.id, room: r.room, handle: r.handle, created_at: r.created_at, messages: Array.isArray(r.messages) ? r.messages : [],
+        reporter: people[r.reporter_id] ?? null, reported: people[r.reported_id] ?? null, times_reported: totals[r.reported_id] ?? 1,
+      })) });
+    }
+
     if (action === "suggestions") {
       const { data } = await supabase.from("platform_suggestions").select("*").order("created_at", { ascending: false }).limit(200);
       return json({ suggestions: data || [] });

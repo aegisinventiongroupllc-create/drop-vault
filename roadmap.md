@@ -574,7 +574,8 @@
 - [x] Space stations, part 2 (Dec 14): pilots who come to a full stop in space can write back and forth; creators can share their library link; people sorted by matching picks; attractive chat layout with quick emojis (heart, kiss face, fire, laughing-crying face, flirty look face), girl or boy option, game handle shown above each plane
 - [ ] Space meeting next step, owner to choose: show other real pilots' planes and handles flying in the 3D view
 - [x] Space meeting access (Dec 14): only 18+ verified fans and approved creators can meet and talk; others are asked to verify; block and report in comms; "Who are you looking for?" on the docked station panel
-- [ ] Block reports are saved for administrators but not yet listed in the admin dashboard; owner to say if wanted
+- [x] Block reports listed in the admin dashboard under "Space Galaxy Reports" (Dec 14), opened only with the administrator account and dashboard code
+- [ ] Owner to open Space Galaxy Reports while signed in as administrator (not checked with a real admin sign-in)
 - [ ] Owner to try with two real accounts: stop in the same station's space on two phones and write to each other
 - [x] Space meeting, creators (Dec 14): creators can switch their craft to incognito; a creator talks with one jet at a time while others wait their turn; the creator stays visible as talking; a library link above the creator lets a fan go straight to the library instead of waiting
 - [x] BRB screen (Dec 14): the member's country space station behind the spinning globe, seen from far away, with jets flying around it
