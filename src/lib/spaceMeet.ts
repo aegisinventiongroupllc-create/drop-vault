@@ -12,7 +12,29 @@ export const MEET_EMOJIS = ["❤️", "😘", "🔥", "😂", "😏"] as const;
 export const MEET_TEXT_MAX = 280;
 export type MeetLook = "girl" | "boy";
 /** busy: a creator who is in a talk. partner: the pilot I am talking with. waiting/place: the creator I am in line for and my turn. link: a creator's own library handle. */
-export type MeetPilot = { handle: string; craft: string; look: MeetLook | null; creator: boolean; me: boolean; busy: boolean; partner: boolean; waiting: boolean; place: number | null; link: string | null };
+/** What a fan chose to say about themselves. The server sends it only to creators they meet, and to the fan. */
+export const PILOT_INTERESTS = ["gaming", "music", "fitness", "travel", "movies", "sports", "cars", "food"] as const;
+export type PilotInterest = typeof PILOT_INTERESTS[number];
+export const PILOT_AGES = ["18-24", "25-34", "35-44", "45-54", "55+"] as const;
+export type PilotAge = typeof PILOT_AGES[number];
+export const PILOT_BIO_MAX = 160;
+export type PilotCard = { bio: string; interests: PilotInterest[]; age: PilotAge | null };
+/** A bio as it may be saved: one line, at most 160 characters, no web links. Empty is allowed; null means it cannot be saved. */
+export function pilotBio(value: string): string | null {
+  // eslint-disable-next-line no-control-regex
+  const text = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  return text.length > PILOT_BIO_MAX || /(https?:\/\/|www\.)/i.test(text) ? null : text;
+}
+/** Anything outside the fixed lists is dropped; an empty card is null so nothing is drawn for it. */
+export function parsePilotCard(value: unknown): PilotCard | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const bio = typeof raw.bio === "string" ? pilotBio(raw.bio) ?? "" : "";
+  const interests = Array.isArray(raw.interests) ? PILOT_INTERESTS.filter(item => (raw.interests as unknown[]).includes(item)) : [];
+  const age = (PILOT_AGES as readonly unknown[]).includes(raw.age) ? raw.age as PilotAge : null;
+  return bio || interests.length || age ? { bio, interests, age } : null;
+}
+export type MeetPilot = { handle: string; craft: string; look: MeetLook | null; creator: boolean; me: boolean; busy: boolean; partner: boolean; waiting: boolean; place: number | null; link: string | null; about: PilotCard | null };
 export type MeetMessage = { id: number; handle: string; look: MeetLook | null; kind: "text" | "emoji" | "link"; body: string; mine: boolean; /** Sent inside a one-to-one talk. */ private: boolean };
 /** signin: no usable account. verify: signed in, but DTT has not yet confirmed this person is an adult (or approved this creator). picks: nothing chosen to look for yet. ok: talking. off: the server could not be reached. */
 export type MeetState = "signin" | "verify" | "picks" | "ok" | "off";
@@ -37,7 +59,7 @@ export function parseMeet(data: unknown): MeetSync {
   const list = (value: unknown) => Array.isArray(value) ? value as Record<string, unknown>[] : [];
   const pilots = list(raw.pilots).filter(p => p && typeof p.handle === "string" && HANDLE.test(p.handle))
     .map(p => ({ handle: p.handle as string, craft: typeof p.craft === "string" ? p.craft : "", look: lookOf(p.look), creator: p.creator === true, me: p.me === true,
-      busy: p.busy === true, partner: p.partner === true, waiting: p.waiting === true, place: p.waiting === true && Number(p.place) >= 1 ? Math.floor(Number(p.place)) : null, link: p.creator === true ? creatorHandle(p.link) : null }));
+      busy: p.busy === true, partner: p.partner === true, waiting: p.waiting === true, place: p.waiting === true && Number(p.place) >= 1 ? Math.floor(Number(p.place)) : null, link: p.creator === true ? creatorHandle(p.link) : null, about: p.creator === true ? null : parsePilotCard(p.about) }));
   const messages = list(raw.messages).flatMap((m): MeetMessage[] => {
     if (!m || typeof m.handle !== "string" || !HANDLE.test(m.handle) || typeof m.body !== "string" || !Number.isFinite(Number(m.id))) return [];
     const base = { id: Number(m.id), handle: m.handle, look: lookOf(m.look), mine: m.mine === true, private: m.private === true };
@@ -120,3 +142,17 @@ const HIDDEN_KEY = "dtt-galaxy-incognito";
 /** A creator's incognito choice is remembered on the device; the server applies it only to creators. */
 export function readHidden(): boolean { try { return window.localStorage.getItem(HIDDEN_KEY) === "1"; } catch { return false; } }
 export function saveHidden(hidden: boolean): void { try { window.localStorage.setItem(HIDDEN_KEY, hidden ? "1" : "0"); } catch { /* lasts for this visit */ } }
+
+/** The signed-in member's own "about me" details; null for a visitor or when they cannot be read. */
+export async function loadMyCard(): Promise<PilotCard | null> {
+  try {
+    const { data: auth } = await supabase.auth.getSession(); const id = auth.session?.user.id; if (!id) return null;
+    const { data, error } = await supabase.from("account_preferences").select("pilot_bio, pilot_interests, pilot_age_range").eq("user_id", id).maybeSingle();
+    if (error || !data) return null;
+    return parsePilotCard({ bio: data.pilot_bio, interests: data.pilot_interests, age: data.pilot_age_range }) ?? { bio: "", interests: [], age: null };
+  } catch { return null; }
+}
+export async function saveMyCard(card: PilotCard): Promise<boolean> {
+  const bio = pilotBio(card.bio); if (bio === null) return false;
+  try { const { data, error } = await supabase.rpc("save_my_pilot_card", { _bio: bio, _interests: PILOT_INTERESTS.filter(item => card.interests.includes(item)), _age: card.age ?? "" }); return !error && data === true; } catch { return false; }
+}

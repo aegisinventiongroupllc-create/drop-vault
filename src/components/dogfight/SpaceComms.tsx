@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import SeekPicker from "@/components/dogfight/SeekPicker";
+import AboutMe, { AboutLine } from "@/components/dogfight/AboutMe";
 import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, readHidden, reportMeet, saveHidden, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
 
 /** A small fighter seen from above, tinted by the pilot's look. */
@@ -22,6 +23,8 @@ function PilotCard({ pilot, canAsk, busy, onAsk, onBlock }: { pilot: MeetPilot; 
     <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground">{pilot.handle}</span>
     <Plane look={pilot.creator ? "girl" : null} />
     <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.busy ? GALAXY_COPY.talking : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+    {/* Only a creator receives this, and only for fans: what the fan chose to say about themselves. */}
+    {!pilot.me && <AboutLine about={pilot.about} />}
     {other && !pilot.partner && (pilot.waiting
       ? <span data-testid="comms-place" className="text-[9px] font-bold leading-tight tracking-wider text-foreground">{GALAXY_COPY.waitTurn}{pilot.place ? <span translate="no" className="notranslate text-primary"> #{pilot.place}</span> : null}</span>
       : canAsk && <button type="button" data-testid="comms-ask" disabled={busy} onClick={() => onAsk(pilot.handle)} className="comms-look min-h-9 w-full px-2 text-[10px] font-bold tracking-widest" data-look="girl" aria-checked="true">{GALAXY_COPY.talk}</button>)}
@@ -105,7 +108,7 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   return <div data-testid="space-comms" data-state={state} role="dialog" aria-modal="true" aria-label={GALAXY_COPY.commsTitle}
     className="pointer-events-auto absolute inset-0 z-40 flex items-stretch justify-center bg-background/70 p-2"
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-    <section className="comms-panel comms-grid min-h-0 w-full max-w-md px-3 py-3 text-left">
+    <section className="comms-panel comms-grid relative min-h-0 w-full max-w-md px-3 py-3 text-left">
       {/* Upright: one column. Phone held sideways: who is here on the left, the conversation on the right. */}
       <div className="comms-side flex min-h-0 min-w-0 flex-col gap-2">
         <header className="flex items-start justify-between gap-2">
@@ -116,6 +119,8 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
         </header>
         {/* Creators are matched by their own category; everyone else says who they are looking for, and only meets pilots who match. */}
         {!creator && !talk && state !== "verify" && <SeekPicker onChange={() => void refresh.current()} />}
+        {/* A fan can say a little about themselves; creators they meet see it beside their plane. */}
+        {!creator && !talk && state === "ok" && <AboutMe />}
         {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} canAsk={!creator && !talk} busy={busy} onAsk={target => void ask(target)} onBlock={target => void block(target)} />)}</ul>}
         {state === "ok" && (talk || waitingFor) && <p data-testid="comms-status" role="status" className="flex shrink-0 items-center justify-between gap-2 text-[10px] font-bold tracking-wider text-foreground">
           <span className="min-w-0">{talk ? GALAXY_COPY.talking : GALAXY_COPY.waitTurn} <span translate="no" className="notranslate text-primary">{talk ?? `${waitingFor?.handle ?? ""}${waitingFor?.place ? ` #${waitingFor.place}` : ""}`}</span></span>
@@ -125,6 +130,7 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
 
       <div className="comms-main flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         {state === "ok" ? <>
+          {creator && talk && <AboutLine full about={pilots.find(pilot => pilot.partner)?.about ?? null} />}
           <ul data-testid="comms-thread" aria-live="polite" className="comms-thread flex min-h-[4rem] flex-1 flex-col gap-2 overflow-y-auto px-2 py-2">
             {shown.length === 0 && (!canWrite || others.length === 0) && <li data-testid="comms-idle" className="m-auto text-center text-xs text-foreground">{!canWrite ? GALAXY_COPY.creatorIdle : GALAXY_COPY.commsEmpty}</li>}
             {shown.map(message => <Bubble key={message.id} message={message} />)}

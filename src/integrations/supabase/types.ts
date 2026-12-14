@@ -47,6 +47,9 @@ export type Database = {
           created_at: string
           customer_preference: string | null
           email: string
+          pilot_age_range: string | null
+          pilot_bio: string | null
+          pilot_interests: string[]
           updated_at: string
           user_id: string
         }
@@ -58,6 +61,9 @@ export type Database = {
           created_at?: string
           customer_preference?: string | null
           email: string
+          pilot_age_range?: string | null
+          pilot_bio?: string | null
+          pilot_interests?: string[]
           updated_at?: string
           user_id: string
         }
@@ -68,6 +74,9 @@ export type Database = {
           created_at?: string
           customer_preference?: string | null
           email?: string
+          pilot_age_range?: string | null
+          pilot_bio?: string | null
+          pilot_interests?: string[]
           updated_at?: string
           user_id?: string
         }
@@ -4106,6 +4115,10 @@ export type Database = {
         Args: { _category: string; _labels: string[] }
         Returns: undefined
       }
+      save_my_pilot_card: {
+        Args: { _age: string; _bio: string; _interests: string[] }
+        Returns: boolean
+      }
       search_creator_adaptive: {
         Args: {
           _adaptive_tags: string[]
@@ -4230,6 +4243,9 @@ export type Database = {
           created_at: string
           customer_preference: string | null
           email: string
+          pilot_age_range: string | null
+          pilot_bio: string | null
+          pilot_interests: string[]
           updated_at: string
           user_id: string
         }
