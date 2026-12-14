@@ -312,7 +312,7 @@ describe("crystal shards, the rear view and who shot whom", () => {
   });
 });
 
-import { CRAFT, DEFAULT_BUILD, PLASMA, buildGlow, parseBuild, shipStats, type CraftId } from "@/lib/shipBuild";
+import { CRAFT, DEFAULT_BUILD, PLASMA, buildGlow, neonOf, parseBuild, shipStats, type CraftId } from "@/lib/shipBuild";
 import { COCKPIT_CRAFT, cockpitLayout } from "@/lib/cockpitLayout";
 
 describe("hangar: four DTT craft, each with three working weapons", () => {
@@ -397,9 +397,22 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(by(craft => craft.hull + craft.shield)[0]).toBe(by(craft => craft.turn)[3]);
   });
 
-  it("only the neon glow is the pilot's: a chart colour or their saved profile colour", () => {
+  it("any colour picked on the wheel lights the craft as a bright neon", () => {
+    const channels = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
+    for (const dull of ["#12ab34", "#200000", "#3a3a80", "#806040", "#0000ff", "#ff0000"]) {
+      const neon = channels(buildGlow({ ...DEFAULT_BUILD, plasma: -1, glow: dull }));
+      expect(Math.max(...neon), dull).toBe(255);
+      expect(Math.min(...neon), dull).toBeGreaterThanOrEqual(45);
+      expect(Math.max(...neon) - Math.min(...neon), dull).toBeGreaterThanOrEqual(140);
+    }
+    expect(channels(neonOf("#12ab34"))[1]).toBe(255);
+    expect(neonOf("#808080")).toBe("#ffffff");
+    expect(neonOf("red")).toBe(PLASMA[0]);
+  });
+
+  it("only the neon glow is the pilot's: the wheel colour or their saved profile colour", () => {
     expect(shipStats(DEFAULT_BUILD).plasma).toBe(PLASMA[0]);
-    expect(buildGlow({ ...DEFAULT_BUILD, plasma: -1, glow: "#12ab34" })).toBe("#12ab34");
+    expect(buildGlow({ ...DEFAULT_BUILD, plasma: -1, glow: "#12ab34" })).toBe(neonOf("#12ab34"));
     const pink = shipStats({ ...DEFAULT_BUILD, craft: "viper" }), blue = shipStats({ ...DEFAULT_BUILD, craft: "viper", plasma: 9 });
     expect({ ...blue, plasma: pink.plasma }).toEqual(pink);
   });
@@ -419,7 +432,7 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(parseBuild('{"plasma":-1,"glow":"javascript:1"}').plasma).toBe(0);
     expect(parseBuild('{"country":"IR"}').country).toBeNull();
     expect(parseBuild("not json")).toEqual(DEFAULT_BUILD);
-    expect(parseBuild('{"craft":"solnova","plasma":-1,"glow":"#12AB34","emoji":4,"country":"BR"}')).toEqual({ craft: "solnova", plasma: -1, glow: "#12ab34", emoji: 4, country: "BR" });
+    expect(parseBuild('{"craft":"solnova","plasma":-1,"glow":"#12AB34","emoji":4,"country":"BR"}')).toEqual({ craft: "solnova", plasma: -1, glow: "#12ab34", country: "BR" });
   });
 });
 

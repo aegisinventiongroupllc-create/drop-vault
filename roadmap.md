@@ -548,7 +548,8 @@
 - [x] Globe: owner switch between the DTT brand look and the real-Earth look, saved for everyone; both skins photographed in the running app, saved choice confirmed to drive which one shows, anyone can read it, signed-out visitors cannot change it (the admin GLOBE tab itself still needs the owner's own tap)
 - [x] Triple-tap the DTT logo (feed wordmark or dashboard avatar) previews the pink-globe sign-in page; triple-tap inside exits back — verified signed-in both ways.
 - [x] Galaxy Fighter hangar: build your own fighter (body, weapons), neon light color chart, country the pilot represents, pilot emoji
-- [ ] Avatar emojis: pilot emoji added to the hangar; waiting on owner whether profile/chat emojis also need fixing
+- [x] Game hangar: neon color wheel instead of the color chart; emoji removed; pilot portrait from a photo with three choices before creating (Look-alike, Discreet cartoon, The real you)
+- [ ] Pilot portrait: a real signed-in creation of the Look-alike and Discreet styles still needs the owner to try it (it uses AI credits)
 - [ ] Galaxy Fighter next parts, owner to choose: real space drift, part-by-part damage, missions
 - [x] Galaxy Fighter: space station (owner's picture) replaces the flag globe, with jets landing and launching near it; the pink DTT globe stays in the galaxy
 - [x] Galaxy Fighter: location marker with the country flag above every fighter jet (the pilot's own and the others)

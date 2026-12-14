@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAvatarPrompt } from "../../supabase/functions/generate-avatar-portrait/avatar-style";
+import { buildAvatarPrompt, buildPilotPrompt } from "../../supabase/functions/generate-avatar-portrait/avatar-style";
 
 describe("avatar prompt style", () => {
   it("uses a realistic, vibrant, flattering creator style", () => {
@@ -40,5 +40,16 @@ describe("avatar prompt style", () => {
     expect(prompt).toContain("visible facial tattoos");
     expect(prompt).toContain("kiss face");
     expect(prompt).toContain("intimidating");
+  });
+
+  it("draws the game pilot in the look the pilot chose: an identical look-alike or a discreet cartoon", () => {
+    const alike = buildPilotPrompt("lookalike"), discreet = buildPilotPrompt("discreet");
+    expect(alike).toContain("IDENTICAL LIKENESS");
+    expect(alike).toContain("photorealistic");
+    expect(alike).toContain("no nudity");
+    expect(alike).not.toContain("CUSTOMER CARTOON OVERRIDE");
+    expect(discreet).toContain("Privacy matters more than exact resemblance");
+    expect(discreet).toContain("professionally DRAWN CARTOON");
+    expect(discreet).not.toContain("IDENTICAL LIKENESS");
   });
 });

@@ -41,10 +41,8 @@ export type ShipStats = {
   /** Neon glow: this fighter's bolts and running lights. */
   plasma: string;
 };
-/** Neon chart: the craft's glow and its bolts take this colour. Pink is first and the default. */
+/** Stock neon colours: pink is first and the default; the rest keep picks saved before the colour wheel. */
 export const PLASMA = ["#ff8ad0", "#ff3da5", "#ff5a5a", "#ff9a3d", "#ffd36e", "#f4ff5c", "#7dff8a", "#3dffd0", "#7df3ff", "#5c9bff", "#c9a2ff", "#ffffff"] as const;
-/** Pilot faces from the oldest, most widely drawn emoji set, so every phone and computer shows them. */
-export const PILOT_EMOJI = ["😎", "😈", "👽", "👻", "🤖", "🦄", "🦁", "🐱", "🔥", "⭐", "💖", "👑"] as const;
 
 const PULSE: Gun = { name: "PULSE CANNONS", code: "PULSE", fireEvery: 0.14, damage: 1, heat: 0.085, speed: 620, life: 1.5, barrels: 2, offset: 1.1, size: 1 };
 /** The plain fighter the flight rules are tested against: twin pulse cannons and four lock-on missiles that always kill. */
@@ -88,12 +86,26 @@ export const craftOf = (id: string) => CRAFT.find(item => item.id === id) ?? CRA
 
 const HEX = /^#[0-9a-f]{6}$/i;
 /**
- * `plasma` is a place on the neon chart, or -1 for `glow`, the pilot's own saved profile colour.
+ * Any colour the pilot picks, pushed to a bright neon: full brightness with strong but never flat colour.
+ * Greys have no colour to brighten, so they glow white.
+ */
+export function neonOf(hex: string): string {
+  if (!HEX.test(hex)) return PLASMA[0];
+  const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const max = Math.max(r, g, b), spread = max - Math.min(r, g, b);
+  if (max === 0 || spread / max < 0.1) return "#ffffff";
+  const hue = max === r ? ((g - b) / spread + 6) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  const depth = Math.min(0.82, Math.max(0.55, spread / max));
+  const channel = (n: number) => { const k = (n + hue) % 6; return Math.round(255 * (1 - depth * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, "0"); };
+  return `#${channel(5)}${channel(3)}${channel(1)}`;
+}
+/**
+ * `plasma` is -1 for `glow`, the colour picked on the neon wheel (or the pilot's saved profile colour), or a stock colour's place.
  * `country` is the flag the pilot chose to fly for; null means "use the country this device is in".
  */
-export type ShipBuild = { craft: CraftId; plasma: number; glow: string | null; emoji: number; country: string | null };
-export const DEFAULT_BUILD: ShipBuild = { craft: "aegis", plasma: 0, glow: null, emoji: 0, country: null };
-export const buildGlow = (build: ShipBuild): string => (build.plasma === -1 && build.glow ? build.glow : PLASMA[build.plasma] ?? PLASMA[0]);
+export type ShipBuild = { craft: CraftId; plasma: number; glow: string | null; country: string | null };
+export const DEFAULT_BUILD: ShipBuild = { craft: "aegis", plasma: 0, glow: null, country: null };
+export const buildGlow = (build: ShipBuild): string => (build.plasma === -1 && build.glow ? neonOf(build.glow) : PLASMA[build.plasma] ?? PLASMA[0]);
 
 export function shipStats(build: ShipBuild): ShipStats {
   const craft = craftOf(build.craft);
@@ -122,7 +134,6 @@ export function parseBuild(raw: string | null): ShipBuild {
       craft: CRAFT.some(item => item.id === saved.craft) ? saved.craft as CraftId : DEFAULT_BUILD.craft,
       plasma: saved.plasma === -1 && glow ? -1 : Number.isInteger(saved.plasma) && saved.plasma! >= 0 && saved.plasma! < PLASMA.length ? saved.plasma! : 0,
       glow,
-      emoji: Number.isInteger(saved.emoji) && saved.emoji! >= 0 && saved.emoji! < PILOT_EMOJI.length ? saved.emoji! : 0,
       country: typeof saved.country === "string" && /^[A-Z]{2}$/.test(saved.country) && !isBlockedCountry(saved.country) ? saved.country : null,
     };
   } catch { return { ...DEFAULT_BUILD }; }

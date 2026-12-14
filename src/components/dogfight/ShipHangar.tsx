@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { CRAFT, PILOT_EMOJI, PLASMA, buildGlow, craftOf, shipGauges, shipStats, type CraftId, type ShipBuild } from "@/lib/shipBuild";
+import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type CraftId, type ShipBuild } from "@/lib/shipBuild";
+import HexColorWheel from "@/components/HexColorWheel";
+import PilotFace from "@/components/dogfight/PilotFace";
+import PilotSnap from "@/components/dogfight/PilotSnap";
 import { hasPersonalGlobe, loadTheme } from "@/lib/userTheme";
 import aegisArt from "@/assets/cockpit/aegis-original-panel.webp.asset.json";
 import viperArt from "@/assets/cockpit/viper-original-panel.webp.asset.json";
@@ -24,12 +27,15 @@ function ShipPicture({ build }: { build: ShipBuild }) {
 const pick = "tap-target relative min-h-11 rounded-lg border px-2 py-2 text-sm font-bold leading-snug tracking-normal transition-colors";
 const chosen = (on: boolean) => `${pick} ${on ? "border-primary bg-primary/25 text-foreground shadow-[0_0_12px_hsl(var(--primary)/.6)]" : "border-foreground/30 text-foreground"}`;
 
-/** Hangar shown before take-off: four craft with fixed weapons; only the neon glow, flag and pilot face are the pilot's own. Free, nothing bought or unlocked. */
+/** Hangar shown before take-off: four craft with fixed weapons; only the neon glow, flag and pilot portrait are the pilot's own. Free, nothing bought or unlocked. */
 export default function ShipHangar({ build, home, onChange }: { build: ShipBuild; home?: string; onChange: (next: ShipBuild) => void }) {
   const countries = useMemo(() => selectableCountries(), []);
   const [flag, setFlag] = useState<string | null>(null);
   useEffect(() => { let current = true; setFlag(null); if (home) void loadFlagArt(home).then(url => { if (current) setFlag(url); }); return () => { current = false; }; }, [home]);
-  const gauges = shipGauges(shipStats(build)), craft = craftOf(build.craft);
+  const gauges = shipGauges(shipStats(build)), craft = craftOf(build.craft), glow = buildGlow(build);
+  // The wheel keeps the spot the pilot touched; the craft takes the bright neon of that colour.
+  const [wheel, setWheel] = useState(glow);
+  const light = (hex: string) => { setWheel(hex); onChange({ ...build, plasma: -1, glow: neonOf(hex) }); };
   // A member who saved their own globe colour can light the craft with it in one tap.
   const profileGlow = useMemo(() => { const theme = loadTheme(); return hasPersonalGlobe(theme) ? theme.globe ?? theme.globeBorder ?? null : null; }, []);
   const bars = [[GALAXY_COPY.speed, gauges.speed], [GALAXY_COPY.turning, gauges.turning], [GALAXY_COPY.armor, gauges.armor], [GALAXY_COPY.firepower, gauges.firepower], [GALAXY_COPY.missiles, gauges.missiles]] as const;
@@ -38,7 +44,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
     <ShipPicture build={build} />
     <p className="notranslate text-center text-xs font-bold leading-relaxed tracking-wider text-foreground" translate="no">{craft.role}</p>
     <p className="notranslate mt-1 flex items-center justify-center gap-2 text-sm font-bold text-foreground" translate="no" data-testid="pilot-card">
-      <span className="text-2xl" aria-hidden="true">{PILOT_EMOJI[build.emoji]}</span>
+      <PilotFace glow={glow} className="h-10 w-10" />
       {home && (flag ? <img src={flag} alt="" className="h-5 w-7 rounded-sm border border-foreground/40 object-cover" /> : <span aria-hidden="true">{countryFlag(home)}</span>)}
       {home && <span>{countryName(home, home)}</span>}
     </p>
@@ -59,13 +65,15 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
       {[craft.primary, craft.secondary, craft.heavy].map((weapon, index) => <li key={weapon.name} className="flex items-center gap-2 rounded-lg border border-foreground/25 px-2 py-2"><span className="text-primary">{index + 1}</span>{weapon.name}</li>)}
     </ol>
     <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.plasma}</p>
-    {profileGlow && <button type="button" data-testid="profile-glow" aria-pressed={build.plasma === -1} className={`${chosen(build.plasma === -1)} mt-1 flex w-full items-center justify-center gap-2`} onClick={() => onChange({ ...build, plasma: -1, glow: profileGlow })}>
-      <span aria-hidden="true" className="h-5 w-5 rounded-full border border-foreground/60" style={{ background: profileGlow, boxShadow: `0 0 10px ${profileGlow}` }} />{GALAXY_COPY.profileGlow}
-    </button>}
-    <div className="mt-2 grid grid-cols-6 justify-items-center gap-2" role="group" data-testid="neon-chart" aria-label={GALAXY_COPY.plasma}>
-      {PLASMA.map((color, index) => <button key={color} type="button" aria-pressed={build.plasma === index} aria-label={`${GALAXY_COPY.plasma} ${index + 1}`} data-testid="plasma-choice"
-        className={`tap-target relative h-9 w-9 rounded-full border-2 ${build.plasma === index ? "border-foreground" : "border-transparent"}`} style={{ background: color, boxShadow: `0 0 12px ${color}` }} onClick={() => onChange({ ...build, plasma: index })} />)}
+    <div className="mt-2 flex flex-col items-center gap-2" data-testid="neon-wheel" data-glow={glow}>
+      <HexColorWheel slider={false} color={wheel} label={GALAXY_COPY.plasma} onChange={light} />
+      <p className="flex items-center gap-2 text-xs leading-relaxed text-foreground">
+        <span aria-hidden="true" data-testid="neon-glow" className="h-6 w-6 shrink-0 rounded-full border border-foreground/60" style={{ background: glow, boxShadow: `0 0 14px ${glow}, 0 0 28px ${glow}` }} />{GALAXY_COPY.neonWheel}
+      </p>
     </div>
+    {profileGlow && <button type="button" data-testid="profile-glow" aria-pressed={build.plasma === -1 && glow === neonOf(profileGlow)} className={`${chosen(build.plasma === -1 && glow === neonOf(profileGlow))} mt-2 flex w-full items-center justify-center gap-2`} onClick={() => light(profileGlow)}>
+      <span aria-hidden="true" className="h-5 w-5 rounded-full border border-foreground/60" style={{ background: neonOf(profileGlow), boxShadow: `0 0 10px ${neonOf(profileGlow)}` }} />{GALAXY_COPY.profileGlow}
+    </button>}
     <label className="mt-3 block text-xs font-bold tracking-widest text-primary" htmlFor="hangar-country">{GALAXY_COPY.representing}</label>
     <select id="hangar-country" value={home ?? ""} onChange={event => onChange({ ...build, country: event.target.value || null })}
       className="notranslate mt-1 min-h-11 w-full rounded-lg border border-foreground/30 bg-background px-2 text-sm font-semibold text-foreground" translate="no">
@@ -73,10 +81,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
       {countries.map(country => <option key={country.code} value={country.code}>{country.flag} {countryName(country.code, country.name)}</option>)}
     </select>
     <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.pilot}</p>
-    <div className="notranslate mt-1 grid grid-cols-6 gap-2" translate="no" role="group" aria-label={GALAXY_COPY.pilot}>
-      {PILOT_EMOJI.map((face, index) => <button key={face} type="button" aria-pressed={build.emoji === index} aria-label={`${GALAXY_COPY.pilot} ${index + 1}`} data-testid="pilot-emoji"
-        className={`tap-target relative h-10 rounded-lg border text-xl ${build.emoji === index ? "border-primary bg-primary/25 shadow-[0_0_12px_hsl(var(--primary)/.6)]" : "border-foreground/30"}`} onClick={() => onChange({ ...build, emoji: index })}>{face}</button>)}
-    </div>
+    <PilotSnap glow={glow} />
     <p className="mt-3 text-center text-xs leading-relaxed text-foreground">{GALAXY_COPY.saved}</p>
   </section>;
 }

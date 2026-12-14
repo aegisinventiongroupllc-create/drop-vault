@@ -28,7 +28,7 @@ describe("return to ship selection", () => {
       fireEvent.click(screen.getByRole("button", { name: craft.name }));
       fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.start }));
       if (mocks.rig!.view !== view) fireEvent.click(screen.getByTestId("view-switch"));
-      expect(mocks.rig!.state.ship).toEqual(shipStats({ craft: craft.id, plasma: 0, glow: null, emoji: 0, country: null }));
+      expect(mocks.rig!.state.ship).toEqual(shipStats({ craft: craft.id, plasma: 0, glow: null, country: null }));
       const controls = mocks.rig!.controls;
       controls.keys.add("Space"); controls.fireBtn = true; controls.missileQ = true; controls.rearBtn = true;
       fireEvent.click(screen.getByTestId("return-to-hangar"));

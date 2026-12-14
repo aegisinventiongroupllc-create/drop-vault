@@ -61,3 +61,27 @@ export function buildAvatarPrompt(accountType: AvatarAccountType, presentation: 
           : rule),
   ].join(" ");
 }
+
+const PILOT_PORTRAIT = [
+  "PILOT PORTRAIT: a photorealistic, beautifully lit portrait of the same adult person from the photo, shown as a starfighter pilot. It must look like a real professional photograph of them, never a cartoon, emoji, toy, clay figure or stylized 3D character.",
+  "IDENTICAL LIKENESS: the photo is the identity anchor. Keep the face shape and fullness, complexion, eye color and shape, nose, lips, brows, hair color and style, facial hair, glasses, visible tattoos, age range and ethnicity exactly as they are. Do not slim, reshape, age, de-age or swap any feature; anyone who knows this person must recognize them instantly.",
+  "BEAUTIFUL BUT TRUE: flatter only through lighting, healthy even skin with natural texture, sharp bright eyes with clean catchlights and tidy grooming. Keep the person's own expression.",
+  "Wardrobe: a dark technical flight suit with a structured collar and subtle harness straps, helmet off so the whole face is visible, without writing or logos. Fully clothed; no nudity or lingerie.",
+  "Lighting and backdrop: soft cinematic key light, a vivid pink-magenta neon rim light, and a softly blurred dark brushed-titanium hangar behind. Keep the face bright and readable.",
+  SHARED_COMPOSITION[0],
+  SHARED_COMPOSITION[3],
+];
+
+const PILOT_DISCREET = [
+  ...CUSTOMER_DRAWN_STYLE,
+  ...CUSTOMER_IDENTITY,
+  "Wardrobe: a dark technical flight suit with a structured collar, helmet off, drawn in the same cartoon style, without writing or logos. Fully clothed.",
+  "Lighting and backdrop: simple drawn highlights and clean cel-shaded shadows on a smooth deep-charcoal background, with a restrained illustrated pink edge accent. Keep the face bright and readable.",
+  SHARED_COMPOSITION[0],
+  SHARED_COMPOSITION[3],
+];
+
+/** The game's pilot portrait: the pilot picks a realistic look-alike or a discreet cartoon that hides their real face. */
+export function buildPilotPrompt(look: "lookalike" | "discreet") {
+  return (look === "discreet" ? PILOT_DISCREET : PILOT_PORTRAIT).join(" ");
+}

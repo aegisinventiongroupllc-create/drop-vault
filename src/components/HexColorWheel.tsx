@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import iro from "@jaames/iro";
 
 /** Circular color wheel (same picker as the DTT letters) for any hex value. */
-export default function HexColorWheel({ color, onChange, label }: { color: string; onChange: (hex: string) => void; label: string }) {
+export default function HexColorWheel({ color, onChange, label, slider = true }: { color: string; onChange: (hex: string) => void; label: string; slider?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const picker = useRef<ReturnType<typeof iro.ColorPicker>>();
   const cb = useRef(onChange);
@@ -11,7 +11,7 @@ export default function HexColorWheel({ color, onChange, label }: { color: strin
     if (!box.current) return;
     const p = iro.ColorPicker(box.current, {
       width: 180, color, borderWidth: 0,
-      layout: [{ component: iro.ui.Wheel }, { component: iro.ui.Slider, options: { sliderType: "value" } }],
+      layout: slider ? [{ component: iro.ui.Wheel }, { component: iro.ui.Slider, options: { sliderType: "value" } }] : [{ component: iro.ui.Wheel }],
     });
     picker.current = p;
     const up = (c: { hexString: string }) => cb.current(c.hexString);

@@ -15,7 +15,8 @@ import ShipHangar from "@/components/dogfight/ShipHangar";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import { GLOBAL_STATION, rankFor } from "@/lib/matchLobby";
 import RadarScope from "@/components/dogfight/RadarScope";
-import { PILOT_EMOJI, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
+import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
+import PilotFace from "@/components/dogfight/PilotFace";
 import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
@@ -39,16 +40,15 @@ function PilotTag({ pilot, large = false }: { pilot: Pilot; large?: boolean }) {
   </span>;
 }
 
-/** A gaming face for each computer pilot, always the same for the same call sign. */
-const PILOT_FACES = ["🦊", "🐺", "🦅", "🐉", "👽", "🤖", "💀", "🐍", "🦈", "🐯", "🦂", "👾"] as const;
-const pilotFace = (name: string) => PILOT_FACES[[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % PILOT_FACES.length];
+/** A computer pilot's badge: the first letters of the call sign, like a stencilled squadron marking. */
+const pilotMark = (name: string) => name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "DT";
 type TargetRead = { pilot: Pilot; hull: number; range: number; speed: number };
 
-/** Who is in the target box: their gaming face, flag and call sign, and live readings of their jet. */
+/** Who is in the target box: their badge, flag and call sign, and live readings of their jet. */
 function TargetCard({ target, color, cpu }: { target: TargetRead; color?: string; cpu: string }) {
   return <div data-testid="target-card" role="status" className="hud-panel w-40 px-2 py-1.5 text-left" style={color ? { borderColor: color, boxShadow: `0 0 14px ${color}99` } : undefined}>
     <div className="flex items-center gap-2">
-      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary bg-background/70 text-xl" style={color ? { borderColor: color } : undefined}>{pilotFace(target.pilot.name)}</span>
+      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary bg-background/70 font-display text-xs font-bold tracking-wider text-foreground" style={color ? { borderColor: color } : undefined}>{pilotMark(target.pilot.name)}</span>
       <div className="min-w-0 text-xs leading-tight"><PilotTag pilot={target.pilot} /><p className="hud-label text-[8px]">{cpu}</p></div>
     </div>
     <dl translate="no" className="notranslate mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 text-[10px] font-bold tracking-widest">
@@ -447,7 +447,7 @@ export default function CockpitDogfight() {
       <div className="flex min-h-full flex-col items-center justify-center px-6 pb-10 pt-16 text-center">
         <div className="galaxy-plate w-full max-w-xs rounded-2xl px-5 py-5" data-testid="galaxy-arrived">
           <p className="text-xs font-bold tracking-widest text-primary">{phase === "won" ? GALAXY_COPY.arrived : GALAXY_COPY.lost}</p>
-          <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no"><span aria-hidden="true">{PILOT_EMOJI[build.emoji]} </span>{place}</p>
+          <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no"><PilotFace glow={buildGlow(build)} className="mr-2 h-9 w-9 align-middle" />{place}</p>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
           {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
             {killer === "rock" ? <p className="text-sm font-bold text-foreground">{GALAXY_COPY.rockCrash}</p> : <>

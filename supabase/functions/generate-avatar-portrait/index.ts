@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.116.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { editImage } from "../_shared/image-gateway.ts";
-import { buildAvatarPrompt, type AvatarAccountType, type AvatarPresentation } from "./avatar-style.ts";
+import { buildAvatarPrompt, buildPilotPrompt, type AvatarAccountType, type AvatarPresentation } from "./avatar-style.ts";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
@@ -39,19 +39,27 @@ Deno.serve(async (req) => {
     if (!ALLOWED_IMAGE_TYPES.has(image.type) || image.size <= 0 || image.size > MAX_IMAGE_BYTES) {
       return json({ error: "Use a JPG, PNG, WEBP, HEIC, or HEIF photo under 8 MB." }, 400);
     }
-    if (style !== "woman" && style !== "man") return json({ error: "Choose a portrait style." }, 400);
-    const userId = String(claims.claims.sub);
-    const { data: account, error: accountError } = await authClient
-      .from("account_preferences")
-      .select("account_type")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (accountError) return json({ error: "We couldn't verify your profile type. Please try again." }, 500);
-    const accountType = account?.account_type;
-    if (accountType !== "creator" && accountType !== "customer") {
-      return json({ error: "Choose Customer or Creator before making your portrait." }, 400);
+    // The game's pilot portrait needs no account type: every signed-in pilot chooses a look-alike or a discreet cartoon.
+    let prompt: string;
+    if (incoming.get("purpose") === "pilot") {
+      const look = incoming.get("look");
+      if (look !== "lookalike" && look !== "discreet") return json({ error: "Choose a portrait look." }, 400);
+      prompt = buildPilotPrompt(look);
+    } else {
+      if (style !== "woman" && style !== "man") return json({ error: "Choose a portrait style." }, 400);
+      const userId = String(claims.claims.sub);
+      const { data: account, error: accountError } = await authClient
+        .from("account_preferences")
+        .select("account_type")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (accountError) return json({ error: "We couldn't verify your profile type. Please try again." }, 500);
+      const accountType = account?.account_type;
+      if (accountType !== "creator" && accountType !== "customer") {
+        return json({ error: "Choose Customer or Creator before making your portrait." }, 400);
+      }
+      prompt = buildAvatarPrompt(accountType as AvatarAccountType, style as AvatarPresentation);
     }
-    const prompt = buildAvatarPrompt(accountType as AvatarAccountType, style as AvatarPresentation);
 
     const upstreamForm = new FormData();
     upstreamForm.set("prompt", prompt);
