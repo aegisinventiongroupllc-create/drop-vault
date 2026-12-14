@@ -607,4 +607,5 @@
 - [ ] Owner to try ABOUT ME with a verified customer account and a creator account (not checked with real accounts)
 - [x] Game (Dec 14): phone vibrates when the craft is hit by bullets, missiles or asteroids, when it is destroyed and on a kill (Android; iPhones do not allow it)
 - [ ] Owner to feel the vibration on a real Android phone (only tested in code)
-- [ ] Reel v11: ending shows a missile about to hit the jet, the jet reaching the hub just in time, the missile exploding on the hub, then health refilling from low to 100 and missiles reloading in the hub
+- [x] Reel v11 delivered (Dec 14): missile on the tail, jet into the hub just in time, missile explodes on the hub, health and missiles refill
+- [ ] Reel v11, still open: hub shake hard to see, ending filmed in the normal view with the mirror box and a brief SPIN NOW bar, end card starts at 55 s
