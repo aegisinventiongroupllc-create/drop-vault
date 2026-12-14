@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-const saveMyCard = vi.fn(async () => true);
+const saveMyCard = vi.fn(async (_card: unknown) => true);
 vi.mock("@/lib/spaceMeet", async original => ({ ...(await original<typeof import("@/lib/spaceMeet")>()),
-  loadMyCard: async () => ({ bio: "", interests: [], age: null }), saveMyCard: (card: unknown) => saveMyCard(card as never) }));
+  loadMyCard: async () => ({ bio: "", interests: [], age: null }), saveMyCard: (card: unknown) => saveMyCard(card) }));
 import AboutMe, { AboutLine } from "@/components/dogfight/AboutMe";
 
 describe("About me in space comms", () => {
