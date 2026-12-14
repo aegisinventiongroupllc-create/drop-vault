@@ -5,24 +5,28 @@ import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { countryName } from "@/lib/siteTranslate";
 import { craftOf, type CraftId } from "@/lib/shipBuild";
 import { joinLobby, type LobbySeat } from "@/lib/dogfightSupabase";
-import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
+import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, rosterByCountry, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
+import { rankName } from "@/lib/galaxyCareer";
+import FlagArt from "@/components/dogfight/FlagArt";
+import { RankBars } from "@/components/dogfight/CareerPanels";
 
-type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId) => void };
+type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[]) => void };
 
 function StationName({ code }: { code: string }) {
   if (code === GLOBAL_STATION) return <span>{GALAXY_COPY.globalOrbit}</span>;
   return <><span className="notranslate" translate="no">{countryName(code, code)}</span> <span>{GALAXY_COPY.station}</span></>;
 }
 
-function Seat({ pilot }: { pilot?: LobbyPilot }) {
+function Seat({ pilot, mine = false }: { pilot?: LobbyPilot; mine?: boolean }) {
   if (!pilot) return <li className="lobby-seat lobby-seat-open" aria-hidden="true"><span className="lobby-scan" /></li>;
-  return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined}>
+  return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined} data-rank={pilot.rank} data-mine={mine || undefined} style={mine ? { borderLeftColor: "hsl(var(--primary))" } : undefined}>
     <p className="notranslate flex items-center gap-1.5 font-display text-[11px] font-bold text-foreground" translate="no">
-      <span className="lobby-rank" role="img" aria-label={`Rank ${pilot.rank}`}>{Array.from({ length: pilot.rank }, (_, bar) => <i key={bar} />)}</span>
+      <RankBars bars={pilot.rank} />
       <span className="min-w-0 truncate">{pilot.callsign}</span>
     </p>
-    <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[9px] font-semibold leading-tight">
-      <span className={pilot.ai ? "lobby-tag" : "lobby-tag lobby-tag-live"}>{pilot.ai ? GALAXY_COPY.cpu : pilot.badge === "creator" ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+    <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1 text-[9px] font-semibold leading-tight">
+      <span translate="no" className="notranslate text-gold">{rankName(pilot.rank)}</span>
+      <span className={pilot.ai ? "lobby-tag" : "lobby-tag lobby-tag-live"}>{mine ? GALAXY_COPY.you : pilot.ai ? GALAXY_COPY.cpu : pilot.badge === "creator" ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
     </p>
     <p className="lobby-holo notranslate mt-0.5 truncate text-[9px]" translate="no">{craftOf(pilot.craft).name}</p>
   </li>;
@@ -45,7 +49,8 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const [count, setCount] = useState<number>(LOBBY.countdown);
   const [badge, setBadge] = useState<"creator" | "fan">("fan");
   const callsign = useMemo(myCallsign, []);
-  const roster = useRef<HTMLDivElement>(null);
+  const roster = useRef<HTMLDivElement>(null), locked = useRef<LobbyPilot[]>([]);
+  const [meId, setMeId] = useState("");
   const act = useRef({ onPulse, onDeploy }); act.current = { onPulse, onDeploy };
 
   // The Creator badge is only shown for an account the main backend confirms is a creator. Signed-out visitors cause no request.
@@ -65,11 +70,12 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
     if (stage !== "searching") return;
     const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
     const pool = aiPool(Math.random), real: LobbyPilot[] = [], began = performance.now();
+    setMeId(me.id);
     let seat: LobbySeat | null = null, open = true;
     void joinLobby(me, station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
     const tick = () => {
       const elapsed = performance.now() - began, all = buildRoster(me, real, pool).all;
-      setSeats(all); setShown(revealed(elapsed, all.length));
+      setSeats(all); locked.current = all; setShown(revealed(elapsed, all.length));
       if (elapsed >= LOBBY.fillMs) { setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); }
     };
     tick(); const timer = window.setInterval(tick, 200);
@@ -83,14 +89,15 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
     let left: number = LOBBY.countdown;
     const timer = window.setInterval(() => {
       left -= 1; setCount(left);
-      if (left <= 0) { window.clearInterval(timer); act.current.onDeploy(station, mode); } else act.current.onPulse(left === 1);
+      if (left <= 0) { window.clearInterval(timer); act.current.onDeploy(station, mode, locked.current); } else act.current.onPulse(left === 1);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = stage !== "idle";
   const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setStage("searching"); };
-  const side = (team: 0 | 1) => Array.from({ length: LOBBY.size / 2 }, (_, row) => { const seat = row * 2 + team; return seat < shown ? seats[seat] : undefined; });
+  /** Everyone found so far, by country, highest rank first; seats still being filled show as scanning. */
+  const groups = rosterByCountry(seats.slice(0, shown)), waiting = Math.max(0, LOBBY.size - Math.min(shown, seats.length));
 
   return <>
     <section data-testid="match-lobby" className="lobby-panel mt-4 w-full max-w-sm px-4 py-4 text-left">
@@ -133,11 +140,17 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
             <p className="mt-1 text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.deploying}</p>
             <p className="notranslate mt-1 font-display text-3xl font-bold tabular-nums text-foreground" translate="no">0:{String(Math.max(0, count)).padStart(2, "0")}</p>
           </div>}
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {([["ALPHA", 0], ["BRAVO", 1]] as const).map(([team, index]) => <div key={team} className="min-w-0">
-              <p className="notranslate font-display text-[10px] font-bold tracking-[.25em] text-primary" translate="no">{team}</p>
-              <ul className="mt-1 grid gap-1">{side(index).map((pilot, row) => <Seat key={row} pilot={pilot} />)}</ul>
+          <h3 className="lobby-holo mt-3 text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.roster}</h3>
+          <div className="mt-1 grid gap-2">
+            {groups.map(group => <div key={group.country || "none"} data-testid="roster-country" data-country={group.country} className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary">
+                <FlagArt code={group.country} className="h-3.5 w-5" />
+                <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
+                <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
+              </p>
+              <ul className="mt-1 grid grid-cols-2 gap-1">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} />)}</ul>
             </div>)}
+            {waiting > 0 && <ul className="grid grid-cols-2 gap-1">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
           </div>
           <p className="mt-2 text-[10px] leading-snug text-foreground">{GALAXY_COPY.backfill}</p>
         </div>}

@@ -54,6 +54,13 @@ Deno.serve(async (req) => {
       return map;
     };
 
+    // Teaser file listing lives behind the dashboard code: storage rules no longer admit the administrator role alone.
+    if (action === "teaser_files") {
+      const { data, error } = await supabase.storage.from("teasers").list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+      if (error) return json({ error: "Teaser files unavailable" }, 500);
+      return json({ files: (data ?? []).map(f => ({ name: f.name, created_at: f.created_at ?? "", size: Number((f.metadata as { size?: number } | null)?.size) || 0 })) });
+    }
+
     if (action === "dashboard_stats") {
       const { count } = await supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "creator");
       let totalRevenue = 0;

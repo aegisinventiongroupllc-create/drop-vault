@@ -1,5 +1,14 @@
 # Roadmap
 
+## Game security, careers and halo hubs — December 14
+- [x] Teaser files need the dashboard code: the administrator role alone no longer lists or reads them; the dashboard lists them through the code-checked admin service. Checked: the storage rules now name only pass holders and creators. Not opened signed in as the owner.
+- [x] Game scores a real flight could not produce are refused (dry run: no start, too soon, 13 kills, win with 5 all refused; a real 5-kill flight saved once).
+- [x] Three free flights, levels and five ranks, kept flight scores, country roster before the match, scoreboard after it. Browser-checked at phone size.
+- [x] Clickable station note on the welcome screen with the active-member count by the flag and a list of stations; the station in the game is drawn larger as its country grows.
+- [x] New lofted fighter jet with panel lines and markings for the other pilots. The player's own craft from above is still its picture. Real-GPU look not checked.
+- [x] Pink halo hubs (3, on the outer ring): no damage inside, full recharge in 10 seconds; 4 missiles per craft with no reload in flight, endless guns, double-missile perk adds 4. Tests and phone-size browser check passed.
+- [ ] Needs publishing to reach the live site; until then live game scores are not recorded and the live admin teaser list is empty.
+
 ## Welcome globe and game invitation — December 14
 - [x] Enlarged the 18+ welcome globe to 176px, filled its top panel with the default pink galaxy without shooting stars, and replaced the old game-preview button with “DOGFIGHT IN THE CREATOR & FAN GALAXY” in all 35 saved languages. Phone and desktop browser checks passed with readable wording and no overflow or page errors; nine focused tests and build checks passed. Physical phone not checked; preview only.
 

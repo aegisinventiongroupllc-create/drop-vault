@@ -51,7 +51,14 @@ export const DF = {
   // A perk lasts perkTime seconds. While invisible the fighter shows as a faint pulse every ghostPulse seconds, for ghostShow seconds:
   // that is the only moment other pilots learn where it is.
   perkShare: 0.14, perkTime: 60, ghostPulse: 3, ghostShow: 0.6,
+  // Every craft carries missileRack missiles and they do not reload in flight; guns never run out. The double-missile perk adds perkMissiles
+  // on top of what is left. Halo hubs float haloRing out from the start: inside one (within haloR) nothing can hurt the craft, and shield,
+  // hull and missiles refill from empty to full in haloCharge seconds.
+  missileRack: 4, perkMissiles: 4, haloR: 70, haloRing: 950, haloCharge: 10,
 } as const;
+
+/** The pink halo hubs on the outer edge of the battle: one dead ahead of the start, the others spread evenly round the ring. */
+export const HALOS: readonly V3[] = [0, 1, 2].map(i => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 3; return { x: Math.cos(a) * DF.haloRing, y: [60, -50, 20][i], z: Math.sin(a) * DF.haloRing }; });
 
 /**
  * The two places a pilot can fly to and circle: the home station and the pink DTT globe. Each is solid out to `r`,
@@ -79,7 +86,7 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightEvent = "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
@@ -119,7 +126,14 @@ export type Dogfight = {
   /** The last interceptor shot down, and what ended the round: a pilot, an asteroid, or nothing yet. */
   lastDown: Pilot | null; downedBy: Pilot | "rock" | null;
   enemies: Enemy[]; bolts: Bolt[]; missilesOut: Missile[]; rocks: Rock[]; sparks: Spark[]; events: DogfightEvent[]; nextId: number;
+  /** The pilots flying the interceptors this round (taken in turn when given), how many have launched, and each one's kills and deaths. */
+  foes: Pilot[]; spawned: number; board: Record<string, ScoreLine>;
+  /** Inside a halo hub right now, and the part of the next missile already refilled there. */
+  inHalo: boolean; haloFill: number;
 };
+/** One pilot's line on the round's scoreboard. */
+export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
+export type ScoreRow = ScoreLine & { you: boolean };
 
 export const v3 = (x = 0, y = 0, z = 0): V3 => ({ x, y, z });
 const add = (a: V3, b: V3, k = 1): V3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
@@ -189,18 +203,19 @@ function placeRock(s: Dogfight, rock: Rock, random: () => number, far: boolean) 
   rock.perk = rock.seed < DF.perkShare ? PERKS[Math.min(PERKS.length - 1, Math.floor(rock.seed / DF.perkShare * PERKS.length))] : undefined;
 }
 
-export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK): Dogfight {
+export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK, foes: Pilot[] = []): Dogfight {
   const s: Dogfight = {
     t: 0, phase: "fight", ship, pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
     shield: ship.shield, hull: ship.hull, sinceHit: 99, jolt: 0, joltKind: 0,
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
-    missiles: ship.heavy.rack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0, armed: false,
+    missiles: DF.missileRack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0, armed: false,
     debris: [], debrisIn: DF.debrisEvery, evaded: 0,
     torpedoes: [], torpIn: 8, threat: null, torpHits: 0, alarmIn: 0, alert: 0, flyby: null, spin: 0, spinIn: 0, spinDir: 1, flip: 0, flipIn: 0, eta: null, bumpIn: 0,
     perk: null, perkT: 0, ghostSeen: v3(), pulse: 99,
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
+    foes, spawned: 0, board: {}, inHalo: false, haloFill: 0,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   return s;
@@ -213,22 +228,37 @@ function spawnWave(s: Dogfight, random: () => number) {
   const ahead = forward(s.quat);
   for (let i = 0; i < waveSize(s.wave); i++) {
     const out = unit(add(ahead, randomDir(random), 0.75)), pos = add(s.pos, out, 430 + random() * 170);
+    // The round's own pilots fly in turn, so one who is shot down can come back in a later wave; without a roster each jet gets a new pilot.
+    const pilot = s.foes.length ? { ...s.foes[s.spawned % s.foes.length] } : newPilot(random);
+    s.spawned += 1; lineOf(s, pilot);
     s.enemies.push({
-      pilot: newPilot(random), id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + s.wave * 5 + random() * 8, hp: DF.enemyHp,
+      pilot, id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + s.wave * 5 + random() * 8, hp: DF.enemyHp,
       mode: "attack", modeT: 0, breakDir: v3(1, 0, 0), phase: random() * 6.28, fireIn: 1.5 + random() * 2, bank: 0,
     });
   }
 }
 
+/** A pilot's scoreboard line, started the first time they are seen. */
+function lineOf(s: Dogfight, pilot: Pilot): ScoreLine { return s.board[pilot.name] ??= { pilot: { ...pilot }, kills: 0, deaths: 0 }; }
+
+/**
+ * Everyone in the round in order: most kills first, then fewest deaths, then call sign. The player's own line carries `you`.
+ * A pilot shot down by an asteroid still counts one death.
+ */
+export function scoreboard(s: Dogfight, me: Pilot): ScoreRow[] {
+  const rows: ScoreRow[] = [{ pilot: me, kills: s.kills, deaths: s.phase === "down" ? 1 : 0, you: true }, ...Object.values(s.board).map(line => ({ ...line, you: false }))];
+  return rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths || Number(b.you) - Number(a.you) || a.pilot.name.localeCompare(b.pilot.name));
+}
+
 function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock") {
-  if (s.phase !== "fight" || s.perk === "armor") return;
+  if (s.phase !== "fight" || s.perk === "armor" || s.inHalo) return;
   const taken = s.power === 1 ? damage * DF.shieldArmor : damage;
   s.sinceHit = 0; s.jolt = 1;
   if (s.shield > 0) {
     s.shield -= taken; s.joltKind = 0; s.events.push("shield");
     if (s.shield < 0) { s.hull += s.shield; s.shield = 0; }
   } else { s.hull -= taken; s.joltKind = 1; s.events.push("hull"); }
-  if (s.hull <= 0) { s.hull = 0; s.phase = "down"; s.downedBy = by === "rock" ? by : { ...by }; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random); if (by !== "rock") startFlyby(s, by); }
+  if (s.hull <= 0) { s.hull = 0; s.phase = "down"; s.downedBy = by === "rock" ? by : { ...by }; if (by !== "rock") lineOf(s, by).kills += 1; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random); if (by !== "rock") startFlyby(s, by); }
 }
 /** The pilot who won is brought round behind the wreck and sent straight past it, close enough to watch. */
 function startFlyby(s: Dogfight, by: Pilot) {
@@ -242,10 +272,12 @@ function startFlyby(s: Dogfight, by: Pilot) {
 /** The perk hidden in an asteroid goes to the pilot who broke it. It starts at once, replaces any perk in use and lasts perkTime. */
 function grantPerk(s: Dogfight, kind: PerkKind) {
   s.perk = kind; s.perkT = DF.perkTime; s.ghostSeen = { ...s.pos }; s.pulse = 0; s.events.push("perk");
+  // Double missiles: more are loaded on top of whatever is left, and each launch still sends twice as many.
+  if (kind === "salvo") s.missiles += DF.perkMissiles;
 }
 
 function destroy(s: Dogfight, enemy: Enemy, random: () => number) {
-  enemy.hp = 0; s.kills += 1; s.lastDown = { ...enemy.pilot }; s.events.push("boom");
+  enemy.hp = 0; s.kills += 1; lineOf(s, enemy.pilot).deaths += 1; s.lastDown = { ...enemy.pilot }; s.events.push("boom");
   burst(s, enemy.pos, 46, 85, 1, random, { x: enemy.dir.x * enemy.speed, y: enemy.dir.y * enemy.speed, z: enemy.dir.z * enemy.speed });
 }
 
@@ -332,6 +364,16 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
   }
+  // --- Halo hubs: a shield and a recharge. Nothing hurts the craft inside, and it refills from empty to full in haloCharge seconds ---
+  const sheltered = live && HALOS.some(at => length(sub(s.pos, at)) < DF.haloR);
+  if (sheltered !== s.inHalo) { s.inHalo = sheltered; s.haloFill = 0; if (live) s.events.push(sheltered ? "haloIn" : "haloOut"); }
+  if (sheltered) {
+    const share = dt / DF.haloCharge;
+    s.shield = Math.min(s.ship.shield, s.shield + s.ship.shield * share); s.hull = Math.min(s.ship.hull, s.hull + s.ship.hull * share);
+    if (s.missiles < DF.missileRack) { s.haloFill += share * DF.missileRack; while (s.haloFill >= 1 && s.missiles < DF.missileRack) { s.missiles += 1; s.haloFill -= 1; } }
+    // A fully repaired craft has shaken off its earlier missile hits.
+    if (s.hull >= s.ship.hull && s.shield >= s.ship.shield) s.torpHits = 0;
+  }
   // --- Spin: a quick roll. It only saves the fighter from a torpedo that arrives while the roll is under way ---
   s.spin = Math.max(0, s.spin - dt); s.spinIn = Math.max(0, s.spinIn - dt); s.bumpIn = Math.max(0, s.bumpIn - dt);
   if (live && input.spin) {
@@ -386,10 +428,9 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (live && (input.fire || twin) && !s.overheated && s.fireIn <= 0) { s.fireIn = s.ship.primary.fireEvery; s.fired = 0.06; shoot(s.ship.primary); s.events.push("fire"); }
   if (live && (input.alt || twin) && !s.overheated && s.altIn <= 0) { s.altIn = s.ship.secondary.fireEvery; s.altFired = 0.06; shoot(s.ship.secondary); s.events.push("alt"); }
 
-  // --- Third weapon: a reloading rack of missiles, torpedoes, cluster rockets or flechettes ---
+  // --- Third weapon: missiles, torpedoes, cluster rockets or flechettes. The rack does not reload in flight; a halo hub refills it ---
   const heavy = s.ship.heavy, volley = heavy.salvo * (salvo ? 2 : 1);
   s.missileIn -= dt;
-  if (s.missiles < heavy.rack) { s.reloadIn -= dt * (salvo ? 2 : 1); if (s.reloadIn <= 0) { s.missiles += 1; s.reloadIn = heavy.reload; } }
   const guided = heavy.kind !== "flechette";
   if (live && input.missile && s.missileIn <= 0) {
     if (guided && !s.armed) { s.armed = true; s.missileIn = 0.25; s.events.push("arm"); }
@@ -400,7 +441,6 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       const prey = !guided ? [] : heavy.kind === "cluster"
         ? [target!, ...s.enemies.filter(enemy => enemy.hp > 0 && enemy !== target).map(enemy => ({ enemy, seen: aimAt(enemy) })).filter(item => item.seen.angle < 0.9 && item.seen.gap <= DF.lockRange).sort((one, two) => one.seen.angle - two.seen.angle).map(item => item.enemy)].slice(0, volley)
         : [target!];
-      if (s.missiles === heavy.rack) s.reloadIn = heavy.reload;
       s.missiles -= 1; s.missileIn = DF.missileGap; s.lock = 0; s.events.push("missile");
       for (let i = 0; i < volley; i++) {
         const fan = volley === 1 ? 0 : (i / (volley - 1)) * 2 - 1;
@@ -537,7 +577,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.debris = s.debris.filter(chunk => chunk.life > 0);
 
   // --- Enemy torpedoes: an attacking interceptor launches one, the pilot on the tail first. No random draw, so seeded rounds hold ---
-  if (live && s.wave >= 1 && !ghost) {
+  if (live && s.wave >= 1 && !ghost && !s.inHalo) {
     if (s.threat) {
       const launcher = s.enemies.find(enemy => enemy.id === s.threat!.id && enemy.hp > 0);
       if (!launcher || length(sub(launcher.pos, s.pos)) > DF.torpRange * 1.6) { s.threat = null; s.torpIn = 4; }
@@ -576,7 +616,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (pathGap(from, torp.pos, s.pos) < reach) {
       // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.
       if (s.spin > 0 || s.flip > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
-      else if (s.perk === "armor") { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
+      else if (s.perk === "armor" || s.inHalo) { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
       else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, s.torpHits >= DF.torpKill ? Infinity : DF.torpDamage, random, torp.by); }
       continue;
     }

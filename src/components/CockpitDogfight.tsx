@@ -6,14 +6,18 @@ import GalaxyFlightGame from "@/components/GalaxyFlightGame";
 import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { DF, newDogfight, type Dogfight, type DogfightEvent, type PerkKind, type Pilot, type Power } from "@/lib/dogfight";
+import { DF, newDogfight, scoreboard, type Dogfight, type DogfightEvent, type PerkKind, type Pilot, type Power, type ScoreRow } from "@/lib/dogfight";
 import { gravityLean, mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
-import { loadStandings, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
+import { beginFlight, loadMyRecord, loadStandings, loadStations, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
+import { levelFor, mergeAccount, readCareer, recordCareerFlight, saveCareer, standing, type Career } from "@/lib/galaxyCareer";
+import { stationScale, type StationCount } from "@/lib/galaxyStations";
+import { CareerCard, FlightLog, ScoreTable } from "@/components/dogfight/CareerPanels";
+import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import MatchLobby from "@/components/dogfight/MatchLobby";
-import { GLOBAL_STATION, rankFor } from "@/lib/matchLobby";
+import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
 import RadarScope from "@/components/dogfight/RadarScope";
 import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import PilotFace from "@/components/dogfight/PilotFace";
@@ -21,7 +25,7 @@ import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { supabase } from "@/integrations/supabase/client";
 import SuggestionBox from "@/components/SuggestionBox";
-import { demoFlown, demoLocked, markDemoFlown, welcomePilot } from "@/lib/galaxyDemo";
+import { demoFlights, demoLeft, demoLocked, markDemoFlown, welcomePilot } from "@/lib/galaxyDemo";
 import { countryName } from "@/lib/siteTranslate";
 
 const DogfightScene = lazy(() => import("@/components/dogfight/DogfightScene"));
@@ -88,13 +92,21 @@ export default function CockpitDogfight() {
   const [killer, setKiller] = useState<Pilot | "rock" | null>(null);
   const [tally, setTally] = useState<Tally>(() => readTally());
   const [kills, setKills] = useState(0);
+  /** The pilot's level, rank and flight history; what the last flight added; and that round's scoreboard. */
+  const [career, setCareer] = useState<Career>(() => readCareer());
+  const [gain, setGain] = useState<{ xp: number; leveled: boolean } | null>(null);
+  const [board, setBoard] = useState<ScoreRow[]>([]);
+  const callsign = useMemo(myCallsign, []);
+  /** Active members per country: the sector's station is drawn at the size its country has earned. */
+  const [stations, setStations] = useState<StationCount[]>([]);
+  useEffect(() => { let current = true; void loadStations().then(rows => { if (current) setStations(rows); }).catch(() => undefined); return () => { current = false; }; }, []);
   const [build, setBuild] = useState<ShipBuild>(() => readBuild());
   const changeBuild = (next: ShipBuild) => { setBuild(next); saveBuild(next); };
   const craft = craftOf(build.craft);
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0 });
+  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -107,17 +119,18 @@ export default function CockpitDogfight() {
   const [records, setRecords] = useState<CountryRecord[]>([]);
   const [guest, setGuest] = useState(false);
   const homeRef = useRef(home); homeRef.current = home;
+  const grow = stationScale(stations.find(row => row.country === sectorCode)?.members ?? 0);
   /** A finished flight joins the signed-in pilot's country record; everyone then sees the country standings. */
   const fileFlight = (kills: number, won: boolean) => {
     void saveFlight(homeRef.current, kills, won).then(result => { setGuest(result === "guest"); return loadStandings(); }).then(setRecords).catch(() => undefined);
   };
   const [thumb, setThumb] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const bannerTimer = useRef<number>();
-  // The first flight is free for everyone; after it a visitor needs a DTT account. A new pilot is sent the welcome email once.
+  // Three flights are free for everyone; after them a visitor needs a DTT account. A new pilot is sent the welcome email once.
   const [pilot, setPilot] = useState<{ known: boolean; id: string | null; creator: boolean }>({ known: false, id: null, creator: false });
-  const [flown, setFlown] = useState(() => demoFlown());
-  /** The free flight is used once it ends, or once it is left after a real go at it; a quick trip back to the hangar does not use it. */
-  const useDemo = () => { if (!pilot.id) { markDemoFlown(); setFlown(true); } };
+  const [flown, setFlown] = useState(() => demoFlights());
+  /** A free flight is used once it ends, or once it is left after a real go at it; a quick trip back to the hangar does not use it. */
+  const useDemo = () => { if (!pilot.id) setFlown(markDemoFlown()); };
   const locked = pilot.known && demoLocked(!!pilot.id, flown);
   useEffect(() => {
     let current = true;
@@ -126,6 +139,8 @@ export default function CockpitDogfight() {
       setPilot(was => ({ known: true, id, creator: id === was.id ? was.creator : false }));
       if (!id) return;
       void welcomePilot(id);
+      // A signed-in pilot's saved rank follows them to this device.
+      void loadMyRecord().then(saved => { if (current && saved) setCareer(was => { const next = mergeAccount(was, saved); if (next !== was) saveCareer(next); return next; }); }).catch(() => undefined);
       void Promise.resolve(supabase.rpc("has_role", { _user_id: id, _role: "creator" })).then(({ data }) => { if (current && data === true) setPilot(was => was.id === id ? { ...was, creator: true } : was); }).catch(() => undefined);
     };
     void supabase.auth.getSession().then(({ data }) => seen(data.session?.user.id ?? null)).catch(() => seen(null));
@@ -153,14 +168,18 @@ export default function CockpitDogfight() {
     else if (event === "torpedo") announce(GALAXY_COPY.torpedo, state.torpedoes[state.torpedoes.length - 1]?.by ?? null);
     else if (event === "spun") announce(GALAXY_COPY.dodged);
     else if (event === "perk" && state.perk) announce(PERK_CODES[state.perk]);
-    else if (event === "won" || event === "down") { useDemo(); setKills(state.kills); setKiller(event === "down" ? state.downedBy : null); setTally(recordFlight(state.kills)); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
+    else if (event === "haloIn") announce(GALAXY_COPY.halo);
+    else if (event === "won" || event === "down") { useDemo(); setKills(state.kills); setKiller(event === "down" ? state.downedBy : null);
+      // The career is read before the old kill count is updated, so a first flight is not counted twice.
+      const before = levelFor(readCareer().xp), next = recordCareerFlight(state.kills, event === "won"); setTally(recordFlight(state.kills));
+      setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
   };
 
   const switchView = () => { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); setGauges({ throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); setGauges({ throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -301,19 +320,22 @@ export default function CockpitDogfight() {
     if (document.pointerLockElement) document.exitPointerLock();
     window.clearTimeout(bannerTimer.current); window.clearTimeout(watchTimer.current); setWatching(false);
     setThumb(null); setBanner(""); setBannerPilot(null); setKiller(null); setKills(0);
-    setShareNote(""); setPhase("ready");
+    setShareNote(""); setGain(null); setBoard([]); setPhase("ready");
   };
   /** Sound may only begin from a press, so Find Match wakes it for the lock-in pulse. */
   const primeAudio = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
     game.audio?.resume();
   };
-  const start = () => {
+  /** The match roster's computer pilots fly the interceptors; a flight started without a lobby gets its own. Real pilots are never shown as targets. */
+  const start = (roster?: LobbyPilot[]) => {
     if (locked) { returnToHangar(); return; }
+    const foes = (roster ?? []).filter(seat => seat.ai).map(seat => ({ name: seat.callsign, country: seat.country }));
+    void beginFlight();
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
-    game.state = newDogfight(Math.random, shipStats(build)); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country }))); setGain(null); setBoard([]); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
@@ -360,12 +382,15 @@ export default function CockpitDogfight() {
   const lockColor = lockState === "locked" ? "#ff2a2a" : lockState === "tracking" ? "#3dff7a" : undefined;
 
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && gauges.perk && <p data-testid="perk-active" data-perk={gauges.perk} translate="no" role="status" className="hud-panel notranslate pointer-events-none px-2 py-1 text-[10px] font-bold tracking-wider" style={{ borderColor: buildGlow(build), boxShadow: `0 0 12px ${buildGlow(build)}` }}>{PERK_CODES[gauges.perk]} <span className="font-display text-primary">{Math.ceil(gauges.perkLeft)}</span></p>;
+  const perkBar = flying && (gauges.perk || gauges.halo) && <div className="pointer-events-none flex flex-col items-start gap-1">
+    {gauges.halo && <p data-testid="halo-active" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.halo} <span translate="no" className="notranslate font-display text-primary">{Math.round(gauges.charge * 100)}%</span></p>}
+    {gauges.perk && <p data-testid="perk-active" data-perk={gauges.perk} translate="no" role="status" className="hud-panel notranslate pointer-events-none px-2 py-1 text-[10px] font-bold tracking-wider" style={{ borderColor: buildGlow(build), boxShadow: `0 0 12px ${buildGlow(build)}` }}>{PERK_CODES[gauges.perk]} <span className="font-display text-primary">{Math.ceil(gauges.perkLeft)}</span></p>}
+  </div>;
 
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
-    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} onReady={() => setReady(true)} /></Suspense>
+    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={aura} aria-hidden="true" data-testid="perk-aura" data-perk="none" className="perk-aura" style={{ "--perk-glow": buildGlow(build) } as CSSProperties} />}
@@ -486,8 +511,14 @@ export default function CockpitDogfight() {
         {locked ? <div data-testid="demo-gate" className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>
           <Button variant="neon" size="lg" asChild className="mt-4 h-auto min-h-12 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
-        </div> : <MatchLobby home={home} craft={build.craft} rank={rankFor(tally.total)} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
-          onDeploy={station => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(); }} />}
+        </div> : <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
+          onDeploy={(station, _mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster); }} />}
+        <div className="mt-4 grid w-full max-w-sm gap-3">
+          <CareerCard career={career} />
+          {pilot.known && !pilot.id && !locked && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
+          <FlightLog career={career} show={3} />
+          <StationGrowthNote home={home} />
+        </div>
         <div className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.cockpitIntro}</p>
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}
@@ -511,10 +542,11 @@ export default function CockpitDogfight() {
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.spinHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [X]</span>}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           <p data-testid="perk-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.perkHelp}</p>
+          <p data-testid="halo-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.haloHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} onChange={changeBuild} />
           {locked ? <Button variant="neon" size="lg" asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
-            : <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={start}>{GALAXY_COPY.start}</Button>}
+            : <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => start()}>{GALAXY_COPY.start}</Button>}
         </div>
         {/* Ideas from creators and fans go to the same staff inbox as the rest of DTT, marked as game ideas. */}
         <div data-testid="game-suggestions" className="mt-4 w-full max-w-sm text-left">
@@ -547,6 +579,12 @@ export default function CockpitDogfight() {
               <dd className="notranslate font-display text-xl font-bold text-primary" translate="no">{value}</dd>
             </div>)}
           </dl>
+          <div className="mt-3 grid gap-3">
+            <CareerCard career={career} gained={gain?.xp} leveled={gain?.leveled} />
+            {board.length > 0 && <ScoreTable rows={board} cpu={GALAXY_COPY.cpu} />}
+            <FlightLog career={career} />
+            {pilot.known && !pilot.id && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
+          </div>
           {(records.length > 0 || guest) && <section className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="country-records">
             <h2 className="text-center text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.records}</h2>
             {records.length > 0 && <ol className="notranslate mt-2 grid gap-1" translate="no">
@@ -565,11 +603,11 @@ export default function CockpitDogfight() {
             <Button type="button" variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={returnToHangar}>{GALAXY_COPY.hangar}</Button>
             {locked && <p data-testid="demo-used" className="text-sm font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>}
             {locked && <Button variant="neon" asChild className="h-auto min-h-12 whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>}
-            {phase === "down" && !locked && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={start}>{GALAXY_COPY.again}</Button>}
+            {phase === "down" && !locked && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
             <Button variant={phase === "won" ? "neon" : "outline"} asChild className="h-auto min-h-12 whitespace-normal"><Link to="/founding-creators">{GALAXY_COPY.claim}</Link></Button>
             <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_WAITLIST_URL}>{GALAXY_COPY.fans}</Link></Button>
             <div className={phase === "won" && !locked ? "grid grid-cols-2 gap-2" : "grid"}>
-              {phase === "won" && !locked && <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={start}>{GALAXY_COPY.again}</Button>}
+              {phase === "won" && !locked && <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
               <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => void share()}>{GALAXY_COPY.share}</Button>
             </div>
           </div>

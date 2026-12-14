@@ -182,7 +182,7 @@ const AdminPortal = () => {
       const [summary, vaultList, teaserList] = await Promise.all([
         callFinance("dashboard_stats"),
         supabase.storage.from("vault").list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } }),
-        supabase.storage.from("teasers").list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } }),
+        callFinance("teaser_files").then(res => ({ data: (res?.files ?? []) as { name: string; created_at: string; size: number }[] })),
       ]);
       const totalCreators: number = summary?.totalCreators ?? 0;
       const totalRevenue: number = Number(summary?.totalRevenue) || 0;
@@ -206,7 +206,7 @@ const AdminPortal = () => {
           return {
             bucket: "teasers" as const,
             name: f.name,
-            size: (f.metadata as { size?: number })?.size ?? 0,
+            size: f.size ?? 0,
             created_at: f.created_at ?? "",
             publicUrl: teaserUrl[f.name],
           };

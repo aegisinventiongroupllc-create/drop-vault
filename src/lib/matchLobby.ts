@@ -22,7 +22,18 @@ export function stationsFor(home?: string | null): string[] {
 
 export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean };
 const CALLSIGN = /^[A-Z]{3,8}-\d{2}$/;
-export const rankFor = (totalKills: number): number => 1 + Math.max(0, Math.min(4, Math.floor(totalKills / 10)));
+
+export type RosterGroup = { country: string; pilots: LobbyPilot[] };
+/**
+ * Everyone in the match grouped by where they are from, highest rank first: inside each country, and between countries by their best pilot.
+ * Pilots with no country are listed last.
+ */
+export function rosterByCountry(pilots: LobbyPilot[]): RosterGroup[] {
+  const groups = new Map<string, LobbyPilot[]>();
+  for (const pilot of pilots) groups.set(pilot.country, [...(groups.get(pilot.country) ?? []), pilot]);
+  return [...groups.entries()].map(([country, list]) => ({ country, pilots: [...list].sort((a, b) => b.rank - a.rank || a.callsign.localeCompare(b.callsign)) }))
+    .sort((a, b) => Number(!a.country) - Number(!b.country) || b.pilots[0].rank - a.pilots[0].rank || b.pilots.length - a.pilots.length || a.country.localeCompare(b.country));
+}
 
 /** A row from the game backend is outside data: anything malformed is dropped. */
 export function parseLobbyRow(row: unknown): LobbyPilot | null {

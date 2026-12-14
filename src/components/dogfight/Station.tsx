@@ -27,7 +27,8 @@ function paintBillboard(sector: string): HTMLCanvasElement {
   return canvas;
 }
 
-export default function Station({ rig, jet, dot, flag, sector = "GLOBAL ORBIT" }: { rig: Rig; jet: THREE.BufferGeometry; dot: THREE.Texture; flag: THREE.Texture; sector?: string }) {
+/** `grow` is the size the country has earned through its active members: 1 is full size. */
+export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL ORBIT", grow = 1 }: { rig: Rig; jet: THREE.BufferGeometry; skin?: THREE.Texture; dot: THREE.Texture; flag: THREE.Texture; sector?: string; grow?: number }) {
   const board = useMemo(() => { const texture = new THREE.CanvasTexture(paintBillboard(sector)); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture; }, [sector]);
   useEffect(() => () => board.dispose(), [board]);
   const map = useTexture(picture.url) as THREE.Texture;
@@ -40,7 +41,7 @@ export default function Station({ rig, jet, dot, flag, sector = "GLOBAL ORBIT" }
     // Past the edge of sight the station is drawn closer and smaller, so it looks just as far away but never drops out of view.
     v.set(STATION_AT[0] - s.pos.x, STATION_AT[1] - s.pos.y, STATION_AT[2] - s.pos.z);
     const k = Math.min(1, REACH / (v.length() || 1));
-    group.position.set(s.pos.x + v.x * k, s.pos.y + v.y * k, s.pos.z + v.z * k); group.scale.setScalar(k);
+    group.position.set(s.pos.x + v.x * k, s.pos.y + v.y * k, s.pos.z + v.z * k); group.scale.setScalar(k * grow);
     group.up.set(0, 1, 0); group.lookAt(camera.position);
     if (!jets.current || !burn.current) return;
     const t = rig.calm ? 0 : clock.elapsedTime, spots = burn.current.geometry.attributes.position as THREE.BufferAttribute;
@@ -59,7 +60,7 @@ export default function Station({ rig, jet, dot, flag, sector = "GLOBAL ORBIT" }
     <mesh position={[0, 352, 4]}><planeGeometry args={[132, 82]} /><meshBasicMaterial map={flag} transparent opacity={0.92} depthWrite={false} toneMapped={false} /></mesh>
     {([[640, 285], [-640, 5]] as const).map(([x, y]) => <mesh key={x} position={[x, y, 6]}><planeGeometry args={[300, 140]} /><meshBasicMaterial map={board} toneMapped={false} /></mesh>)}
     <instancedMesh ref={jets} args={[jet, undefined, JETS]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={0.12} metalness={0.9} envMapIntensity={2.4} emissive="#aeb4c4" emissiveIntensity={0.16} side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors map={skin} roughness={0.42} metalness={0.45} envMapIntensity={1.6} emissive="#aeb4c4" emissiveIntensity={0.12} side={THREE.DoubleSide} />
     </instancedMesh>
     <points ref={burn} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(JETS * 3), 3]} /></bufferGeometry>

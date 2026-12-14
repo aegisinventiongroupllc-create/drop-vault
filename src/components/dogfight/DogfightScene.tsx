@@ -5,12 +5,13 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
+import { DF, HALOS, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
+import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 const CHASE_SEAT = { up: 48, back: 145 } as const;
 import CraftChase from "@/components/dogfight/CraftChase";
@@ -26,14 +27,6 @@ function tinted(geometry: THREE.BufferGeometry, color: string) {
   for (let i = 0; i < count; i++) tint.toArray(data, i * 3);
   geometry.setAttribute("color", new THREE.BufferAttribute(data, 3));
   return geometry;
-}
-/** Original DTT interceptor: layered armor, swept wings, canopy, guns, vents and twin engines. Nose is +Z. */
-function sweptWing(side: number, color: string, span = 6.4, sweep = 3.8) {
-  const shape = new THREE.Shape();
-  shape.moveTo(side * 0.55, 1.3); shape.lineTo(side * span, 1.3 - sweep); shape.lineTo(side * (span - 0.7), -sweep); shape.lineTo(side * 1.0, -2.3); shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.05, bevelSegments: 1 });
-  geometry.rotateX(Math.PI / 2).translate(0, 0.05, 0);
-  return tinted(geometry, color);
 }
 /** A lumpy, pitted boulder instead of a cut gem: smooth-shaded stone that takes the scene's light. */
 function asteroid(): THREE.BufferGeometry {
@@ -51,37 +44,6 @@ function asteroid(): THREE.BufferGeometry {
   return geometry;
 }
 
-function interceptor() {
-  const pieces = [
-    tinted(new THREE.CapsuleGeometry(0.82, 5.8, 6, 16).rotateX(Math.PI / 2).scale(1.05, 0.72, 1).translate(0, 0, -0.8), "#737b88"),
-    tinted(new THREE.ConeGeometry(0.79, 4.7, 20).rotateX(Math.PI / 2).scale(1, 0.72, 1).translate(0, 0, 4.25), "#a1a7b0"),
-    tinted(new THREE.CylinderGeometry(0.85, 1.08, 3.3, 20).rotateX(Math.PI / 2).scale(1, 0.78, 1).translate(0, 0, -4.6), "#343b48"),
-    sweptWing(-1, "#5d6674"), sweptWing(1, "#5d6674"),
-    tinted(new THREE.BoxGeometry(4.6, 0.12, 0.5).rotateY(-0.4).translate(3.25, 0.18, -2.1), "#b0b5bd"),
-    tinted(new THREE.BoxGeometry(4.6, 0.12, 0.5).rotateY(0.4).translate(-3.25, 0.18, -2.1), "#b0b5bd"),
-    tinted(new THREE.BoxGeometry(2.8, 0.16, 0.36).rotateY(-0.4).translate(3.6, 0.2, -3.0), "#d53b73"),
-    tinted(new THREE.BoxGeometry(2.8, 0.16, 0.36).rotateY(0.4).translate(-3.6, 0.2, -3.0), "#d53b73"),
-    tinted(new THREE.BoxGeometry(0.18, 2.5, 3.3).rotateZ(-0.25).translate(1.35, 1.15, -3.9), "#7d8693"),
-    tinted(new THREE.BoxGeometry(0.18, 2.5, 3.3).rotateZ(0.25).translate(-1.35, 1.15, -3.9), "#7d8693"),
-    tinted(new THREE.BoxGeometry(0.12, 1.6, 2.2).rotateZ(-0.25).translate(1.38, 1.15, -3.75), "#c3c8cf"),
-    tinted(new THREE.BoxGeometry(0.12, 1.6, 2.2).rotateZ(0.25).translate(-1.38, 1.15, -3.75), "#c3c8cf"),
-    tinted(new THREE.SphereGeometry(0.85, 24, 14).scale(0.86, 0.55, 1.75).translate(0, 0.68, 0.4), "#4f1834"),
-    tinted(new THREE.BoxGeometry(0.09, 0.08, 2.1).translate(0, 1.08, 0.35), "#ff5f9e"),
-  ];
-  for (const side of [-1, 1]) {
-    pieces.push(
-      tinted(new THREE.CylinderGeometry(0.65, 0.78, 2.2, 20).rotateX(Math.PI / 2).translate(side * 1.0, -0.15, -5.4), "#242b36"),
-      tinted(new THREE.CylinderGeometry(0.48, 0.48, 0.3, 20).rotateX(Math.PI / 2).translate(side * 1.0, -0.15, -6.55), "#ff7b32"),
-      tinted(new THREE.TorusGeometry(0.61, 0.09, 8, 24).translate(side * 1.0, -0.15, -6.25), "#aab2bd"),
-      tinted(new THREE.CylinderGeometry(0.075, 0.11, 3.5, 10).rotateX(Math.PI / 2).translate(side * 3.5, 0, 0.3), "#242a33"),
-      tinted(new THREE.CylinderGeometry(0.12, 0.12, 0.28, 10).rotateX(Math.PI / 2).translate(side * 3.5, 0, 2.1), "#ff4f9a"),
-    );
-    for (let i = 0; i < 5; i++) pieces.push(tinted(new THREE.BoxGeometry(0.08, 0.1, 1.1).rotateY(side * -0.35).translate(side * (1.6 + i * 0.55), 0.2, -1.6 - i * 0.3), "#272e39"));
-  }
-  // Extruded wing geometry is non-indexed; normalize every piece before merging.
-  return mergeGeometries(pieces.map(piece => piece.index ? piece.toNonIndexed() : piece))!.scale(1.65, 1.65, 1.65);
-}
-
 /** A real-looking rocket: white body, dark nose, coloured band, four fins and a nozzle. Nose is +Z. */
 function rocket() {
   const pieces = [
@@ -96,7 +58,7 @@ function rocket() {
 
 type Vec = [number, number, number];
 
-function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector?: string }) {
+function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; sector?: string; grow?: number }) {
   const { camera, size, gl } = useThree();
   const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code, glow = rig.state.ship.plasma;
   const layout = useMemo(() => cockpitLayout(size.width, size.height, craft), [size.width, size.height, craft]);
@@ -118,14 +80,14 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   const art = useMemo(() => {
     const dot = texture(paintDot());
     const dashCanvas = document.createElement("canvas"); dashCanvas.width = 512; dashCanvas.height = 220;
-    const flagCanvas = paintFlag(null), [stone, seams] = paintRock();
+    const flagCanvas = paintFlag(null), [stone, seams] = paintRock(), jet = paintJetSkin();
     return {
       rock: asteroid(), stone: texture(stone), seams: texture(seams),
       sky: texture(paintSky(1024)), dot, cross: texture(paintReticle("cross")), lock: texture(paintReticle("lock")),
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
       dashCanvas, dash: texture(dashCanvas), flagCanvas, flag: texture(flagCanvas),
-      enemy: interceptor(), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
+      enemy: fighterJet(), jetSkin: texture(jet.skin), jetRelief: new THREE.CanvasTexture(jet.relief), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
     };
   }, []);
@@ -134,6 +96,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
+  const halos = useRef<(THREE.Mesh | null)[]>([]);
   const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
@@ -346,6 +309,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
       }
       debris.current.instanceMatrix.needsUpdate = true;
     }
+    halos.current.forEach((ring, i) => { if (ring) ring.rotation.y = calm ? i : s.t * 0.35 + i; });
     if (perkGlows.current) {
       // A gold beacon on the few asteroids that hide a perk, so a pilot can pick one out against the galaxy.
       const beacon = perkGlows.current.geometry.attributes.position as THREE.BufferAttribute; let lit = 0;
@@ -492,7 +456,15 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
     <DttGlobe rig={rig} dot={art.dot} />
 
     {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
-    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} dot={art.dot} flag={art.flag} sector={sector} /></Suspense>
+    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} skin={art.jetSkin} dot={art.dot} flag={art.flag} sector={sector} grow={grow} /></Suspense>
+
+    {/* Halo hubs on the outer edge: a pink ring a craft can stop inside to be shielded and recharged. */}
+    {HALOS.map((at, i) => <group key={i} position={[at.x, at.y, at.z]}>
+      <mesh ref={node => { halos.current[i] = node; }}><torusGeometry args={[DF.haloR, 3.4, 12, 72]} /><meshBasicMaterial color="#ff4fb0" toneMapped={false} fog={false} /></mesh>
+      <mesh rotation-x={Math.PI / 2}><torusGeometry args={[DF.haloR * 0.8, 1.3, 8, 72]} /><meshBasicMaterial color="#ffd6ee" transparent opacity={0.85} toneMapped={false} fog={false} /></mesh>
+      <mesh><sphereGeometry args={[DF.haloR * 0.97, 32, 16]} /><meshBasicMaterial color="#ff5cb8" transparent opacity={0.08} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} fog={false} /></mesh>
+      <sprite scale={[DF.haloR * 4.4, DF.haloR * 4.4, 1]} renderOrder={-6}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} /></sprite>
+    </group>)}
 
     <points ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 3), 3]} /></bufferGeometry>
@@ -510,7 +482,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
       <pointsMaterial map={art.dot} color="#ffc64a" size={34} sizeAttenuation transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={0.08} metalness={0.96} envMapIntensity={2.4} side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors map={art.jetSkin} bumpMap={art.jetRelief} bumpScale={0.9} roughness={0.42} metalness={0.45} envMapIntensity={1.5} emissive="#ffffff" emissiveMap={art.jetSkin} emissiveIntensity={0.26} side={THREE.DoubleSide} />
     </instancedMesh>
     <points ref={glows} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_ENEMIES * 3), 3]} /></bufferGeometry>
@@ -624,9 +596,9 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
 }
 
 /** The 3D view: from the pilot's seat, or from above and behind the craft. */
-export default function DogfightScene({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector?: string }) {
+export default function DogfightScene({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; sector?: string; grow?: number }) {
   const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), []);
   return <Canvas dpr={dpr} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 9000 }} style={{ position: "absolute", inset: 0 }}>
-    <World rig={rig} onReady={onReady} sector={sector} />
+    <World rig={rig} onReady={onReady} sector={sector} grow={grow} />
   </Canvas>;
 }

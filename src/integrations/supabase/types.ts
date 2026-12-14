@@ -2128,40 +2128,62 @@ export type Database = {
         }
         Relationships: []
       }
+      galaxy_flight_starts: {
+        Row: {
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       galaxy_pilot_records: {
         Row: {
           best: number
           country: string
           created_at: string
+          deaths: number
           flights: number
           kills: number
           pilot_role: string | null
           updated_at: string
           user_id: string
           wins: number
+          xp: number
         }
         ComputedFields: never
         Insert: {
           best?: number
           country: string
           created_at?: string
+          deaths?: number
           flights?: number
           kills?: number
           pilot_role?: string | null
           updated_at?: string
           user_id: string
           wins?: number
+          xp?: number
         }
         Update: {
           best?: number
           country?: string
           created_at?: string
+          deaths?: number
           flights?: number
           kills?: number
           pilot_role?: string | null
           updated_at?: string
           user_id?: string
           wins?: number
+          xp?: number
         }
         Relationships: []
       }
@@ -3406,6 +3428,10 @@ export type Database = {
         Args: { _checkout: string; _payment: string; _url: string }
         Returns: undefined
       }
+      begin_galaxy_flight: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bunny_source_current: { Args: { _id: string }; Returns: boolean }
       buy_fifth_video: {
         Args: { _video_id: string }
@@ -3532,6 +3558,15 @@ export type Database = {
           kills: number
           pilots: number
           wins: number
+        }[]
+      }
+      galaxy_station_population: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          creators: number
+          fans: number
+          members: number
         }[]
       }
       get_active_teasers: {

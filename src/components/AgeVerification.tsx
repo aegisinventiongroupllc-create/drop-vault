@@ -1,3 +1,4 @@
+import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -94,6 +95,7 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
         </div>
 
         <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+        <StationGrowthNote />
 
         <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
           <Checkbox id="age-check" checked={ageChecked} onCheckedChange={(v) => checkWithRipple(v, setAgeChecked, "age-check")} className="mt-0.5 shrink-0" />

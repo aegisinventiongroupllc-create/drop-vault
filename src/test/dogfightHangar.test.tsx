@@ -12,7 +12,7 @@ vi.mock("@/components/dogfight/RadarScope", () => ({ default: () => null }));
 vi.mock("@/components/dogfight/ShipHangar", () => ({ default: ({ build, onChange }: any) => <div>{CRAFT.map(craft => <button key={craft.id} onClick={() => onChange({ ...build, craft: craft.id })}>{craft.name}</button>)}</div> }));
 vi.mock("@/lib/flagArt", () => ({ loadFlagArt: async () => null }));
 vi.mock("@/lib/shootingStars", () => ({ visitorCountry: () => undefined }));
-vi.mock("@/lib/galaxyRecords", () => ({ saveFlight: mocks.save, loadStandings: async () => [], standingsFor: () => [] }));
+vi.mock("@/lib/galaxyRecords", () => ({ saveFlight: mocks.save, loadStandings: async () => [], standingsFor: () => [], beginFlight: async () => undefined, loadMyRecord: async () => null, loadStations: async () => [] }));
 vi.mock("@/lib/dogfightTally", () => ({ readTally: () => ({ total: 0, best: 0 }), recordFlight: mocks.tally }));
 vi.mock("@/lib/dogfightAudio", () => ({ DogfightAudio: class { setMuted() {} resume() {} dispose() { mocks.dispose(); } } }));
 
@@ -41,16 +41,26 @@ describe("return to ship selection", () => {
     expect(mocks.save).not.toHaveBeenCalled(); expect(mocks.tally).not.toHaveBeenCalled();
     expect(mocks.dispose).toHaveBeenCalledTimes(4);
   });
-  it("also returns from a completed flight, where a visitor is asked to sign up before flying again", async () => {
+  it("also returns from a completed flight; a visitor gets three free flights, then is asked to sign up", async () => {
+    localStorage.clear();
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
     mocks.tally.mockReturnValue({ total: 0, best: 0 }); mocks.save.mockResolvedValue("guest");
+    for (const left of [2, 1]) {
+      fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
+      await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
+      // Every finished flight shows the round's scoreboard and the pilot's kept flights.
+      expect(screen.getByTestId("scoreboard")).toBeVisible();
+      expect(screen.getByTestId("flight-log")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
+      expect(await screen.findByTestId("free-flights")).toHaveTextContent(String(left));
+    }
+    fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.start }));
     await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
     fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
-    // A visitor's one free flight is now used: the hangar asks for an account instead of offering another start.
+    // The third free flight is now used: the hangar asks for an account instead of offering another start.
     expect(await screen.findByTestId("demo-gate")).toBeVisible();
     expect(screen.queryByRole("button", { name: GALAXY_COPY.start })).toBeNull();
-    expect(mocks.save).toHaveBeenCalledTimes(1);
+    expect(mocks.save).toHaveBeenCalledTimes(3);
   });
   it("returns with H while keyboard steering is active", async () => {
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);

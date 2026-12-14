@@ -1100,6 +1100,20 @@
       "when": 1797042816303,
       "tag": "0156_customer_waitlist_eligibility_notice",
       "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1797266799707,
+      "tag": "0157_teaser_files_need_dashboard_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "7",
+      "when": 1797267002808,
+      "tag": "0158_galaxy_score_checks_career_and_station_members",
+      "breakpoints": true
     }
   ]
 }

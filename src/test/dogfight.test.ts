@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BAR_STEPS, barStep } from "@/components/dogfight/FlagPins";
-import { DF, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
+import { DF, HALOS, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -464,7 +464,7 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(s.shield).toBeGreaterThan(30);
     const darts = fly("solnova"); stepDogfight(darts, { ...IDLE_INPUT, missile: true }, STEP, seeded());
     expect(darts.bolts.filter(bolt => bolt.mine)).toHaveLength(9);
-    expect(darts.missiles).toBe(4);
+    expect(darts.missiles).toBe(DF.missileRack - 1);
   });
 
   it("every craft flies at the same fast speed, and the toughest still turns the slowest", () => {
@@ -678,5 +678,54 @@ describe("health bars and asteroid perks", () => {
     // Seen normally, the same jet does start locking on.
     const plain = quiet(); plain.wave = 1; plain.torpIn = 0; plain.enemies.push(dummy(300, { mode: "attack", dir: v3(0, 0, -1), speed: 40, hp: 999 }));
     step(plain, 1); expect(plain.threat).not.toBeNull();
+  });
+});
+
+describe("four missiles and halo hubs", () => {
+  const step = (s: Dogfight, seconds: number, input = IDLE_INPUT) => { for (let i = 0; i < seconds * 60; i++) stepDogfight(s, input, STEP, seeded()); };
+  const still = () => { const s = newDogfight(seeded()); s.rocks = []; s.waveIn = Infinity; s.debrisIn = Infinity; s.torpIn = Infinity; s.speed = 0; s.throttle = 0; return s; };
+  const brake = { ...IDLE_INPUT, brake: true };
+
+  it("every craft starts with four missiles and they do not reload in flight", () => {
+    expect(DF.missileRack).toBe(4);
+    for (const craft of CRAFT) expect(newDogfight(seeded(), shipStats({ ...DEFAULT_BUILD, craft: craft.id })).missiles).toBe(4);
+    const s = still(); s.missiles = 1; step(s, 40, brake);
+    expect(s.missiles).toBe(1);
+  });
+
+  it("the double-missile perk adds four more on top of what is left", () => {
+    const s = still(); s.missiles = 3;
+    s.rocks = [{ id: 7000, pos: v3(0, 0, -120), r: 9, hp: 1, spin: 0, seed: 0.5, perk: "salvo" }];
+    for (let i = 0; i < 120 && !s.perk; i++) stepDogfight(s, { ...IDLE_INPUT, fire: true, brake: true }, STEP, seeded());
+    expect(s.perk).toBe("salvo"); expect(DF.perkMissiles).toBe(4); expect(s.missiles).toBe(7);
+  });
+
+  it("guns never run out: a pilot who rests the guns can keep shooting for the whole flight", () => {
+    const s = still(); let shots = 0;
+    for (let i = 0; i < 60 * 120; i++) { stepDogfight(s, { ...IDLE_INPUT, fire: !s.overheated, brake: true }, STEP, seeded()); shots += s.events.filter(event => event === "fire").length; s.events.length = 0; }
+    expect(shots).toBeGreaterThan(300);
+  });
+
+  it("has a few halo hubs on the outer edge, well away from the start", () => {
+    expect(HALOS.length).toBe(3);
+    for (const hub of HALOS) expect(length(hub)).toBeGreaterThan(900);
+  });
+
+  it("a craft stopped in a halo hub cannot be hurt and is fully recharged in ten seconds", () => {
+    const s = still(); s.pos = { ...HALOS[0] }; s.wave = 1; s.torpIn = 0; s.shield = 0; s.hull = 1; s.missiles = 0; s.torpHits = 1;
+    s.enemies.push(dummy(HALOS[0].z + 200, { pos: v3(HALOS[0].x, HALOS[0].y, HALOS[0].z + 200), mode: "attack", fireIn: 0, hp: 999 }));
+    expect(DF.haloCharge).toBe(10);
+    step(s, 5, brake);
+    expect(s.inHalo).toBe(true); expect(s.phase).toBe("fight"); expect(s.threat).toBeNull();
+    expect(s.hull).toBeGreaterThan(s.ship.hull * 0.45); expect(s.hull).toBeLessThan(s.ship.hull); expect(s.missiles).toBe(2);
+    step(s, 5.1, brake);
+    expect(s.hull).toBe(s.ship.hull); expect(s.shield).toBe(s.ship.shield); expect(s.missiles).toBe(4); expect(s.torpHits).toBe(0);
+  });
+
+  it("outside the hub the same enemy does hurt the craft, and nothing recharges the hull", () => {
+    const s = still(); s.pos = v3(HALOS[0].x, HALOS[0].y, HALOS[0].z + 150); s.wave = 1; s.shield = 0; s.hull = 60; s.missiles = 0;
+    s.enemies.push(dummy(0, { pos: v3(s.pos.x, s.pos.y, s.pos.z + 200), mode: "attack", fireIn: 0, hp: 999 }));
+    step(s, 8, brake);
+    expect(s.inHalo).toBe(false); expect(s.hull).toBeLessThan(60); expect(s.missiles).toBe(0);
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Rig } from "@/lib/dogfightControls";
 import { rearHeld } from "@/lib/dogfightControls";
 import { RADAR_TURN, STATION_AT, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
-import { DF, LANDMARKS } from "@/lib/dogfight";
+import { DF, HALOS, LANDMARKS } from "@/lib/dogfight";
 
 const STATION = { x: STATION_AT[0], y: STATION_AT[1], z: STATION_AT[2] };
 const TAU = Math.PI * 2;
@@ -85,6 +85,12 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       // Enemy torpedoes chasing the fighter: flashing red marks.
       ctx.fillStyle = rig.calm || Math.sin(t * 18) > 0 ? "rgb(255 40 40)" : "rgb(255 215 215)";
       for (const torp of s.torpedoes) { if (torp.spent) continue; const c = radarContact(s.pos, s.quat, torp.pos); ctx.beginPath(); ctx.arc(c.x * (R - 4), -c.y * (R - 4), 2.8, 0, TAU); ctx.fill(); }
+      // Halo hubs: a pink ring with a cross, pinned to the rim while out of range.
+      for (const hub of HALOS) {
+        const c = radarContact(s.pos, s.quat, hub), x = c.x * (R - 4), y = -c.y * (R - 4);
+        ctx.strokeStyle = pink(c.far ? 0.6 : 1); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.moveTo(x - 2, y); ctx.lineTo(x + 2, y); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 2); ctx.stroke();
+      }
       // Home station: a pink diamond, pinned to the rim while it is out of range.
       {
         const c = radarContact(s.pos, s.quat, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);
