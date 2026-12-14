@@ -11,3 +11,4 @@
 - Docking and comms freeze the fight through state.docked (stepDogfight returns at once); canDock decides when the station is in reach. A station link (lib/stationVisit) only chooses the feed country. Why: one pause rule, and a game link must never bypass sign-in, 18+ or paid entry.
 - Round scoreboards come from state.board in lib/dogfight; only computer pilots from the roster become targets, never real lobby pilots. Why: a real pilot must not be shown as shot down in a fight they were not in.
 - Halo hubs (HALOS) block all damage and locks through state.inHalo and refill shield, hull and the missile rack; missiles never reload in flight. Why: one shelter rule for every damage path.
+- Every gun and computer pilot fires at BOLT_SPEED (lib/shipBuild); a gun's reach is tuned through bullet life only. Why: the owner wants one fast bullet speed for all craft.

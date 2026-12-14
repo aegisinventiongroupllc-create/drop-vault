@@ -677,3 +677,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .comms-foot { grid-column: 1; grid-row: 2; }
   .comms-main { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+/* Be Right Back: the country station far behind the globe, with small jets circling it. Decoration only. */
+.idle-station { width: 360px; height: 360px; transform: translate(-50%, -50%); }
+.idle-station-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .5; filter: saturate(.85) brightness(.9) drop-shadow(0 0 18px hsl(var(--primary) / .35)); animation: idle-station-drift 60s ease-in-out infinite alternate; }
+.idle-jet { position: absolute; left: 0; top: 0; color: hsl(var(--foreground) / .85); filter: drop-shadow(0 0 4px hsl(var(--primary))); offset-rotate: auto 90deg; animation: idle-jet-lap linear infinite; will-change: offset-distance; }
+@keyframes idle-jet-lap { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes idle-station-drift { from { transform: rotate(-3deg) scale(.98); } to { transform: rotate(3deg) scale(1.02); } }
+@media (max-width: 400px) { .idle-station { transform: translate(-50%, -50%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .idle-jet, .idle-station-art { animation: none; will-change: auto; } }

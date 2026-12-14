@@ -44,7 +44,9 @@ export type ShipStats = {
 /** Stock neon colours: pink is first and the default; the rest keep picks saved before the colour wheel. */
 export const PLASMA = ["#ff8ad0", "#ff3da5", "#ff5a5a", "#ff9a3d", "#ffd36e", "#f4ff5c", "#7dff8a", "#3dffd0", "#7df3ff", "#5c9bff", "#c9a2ff", "#ffffff"] as const;
 
-const PULSE: Gun = { name: "PULSE CANNONS", code: "PULSE", fireEvery: 0.14, damage: 1, heat: 0.085, speed: 620, life: 1.5, barrels: 2, offset: 1.1, size: 1 };
+/** Every craft's bullets fly at this one fast speed; a gun's reach is set by how long its bullets last. */
+export const BOLT_SPEED = 1100;
+const PULSE: Gun = { name: "PULSE CANNONS", code: "PULSE", fireEvery: 0.14, damage: 1, heat: 0.085, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.1, size: 1 };
 /** The plain fighter the flight rules are tested against: twin pulse cannons and four lock-on missiles that always kill. */
 export const STOCK: ShipStats = {
   craft: "stock", speed: 1, turn: 1, shield: 100, hull: 100, plasma: PLASMA[0], primary: PULSE, secondary: PULSE,
@@ -58,27 +60,27 @@ export const FLIGHT_SPEED = 1.3;
 export const CRAFT = [
   {
     id: "aegis", name: "DTT-04 AEGIS STRIKER", role: "HEAVY ASSAULT FIGHTER", speed: FLIGHT_SPEED, turn: 0.95, shield: 110, hull: 120,
-    primary: { name: "KINETIC RAILGUNS", code: "RAIL", fireEvery: 0.42, damage: 2.6, heat: 0.17, speed: 900, life: 1.2, barrels: 2, offset: 1.3, size: 1.5 },
-    secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", fireEvery: 0.09, damage: 0.45, heat: 0.05, speed: 520, life: 1.1, barrels: 1, offset: 0, size: 0.7, turret: true },
+    primary: { name: "KINETIC RAILGUNS", code: "RAIL", fireEvery: 0.42, damage: 2.6, heat: 0.17, speed: BOLT_SPEED, life: 0.982, barrels: 2, offset: 1.3, size: 1.5 },
+    secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", fireEvery: 0.09, damage: 0.45, heat: 0.05, speed: BOLT_SPEED, life: 0.52, barrels: 1, offset: 0, size: 0.7, turret: true },
     heavy: { name: "MICRO-MISSILES", code: "MICRO", kind: "missile", rack: 6, reload: 3.5, salvo: 2, damage: 2.5, blast: 0, speed: 280, turn: 4 },
   },
   {
     id: "viper", name: "DTT-07 VIPER-WRAITH", role: "STEALTH INTERCEPTOR", speed: FLIGHT_SPEED, turn: 1.22, shield: 70, hull: 70,
-    primary: { name: "ION BEAM REPEATERS", code: "ION", fireEvery: 0.1, damage: 0.7, heat: 0.06, speed: 760, life: 1.3, barrels: 2, offset: 0.8, size: 0.8 },
-    secondary: { name: "PULSE LASER AUTOCANNONS", code: "PULSE", fireEvery: 0.06, damage: 0.32, heat: 0.035, speed: 680, life: 1.2, barrels: 2, offset: 3.4, size: 0.55 },
+    primary: { name: "ION BEAM REPEATERS", code: "ION", fireEvery: 0.1, damage: 0.7, heat: 0.06, speed: BOLT_SPEED, life: 0.898, barrels: 2, offset: 0.8, size: 0.8 },
+    secondary: { name: "PULSE LASER AUTOCANNONS", code: "PULSE", fireEvery: 0.06, damage: 0.32, heat: 0.035, speed: BOLT_SPEED, life: 0.742, barrels: 2, offset: 3.4, size: 0.55 },
     heavy: { name: "QUANTUM TORPEDOES", code: "TORP", kind: "torpedo", rack: 2, reload: 10, salvo: 1, damage: 99, blast: 70, speed: 190, turn: 2.4 },
   },
   {
     id: "storm", name: "DTT-11 STORM-BRINGER", role: "HEAVY BEAM GUNSHIP", speed: FLIGHT_SPEED, turn: 0.8, shield: 140, hull: 150,
-    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", fireEvery: 0.9, damage: 5, heat: 0.34, speed: 1100, life: 1, barrels: 1, offset: 0, size: 2.6, pierce: true },
-    secondary: { name: "EMP FLAK CANNONS", code: "FLAK", fireEvery: 0.5, damage: 1.2, heat: 0.2, speed: 380, life: 0.55, barrels: 2, offset: 1.6, size: 1.2, blast: 38, stun: 3 },
+    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", fireEvery: 0.9, damage: 5, heat: 0.34, speed: BOLT_SPEED, life: 1, barrels: 1, offset: 0, size: 2.6, pierce: true },
+    secondary: { name: "EMP FLAK CANNONS", code: "FLAK", fireEvery: 0.5, damage: 1.2, heat: 0.2, speed: BOLT_SPEED, life: 0.19, barrels: 2, offset: 1.6, size: 1.2, blast: 38, stun: 3 },
     heavy: { name: "GUIDED CLUSTER ROCKETS", code: "ROCKETS", kind: "cluster", rack: 2, reload: 9, salvo: 4, damage: 2.5, blast: 0, speed: 230, turn: 3.4 },
   },
   {
     id: "solnova", name: "DTT-09 SOL-NOVA", role: "PLASMA-SIPHON STRIKE FIGHTER", speed: FLIGHT_SPEED, turn: 1.08, shield: 95, hull: 90,
-    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", fireEvery: 0.16, damage: 0.9, heat: 0.08, speed: 600, life: 1.5, barrels: 2, offset: 1, size: 1, siphon: 3 },
-    secondary: { name: "FUSION AUTOCANNONS", code: "FUSION", fireEvery: 0.24, damage: 1.5, heat: 0.13, speed: 700, life: 1.3, barrels: 2, offset: 1.8, size: 1.2 },
-    heavy: { name: "KINETIC FLECHETTE GUNS", code: "FLECH", kind: "flechette", rack: 5, reload: 2.2, salvo: 9, damage: 1.1, blast: 0, speed: 820, turn: 0 },
+    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", fireEvery: 0.16, damage: 0.9, heat: 0.08, speed: BOLT_SPEED, life: 0.818, barrels: 2, offset: 1, size: 1, siphon: 3 },
+    secondary: { name: "FUSION AUTOCANNONS", code: "FUSION", fireEvery: 0.24, damage: 1.5, heat: 0.13, speed: BOLT_SPEED, life: 0.827, barrels: 2, offset: 1.8, size: 1.2 },
+    heavy: { name: "KINETIC FLECHETTE GUNS", code: "FLECH", kind: "flechette", rack: 5, reload: 2.2, salvo: 9, damage: 1.1, blast: 0, speed: BOLT_SPEED, turn: 0 },
   },
 ] as const satisfies readonly ({ id: string; name: string; role: string; speed: number; turn: number; shield: number; hull: number; primary: Gun; secondary: Gun; heavy: Heavy })[];
 export type CraftId = (typeof CRAFT)[number]["id"];

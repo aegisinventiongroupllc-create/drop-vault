@@ -69,3 +69,13 @@ describe("match scoreboard and roster", () => {
     expect(groups.map(group => [group.country, group.pilots.map(pilot => pilot.rank)])).toEqual([["JP", [5, 1]], ["US", [4, 2]], ["", [5]]]);
   });
 });
+
+import { BOLT_SPEED, CRAFT } from "@/lib/shipBuild";
+import { DF as RULES } from "@/lib/dogfight";
+describe("bullet speed", () => {
+  it("is the same fast speed for every craft's guns and for computer pilots", () => {
+    for (const craft of CRAFT) { expect(craft.primary.speed).toBe(BOLT_SPEED); expect(craft.secondary.speed).toBe(BOLT_SPEED); }
+    expect(RULES.boltSpeed).toBe(BOLT_SPEED);
+    expect(BOLT_SPEED).toBe(1100);
+  });
+});

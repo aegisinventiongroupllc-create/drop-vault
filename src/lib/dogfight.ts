@@ -15,7 +15,7 @@ export const DF = {
   pitch: 1.35, yaw: 1.15, roll: 2.1, stickSnap: 6,
   minSpeed: 18, maxSpeed: 85, boost: 1.75, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
   // Cannons
-  fireEvery: 0.14, boltSpeed: 620, boltLife: 1.5, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
+  fireEvery: 0.14, boltSpeed: 1100, boltLife: 0.845, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
   boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.075,
   muzzle: { x: 1.1, y: -0.26, z: -3.7 },
   // Missiles
