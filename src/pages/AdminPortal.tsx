@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { ADMIN_TABS, adminTabFrom, type AdminTab } from "@/lib/adminTabs";
 import TopCreatorsBoard from "@/components/TopCreatorsBoard";
 import AdminSpaceReports from "@/components/AdminSpaceReports";
+import AdminSpaceGamers from "@/components/AdminSpaceGamers";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -670,6 +671,7 @@ const AdminPortal = () => {
 
           </div>
           <div role="tabpanel" aria-label={ADMIN_TABS.space} className={tab === "space" ? "space-y-4" : "hidden"}>
+          <AdminSpaceGamers callFinance={callFinance} />
           <AdminSpaceReports callFinance={callFinance} />
           </div>
           <div role="tabpanel" aria-label={ADMIN_TABS.logs} className={tab === "logs" ? "space-y-4" : "hidden"}>

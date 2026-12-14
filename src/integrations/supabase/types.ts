@@ -3523,6 +3523,21 @@ export type Database = {
         Returns: Json
       }
       admin_founder_poke_top_ten: { Args: { _end_day?: string }; Returns: Json }
+      admin_galaxy_gamer_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          both_picks: number
+          country: string
+          creators: number
+          fans: number
+          gamers: number
+          men: number
+          trans_men: number
+          trans_women: number
+          unpicked: number
+          women: number
+        }[]
+      }
       admin_lift_ban: { Args: { _user_id: string }; Returns: boolean }
       admin_set_shooting_star: {
         Args: { _creator: string; _on: boolean }

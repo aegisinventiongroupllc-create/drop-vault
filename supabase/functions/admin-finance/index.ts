@@ -148,6 +148,13 @@ Deno.serve(async (req) => {
       })) });
     }
 
+    // Space Galaxy gamers per country, split by who fans are looking for: totals only, never accounts.
+    if (action === "space_gamers") {
+      const { data, error } = await supabase.rpc("admin_galaxy_gamer_counts");
+      if (error) return json({ error: "Gamer counts unavailable" }, 500);
+      return json({ countries: data ?? [] });
+    }
+
     if (action === "suggestions") {
       const { data } = await supabase.from("platform_suggestions").select("*").order("created_at", { ascending: false }).limit(200);
       return json({ suggestions: data || [] });
