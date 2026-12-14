@@ -152,6 +152,9 @@ export class DogfightAudio {
     if (urgent) this.body(680, 680, 0.075, 0.075, 0.18);
   }
 
+  /** The lobby lock-in pulse: one restrained tone per second, doubled on the last. */
+  lockIn(last = false) { if (!this.disposed && !this.muted && this.ctx.state === "running") this.cue(last); }
+
   play(event: DogfightEvent) {
     if (this.disposed || this.muted || document.hidden || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;

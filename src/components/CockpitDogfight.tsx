@@ -12,6 +12,8 @@ import { DogfightAudio } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { loadStandings, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
 import ShipHangar from "@/components/dogfight/ShipHangar";
+import MatchLobby from "@/components/dogfight/MatchLobby";
+import { GLOBAL_STATION, rankFor } from "@/lib/matchLobby";
 import RadarScope from "@/components/dogfight/RadarScope";
 import { PILOT_EMOJI, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { countryFlag } from "@/lib/countryOptions";
@@ -89,6 +91,10 @@ export default function CockpitDogfight() {
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
   const home = build.country ?? located;
+  /** The station the pilot deployed from; its name is on the orbital billboards. */
+  const [sector, setSector] = useState<string | null>(null);
+  const sectorCode = sector ?? home ?? GLOBAL_STATION;
+  const sectorName = sectorCode === GLOBAL_STATION ? "GLOBAL ORBIT" : `${countryName(sectorCode, sectorCode).toUpperCase()} STATION`;
   const [shareNote, setShareNote] = useState("");
   const [records, setRecords] = useState<CountryRecord[]>([]);
   const [guest, setGuest] = useState(false);
@@ -257,9 +263,13 @@ export default function CockpitDogfight() {
     setThumb(null); setBanner(""); setBannerPilot(null); setKiller(null); setKills(0);
     setShareNote(""); setPhase("ready");
   };
-  const start = () => {
+  /** Sound may only begin from a press, so Find Match wakes it for the lock-in pulse. */
+  const primeAudio = () => {
     if (!game.audio) { try { game.audio = new DogfightAudio(); game.audio.setMuted(muted); } catch { game.audio = null; } }
-    game.audio?.resume(); askTilt();
+    game.audio?.resume();
+  };
+  const start = () => {
+    primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.rearBtn = c.missileQ = c.spinQ = false; c.powerQ = null;
     game.state = newDogfight(Math.random, shipStats(build)); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
@@ -310,7 +320,7 @@ export default function CockpitDogfight() {
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
-    <Suspense fallback={null}><DogfightScene rig={game} onReady={() => setReady(true)} /></Suspense>
+    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
 
     {flying && <>
@@ -395,12 +405,15 @@ export default function CockpitDogfight() {
     </>}
 
     {phase === "ready" && <div className="absolute inset-0 overflow-y-auto">
-      <div className="flex min-h-full flex-col items-center justify-center px-6 pb-8 pt-16 text-center">
+      <div className="flex min-h-full flex-col items-center justify-center px-6 pb-28 pt-16 text-center">
         <p className="text-xs font-bold tracking-widest text-gold">{GALAXY_COPY.kicker}</p>
         <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate mt-3 font-display font-bold">
           <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
           <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
         </h1>
+        {/* A found match always drops into the first-person cockpit of the chosen station's sector. */}
+        <MatchLobby home={home} craft={build.craft} rank={rankFor(tally.total)} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
+          onDeploy={station => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(); }} />
         <div className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.cockpitIntro}</p>
           {home && <p className="mt-2 text-sm font-bold text-primary">{GALAXY_COPY.home}: <span className="notranslate text-foreground" translate="no">{place}</span></p>}

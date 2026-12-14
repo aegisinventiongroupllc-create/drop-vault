@@ -1,0 +1,149 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
+import { countryName } from "@/lib/siteTranslate";
+import { craftOf, type CraftId } from "@/lib/shipBuild";
+import { joinLobby, type LobbySeat } from "@/lib/dogfightSupabase";
+import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
+
+type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId) => void };
+
+function StationName({ code }: { code: string }) {
+  if (code === GLOBAL_STATION) return <span>{GALAXY_COPY.globalOrbit}</span>;
+  return <><span className="notranslate" translate="no">{countryName(code, code)}</span> <span>{GALAXY_COPY.station}</span></>;
+}
+
+function Seat({ pilot }: { pilot?: LobbyPilot }) {
+  if (!pilot) return <li className="lobby-seat lobby-seat-open" aria-hidden="true"><span className="lobby-scan" /></li>;
+  return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined}>
+    <p className="notranslate flex items-center gap-1.5 font-display text-[11px] font-bold text-foreground" translate="no">
+      <span className="lobby-rank" role="img" aria-label={`Rank ${pilot.rank}`}>{Array.from({ length: pilot.rank }, (_, bar) => <i key={bar} />)}</span>
+      <span className="min-w-0 truncate">{pilot.callsign}</span>
+    </p>
+    <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[9px] font-semibold leading-tight">
+      <span className={pilot.ai ? "lobby-tag" : "lobby-tag lobby-tag-live"}>{pilot.ai ? GALAXY_COPY.cpu : pilot.badge === "creator" ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+    </p>
+    <p className="lobby-holo notranslate mt-0.5 truncate text-[9px]" translate="no">{craftOf(pilot.craft).name}</p>
+  </li>;
+}
+
+/**
+ * Station hub and Find Match lobby. Real pilots come from the separate game backend when it is connected;
+ * otherwise, and for every open seat, computer pilots fill the roster. The match itself is the cockpit battle.
+ */
+export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDeploy }: Props) {
+  const stations = useMemo(() => stationsFor(home), [home]);
+  const picked = useRef(false);
+  const [station, setStation] = useState(stations[0]);
+  useEffect(() => { if (!picked.current || !stations.includes(station)) setStation(stations[0]); }, [stations]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [mode, setMode] = useState<ModeId>("tdm");
+  const [stage, setStage] = useState<"idle" | "searching" | "locked">("idle");
+  const [seats, setSeats] = useState<LobbyPilot[]>([]);
+  const [shown, setShown] = useState(0);
+  const [ping, setPing] = useState<number | null>(null);
+  const [count, setCount] = useState<number>(LOBBY.countdown);
+  const [badge, setBadge] = useState<"creator" | "fan">("fan");
+  const callsign = useMemo(myCallsign, []);
+  const roster = useRef<HTMLDivElement>(null);
+  const act = useRef({ onPulse, onDeploy }); act.current = { onPulse, onDeploy };
+
+  // The Creator badge is only shown for an account the main backend confirms is a creator. Signed-out visitors cause no request.
+  useEffect(() => {
+    let current = true;
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession(); const id = data.session?.user.id; if (!id) return;
+        const { data: creator } = await supabase.rpc("has_role", { _user_id: id, _role: "creator" });
+        if (current && creator === true) setBadge("creator");
+      } catch { /* stays a fan badge */ }
+    })();
+    return () => { current = false; };
+  }, []);
+
+  useEffect(() => {
+    if (stage !== "searching") return;
+    const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
+    const pool = aiPool(Math.random), real: LobbyPilot[] = [], began = performance.now();
+    let seat: LobbySeat | null = null, open = true;
+    void joinLobby(me, station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
+    const tick = () => {
+      const elapsed = performance.now() - began, all = buildRoster(me, real, pool).all;
+      setSeats(all); setShown(revealed(elapsed, all.length));
+      if (elapsed >= LOBBY.fillMs) { setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); }
+    };
+    tick(); const timer = window.setInterval(tick, 200);
+    roster.current?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    return () => { open = false; window.clearInterval(timer); seat?.leave(); };
+  }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (stage !== "locked") return;
+    act.current.onPulse(false);
+    let left: number = LOBBY.countdown;
+    const timer = window.setInterval(() => {
+      left -= 1; setCount(left);
+      if (left <= 0) { window.clearInterval(timer); act.current.onDeploy(station, mode); } else act.current.onPulse(left === 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const busy = stage !== "idle";
+  const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setStage("searching"); };
+  const side = (team: 0 | 1) => Array.from({ length: LOBBY.size / 2 }, (_, row) => { const seat = row * 2 + team; return seat < shown ? seats[seat] : undefined; });
+
+  return <>
+    <section data-testid="match-lobby" className="lobby-panel mt-4 w-full max-w-sm px-4 py-4 text-left">
+      <h2 className="lobby-holo text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.dock}</h2>
+      <div role="radiogroup" aria-label={GALAXY_COPY.dock} className="mt-2 grid grid-cols-2 gap-2">
+        {stations.map(code => <button key={code} type="button" role="radio" aria-checked={station === code} disabled={busy} data-testid={`station-${code}`}
+          onClick={() => { picked.current = true; setStation(code); }} className="lobby-chip flex min-h-11 items-center gap-2 px-2 py-1.5 text-left text-[11px] font-bold leading-tight">
+          <span className="lobby-code notranslate" translate="no">{code === GLOBAL_STATION ? "GO" : code}</span>
+          <span className="min-w-0 break-words"><StationName code={code} /></span>
+        </button>)}
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2" data-testid="station-billboards">
+        <Link to="/founding-creators" className="lobby-board flex min-h-[4.5rem] flex-col justify-between px-2.5 py-2">
+          <span className="lobby-holo text-[9px] font-bold tracking-widest"><StationName code={station} /></span>
+          <span className="text-[11px] font-bold leading-tight text-foreground">{GALAXY_COPY.featured}</span>
+          <span className="text-[10px] font-bold tracking-wider text-primary">{GALAXY_COPY.spaceOpen}</span>
+        </Link>
+        <Link to="/?nointro=1" className="lobby-board flex min-h-[4.5rem] flex-col justify-between px-2.5 py-2">
+          <span className="lobby-holo text-[9px] font-bold tracking-widest"><StationName code={station} /></span>
+          <span className="text-[11px] font-bold leading-tight text-primary">{GALAXY_COPY.openFeed}</span>
+        </Link>
+      </div>
+
+      <h2 className="lobby-holo mt-4 text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.mode}</h2>
+      <div role="radiogroup" aria-label={GALAXY_COPY.mode} className="notranslate mt-2 grid gap-1.5" translate="no">
+        {MODES.map(item => <button key={item.id} type="button" role="radio" aria-checked={mode === item.id} disabled={busy} onClick={() => setMode(item.id)}
+          className="lobby-chip flex min-h-11 items-center justify-between gap-2 px-3 py-1.5 font-display text-[10px] font-bold tracking-wider">
+          <span>{item.name}</span><span className="lobby-code">{item.tag}</span>
+        </button>)}
+      </div>
+
+      <div ref={roster}>
+        {busy && <div className="mt-4" data-testid="lobby-roster">
+          {stage === "searching" ? <div role="status" className="lobby-search flex items-center gap-2 px-2.5 py-2">
+            <p className="min-w-0 flex-1 text-[10px] font-bold leading-tight tracking-wider">{GALAXY_COPY.searching}… <span className="notranslate text-primary" translate="no">{ping === null ? "LOCAL" : `${ping}ms PING`}</span></p>
+            <button type="button" onClick={() => setStage("idle")} className="lobby-chip min-h-11 px-3 text-[11px] font-bold tracking-widest">{GALAXY_COPY.cancel}</button>
+          </div> : <div role="status" data-testid="match-found" className="lobby-found px-3 py-3 text-center">
+            <p className="font-display text-sm font-bold tracking-widest text-foreground">{GALAXY_COPY.matchFound}</p>
+            <p className="mt-1 text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.deploying}</p>
+            <p className="notranslate mt-1 font-display text-3xl font-bold tabular-nums text-foreground" translate="no">0:{String(Math.max(0, count)).padStart(2, "0")}</p>
+          </div>}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {([["ALPHA", 0], ["BRAVO", 1]] as const).map(([team, index]) => <div key={team} className="min-w-0">
+              <p className="notranslate font-display text-[10px] font-bold tracking-[.25em] text-primary" translate="no">{team}</p>
+              <ul className="mt-1 grid gap-1">{side(index).map((pilot, row) => <Seat key={row} pilot={pilot} />)}</ul>
+            </div>)}
+          </div>
+          <p className="mt-2 text-[10px] leading-snug text-foreground">{GALAXY_COPY.backfill}</p>
+        </div>}
+      </div>
+    </section>
+    {stage === "idle" && <button type="button" data-testid="find-match" onClick={find}
+      className="lobby-find fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 min-h-14 px-6 font-display text-sm font-bold tracking-[.2em]">{GALAXY_COPY.findMatch}</button>}
+  </>;
+}

@@ -96,7 +96,7 @@ function rocket() {
 
 type Vec = [number, number, number];
 
-function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
+function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector?: string }) {
   const { camera, size, gl } = useThree();
   const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code, glow = rig.state.ship.plasma;
   const layout = useMemo(() => cockpitLayout(size.width, size.height, craft), [size.width, size.height, craft]);
@@ -455,7 +455,7 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
     <DttGlobe rig={rig} dot={art.dot} />
 
     {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
-    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} dot={art.dot} flag={art.flag} /></Suspense>
+    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} dot={art.dot} flag={art.flag} sector={sector} /></Suspense>
 
     <points ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 3), 3]} /></bufferGeometry>
@@ -582,9 +582,9 @@ function World({ rig, onReady }: { rig: Rig; onReady: () => void }) {
 }
 
 /** The 3D view: from the pilot's seat, or from above and behind the craft. */
-export default function DogfightScene({ rig, onReady }: { rig: Rig; onReady: () => void }) {
+export default function DogfightScene({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector?: string }) {
   const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), []);
   return <Canvas dpr={dpr} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 9000 }} style={{ position: "absolute", inset: 0 }}>
-    <World rig={rig} onReady={onReady} />
+    <World rig={rig} onReady={onReady} sector={sector} />
   </Canvas>;
 }

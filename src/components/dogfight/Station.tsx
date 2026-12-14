@@ -12,7 +12,24 @@ const SIZE = [900, 600] as const, REACH = 3000, JETS = 9, LOOP = 11, RUN = 640;
 const BAYS = [[-309, 130, -0.93, 0.36], [-309, -63, -0.86, -0.5], [294, -104, 0.86, -0.5]] as const;
 
 /** The home space station with fighters launching for battle and others coming in to land. It flies the pilot's flag above its tower. */
-export default function Station({ rig, jet, dot, flag }: { rig: Rig; jet: THREE.BufferGeometry; dot: THREE.Texture; flag: THREE.Texture }) {
+/** An orbital creator billboard: a dark metal panel naming the sector. No creator is shown until the owner features one. */
+function paintBillboard(sector: string): HTMLCanvasElement {
+  const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 300;
+  const ctx = canvas.getContext("2d"); if (!ctx) return canvas;
+  const metal = ctx.createLinearGradient(0, 0, 0, 300); metal.addColorStop(0, "#2a2e38"); metal.addColorStop(1, "#0d1017");
+  ctx.fillStyle = metal; ctx.fillRect(0, 0, 640, 300);
+  ctx.strokeStyle = "#7df3ff"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 620, 280);
+  ctx.strokeStyle = "#ff2d95"; ctx.lineWidth = 2; ctx.strokeRect(20, 20, 600, 260);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#7df3ff"; ctx.font = "700 34px Syncopate, sans-serif"; ctx.fillText(sector.slice(0, 26), 320, 78, 580);
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 44px Syncopate, sans-serif"; ctx.fillText("FEATURED CREATOR", 320, 156, 580);
+  ctx.fillStyle = "#ff2d95"; ctx.font = "700 34px Syncopate, sans-serif"; ctx.fillText("SPACE OPEN", 320, 232, 580);
+  return canvas;
+}
+
+export default function Station({ rig, jet, dot, flag, sector = "GLOBAL ORBIT" }: { rig: Rig; jet: THREE.BufferGeometry; dot: THREE.Texture; flag: THREE.Texture; sector?: string }) {
+  const board = useMemo(() => { const texture = new THREE.CanvasTexture(paintBillboard(sector)); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture; }, [sector]);
+  useEffect(() => () => board.dispose(), [board]);
   const map = useTexture(picture.url) as THREE.Texture;
   useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true; }, [map]);
   const root = useRef<THREE.Group>(null), jets = useRef<THREE.InstancedMesh>(null), burn = useRef<THREE.Points>(null);
@@ -40,6 +57,7 @@ export default function Station({ rig, jet, dot, flag }: { rig: Rig; jet: THREE.
     <sprite scale={[1500, 1100, 1]} position={[0, 0, -30]} renderOrder={-7}><spriteMaterial map={dot} color="#ff2d95" opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
     <mesh><planeGeometry args={[SIZE[0], SIZE[1]]} /><meshBasicMaterial map={map} alphaTest={0.5} toneMapped={false} /></mesh>
     <mesh position={[0, 352, 4]}><planeGeometry args={[132, 82]} /><meshBasicMaterial map={flag} transparent opacity={0.92} depthWrite={false} toneMapped={false} /></mesh>
+    {([[640, 285], [-640, 5]] as const).map(([x, y]) => <mesh key={x} position={[x, y, 6]}><planeGeometry args={[300, 140]} /><meshBasicMaterial map={board} toneMapped={false} /></mesh>)}
     <instancedMesh ref={jets} args={[jet, undefined, JETS]} frustumCulled={false}>
       <meshStandardMaterial vertexColors roughness={0.12} metalness={0.9} envMapIntensity={2.4} emissive="#aeb4c4" emissiveIntensity={0.16} side={THREE.DoubleSide} />
     </instancedMesh>
