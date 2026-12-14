@@ -16,6 +16,7 @@ describe("DTT Google callback", () => {
   it("live DTT hosts return to the public DTT domain", () => {
     expect(googleReturnOrigin("https://dropthatthing.com")).toBe("https://dropthatthing.com");
     expect(googleReturnOrigin("https://www.dropthatthing.com")).toBe("https://dropthatthing.com");
+    expect(googleReturnOrigin("https://dropthatthing.lovable.app")).toBe("https://dropthatthing.com");
     expect(googleReturnOrigin("https://neon-vaults.lovable.app")).toBe("https://dropthatthing.com");
   });
 

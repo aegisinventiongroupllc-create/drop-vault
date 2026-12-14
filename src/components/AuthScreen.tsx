@@ -36,7 +36,7 @@ const AUTH_REDIRECT_ORIGIN = "https://dropthatthing.com";
 export const googleReturnOrigin = (origin: string = window.location.origin): string => {
   try {
     const host = new URL(origin).hostname;
-    if (host === "dropthatthing.com" || host.endsWith(".dropthatthing.com") || host === "neon-vaults.lovable.app") {
+    if (host === "dropthatthing.com" || host.endsWith(".dropthatthing.com") || host === "dropthatthing.lovable.app" || host === "neon-vaults.lovable.app") {
       return AUTH_REDIRECT_ORIGIN;
     }
   } catch { /* fall through */ }
