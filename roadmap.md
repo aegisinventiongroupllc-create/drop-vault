@@ -592,5 +592,7 @@
 - [x] Hubs (Dec 14): a jet flying full speed into a hub is caught and held; chasing missiles hit the hub and explode while the hub shakes; more futuristic look with visible repair of the craft's outside; "HEALTH AND AMMO HUB" written at the top of every hub
 - [ ] Advertising reel (Dec 14): 1-minute reel of real DTT Space Galaxy visuals: jets fighting and running from each other, flying, talking in space, travelling to other country stations and opening their news feed; storyboard first, then render
 - [x] Epic pass 2 (Dec 14, night): much darker space with a visible sun, larger enemy jets with markers lifted clear of them, thin glass thumb controls, invincible glow kept to the screen edge, smaller launch countdown over the globe, and a clean filming view (address ends ?clean)
-- [ ] Reel v5: record again from the darker game with the clean view; still missing in v4: asteroid debris taking out the chaser, another country's station, the creator feed opened
+- [x] Reel v5 recorded from the darker game with the clean view
 - [ ] Owner to try the darker game on a real phone (smoothness and look were only seen in a test browser without a graphics chip)
+- [x] Flags (Dec 14): results and caught-star flags hold still with no pole; a visited station flies that country's flag; filming view also hides the red missile wash, look-back mirror and globe countdown
+- [ ] Reel v6: no red missile wash, no pink mirror, no countdown over the globe, one country (Japan) on every screen, still flag with no pole

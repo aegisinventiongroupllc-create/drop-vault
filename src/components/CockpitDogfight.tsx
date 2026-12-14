@@ -166,7 +166,7 @@ export default function CockpitDogfight() {
   /** When the craft last stood completely still: comms can be opened for a few seconds after, so a thumb can leave STOP to press it. */
   const stoppedAt = useRef(-1e9);
   const rig = useRef<Rig>();
-  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, view: "cockpit", rearFrame: null, onEvent: () => undefined };
+  if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, clean: CLEAN_VIEW, view: "cockpit", rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
 
   const announce = (text: string, pilot: Pilot | null = null) => { setBanner(text); setBannerPilot(pilot); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
@@ -239,6 +239,20 @@ export default function CockpitDogfight() {
     });
     return () => { current = false; };
   }, [home, game]);
+  // A visited station flies its own country's flag, not the pilot's; the pilot's marker keeps the home flag.
+  useEffect(() => {
+    let current = true;
+    const visiting = sectorCode !== GLOBAL_STATION && sectorCode !== home ? sectorCode : null;
+    game.stationFlag = null; game.flagVersion += 1;
+    if (!visiting) return;
+    void loadFlagArt(visiting).then(url => {
+      if (!current || !url) return;
+      const picture = new Image();
+      picture.onload = () => { if (current) { game.stationFlag = picture; game.flagVersion += 1; } };
+      picture.src = url;
+    });
+    return () => { current = false; };
+  }, [sectorCode, home, game]);
 
   useEffect(() => {
     // Turning the phone re-fits the cockpit and the thumb controls; a held thumb is let go so the stick cannot stay stuck.

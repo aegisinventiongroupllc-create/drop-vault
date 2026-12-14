@@ -96,6 +96,6 @@ export default function DttGlobe({ rig, dot }: { rig: Rig; dot: THREE.Texture })
       </group>
     </group>
     <sprite ref={name} scale={[R * 1.5, R * 0.5625, 1]}><spriteMaterial map={art.nameMap} transparent depthWrite={false} toneMapped={false} /></sprite>
-    <sprite position={[0, R * 1.42, 0]} scale={[R * 1.5, R * 0.44, 1]}><spriteMaterial map={art.clockMap} transparent opacity={0.8} depthWrite={false} toneMapped={false} /></sprite>
+    <sprite visible={!rig.clean} position={[0, R * 1.42, 0]} scale={[R * 1.5, R * 0.44, 1]}><spriteMaterial map={art.clockMap} transparent opacity={0.8} depthWrite={false} toneMapped={false} /></sprite>
   </group>;
 }

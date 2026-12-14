@@ -32,6 +32,10 @@ export const newControls = (touch = false): Controls => ({ keys: new Set(), stic
 export type Rig = {
   state: Dogfight; controls: Controls; calm: boolean; audio: DogfightAudio | null;
   flag: HTMLImageElement | null; flagVersion: number;
+  /** The flag of the station being visited, when it is not the pilot's own country; the station flies it instead of the pilot's flag. */
+  stationFlag?: HTMLImageElement | null;
+  /** Filming view: the look-back mirror and the globe's countdown are not drawn. It changes nothing about the fight. */
+  clean?: boolean;
   /** Where the player watches from: the pilot's seat, or above and behind the craft. View only: it never changes the fight. */
   view: "cockpit" | "aerial";
   /** On-screen frame the rear view is drawn into; the scene shows and hides it. */

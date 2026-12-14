@@ -405,7 +405,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     }
     if (m.flagVersion !== rig.flagVersion) {
       m.flagVersion = rig.flagVersion;
-      art.flagCanvas.getContext("2d")!.drawImage(paintFlag(rig.flag), 0, 0); art.flag.needsUpdate = true;
+      art.flagCanvas.getContext("2d")!.drawImage(paintFlag(rig.stationFlag ?? rig.flag), 0, 0); art.flag.needsUpdate = true;
     }
     if (!m.ready) { m.ready = true; onReady(); }
   });
@@ -414,7 +414,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const rearCam = useMemo(() => new THREE.PerspectiveCamera(38, 2.2, 1, 9000), []);
   useFrame(({ gl, scene }) => {
     gl.render(scene, camera);
-    const frame = rig.rearFrame, open = rearOpen(rig.controls, rig.state);
+    const frame = rig.rearFrame, open = !rig.clean && rearOpen(rig.controls, rig.state);
     // Opened by itself it is a small mirror that leaves the flying view clear; held open by the pilot it is the large look-back.
     if (frame) { frame.style.visibility = open ? "visible" : "hidden"; const held = rearHeld(rig.controls) ? "1" : "0"; if (frame.dataset.held !== held) frame.dataset.held = held; }
     if (!frame || !open) return;
