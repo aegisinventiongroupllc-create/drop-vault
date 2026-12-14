@@ -17,6 +17,7 @@ import { CareerCard, FlightLog, ScoreTable } from "@/components/dogfight/CareerP
 import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import StationDock from "@/components/dogfight/StationDock";
 import SpaceComms from "@/components/dogfight/SpaceComms";
+import { adoptSeek } from "@/lib/spaceMeet";
 import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import MatchLobby from "@/components/dogfight/MatchLobby";
@@ -144,6 +145,8 @@ export default function CockpitDogfight() {
       setPilot(was => ({ known: true, id, creator: id === was.id ? was.creator : false }));
       if (!id) return;
       void welcomePilot(id);
+      // Who a visitor said they are looking for before signing in is saved to their account once they are in.
+      void adoptSeek();
       // A signed-in pilot's saved rank follows them to this device.
       void loadMyRecord().then(saved => { if (current && saved) setCareer(was => { const next = mergeAccount(was, saved); if (next !== was) saveCareer(next); return next; }); }).catch(() => undefined);
       void Promise.resolve(supabase.rpc("has_role", { _user_id: id, _role: "creator" })).then(({ data }) => { if (current && data === true) setPilot(was => was.id === id ? { ...was, creator: true } : was); }).catch(() => undefined);

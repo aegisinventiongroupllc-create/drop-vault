@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }) }, rpc: vi.fn() } }));
-import { MEET_EMOJIS, meetText, parseMeet, syncMeet } from "@/lib/spaceMeet";
+import { MEET_EMOJIS, loadMyPicks, meetText, parseMeet, readSeek, saveSeek, syncMeet, toggleBoth } from "@/lib/spaceMeet";
 
 describe("stop-and-talk in space", () => {
   it("offers the five quick emojis: heart, kiss, fire, laughing-crying and the flirty look", () => {
@@ -45,5 +45,18 @@ describe("stop-and-talk in space", () => {
     expect(reply.messages[0].private).toBe(true);
     expect(parseMeet({ state: "ok", talk: "<b>" }).talk).toBeNull();
     expect(parseMeet({ state: "ok", talk: "ECHO-11", hidden: true, queue: 3 })).toMatchObject({ talk: "ECHO-11", hidden: true, queue: 3 });
+  });
+  it("keeps a visitor's 'who are you looking for' choice to the four known categories, and never assumes everyone", async () => {
+    saveSeek(["men", "everyone" as never, "women"]);
+    expect(readSeek()).toEqual(["women", "men"]);
+    saveSeek([]);
+    expect(readSeek()).toEqual([]);
+    expect(await loadMyPicks()).toBeNull();
+  });
+  it("BOTH means Women and Men only, and leaves the trans choices as they were", () => {
+    expect(toggleBoth([])).toEqual(["women", "men"]);
+    expect(toggleBoth(["women"])).toEqual(["women", "men"]);
+    expect(toggleBoth(["women", "men", "trans_women"])).toEqual(["trans_women"]);
+    expect(toggleBoth(["trans_men"])).toEqual(["women", "men", "trans_men"]);
   });
 });

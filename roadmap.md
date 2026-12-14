@@ -577,3 +577,5 @@
 - [x] Space meeting, creators (Dec 14): creators can switch their craft to incognito; a creator talks with one jet at a time while others wait their turn; the creator stays visible as talking; a library link above the creator lets a fan go straight to the library instead of waiting
 - [x] BRB screen (Dec 14): the member's country space station behind the spinning globe, seen from far away, with jets flying around it
 - [x] Game (Dec 14): every craft's bullets fly at the same fast speed
+- [x] Space comms (Dec 14): BOTH added and a choice made before sign-in is saved to the account; replace GIRL / BOY with "who are you looking for" (women, men and the other categories), used to match who a pilot meets
+- [ ] Hubs (Dec 14): a jet flying full speed into a hub is caught and held; chasing missiles hit the hub and explode while the hub shakes; more futuristic look with visible repair of the craft's outside; "HEALTH AND AMMO HUB" written at the top of every hub

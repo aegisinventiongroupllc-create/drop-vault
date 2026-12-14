@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, readHidden, readLook, saveHidden, saveLook, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
+import { CREATOR_CATEGORIES, type CreatorCategory } from "@/lib/creatorCategories";
+
+const SEEK_LABEL: Record<CreatorCategory, string> = { women: GALAXY_COPY.seekWomen, men: GALAXY_COPY.seekMen, trans_women: GALAXY_COPY.seekTransWomen, trans_men: GALAXY_COPY.seekTransMen };
+import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, adoptSeek, readHidden, readSeek, saveHidden, saveMyPicks, saveSeek, sendMeet, toggleBoth, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
 
 /** A small fighter seen from above, tinted by the pilot's look. */
 function Plane({ look }: { look: MeetLook | null }) {
@@ -17,7 +20,7 @@ function PilotCard({ pilot, canAsk, busy, onAsk }: { pilot: MeetPilot; canAsk: b
     {/* The creator's own library link sits above their plane, so a fan can go straight there instead of waiting. */}
     {other && pilot.link && <Link data-testid="comms-library" to={`/creator/${encodeURIComponent(pilot.link)}`} className="tap-target relative w-full truncate text-[9px] font-bold tracking-wider text-primary underline underline-offset-2">{GALAXY_COPY.viewLibrary}</Link>}
     <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground">{pilot.handle}</span>
-    <Plane look={pilot.look} />
+    <Plane look={pilot.creator ? "girl" : null} />
     <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.busy ? GALAXY_COPY.talking : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
     {other && !pilot.partner && (pilot.waiting
       ? <span data-testid="comms-place" className="text-[9px] font-bold leading-tight tracking-wider text-foreground">{GALAXY_COPY.waitTurn}{pilot.place ? <span translate="no" className="notranslate text-primary"> #{pilot.place}</span> : null}</span>
@@ -40,7 +43,9 @@ function Bubble({ message }: { message: MeetMessage }) {
  * (handle above each plane) and lets them write, send a quick emoji, and, for creators, share their own library link.
  */
 export default function SpaceComms({ room, place, handle, craft, onClose }: { room: string; place: ReactNode; handle: string; craft: string; onClose: () => void }) {
-  const [look, setLook] = useState<MeetLook | null>(() => readLook());
+  /** Who this pilot is looking for: their saved account picks when signed in, a device note for a visitor. */
+  const [seek, setSeek] = useState<CreatorCategory[]>(() => readSeek());
+  useEffect(() => { let open = true; void adoptSeek().then(saved => { if (open && saved) setSeek(saved); }); return () => { open = false; }; }, []);
   const [state, setState] = useState<MeetState | "loading">("loading");
   const [creator, setCreator] = useState(false);
   /** Incognito (creators only), the pilot I am talking with, and how many fans are waiting for me. */
@@ -51,14 +56,14 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   const [messages, setMessages] = useState<MeetMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const last = useRef(0), end = useRef<HTMLLIElement>(null), lookRef = useRef(look); lookRef.current = look;
+  const last = useRef(0), end = useRef<HTMLLIElement>(null);
   const refresh = useRef<() => Promise<void>>(async () => undefined);
 
   useEffect(() => {
     let open = true, running = false;
     const pull = async () => {
       if (running) return; running = true;
-      const reply = await syncMeet(room, handle, craft, lookRef.current, last.current, hiddenRef.current);
+      const reply = await syncMeet(room, handle, craft, null, last.current, hiddenRef.current);
       running = false;
       if (!open) return;
       setState(reply.state); setCreator(reply.creator); setPilots(reply.pilots);
@@ -86,7 +91,15 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   const ask = async (target: string) => { if (busy) return; setBusy(true); await askMeet(target); setBusy(false); await refresh.current(); };
   const endTalk = async () => { if (busy) return; setBusy(true); await endMeet(); setBusy(false); await refresh.current(); };
   const toggleHidden = () => { const next = !hidden; setHidden(next); saveHidden(next); hiddenRef.current = next; void refresh.current(); };
-  const pickLook = (next: MeetLook) => { setLook(next); saveLook(next); lookRef.current = next; void refresh.current(); };
+  const toggleSeek = async (category: CreatorCategory | "both") => {
+    if (busy) return;
+    const next = category === "both" ? toggleBoth(seek) : CREATOR_CATEGORIES.filter(item => item === category ? !seek.includes(item) : seek.includes(item));
+    setSeek(next); saveSeek(next);
+    if (state === "signin" || state === "loading") return;
+    setBusy(true); const saved = await saveMyPicks(next); setBusy(false);
+    if (!saved) setSeek(seek);
+    await refresh.current();
+  };
   const ready = meetText(text);
   const others = pilots.filter(pilot => !pilot.me);
   const waitingFor = pilots.find(pilot => pilot.waiting);
@@ -104,11 +117,16 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
             <p className="comms-title font-display text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.commsTitle}</p>
             <p className="truncate text-xs font-bold tracking-wider text-foreground">{place}</p>
           </div>
-          <div role="radiogroup" aria-label={`${GALAXY_COPY.girl} / ${GALAXY_COPY.boy}`} className="flex shrink-0 gap-1">
-            {(["girl", "boy"] as const).map(option => <button key={option} type="button" role="radio" aria-checked={look === option} data-testid={`look-${option}`} data-look={option} onClick={() => pickLook(option)}
-              className="comms-look min-h-11 px-2.5 text-[10px] font-bold tracking-widest">{option === "girl" ? GALAXY_COPY.girl : GALAXY_COPY.boy}</button>)}
-          </div>
         </header>
+        {/* Creators are matched by their own category; everyone else says who they are looking for, and only meets pilots who match. */}
+        {!creator && !talk && <div data-testid="comms-seek" role="group" aria-label={GALAXY_COPY.seek} className="shrink-0">
+          <p className="lobby-holo text-[10px] font-bold tracking-widest">{GALAXY_COPY.seek}</p>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {(["women", "men", "both", "trans_women", "trans_men"] as const).map(category => <button key={category} type="button" role="checkbox" data-testid={`seek-${category}`} data-look="girl" disabled={busy} onClick={() => void toggleSeek(category)}
+              aria-checked={category === "both" ? seek.includes("women") && seek.includes("men") : seek.includes(category)}
+              className="comms-look min-h-9 px-2 text-[9px] font-bold tracking-wider">{category === "both" ? GALAXY_COPY.seekBoth : SEEK_LABEL[category]}</button>)}
+          </div>
+        </div>}
         {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} canAsk={!creator && !talk} busy={busy} onAsk={target => void ask(target)} />)}</ul>}
         {state === "ok" && (talk || waitingFor) && <p data-testid="comms-status" role="status" className="flex shrink-0 items-center justify-between gap-2 text-[10px] font-bold tracking-wider text-foreground">
           <span className="min-w-0">{talk ? GALAXY_COPY.talking : GALAXY_COPY.waitTurn} <span translate="no" className="notranslate text-primary">{talk ?? `${waitingFor?.handle ?? ""}${waitingFor?.place ? ` #${waitingFor.place}` : ""}`}</span></span>

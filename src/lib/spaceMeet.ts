@@ -5,6 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { creatorHandle } from "@/lib/creatorSharing";
+import { CREATOR_CATEGORIES, type CreatorCategory } from "@/lib/creatorCategories";
 
 /** The quick emojis a pilot can send. The server accepts exactly these. */
 export const MEET_EMOJIS = ["❤️", "😘", "🔥", "😂", "😏"] as const;
@@ -76,9 +77,40 @@ export async function leaveMeet(): Promise<void> {
   try { const { data } = await supabase.auth.getSession(); if (data.session) await supabase.rpc("space_meet_leave"); } catch { /* the entry expires on its own */ }
 }
 
-const LOOK_KEY = "dtt-galaxy-look";
-export function readLook(): MeetLook | null { try { return lookOf(window.localStorage.getItem(LOOK_KEY)); } catch { return null; } }
-export function saveLook(look: MeetLook): void { try { window.localStorage.setItem(LOOK_KEY, look); } catch { /* lasts for this visit */ } }
+const SEEK_KEY = "dtt-galaxy-seek";
+const cleanSeek = (value: unknown): CreatorCategory[] => Array.isArray(value) ? CREATOR_CATEGORIES.filter(category => value.includes(category)) : [];
+/** Who a visitor said they are looking for, kept on the device until they sign in. */
+export function readSeek(): CreatorCategory[] { try { return cleanSeek(JSON.parse(window.localStorage.getItem(SEEK_KEY) ?? "[]")); } catch { return []; } }
+export function saveSeek(seek: CreatorCategory[]): void { try { window.localStorage.setItem(SEEK_KEY, JSON.stringify(cleanSeek(seek))); } catch { /* lasts for this visit */ } }
+/** The signed-in member's saved picks (the same ones the feed and search use), or null for a visitor. Nothing chosen yet is an empty list, never "everything". */
+export async function loadMyPicks(): Promise<CreatorCategory[] | null> {
+  try {
+    const { data: auth } = await supabase.auth.getSession(); const id = auth.session?.user.id; if (!id) return null;
+    const { data } = await supabase.from("account_preferences").select("content_categories, customer_preference").eq("user_id", id).maybeSingle();
+    if (!data) return [];
+    if (data.content_categories) return cleanSeek(data.content_categories);
+    return data.customer_preference === "both" ? ["women", "men"] : cleanSeek([data.customer_preference]);
+  } catch { return null; }
+}
+/** Saves who the member is looking for to their account, so the feed, search and the people they meet all follow it. */
+export async function saveMyPicks(seek: CreatorCategory[]): Promise<boolean> {
+  try { const { error } = await supabase.rpc("save_my_content_preferences", { _categories: cleanSeek(seek) }); return !error; } catch { return false; }
+}
+/**
+ * A choice made before signing in follows the visitor into their account: once signed in, if the account has nothing chosen yet,
+ * the device choice is saved to it. An account that already has picks is never overwritten. Returns the picks now in force.
+ */
+export async function adoptSeek(): Promise<CreatorCategory[] | null> {
+  const saved = await loadMyPicks(); if (saved === null) return null;
+  const device = readSeek();
+  if (saved.length || !device.length) return saved;
+  return (await saveMyPicks(device)) ? device : saved;
+}
+/** BOTH means Women and Men together; the trans categories stay their own explicit choices. */
+export function toggleBoth(seek: CreatorCategory[]): CreatorCategory[] {
+  const both = seek.includes("women") && seek.includes("men");
+  return CREATOR_CATEGORIES.filter(item => item === "women" || item === "men" ? !both : seek.includes(item));
+}
 const HIDDEN_KEY = "dtt-galaxy-incognito";
 /** A creator's incognito choice is remembered on the device; the server applies it only to creators. */
 export function readHidden(): boolean { try { return window.localStorage.getItem(HIDDEN_KEY) === "1"; } catch { return false; } }
