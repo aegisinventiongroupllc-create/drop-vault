@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useReducedMotion } from "framer-motion";
-import EntryPassGlobe from "@/components/EntryPassGlobe";
+import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
+import GalaxyReel from "@/components/GalaxyReel";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/i18n/I18nContext";
 import LegalFooter from "@/components/LegalFooter";
@@ -75,8 +76,14 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
       </div>
       <div className="relative flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-        <div className="consent-globe relative h-20 w-20" aria-hidden="true">
-          <EntryPassGlobe size={80} solid sharp bright motionless={Boolean(reducedMotion)} />
+        <div className="relative isolate -mx-6 flex h-56 w-[calc(100%+3rem)] items-center justify-center overflow-hidden border-y border-primary/20">
+          <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="consent-galaxy">
+            <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
+            <div className="absolute inset-0 bg-background/25" />
+          </div>
+          <div className="consent-globe relative h-44 w-44" aria-hidden="true">
+            <EntryPassGlobe size={176} solid sharp bright motionless={Boolean(reducedMotion)} />
+          </div>
         </div>
 
         <div>

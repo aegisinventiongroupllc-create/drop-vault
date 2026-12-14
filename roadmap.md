@@ -1,5 +1,8 @@
 # Roadmap
 
+## Welcome globe and game invitation — December 14
+- [x] Enlarged the 18+ welcome globe to 176px, filled its top panel with the default pink galaxy without shooting stars, and replaced the old game-preview button with “DOGFIGHT IN THE CREATOR & FAN GALAXY” in all 35 saved languages. Phone and desktop browser checks passed with readable wording and no overflow or page errors; nine focused tests and build checks passed. Physical phone not checked; preview only.
+
 ## Hangar preview access and readability — December 14
 - [x] Made every existing /galaxy entry a prominent pink preview button and enlarged hangar choice names, weapon names, stat labels and section captions. Opened the entry-page link and selected all four craft at 1280px and 390px; all artwork loaded, names were 14px, other hangar captions at least 12px, and neither layout had overflow or page errors. Eighteen focused tests and build checks passed. Physical devices not checked; preview only.
 

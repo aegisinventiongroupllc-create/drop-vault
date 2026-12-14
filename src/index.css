@@ -535,7 +535,7 @@ body { top: 0 !important; }
 .dtt-consent-screen { --primary: var(--consent-pink); --ring: var(--consent-pink); }
 .consent-globe [data-testid="entry-pass-globe"] { border: 0; background: transparent; }
 .consent-globe .globe-breathe > span { overflow: hidden; border-radius: 50%; }
-.consent-globe [data-testid="entry-pass-globe"] > p { font-size: 14px; letter-spacing: 0; }
+.consent-globe [data-testid="entry-pass-globe"] > p { font-size: 30px; letter-spacing: .12em; text-shadow: 0 0 14px hsl(var(--consent-pink) / .7); }
 .consent-ripple-origin { position: absolute; width: 0; height: 0; }
 .consent-ripple { position: absolute; width: 64px; height: 64px; left: -32px; top: -32px; border-radius: 50%; border: 1px solid hsl(var(--consent-pink) / .5); box-shadow: var(--consent-ripple-shadow); opacity: 0; animation: consent-pond-ripple 1s ease-out both; }
 .consent-ripple-1 { animation-delay: .12s; }

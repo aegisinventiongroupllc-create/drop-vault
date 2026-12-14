@@ -119,7 +119,7 @@ export const GALAXY_COPY = {
   share: "SHARE THIS FLIGHT",
   copied: "Link copied.",
   note: "Preview of a future DTT game. No prizes, nothing to buy.",
-  open: "FLY THE DTT SPACE GALAXY PREVIEW",
+  open: "DOGFIGHT IN THE CREATOR & FAN GALAXY",
   cockpitIntro: "Pick your DTT craft, climb into its cockpit and clear three waves in the pink galaxy.",
   howTouch: "Left thumb steers. Hold the two gun buttons to shoot.",
   lockHelp: "Third weapon: press once for the green target box. Keep it on a jet for 3 seconds until it turns red, then press again to fire.",
