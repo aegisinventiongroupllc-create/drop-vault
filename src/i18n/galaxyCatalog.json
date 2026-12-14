@@ -142,7 +142,13 @@
     "BACK TO FLIGHT": "VOLVER AL VUELO",
     "GIRL": "CHICA",
     "BOY": "CHICO",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Detente por completo en el espacio y abre comunicaciones para escribir a otros pilotos detenidos que coincidan con tus preferencias. Los creadores pueden compartir el enlace de su biblioteca."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Detente por completo en el espacio y abre comunicaciones para escribir a otros pilotos detenidos que coincidan con tus preferencias. Los creadores pueden compartir el enlace de su biblioteca.",
+    "INCOGNITO": "INCÓGNITO",
+    "TALKING": "HABLANDO",
+    "TALK": "HABLAR",
+    "END TALK": "TERMINAR CHARLA",
+    "WAITING FOR YOUR TURN": "ESPERANDO TU TURNO",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Los fans piden hablar contigo de uno en uno. Sus mensajes aparecen aquí."
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -287,7 +293,13 @@
     "BACK TO FLIGHT": "VOLTAR AO VOO",
     "GIRL": "GAROTA",
     "BOY": "GAROTO",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Pare completamente no espaço e abra a comunicação para escrever a outros pilotos parados que combinam com suas escolhas. Criadores podem compartilhar o link da biblioteca."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Pare completamente no espaço e abra a comunicação para escrever a outros pilotos parados que combinam com suas escolhas. Criadores podem compartilhar o link da biblioteca.",
+    "INCOGNITO": "ANÔNIMO",
+    "TALKING": "CONVERSANDO",
+    "TALK": "CONVERSAR",
+    "END TALK": "ENCERRAR CONVERSA",
+    "WAITING FOR YOUR TURN": "AGUARDANDO SUA VEZ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Os fãs pedem para conversar com você um de cada vez. As mensagens deles aparecem aqui."
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -432,7 +444,13 @@
     "BACK TO FLIGHT": "RETOUR AU VOL",
     "GIRL": "FILLE",
     "BOY": "GARÇON",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Arrêtez-vous complètement dans l'espace et ouvrez la radio pour écrire aux autres pilotes à l'arrêt qui correspondent à vos choix. Les créateurs peuvent partager le lien de leur bibliothèque."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Arrêtez-vous complètement dans l'espace et ouvrez la radio pour écrire aux autres pilotes à l'arrêt qui correspondent à vos choix. Les créateurs peuvent partager le lien de leur bibliothèque.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "EN DISCUSSION",
+    "TALK": "PARLER",
+    "END TALK": "TERMINER LA DISCUSSION",
+    "WAITING FOR YOUR TURN": "EN ATTENTE DE VOTRE TOUR",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Les fans demandent à vous parler un par un. Leurs messages apparaissent ici."
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -577,7 +595,13 @@
     "BACK TO FLIGHT": "ZURÜCK ZUM FLUG",
     "GIRL": "MÄDCHEN",
     "BOY": "JUNGE",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Halte im Weltraum vollständig an und öffne den Funk, um anderen haltenden Piloten zu schreiben, die zu deiner Auswahl passen. Creator können ihren Bibliothekslink teilen."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Halte im Weltraum vollständig an und öffne den Funk, um anderen haltenden Piloten zu schreiben, die zu deiner Auswahl passen. Creator können ihren Bibliothekslink teilen.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "IM GESPRÄCH",
+    "TALK": "SPRECHEN",
+    "END TALK": "GESPRÄCH BEENDEN",
+    "WAITING FOR YOUR TURN": "WARTE, BIS DU DRAN BIST",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fans bitten einzeln um ein Gespräch mit dir. Ihre Nachrichten erscheinen hier."
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -722,7 +746,13 @@
     "BACK TO FLIGHT": "TORNA AL VOLO",
     "GIRL": "RAGAZZA",
     "BOY": "RAGAZZO",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Fermati completamente nello spazio e apri le comunicazioni per scrivere agli altri piloti fermi che corrispondono alle tue scelte. I creator possono condividere il link della loro libreria."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Fermati completamente nello spazio e apri le comunicazioni per scrivere agli altri piloti fermi che corrispondono alle tue scelte. I creator possono condividere il link della loro libreria.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "IN CONVERSAZIONE",
+    "TALK": "PARLA",
+    "END TALK": "TERMINA CONVERSAZIONE",
+    "WAITING FOR YOUR TURN": "IN ATTESA DEL TUO TURNO",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "I fan chiedono di parlarti uno alla volta. I loro messaggi appaiono qui."
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -867,7 +897,13 @@
     "BACK TO FLIGHT": "TERUG NAAR DE VLUCHT",
     "GIRL": "MEISJE",
     "BOY": "JONGEN",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Kom in de ruimte volledig tot stilstand en open de radio om te schrijven met andere stilstaande piloten die bij je keuzes passen. Creators kunnen hun bibliotheeklink delen."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Kom in de ruimte volledig tot stilstand en open de radio om te schrijven met andere stilstaande piloten die bij je keuzes passen. Creators kunnen hun bibliotheeklink delen.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "IN GESPREK",
+    "TALK": "PRATEN",
+    "END TALK": "GESPREK BEËINDIGEN",
+    "WAITING FOR YOUR TURN": "WACHTEN OP JE BEURT",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fans vragen één voor één om met je te praten. Hun berichten verschijnen hier."
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1012,7 +1048,13 @@
     "BACK TO FLIGHT": "ВЕРНУТЬСЯ К ПОЛЁТУ",
     "GIRL": "ДЕВУШКА",
     "BOY": "ПАРЕНЬ",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Полностью остановитесь в космосе и откройте связь, чтобы писать другим остановившимся пилотам, которые подходят под ваш выбор. Авторы могут делиться ссылкой на свою библиотеку."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Полностью остановитесь в космосе и откройте связь, чтобы писать другим остановившимся пилотам, которые подходят под ваш выбор. Авторы могут делиться ссылкой на свою библиотеку.",
+    "INCOGNITO": "ИНКОГНИТО",
+    "TALKING": "ИДЁТ РАЗГОВОР",
+    "TALK": "ПОГОВОРИТЬ",
+    "END TALK": "ЗАВЕРШИТЬ РАЗГОВОР",
+    "WAITING FOR YOUR TURN": "ОЖИДАНИЕ ВАШЕЙ ОЧЕРЕДИ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Фанаты просят поговорить с вами по одному. Их сообщения появляются здесь."
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1157,7 +1199,13 @@
     "BACK TO FLIGHT": "WRÓĆ DO LOTU",
     "GIRL": "DZIEWCZYNA",
     "BOY": "CHŁOPAK",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Zatrzymaj się całkowicie w kosmosie i otwórz łączność, aby pisać do innych zatrzymanych pilotów, którzy pasują do twoich wyborów. Twórcy mogą udostępnić link do swojej biblioteki."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Zatrzymaj się całkowicie w kosmosie i otwórz łączność, aby pisać do innych zatrzymanych pilotów, którzy pasują do twoich wyborów. Twórcy mogą udostępnić link do swojej biblioteki.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "ROZMAWIA",
+    "TALK": "ROZMAWIAJ",
+    "END TALK": "ZAKOŃCZ ROZMOWĘ",
+    "WAITING FOR YOUR TURN": "CZEKASZ NA SWOJĄ KOLEJ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fani proszą o rozmowę z tobą pojedynczo. Ich wiadomości pojawiają się tutaj."
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -1302,7 +1350,13 @@
     "BACK TO FLIGHT": "ПОВЕРНУТИСЯ ДО ПОЛЬОТУ",
     "GIRL": "ДІВЧИНА",
     "BOY": "ХЛОПЕЦЬ",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Повністю зупиніться в космосі та відкрийте зв'язок, щоб писати іншим пілотам, які зупинилися й відповідають вашому вибору. Автори можуть ділитися посиланням на свою бібліотеку."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Повністю зупиніться в космосі та відкрийте зв'язок, щоб писати іншим пілотам, які зупинилися й відповідають вашому вибору. Автори можуть ділитися посиланням на свою бібліотеку.",
+    "INCOGNITO": "ІНКОГНІТО",
+    "TALKING": "ТРИВАЄ РОЗМОВА",
+    "TALK": "ПОГОВОРИТИ",
+    "END TALK": "ЗАВЕРШИТИ РОЗМОВУ",
+    "WAITING FOR YOUR TURN": "ОЧІКУВАННЯ ВАШОЇ ЧЕРГИ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Фанати просять поговорити з вами по одному. Їхні повідомлення з'являються тут."
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -1447,7 +1501,13 @@
     "BACK TO FLIGHT": "UÇUŞA DÖN",
     "GIRL": "KIZ",
     "BOY": "ERKEK",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Uzayda tamamen dur ve telsizi açarak seçimlerine uyan, durmuş diğer pilotlara yaz. İçerik üreticileri kütüphane bağlantılarını paylaşabilir."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Uzayda tamamen dur ve telsizi açarak seçimlerine uyan, durmuş diğer pilotlara yaz. İçerik üreticileri kütüphane bağlantılarını paylaşabilir.",
+    "INCOGNITO": "GİZLİ MOD",
+    "TALKING": "KONUŞUYOR",
+    "TALK": "KONUŞ",
+    "END TALK": "KONUŞMAYI BİTİR",
+    "WAITING FOR YOUR TURN": "SIRANI BEKLİYORSUN",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Hayranlar seninle teker teker konuşmak ister. Mesajları burada görünür."
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -1592,7 +1652,13 @@
     "BACK TO FLIGHT": "العودة إلى الطيران",
     "GIRL": "فتاة",
     "BOY": "فتى",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "توقف تماماً في الفضاء وافتح الاتصال لتكتب إلى الطيارين المتوقفين الآخرين الذين يطابقون اختياراتك. يمكن لصنّاع المحتوى مشاركة رابط مكتبتهم."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "توقف تماماً في الفضاء وافتح الاتصال لتكتب إلى الطيارين المتوقفين الآخرين الذين يطابقون اختياراتك. يمكن لصنّاع المحتوى مشاركة رابط مكتبتهم.",
+    "INCOGNITO": "وضع التخفي",
+    "TALKING": "في محادثة",
+    "TALK": "تحدّث",
+    "END TALK": "إنهاء المحادثة",
+    "WAITING FOR YOUR TURN": "بانتظار دورك",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "يطلب المعجبون التحدث معك واحداً تلو الآخر. تظهر رسائلهم هنا."
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -1737,7 +1803,13 @@
     "BACK TO FLIGHT": "חזרה לטיסה",
     "GIRL": "בת",
     "BOY": "בן",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "עצרו לגמרי בחלל ופתחו קשר כדי לכתוב לטייסים אחרים שעצרו ומתאימים לבחירות שלכם. יוצרים יכולים לשתף את הקישור לספרייה שלהם."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "עצרו לגמרי בחלל ופתחו קשר כדי לכתוב לטייסים אחרים שעצרו ומתאימים לבחירות שלכם. יוצרים יכולים לשתף את הקישור לספרייה שלהם.",
+    "INCOGNITO": "מצב נסתר",
+    "TALKING": "בשיחה",
+    "TALK": "לשוחח",
+    "END TALK": "סיום שיחה",
+    "WAITING FOR YOUR TURN": "ממתינים לתורכם",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "מעריצים מבקשים לשוחח איתכם אחד בכל פעם. ההודעות שלהם מופיעות כאן."
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -1882,7 +1954,13 @@
     "BACK TO FLIGHT": "उड़ान पर लौटें",
     "GIRL": "लड़की",
     "BOY": "लड़का",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "अंतरिक्ष में पूरी तरह रुकें और संपर्क खोलकर उन रुके हुए पायलटों को लिखें जो आपकी पसंद से मेल खाते हैं। क्रिएटर अपनी लाइब्रेरी का लिंक साझा कर सकते हैं।"
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "अंतरिक्ष में पूरी तरह रुकें और संपर्क खोलकर उन रुके हुए पायलटों को लिखें जो आपकी पसंद से मेल खाते हैं। क्रिएटर अपनी लाइब्रेरी का लिंक साझा कर सकते हैं।",
+    "INCOGNITO": "गुप्त मोड",
+    "TALKING": "बातचीत जारी",
+    "TALK": "बात करें",
+    "END TALK": "बातचीत समाप्त करें",
+    "WAITING FOR YOUR TURN": "अपनी बारी की प्रतीक्षा",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "प्रशंसक एक-एक करके आपसे बात करने का अनुरोध करते हैं। उनके संदेश यहाँ दिखते हैं।"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -2027,7 +2105,13 @@
     "BACK TO FLIGHT": "返回飞行",
     "GIRL": "女生",
     "BOY": "男生",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "在太空中完全停下并打开通讯，就能给其他停下且与你的选择匹配的飞行员写消息。创作者可以分享自己的资料库链接。"
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "在太空中完全停下并打开通讯，就能给其他停下且与你的选择匹配的飞行员写消息。创作者可以分享自己的资料库链接。",
+    "INCOGNITO": "隐身",
+    "TALKING": "正在聊天",
+    "TALK": "聊天",
+    "END TALK": "结束聊天",
+    "WAITING FOR YOUR TURN": "正在等待轮到你",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "粉丝会逐个请求与你聊天。他们的消息显示在这里。"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -2172,7 +2256,13 @@
     "BACK TO FLIGHT": "비행으로 돌아가기",
     "GIRL": "여자",
     "BOY": "남자",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "우주에서 완전히 멈춘 뒤 통신을 열어, 내 선택과 맞는 다른 멈춘 파일럿에게 메시지를 쓰세요. 크리에이터는 자신의 라이브러리 링크를 공유할 수 있습니다."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "우주에서 완전히 멈춘 뒤 통신을 열어, 내 선택과 맞는 다른 멈춘 파일럿에게 메시지를 쓰세요. 크리에이터는 자신의 라이브러리 링크를 공유할 수 있습니다.",
+    "INCOGNITO": "비공개 모드",
+    "TALKING": "대화 중",
+    "TALK": "대화하기",
+    "END TALK": "대화 종료",
+    "WAITING FOR YOUR TURN": "차례를 기다리는 중",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "팬들이 한 명씩 대화를 요청합니다. 메시지는 여기에 표시됩니다."
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -2317,7 +2407,13 @@
     "BACK TO FLIGHT": "飛行に戻る",
     "GIRL": "女の子",
     "BOY": "男の子",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "宇宙で完全に停止して通信を開くと、選択が合う停止中のパイロットにメッセージを書けます。クリエイターは自分のライブラリのリンクを共有できます。"
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "宇宙で完全に停止して通信を開くと、選択が合う停止中のパイロットにメッセージを書けます。クリエイターは自分のライブラリのリンクを共有できます。",
+    "INCOGNITO": "シークレット",
+    "TALKING": "会話中",
+    "TALK": "話す",
+    "END TALK": "会話を終了",
+    "WAITING FOR YOUR TURN": "順番を待っています",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "ファンは一人ずつ会話を申し込みます。メッセージはここに表示されます。"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -2462,7 +2558,13 @@
     "BACK TO FLIGHT": "KEMBALI TERBANG",
     "GIRL": "CEWEK",
     "BOY": "COWOK",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Berhenti total di angkasa lalu buka komunikasi untuk menulis kepada pilot lain yang berhenti dan cocok dengan pilihanmu. Kreator dapat membagikan tautan pustaka mereka."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Berhenti total di angkasa lalu buka komunikasi untuk menulis kepada pilot lain yang berhenti dan cocok dengan pilihanmu. Kreator dapat membagikan tautan pustaka mereka.",
+    "INCOGNITO": "PENYAMARAN",
+    "TALKING": "SEDANG BICARA",
+    "TALK": "BICARA",
+    "END TALK": "AKHIRI OBROLAN",
+    "WAITING FOR YOUR TURN": "MENUNGGU GILIRANMU",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Penggemar meminta bicara denganmu satu per satu. Pesan mereka muncul di sini."
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -2607,7 +2709,13 @@
     "BACK TO FLIGHT": "QUAY LẠI CHUYẾN BAY",
     "GIRL": "NỮ",
     "BOY": "NAM",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Dừng hẳn trong không gian rồi mở liên lạc để nhắn cho các phi công đang dừng khác phù hợp với lựa chọn của bạn. Nhà sáng tạo có thể chia sẻ liên kết thư viện của mình."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Dừng hẳn trong không gian rồi mở liên lạc để nhắn cho các phi công đang dừng khác phù hợp với lựa chọn của bạn. Nhà sáng tạo có thể chia sẻ liên kết thư viện của mình.",
+    "INCOGNITO": "ẨN DANH",
+    "TALKING": "ĐANG TRÒ CHUYỆN",
+    "TALK": "TRÒ CHUYỆN",
+    "END TALK": "KẾT THÚC TRÒ CHUYỆN",
+    "WAITING FOR YOUR TURN": "ĐANG CHỜ ĐẾN LƯỢT BẠN",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Người hâm mộ xin trò chuyện với bạn từng người một. Tin nhắn của họ hiện ở đây."
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -2752,7 +2860,13 @@
     "BACK TO FLIGHT": "返回飛行",
     "GIRL": "女生",
     "BOY": "男生",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "在太空中完全停下並開啟通訊，就能傳訊息給其他停下且與你的選擇相符的飛行員。創作者可以分享自己的資料庫連結。"
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "在太空中完全停下並開啟通訊，就能傳訊息給其他停下且與你的選擇相符的飛行員。創作者可以分享自己的資料庫連結。",
+    "INCOGNITO": "隱身",
+    "TALKING": "正在聊天",
+    "TALK": "聊天",
+    "END TALK": "結束聊天",
+    "WAITING FOR YOUR TURN": "正在等待輪到你",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "粉絲會逐一請求與你聊天。他們的訊息顯示在這裡。"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -2897,7 +3011,13 @@
     "BACK TO FLIGHT": "กลับไปบิน",
     "GIRL": "ผู้หญิง",
     "BOY": "ผู้ชาย",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "หยุดสนิทในอวกาศแล้วเปิดการสื่อสารเพื่อเขียนถึงนักบินคนอื่นที่หยุดอยู่และตรงกับตัวเลือกของคุณ ครีเอเตอร์แชร์ลิงก์คลังของตนได้"
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "หยุดสนิทในอวกาศแล้วเปิดการสื่อสารเพื่อเขียนถึงนักบินคนอื่นที่หยุดอยู่และตรงกับตัวเลือกของคุณ ครีเอเตอร์แชร์ลิงก์คลังของตนได้",
+    "INCOGNITO": "โหมดซ่อนตัว",
+    "TALKING": "กำลังคุย",
+    "TALK": "คุย",
+    "END TALK": "จบการคุย",
+    "WAITING FOR YOUR TURN": "กำลังรอคิวของคุณ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "แฟน ๆ ขอคุยกับคุณทีละคน ข้อความของพวกเขาจะแสดงที่นี่"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -3042,7 +3162,13 @@
     "BACK TO FLIGHT": "KEMBALI TERBANG",
     "GIRL": "PEREMPUAN",
     "BOY": "LELAKI",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Berhenti sepenuhnya di angkasa dan buka komunikasi untuk menulis kepada juruterbang lain yang berhenti dan sepadan dengan pilihan anda. Pencipta boleh berkongsi pautan pustaka mereka."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Berhenti sepenuhnya di angkasa dan buka komunikasi untuk menulis kepada juruterbang lain yang berhenti dan sepadan dengan pilihan anda. Pencipta boleh berkongsi pautan pustaka mereka.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "SEDANG BERBUAL",
+    "TALK": "BERBUAL",
+    "END TALK": "TAMATKAN PERBUALAN",
+    "WAITING FOR YOUR TURN": "MENUNGGU GILIRAN ANDA",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Peminat meminta berbual dengan anda seorang demi seorang. Mesej mereka dipaparkan di sini."
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -3187,7 +3313,13 @@
     "BACK TO FLIGHT": "TILLBAKA TILL FLYGNINGEN",
     "GIRL": "TJEJ",
     "BOY": "KILLE",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stanna helt i rymden och öppna radion för att skriva till andra stillastående piloter som matchar dina val. Kreatörer kan dela sin bibliotekslänk."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stanna helt i rymden och öppna radion för att skriva till andra stillastående piloter som matchar dina val. Kreatörer kan dela sin bibliotekslänk.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "PRATAR",
+    "TALK": "PRATA",
+    "END TALK": "AVSLUTA SAMTAL",
+    "WAITING FOR YOUR TURN": "VÄNTAR PÅ DIN TUR",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fans ber om att få prata med dig en i taget. Deras meddelanden visas här."
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -3332,7 +3464,13 @@
     "BACK TO FLIGHT": "TILBAKE TIL FLYGINGEN",
     "GIRL": "JENTE",
     "BOY": "GUTT",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stopp helt i rommet og åpne radioen for å skrive til andre piloter som står stille og passer med valgene dine. Skapere kan dele biblioteklenken sin."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stopp helt i rommet og åpne radioen for å skrive til andre piloter som står stille og passer med valgene dine. Skapere kan dele biblioteklenken sin.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "SNAKKER",
+    "TALK": "SNAKK",
+    "END TALK": "AVSLUTT SAMTALE",
+    "WAITING FOR YOUR TURN": "VENTER PÅ DIN TUR",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fans ber om å snakke med deg én om gangen. Meldingene deres vises her."
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -3477,7 +3615,13 @@
     "BACK TO FLIGHT": "BUMALIK SA PAGLIPAD",
     "GIRL": "BABAE",
     "BOY": "LALAKI",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Huminto nang tuluyan sa kalawakan at buksan ang comms para sumulat sa ibang nakahintong piloto na tugma sa mga pinili mo. Maaaring ibahagi ng mga creator ang link ng kanilang library."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Huminto nang tuluyan sa kalawakan at buksan ang comms para sumulat sa ibang nakahintong piloto na tugma sa mga pinili mo. Maaaring ibahagi ng mga creator ang link ng kanilang library.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "NAKIKIPAG-USAP",
+    "TALK": "MAKIPAG-USAP",
+    "END TALK": "TAPUSIN ANG USAPAN",
+    "WAITING FOR YOUR TURN": "NAGHIHINTAY NG IYONG TURN",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Isa-isang humihiling ang mga fan na makausap ka. Dito lumalabas ang mga mensahe nila."
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -3622,7 +3766,13 @@
     "BACK TO FLIGHT": "TILBAGE TIL FLYVNINGEN",
     "GIRL": "PIGE",
     "BOY": "DRENG",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stop helt op i rummet og åbn radioen for at skrive til andre stillestående piloter, der passer til dine valg. Skabere kan dele deres bibliotekslink."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Stop helt op i rummet og åbn radioen for at skrive til andre stillestående piloter, der passer til dine valg. Skabere kan dele deres bibliotekslink.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "TALER",
+    "TALK": "TAL",
+    "END TALK": "AFSLUT SAMTALE",
+    "WAITING FOR YOUR TURN": "VENTER PÅ DIN TUR",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fans beder om at tale med dig én ad gangen. Deres beskeder vises her."
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -3767,7 +3917,13 @@
     "BACK TO FLIGHT": "TAKAISIN LENTOON",
     "GIRL": "TYTTÖ",
     "BOY": "POIKA",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Pysähdy avaruudessa kokonaan ja avaa radio kirjoittaaksesi muille pysähtyneille lentäjille, jotka sopivat valintoihisi. Sisällöntuottajat voivat jakaa kirjastonsa linkin."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Pysähdy avaruudessa kokonaan ja avaa radio kirjoittaaksesi muille pysähtyneille lentäjille, jotka sopivat valintoihisi. Sisällöntuottajat voivat jakaa kirjastonsa linkin.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "KESKUSTELEE",
+    "TALK": "KESKUSTELE",
+    "END TALK": "LOPETA KESKUSTELU",
+    "WAITING FOR YOUR TURN": "ODOTAT VUOROASI",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fanit pyytävät keskustelua kanssasi yksi kerrallaan. Heidän viestinsä näkyvät täällä."
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -3912,7 +4068,13 @@
     "BACK TO FLIGHT": "ΠΙΣΩ ΣΤΗΝ ΠΤΗΣΗ",
     "GIRL": "ΚΟΡΙΤΣΙ",
     "BOY": "ΑΓΟΡΙ",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Σταμάτα εντελώς στο διάστημα και άνοιξε την επικοινωνία για να γράψεις σε άλλους σταματημένους πιλότους που ταιριάζουν με τις επιλογές σου. Οι δημιουργοί μπορούν να μοιραστούν τον σύνδεσμο της βιβλιοθήκης τους."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Σταμάτα εντελώς στο διάστημα και άνοιξε την επικοινωνία για να γράψεις σε άλλους σταματημένους πιλότους που ταιριάζουν με τις επιλογές σου. Οι δημιουργοί μπορούν να μοιραστούν τον σύνδεσμο της βιβλιοθήκης τους.",
+    "INCOGNITO": "ΙΝΚΟΓΚΝΙΤΟ",
+    "TALKING": "ΣΕ ΣΥΝΟΜΙΛΙΑ",
+    "TALK": "ΜΙΛΑ",
+    "END TALK": "ΤΕΛΟΣ ΣΥΝΟΜΙΛΙΑΣ",
+    "WAITING FOR YOUR TURN": "ΑΝΑΜΟΝΗ ΓΙΑ ΤΗ ΣΕΙΡΑ ΣΟΥ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Οι θαυμαστές ζητούν να σου μιλήσουν ένας ένας. Τα μηνύματά τους εμφανίζονται εδώ."
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -4057,7 +4219,13 @@
     "BACK TO FLIGHT": "ZPĚT K LETU",
     "GIRL": "HOLKA",
     "BOY": "KLUK",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Úplně zastav ve vesmíru a otevři spojení, abys mohl psát dalším stojícím pilotům, kteří odpovídají tvému výběru. Tvůrci mohou sdílet odkaz na svou knihovnu."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Úplně zastav ve vesmíru a otevři spojení, abys mohl psát dalším stojícím pilotům, kteří odpovídají tvému výběru. Tvůrci mohou sdílet odkaz na svou knihovnu.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "PRÁVĚ MLUVÍ",
+    "TALK": "MLUVIT",
+    "END TALK": "UKONČIT ROZHOVOR",
+    "WAITING FOR YOUR TURN": "ČEKÁŠ, AŽ PŘIJDEŠ NA ŘADU",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fanoušci tě žádají o rozhovor jeden po druhém. Jejich zprávy se zobrazují zde."
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -4202,7 +4370,13 @@
     "BACK TO FLIGHT": "ÎNAPOI LA ZBOR",
     "GIRL": "FATĂ",
     "BOY": "BĂIAT",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Oprește-te complet în spațiu și deschide comunicațiile pentru a scrie altor piloți opriți care se potrivesc cu alegerile tale. Creatorii își pot distribui linkul bibliotecii."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Oprește-te complet în spațiu și deschide comunicațiile pentru a scrie altor piloți opriți care se potrivesc cu alegerile tale. Creatorii își pot distribui linkul bibliotecii.",
+    "INCOGNITO": "INCOGNITO",
+    "TALKING": "ÎN DISCUȚIE",
+    "TALK": "VORBEȘTE",
+    "END TALK": "ÎNCHEIE DISCUȚIA",
+    "WAITING FOR YOUR TURN": "ÎȚI AȘTEPȚI RÂNDUL",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fanii cer să vorbească cu tine pe rând. Mesajele lor apar aici."
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -4347,7 +4521,13 @@
     "BACK TO FLIGHT": "VISSZA A REPÜLÉSHEZ",
     "GIRL": "LÁNY",
     "BOY": "FIÚ",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Állj meg teljesen az űrben, és nyisd meg a rádiót, hogy írhass a többi megállt pilótának, akik illenek a választásaidhoz. Az alkotók megoszthatják a könyvtáruk linkjét."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Állj meg teljesen az űrben, és nyisd meg a rádiót, hogy írhass a többi megállt pilótának, akik illenek a választásaidhoz. Az alkotók megoszthatják a könyvtáruk linkjét.",
+    "INCOGNITO": "INKOGNITÓ",
+    "TALKING": "BESZÉLGET",
+    "TALK": "BESZÉLGETÉS",
+    "END TALK": "BESZÉLGETÉS BEFEJEZÉSE",
+    "WAITING FOR YOUR TURN": "VÁRSZ A SORODRA",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "A rajongók egyesével kérnek beszélgetést veled. Az üzeneteik itt jelennek meg."
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -4492,7 +4672,13 @@
     "BACK TO FLIGHT": "ОБРАТНО КЪМ ПОЛЕТА",
     "GIRL": "МОМИЧЕ",
     "BOY": "МОМЧЕ",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Спри напълно в космоса и отвори връзката, за да пишеш на други спрели пилоти, които отговарят на избора ти. Творците могат да споделят връзка към библиотеката си."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Спри напълно в космоса и отвори връзката, за да пишеш на други спрели пилоти, които отговарят на избора ти. Творците могат да споделят връзка към библиотеката си.",
+    "INCOGNITO": "ИНКОГНИТО",
+    "TALKING": "В РАЗГОВОР",
+    "TALK": "ГОВОРИ",
+    "END TALK": "КРАЙ НА РАЗГОВОРА",
+    "WAITING FOR YOUR TURN": "ИЗЧАКВАШ РЕДА СИ",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Феновете искат да говорят с теб един по един. Съобщенията им се показват тук."
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -4637,7 +4823,13 @@
     "BACK TO FLIGHT": "НАЗАД НА ЛЕТ",
     "GIRL": "ДЕВОЈКА",
     "BOY": "МОМАК",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Потпуно се заустави у свемиру и отвори везу да пишеш другим заустављеним пилотима који одговарају твом избору. Креатори могу да поделе линк своје библиотеке."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Потпуно се заустави у свемиру и отвори везу да пишеш другим заустављеним пилотима који одговарају твом избору. Креатори могу да поделе линк своје библиотеке.",
+    "INCOGNITO": "ИНКОГНИТО",
+    "TALKING": "У РАЗГОВОРУ",
+    "TALK": "РАЗГОВАРАЈ",
+    "END TALK": "ЗАВРШИ РАЗГОВОР",
+    "WAITING FOR YOUR TURN": "ЧЕКАШ СВОЈ РЕД",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Фанови траже разговор с тобом један по један. Њихове поруке се приказују овде."
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -4782,7 +4974,13 @@
     "BACK TO FLIGHT": "NATRAG NA LET",
     "GIRL": "DJEVOJKA",
     "BOY": "DEČKO",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Potpuno se zaustavi u svemiru i otvori vezu da pišeš drugim zaustavljenim pilotima koji odgovaraju tvom izboru. Kreatori mogu podijeliti poveznicu svoje biblioteke."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Potpuno se zaustavi u svemiru i otvori vezu da pišeš drugim zaustavljenim pilotima koji odgovaraju tvom izboru. Kreatori mogu podijeliti poveznicu svoje biblioteke.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "U RAZGOVORU",
+    "TALK": "RAZGOVARAJ",
+    "END TALK": "ZAVRŠI RAZGOVOR",
+    "WAITING FOR YOUR TURN": "ČEKAŠ SVOJ RED",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Fanovi traže razgovor s tobom jedan po jedan. Njihove poruke prikazuju se ovdje."
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -4927,7 +5125,13 @@
     "BACK TO FLIGHT": "TERUG NA DIE VLUG",
     "GIRL": "MEISIE",
     "BOY": "SEUN",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Kom heeltemal tot stilstand in die ruimte en maak die radio oop om aan ander stilstaande vlieëniers te skryf wat by jou keuses pas. Skeppers kan hul biblioteekskakel deel."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Kom heeltemal tot stilstand in die ruimte en maak die radio oop om aan ander stilstaande vlieëniers te skryf wat by jou keuses pas. Skeppers kan hul biblioteekskakel deel.",
+    "INCOGNITO": "INKOGNITO",
+    "TALKING": "GESELS TANS",
+    "TALK": "GESELS",
+    "END TALK": "BEËINDIG GESPREK",
+    "WAITING FOR YOUR TURN": "WAG VIR JOU BEURT",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Aanhangers vra een vir een om met jou te gesels. Hul boodskappe verskyn hier."
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -5072,6 +5276,12 @@
     "BACK TO FLIGHT": "RUDI KWENYE SAFARI",
     "GIRL": "MSICHANA",
     "BOY": "MVULANA",
-    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Simama kabisa angani na ufungue mawasiliano ili kuwaandikia marubani wengine waliosimama wanaolingana na chaguo zako. Wabunifu wanaweza kushiriki kiungo cha maktaba yao."
+    "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.": "Simama kabisa angani na ufungue mawasiliano ili kuwaandikia marubani wengine waliosimama wanaolingana na chaguo zako. Wabunifu wanaweza kushiriki kiungo cha maktaba yao.",
+    "INCOGNITO": "HALI FICHE",
+    "TALKING": "ANAZUNGUMZA",
+    "TALK": "ZUNGUMZA",
+    "END TALK": "MALIZA MAZUNGUMZO",
+    "WAITING FOR YOUR TURN": "UNASUBIRI ZAMU YAKO",
+    "Fans ask to talk with you one at a time. Their messages appear here.": "Mashabiki huomba kuzungumza nawe mmoja baada ya mwingine. Ujumbe wao huonekana hapa."
   }
 }

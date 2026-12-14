@@ -236,5 +236,11 @@ export const GALAXY_COPY = {
   girl: "GIRL",
   boy: "BOY",
   commsHelp: "Come to a full stop in space and open comms to write to other stopped pilots who match your picks. Creators can share their library link.",
+  incognito: "INCOGNITO",
+  talking: "TALKING",
+  talk: "TALK",
+  endTalk: "END TALK",
+  waitTurn: "WAITING FOR YOUR TURN",
+  creatorIdle: "Fans ask to talk with you one at a time. Their messages appear here.",
   perkHelp: "A few asteroids hide a perk. Shoot one apart and it is yours for one minute: nothing can hurt you, double missiles with both guns firing together, or invisible.",
 } as const;

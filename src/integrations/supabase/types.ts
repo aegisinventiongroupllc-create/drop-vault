@@ -2782,6 +2782,7 @@ export type Database = {
           look: string | null
           room: string
           sender_id: string
+          to_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2793,6 +2794,7 @@ export type Database = {
           look?: string | null
           room: string
           sender_id: string
+          to_id?: string | null
         }
         Update: {
           body?: string
@@ -2803,6 +2805,7 @@ export type Database = {
           look?: string | null
           room?: string
           sender_id?: string
+          to_id?: string | null
         }
         Relationships: []
       }
@@ -2810,27 +2813,39 @@ export type Database = {
         Row: {
           craft: string
           handle: string
+          hidden: boolean
           last_seen: string
           look: string | null
+          partner: string | null
           room: string
           user_id: string
+          want: string | null
+          want_at: string | null
         }
         ComputedFields: never
         Insert: {
           craft: string
           handle: string
+          hidden?: boolean
           last_seen?: string
           look?: string | null
+          partner?: string | null
           room: string
           user_id: string
+          want?: string | null
+          want_at?: string | null
         }
         Update: {
           craft?: string
           handle?: string
+          hidden?: boolean
           last_seen?: string
           look?: string | null
+          partner?: string | null
           room?: string
           user_id?: string
+          want?: string | null
+          want_at?: string | null
         }
         Relationships: []
       }
@@ -4194,7 +4209,11 @@ export type Database = {
         }[]
       }
       shooting_star_photo: { Args: { _handle: string }; Returns: string }
+      space_meet_advance: { Args: { _creator: string }; Returns: undefined }
       space_meet_allowed: { Args: { _uid: string }; Returns: boolean }
+      space_meet_ask: { Args: { _handle: string }; Returns: boolean }
+      space_meet_end: { Args: Record<PropertyKey, never>; Returns: undefined }
+      space_meet_is_creator: { Args: { _uid: string }; Returns: boolean }
       space_meet_leave: { Args: Record<PropertyKey, never>; Returns: undefined }
       space_meet_send: {
         Args: { _body: string; _kind: string; _room: string }
@@ -4205,6 +4224,7 @@ export type Database = {
           _after: number
           _craft: string
           _handle: string
+          _hidden: boolean
           _look: string
           _room: string
         }

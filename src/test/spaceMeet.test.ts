@@ -32,4 +32,18 @@ describe("stop-and-talk in space", () => {
   it("asks a visitor to sign in without calling the server", async () => {
     expect((await syncMeet("CA", "NOVA-07", "viper", null, 0)).state).toBe("signin");
   });
+  it("reads a creator's talk, the waiting line and the library link, and nothing malformed", () => {
+    const reply = parseMeet({ state: "ok", creator: false, hidden: false, talk: null, queue: 0, messages: [{ id: 9, handle: "NOVA-07", kind: "text", body: "hi", private: true }],
+      pilots: [
+        { handle: "NOVA-07", craft: "viper", creator: true, busy: true, waiting: true, place: 2, link: "star_girl" },
+        { handle: "RAZOR-22", craft: "storm", creator: false, link: "not_a_creator" },
+        { handle: "VEGA-33", craft: "storm", creator: true, link: "https://evil.example" },
+      ] });
+    expect(reply.pilots[0]).toMatchObject({ busy: true, waiting: true, place: 2, link: "star_girl" });
+    expect(reply.pilots[1].link).toBeNull();
+    expect(reply.pilots[2].link).toBeNull();
+    expect(reply.messages[0].private).toBe(true);
+    expect(parseMeet({ state: "ok", talk: "<b>" }).talk).toBeNull();
+    expect(parseMeet({ state: "ok", talk: "ECHO-11", hidden: true, queue: 3 })).toMatchObject({ talk: "ECHO-11", hidden: true, queue: 3 });
+  });
 });

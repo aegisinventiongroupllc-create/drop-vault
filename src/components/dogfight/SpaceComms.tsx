@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { MEET_EMOJIS, MEET_TEXT_MAX, leaveMeet, meetText, readLook, saveLook, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
+import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, readHidden, readLook, saveHidden, saveLook, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
 
 /** A small fighter seen from above, tinted by the pilot's look. */
 function Plane({ look }: { look: MeetLook | null }) {
@@ -11,11 +11,17 @@ function Plane({ look }: { look: MeetLook | null }) {
   </svg>;
 }
 
-function PilotCard({ pilot }: { pilot: MeetPilot }) {
-  return <li data-testid="comms-pilot" data-me={pilot.me || undefined} data-look={pilot.look ?? "none"} className="comms-pilot flex w-24 shrink-0 flex-col items-center gap-1 px-1.5 py-2 text-center">
+function PilotCard({ pilot, canAsk, busy, onAsk }: { pilot: MeetPilot; canAsk: boolean; busy: boolean; onAsk: (handle: string) => void }) {
+  const other = !pilot.me && pilot.creator;
+  return <li data-testid="comms-pilot" data-me={pilot.me || undefined} data-busy={pilot.busy || undefined} data-partner={pilot.partner || undefined} data-look={pilot.look ?? "none"} className="comms-pilot flex w-28 shrink-0 flex-col items-center gap-1 px-1.5 py-2 text-center">
+    {/* The creator's own library link sits above their plane, so a fan can go straight there instead of waiting. */}
+    {other && pilot.link && <Link data-testid="comms-library" to={`/creator/${encodeURIComponent(pilot.link)}`} className="tap-target relative w-full truncate text-[9px] font-bold tracking-wider text-primary underline underline-offset-2">{GALAXY_COPY.viewLibrary}</Link>}
     <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground">{pilot.handle}</span>
     <Plane look={pilot.look} />
-    <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+    <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.busy ? GALAXY_COPY.talking : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+    {other && !pilot.partner && (pilot.waiting
+      ? <span data-testid="comms-place" className="text-[9px] font-bold leading-tight tracking-wider text-foreground">{GALAXY_COPY.waitTurn}{pilot.place ? <span translate="no" className="notranslate text-primary"> #{pilot.place}</span> : null}</span>
+      : canAsk && <button type="button" data-testid="comms-ask" disabled={busy} onClick={() => onAsk(pilot.handle)} className="comms-look min-h-9 w-full px-2 text-[10px] font-bold tracking-widest" data-look="girl" aria-checked="true">{GALAXY_COPY.talk}</button>)}
   </li>;
 }
 
@@ -37,6 +43,10 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   const [look, setLook] = useState<MeetLook | null>(() => readLook());
   const [state, setState] = useState<MeetState | "loading">("loading");
   const [creator, setCreator] = useState(false);
+  /** Incognito (creators only), the pilot I am talking with, and how many fans are waiting for me. */
+  const [hidden, setHidden] = useState(() => readHidden());
+  const [talk, setTalk] = useState<string | null>(null);
+  const hiddenRef = useRef(hidden), talkRef = useRef<string | null>(null); hiddenRef.current = hidden;
   const [pilots, setPilots] = useState<MeetPilot[]>([]);
   const [messages, setMessages] = useState<MeetMessage[]>([]);
   const [text, setText] = useState("");
@@ -48,10 +58,12 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
     let open = true, running = false;
     const pull = async () => {
       if (running) return; running = true;
-      const reply = await syncMeet(room, handle, craft, lookRef.current, last.current);
+      const reply = await syncMeet(room, handle, craft, lookRef.current, last.current, hiddenRef.current);
       running = false;
       if (!open) return;
       setState(reply.state); setCreator(reply.creator); setPilots(reply.pilots);
+      // A new talk starts with an empty page: the earlier thread is cleared and this talk's messages are read from its start.
+      if (reply.talk !== talkRef.current) { talkRef.current = reply.talk; setTalk(reply.talk); last.current = 0; setMessages([]); void pull(); return; }
       if (reply.messages.length) {
         last.current = Math.max(last.current, ...reply.messages.map(message => message.id));
         setMessages(was => [...was, ...reply.messages.filter(message => !was.some(old => old.id === message.id))].slice(-80));
@@ -62,7 +74,7 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") void pull(); }, 3000);
     return () => { open = false; window.clearInterval(timer); void leaveMeet(); };
   }, [room, handle, craft]);
-  useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages.length]);
+  useEffect(() => { end.current?.scrollIntoView?.({ block: "nearest" }); }, [messages.length, talk]);
 
   const send = async (kind: MeetMessage["kind"], body: string) => {
     if (busy) return;
@@ -71,9 +83,15 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
     setBusy(false);
     if (sent) { if (kind === "text") setText(""); await refresh.current(); }
   };
+  const ask = async (target: string) => { if (busy) return; setBusy(true); await askMeet(target); setBusy(false); await refresh.current(); };
+  const endTalk = async () => { if (busy) return; setBusy(true); await endMeet(); setBusy(false); await refresh.current(); };
+  const toggleHidden = () => { const next = !hidden; setHidden(next); saveHidden(next); hiddenRef.current = next; void refresh.current(); };
   const pickLook = (next: MeetLook) => { setLook(next); saveLook(next); lookRef.current = next; void refresh.current(); };
   const ready = meetText(text);
   const others = pilots.filter(pilot => !pilot.me);
+  const waitingFor = pilots.find(pilot => pilot.waiting);
+  // Inside a talk only its own messages show; outside, the open thread between fans. A creator writes only inside a talk.
+  const shown = messages.filter(message => message.private === !!talk), canWrite = !creator || !!talk;
 
   return <div data-testid="space-comms" data-state={state} role="dialog" aria-modal="true" aria-label={GALAXY_COPY.commsTitle}
     className="pointer-events-auto absolute inset-0 z-40 flex items-stretch justify-center bg-background/70 p-2"
@@ -91,24 +109,28 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
               className="comms-look min-h-11 px-2.5 text-[10px] font-bold tracking-widest">{option === "girl" ? GALAXY_COPY.girl : GALAXY_COPY.boy}</button>)}
           </div>
         </header>
-        {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} />)}</ul>}
+        {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} canAsk={!creator && !talk} busy={busy} onAsk={target => void ask(target)} />)}</ul>}
+        {state === "ok" && (talk || waitingFor) && <p data-testid="comms-status" role="status" className="flex shrink-0 items-center justify-between gap-2 text-[10px] font-bold tracking-wider text-foreground">
+          <span className="min-w-0">{talk ? GALAXY_COPY.talking : GALAXY_COPY.waitTurn} <span translate="no" className="notranslate text-primary">{talk ?? `${waitingFor?.handle ?? ""}${waitingFor?.place ? ` #${waitingFor.place}` : ""}`}</span></span>
+          <button type="button" data-testid="comms-end" disabled={busy} onClick={() => void endTalk()} className="comms-look min-h-9 shrink-0 px-2.5 text-[10px] font-bold tracking-widest">{talk ? GALAXY_COPY.endTalk : GALAXY_COPY.cancel}</button>
+        </p>}
       </div>
 
       <div className="comms-main flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         {state === "ok" ? <>
           <ul data-testid="comms-thread" aria-live="polite" className="comms-thread flex min-h-[4rem] flex-1 flex-col gap-2 overflow-y-auto px-2 py-2">
-            {messages.length === 0 && others.length === 0 && <li className="m-auto text-center text-xs text-foreground">{GALAXY_COPY.commsEmpty}</li>}
-            {messages.map(message => <Bubble key={message.id} message={message} />)}
+            {shown.length === 0 && (!canWrite || others.length === 0) && <li data-testid="comms-idle" className="m-auto text-center text-xs text-foreground">{!canWrite ? GALAXY_COPY.creatorIdle : GALAXY_COPY.commsEmpty}</li>}
+            {shown.map(message => <Bubble key={message.id} message={message} />)}
             <li ref={end} aria-hidden="true" />
           </ul>
           <div className="flex shrink-0 items-center justify-between gap-1" data-testid="comms-emojis">
-            {MEET_EMOJIS.map(emoji => <button key={emoji} type="button" translate="no" disabled={busy} aria-label={emoji} onClick={() => void send("emoji", emoji)}
-              className="notranslate comms-emoji-key h-11 w-11 text-2xl leading-none">{emoji}</button>)}
+            {MEET_EMOJIS.map(emoji => <button key={emoji} type="button" translate="no" disabled={busy || !canWrite} aria-label={emoji} onClick={() => void send("emoji", emoji)}
+              className="notranslate comms-emoji-key h-11 w-11 text-2xl leading-none disabled:opacity-40">{emoji}</button>)}
           </div>
           <form className="flex shrink-0 gap-2" onSubmit={event => { event.preventDefault(); if (ready) void send("text", ready); }}>
-            <input data-testid="comms-input" value={text} maxLength={MEET_TEXT_MAX} onChange={event => setText(event.target.value)} onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}
+            <input data-testid="comms-input" disabled={!canWrite} value={text} maxLength={MEET_TEXT_MAX} onChange={event => setText(event.target.value)} onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}
               placeholder={GALAXY_COPY.write} aria-label={GALAXY_COPY.write} className="comms-input min-h-11 min-w-0 flex-1 px-3 text-sm text-foreground" />
-            <Button type="submit" variant="neon" disabled={!ready || busy} data-testid="comms-send" className="min-h-11 px-4">{GALAXY_COPY.send}</Button>
+            <Button type="submit" variant="neon" disabled={!ready || busy || !canWrite} data-testid="comms-send" className="min-h-11 px-4">{GALAXY_COPY.send}</Button>
           </form>
         </> : <div className="flex flex-1 flex-col items-center justify-center gap-3 px-2 text-center">
           {state === "loading" ? <span className="lobby-scan block h-1 w-24" aria-hidden="true" />
@@ -118,8 +140,11 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
       </div>
 
       <div className="comms-foot flex shrink-0 flex-col gap-2">
-        {state === "ok" && creator && <Button variant="outline" disabled={busy} data-testid="comms-share" className="h-auto min-h-11 w-full whitespace-normal" onClick={() => void send("link", "")}>{GALAXY_COPY.shareLink}</Button>}
-        <Button variant="outline" data-testid="comms-close" className="h-auto min-h-11 w-full whitespace-normal" onClick={onClose}>{GALAXY_COPY.backToFlight}</Button>
+        {state === "ok" && creator && talk && <Button variant="outline" disabled={busy} data-testid="comms-share" className="h-auto min-h-11 w-full whitespace-normal" onClick={() => void send("link", "")}>{GALAXY_COPY.shareLink}</Button>}
+        <div className="flex gap-2">
+          {state === "ok" && creator && <button type="button" data-testid="comms-incognito" aria-pressed={hidden} onClick={toggleHidden} className="comms-look min-h-11 min-w-0 flex-1 px-2 text-[10px] font-bold tracking-widest" data-look="boy" aria-checked={hidden}>{GALAXY_COPY.incognito}</button>}
+          <Button variant="outline" data-testid="comms-close" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={onClose}>{GALAXY_COPY.backToFlight}</Button>
+        </div>
       </div>
     </section>
   </div>;

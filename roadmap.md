@@ -574,3 +574,6 @@
 - [x] Space stations, part 2 (Dec 14): pilots who come to a full stop in space can write back and forth; creators can share their library link; people sorted by matching picks; attractive chat layout with quick emojis (heart, kiss face, fire, laughing-crying face, flirty look face), girl or boy option, game handle shown above each plane
 - [ ] Space meeting next steps, owner to choose: show other real pilots' planes and handles flying in the 3D view, and a report/block control in comms
 - [ ] Owner to try with two real accounts: stop in the same station's space on two phones and write to each other
+- [x] Space meeting, creators (Dec 14): creators can switch their craft to incognito; a creator talks with one jet at a time while others wait their turn; the creator stays visible as talking; a library link above the creator lets a fan go straight to the library instead of waiting
+- [ ] BRB screen (Dec 14): the member's country space station behind the spinning globe, seen from far away, with jets flying around it
+- [ ] Game (Dec 14): every craft's bullets fly at the same fast speed
