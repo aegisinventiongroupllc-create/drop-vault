@@ -1,5 +1,8 @@
 # Roadmap
 
+## Hangar preview access and readability — December 14
+- [ ] Make every existing /galaxy entry a prominent preview button and enlarge all hangar choice labels/captions; verify all four selections at desktop and phone sizes.
+
 ## Original ship panels — December 14
 - [x] Viper-Wraith, Storm-Bringer and Sol-Nova now use the supplied original panels alongside Aegis, with uniform artwork sizing. All four selections loaded at 1280px and 390px; five ship-selection tests and build checks passed. In-flight artwork is unchanged; exact multi-angle matching requires matching artwork or 3D models.
 

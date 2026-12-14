@@ -51,7 +51,7 @@ export default function FoundingCreators() {
           <div className="mt-6 flex flex-col items-center gap-3">
             <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
             <p className="text-xs">18+ only · Private ID & content-consent review before publishing · No purchase to begin</p>
-            <Button variant="outline" asChild className="h-auto min-h-11 max-w-full whitespace-normal"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+            <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full max-w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
           </div>
           <CreatorLaunchCountdown compact />
         </div>

@@ -361,7 +361,7 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
           )}
         </div>
 
-        <Button variant="outline" asChild className="h-auto min-h-11 w-full whitespace-normal border-primary text-primary"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+        <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
       </div>
       <LegalFooter />
       </div>
