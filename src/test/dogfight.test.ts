@@ -681,6 +681,23 @@ describe("health bars and asteroid perks", () => {
     const plain = quiet(); plain.wave = 1; plain.torpIn = 0; plain.enemies.push(dummy(300, { mode: "attack", dir: v3(0, 0, -1), speed: 40, hp: 999 }));
     step(plain, 1); expect(plain.threat).not.toBeNull();
   });
+
+  it("invisible: computer pilots never open fire on the fighter, and a missile already in the air loses it", () => {
+    const hunter = () => dummy(-200, { mode: "attack", dir: v3(0, 0, 1), speed: 0, hp: 999, fireIn: 0 });
+    const fired = (s: Dogfight) => { let shots = 0; for (let i = 0; i < 60 * 8; i++) { stepDogfight(s, brake, STEP, seeded()); shots += s.events.filter(event => event === "enemyFire").length; s.events.length = 0; } return shots; };
+    const brake = { ...IDLE_INPUT, brake: true };
+    // Seen normally, a jet with the fighter in its sights shoots and does damage.
+    const plain = quiet(); plain.speed = 0; plain.throttle = 0; const full = plain.shield + plain.hull; plain.enemies.push(hunter());
+    expect(fired(plain)).toBeGreaterThan(2); expect(plain.shield + plain.hull).toBeLessThan(full);
+    // Invisible, the same jet holds its fire for the whole time, even right after each pulse.
+    const s = quiet(); open(s, "ghost"); s.speed = 0; s.throttle = 0; s.enemies.push({ ...hunter(), pos: v3(s.pos.x, s.pos.y, s.pos.z - 200) });
+    const before = s.shield + s.hull;
+    expect(fired(s)).toBe(0); expect(s.shield + s.hull).toBe(before); expect(s.perk).toBe("ghost");
+    // A missile launched before the fighter vanished flies on blind and never hits.
+    s.torpedoes.push({ id: 760, pos: v3(s.pos.x, s.pos.y, s.pos.z + 60), dir: v3(0, 0, -1), life: 5, by: { name: "RAZOR-09", country: "BR" } });
+    step(s, 2, brake);
+    expect(s.torpHits).toBe(0); expect(s.shield + s.hull).toBe(before); expect(s.torpedoes.length).toBe(0); expect(s.alert).toBe(0);
+  });
 });
 
 describe("four missiles and halo hubs", () => {

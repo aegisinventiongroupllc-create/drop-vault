@@ -556,7 +556,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     enemy.bank += (clamp(dot(cross(before, enemy.dir), v3(0, 1, 0)) / (dt || 1), -1, 1) * 0.9 - enemy.bank) * ease(4, dt);
     enemy.pos = add(enemy.pos, enemy.dir, enemy.speed * (gap > 900 ? 2.5 : enemy.mode === "run" ? DF.runSpeed : 1) * dt);
     enemy.fireIn -= dt;
-    if (live && enemy.mode === "attack" && enemy.fireIn <= 0 && gap < DF.enemyRange && gap > 40 && dot(enemy.dir, line) > Math.cos(DF.enemyAim)) {
+    // Nobody opens fire on a craft they cannot see: an invisible fighter is searched for at its last glimpse, never shot at.
+    if (live && !ghost && enemy.mode === "attack" && enemy.fireIn <= 0 && gap < DF.enemyRange && gap > 40 && dot(enemy.dir, line) > Math.cos(DF.enemyAim)) {
       enemy.fireIn = 0.55 + random() * 1.1;
       const shot = unit(add(line, randomDir(random), 0.012));
       s.bolts.push({ pos: add(enemy.pos, enemy.dir, 6), vel: { x: shot.x * DF.enemyBolt, y: shot.y * DF.enemyBolt, z: shot.z * DF.enemyBolt }, life: 2.2, mine: false, by: enemy.pilot });
@@ -623,6 +624,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.eta = null;
   for (const torp of s.torpedoes) {
     if (torp.life <= 0) continue;
+    // A missile already in the air loses an invisible fighter: it flies on blind and burns out.
+    if (ghost && !torp.spent) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); }
     if (!torp.spent) torp.dir = steerDir(torp.dir, unit(sub(seenAt, torp.pos)), DF.torpTurn * dt);
     const from = torp.pos; torp.pos = add(torp.pos, torp.dir, DF.torpSpeed * dt); torp.life -= dt;
     if (torp.spent) { if (torp.life <= 0) burst(s, torp.pos, 16, 40, 1, random); continue; }
