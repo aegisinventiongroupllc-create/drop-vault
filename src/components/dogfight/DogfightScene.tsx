@@ -156,7 +156,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     shipQ.set(s.quat.x, s.quat.y, s.quat.z, s.quat.w); ahead.set(0, 0, -1).applyQuaternion(shipQ);
     if (aerial) {
       if (!m.aerial) chase.copy(shipQ);
-      chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
+      // During a backflip the camera holds its heading so the craft itself is seen going up and over; it swings round behind once the flip ends.
+      if (calm || s.flip <= 0) chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
       // Hits and nearby blasts rattle the camera; boosting lets the craft pull away from it.
       const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5;
       cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back + (calm ? 0 : m.kick * 24)).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
@@ -198,9 +199,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         const { lean, tip, into } = tools;
         lean.setFromQuaternion(tip.copy(chase).invert().multiply(shipQ), "YXZ");
         // The card sits inside the craft's group, so it stays at the group's centre and only undoes the group's turn to face the camera.
-        const bank = lean.z + lean.y * 0.7 + roll;
-        card.current.position.set(0, 0, 0);
-        card.current.quaternion.copy(shipQ).invert().multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
+        // The backflip on the picture: it tips over the top (rising as it goes), then rolls level again.
+        const flipped = s.flip > 0 && !calm ? 1 - s.flip / DF.flipTime : -1, over = Math.min(1, flipped / DF.flipLoop), level = Math.max(0, (flipped - DF.flipLoop) / (1 - DF.flipLoop));
+        const bank = flipped < 0 ? lean.z + lean.y * 0.7 + roll : level * Math.PI;
+        card.current.quaternion.copy(shipQ).invert();
+        if (flipped < 0) card.current.position.set(0, 0, 0); else card.current.position.set(0, Math.sin(over * Math.PI) * 30, 0).applyQuaternion(cam.quaternion).applyQuaternion(card.current.quaternion);
+        card.current.scale.set(1, flipped < 0 ? 1 : Math.cos(over * Math.PI) || 0.001, 1);
+        card.current.quaternion.multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
         // Gun flashes on the barrels, so shots read from above where the tracers fly straight away from the eye.
         if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar(7 + ((s.t * 31 + i * 1.7) % 1) * 5)); }
       }

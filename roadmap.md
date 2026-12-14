@@ -599,3 +599,5 @@
 - [x] Be Right Back (Dec 14): station, flag and jets removed at the owner's request; original screen restored
 - [x] Game (Dec 14, late): aiming circle rides on the target and the guns shoot where it points; richer pink sky like the 18+ entry page; asteroid debris reaches from far asteroids as glowing rock chunks; jets break away farther from the pilot; missile on the tail larger with a thicker trail; torn-metal wreckage instead of flat orange tiles
 - [ ] Reel v8: full Take 1 music uncut (one minute), FIND MATCH lobby screens, far asteroid with debris flying past and blowing up jets behind, missile visible on the tail, fights farther from the pilot's craft, rich pink sky, smooth globe on the 18+ entry page
+- [x] Game: backflip is visible in the behind view (camera holds, the jet turns over)
+- [ ] Reel v10: clean flip over a missile recorded from the fixed game, smooth globe (18+ page and end card), United States instead of Japan, a target lock with a missile launch blowing up a jet, hub shot without the view jump
