@@ -419,7 +419,7 @@ export default function CockpitDogfight() {
   const lockColor = lockState === "locked" ? "#ff2a2a" : lockState === "tracking" ? "#3dff7a" : undefined;
 
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && (gauges.perk || gauges.halo || (gauges.dock && !docked) || (gauges.stopped && !comms && !docked)) && <div className="pointer-events-none flex flex-col items-start gap-1">
+  const perkBar = flying && (gauges.perk || gauges.halo || (gauges.dock && !docked) || (gauges.stopped && !comms && !docked)) && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
     {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
     {gauges.halo && <p data-testid="halo-active" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.halo} <span translate="no" className="notranslate font-display text-primary">{Math.round(gauges.charge * 100)}%</span></p>}
@@ -584,6 +584,7 @@ export default function CockpitDogfight() {
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           <p data-testid="perk-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.perkHelp}</p>
           <p data-testid="halo-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.haloHelp}</p>
+          <p data-testid="hub-catch-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.hubCatch}</p>
           <p data-testid="dock-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.dockHelp}</p>
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}

@@ -5,7 +5,8 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { DF, HALOS, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
+import { DF, IDLE_INPUT, stepDogfight, type DogfightInput } from "@/lib/dogfight";
+import HealthHubs from "@/components/dogfight/HealthHubs";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
@@ -96,7 +97,6 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
-  const halos = useRef<(THREE.Mesh | null)[]>([]);
   const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
@@ -309,7 +309,6 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
       debris.current.instanceMatrix.needsUpdate = true;
     }
-    halos.current.forEach((ring, i) => { if (ring) ring.rotation.y = calm ? i : s.t * 0.35 + i; });
     if (perkGlows.current) {
       // A gold beacon on the few asteroids that hide a perk, so a pilot can pick one out against the galaxy.
       const beacon = perkGlows.current.geometry.attributes.position as THREE.BufferAttribute; let lit = 0;
@@ -458,13 +457,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
     <Suspense fallback={null}><Station rig={rig} jet={art.enemy} skin={art.jetSkin} dot={art.dot} flag={art.flag} sector={sector} grow={grow} /></Suspense>
 
-    {/* Halo hubs on the outer edge: a pink ring a craft can stop inside to be shielded and recharged. */}
-    {HALOS.map((at, i) => <group key={i} position={[at.x, at.y, at.z]}>
-      <mesh ref={node => { halos.current[i] = node; }}><torusGeometry args={[DF.haloR, 3.4, 12, 72]} /><meshBasicMaterial color="#ff4fb0" toneMapped={false} fog={false} /></mesh>
-      <mesh rotation-x={Math.PI / 2}><torusGeometry args={[DF.haloR * 0.8, 1.3, 8, 72]} /><meshBasicMaterial color="#ffd6ee" transparent opacity={0.85} toneMapped={false} fog={false} /></mesh>
-      <mesh><sphereGeometry args={[DF.haloR * 0.97, 32, 16]} /><meshBasicMaterial color="#ff5cb8" transparent opacity={0.08} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} fog={false} /></mesh>
-      <sprite scale={[DF.haloR * 4.4, DF.haloR * 4.4, 1]} renderOrder={-6}><spriteMaterial map={art.dot} color="#ff2d95" opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} /></sprite>
-    </group>)}
+    {/* Health and ammo hubs on the outer edge: they catch a craft, shield it, repair and rearm it. */}
+    <HealthHubs rig={rig} dot={art.dot} />
 
     <points ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 3), 3]} /></bufferGeometry>

@@ -55,6 +55,8 @@ export const DF = {
   // on top of what is left. Halo hubs float haloRing out from the start: inside one (within haloR) nothing can hurt the craft, and shield,
   // hull and missiles refill from empty to full in haloCharge seconds.
   missileRack: 4, perkMissiles: 4, haloR: 70, haloRing: 950, haloCharge: 10,
+  // A hub catches a craft arriving at any speed and holds it for haloCatch seconds; a missile exploding on the hub shakes it for haloShake seconds.
+  haloCatch: 2.5, haloShake: 1.2,
   // How close to the station's hull a craft must be to dock.
   dockReach: 260,
 } as const;
@@ -132,6 +134,8 @@ export type Dogfight = {
   foes: Pilot[]; spawned: number; board: Record<string, ScoreLine>;
   /** Inside a halo hub right now, and the part of the next missile already refilled there. */
   inHalo: boolean; haloFill: number;
+  /** Which hub the craft is in (-1 for none), the seconds left of the hub's catch, and the seconds left of its shake after a missile exploded on it. */
+  haloAt: number; haloHold: number; haloHit: number;
   /** Docked at the station: the whole fight stands still until the pilot deploys again. */
   docked?: boolean;
 };
@@ -219,7 +223,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
-    foes, spawned: 0, board: {}, inHalo: false, haloFill: 0,
+    foes, spawned: 0, board: {}, inHalo: false, haloFill: 0, haloAt: -1, haloHold: 0, haloHit: 0,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   return s;
@@ -373,9 +377,12 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
   }
   // --- Halo hubs: a shield and a recharge. Nothing hurts the craft inside, and it refills from empty to full in haloCharge seconds ---
-  const sheltered = live && HALOS.some(at => length(sub(s.pos, at)) < DF.haloR);
-  if (sheltered !== s.inHalo) { s.inHalo = sheltered; s.haloFill = 0; if (live) s.events.push(sheltered ? "haloIn" : "haloOut"); }
+  const hub = live ? HALOS.findIndex(at => length(sub(s.pos, at)) < DF.haloR) : -1, sheltered = hub >= 0;
+  if (sheltered !== s.inHalo) { s.inHalo = sheltered; s.haloFill = 0; s.haloHold = sheltered ? DF.haloCatch : 0; if (live) s.events.push(sheltered ? "haloIn" : "haloOut"); }
+  s.haloAt = hub; s.haloHit = Math.max(0, s.haloHit - dt);
   if (sheltered) {
+    // The hub catches a craft at any speed: it is stopped and drawn to the middle, then handed back to the pilot.
+    if (s.haloHold > 0) { s.haloHold = Math.max(0, s.haloHold - dt); s.speed = 0; s.slide = 0; s.pos = add(s.pos, sub(HALOS[hub], s.pos), ease(3, dt)); }
     const share = dt / DF.haloCharge;
     s.shield = Math.min(s.ship.shield, s.shield + s.ship.shield * share); s.hull = Math.min(s.ship.hull, s.hull + s.ship.hull * share);
     if (s.missiles < DF.missileRack) { s.haloFill += share * DF.missileRack; while (s.haloFill >= 1 && s.missiles < DF.missileRack) { s.missiles += 1; s.haloFill -= 1; } }
@@ -620,6 +627,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const from = torp.pos; torp.pos = add(torp.pos, torp.dir, DF.torpSpeed * dt); torp.life -= dt;
     if (torp.spent) { if (torp.life <= 0) burst(s, torp.pos, 16, 40, 1, random); continue; }
     if (!live) continue;
+    // A missile chasing a craft into a hub explodes on the hub's shield, and the hub shakes.
+    if (s.inHalo && s.haloAt >= 0 && length(sub(torp.pos, HALOS[s.haloAt])) < DF.haloR + 4) { torp.life = 0; s.haloHit = DF.haloShake; s.events.push("flak"); burst(s, torp.pos, 44, 70, 2, random); continue; }
     const off = sub(s.pos, torp.pos), gap = length(off), reach = DF.playerR + DF.torpReach;
     if (pathGap(from, torp.pos, s.pos) < reach) {
       // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.

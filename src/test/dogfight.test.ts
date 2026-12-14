@@ -636,6 +636,8 @@ describe("health bars and asteroid perks", () => {
     }
     expect(s.shield + s.hull).toBe(full); expect(s.torpHits).toBe(0); expect(s.phase).toBe("fight"); expect(s.torpedoes.length).toBe(0);
     step(s, 60); expect(s.perk).toBeNull();
+    // Back in open space, clear of the hub that lies dead ahead of the start.
+    s.pos = v3(0, 0, 0); step(s, 0.05);
     s.bolts.push({ pos: v3(0, 0, s.pos.z - 30), vel: v3(0, 0, 300), life: 1, mine: false, by: foe }); step(s, 0.5);
     expect(s.shield + s.hull).toBeLessThan(full);
   });
@@ -727,5 +729,33 @@ describe("four missiles and halo hubs", () => {
     s.enemies.push(dummy(0, { pos: v3(s.pos.x, s.pos.y, s.pos.z + 200), mode: "attack", fireIn: 0, hp: 999 }));
     step(s, 8, brake);
     expect(s.inHalo).toBe(false); expect(s.hull).toBeLessThan(60); expect(s.missiles).toBe(0);
+  });
+});
+
+describe("health and ammo hubs catch a craft", () => {
+  const entering = () => { const s = newDogfight(() => 0.5); s.phase = "fight"; s.waveIn = 9999; s.enemies = []; s.rocks = []; return s; };
+  it("stops a craft that flies in at full speed and draws it to the middle", () => {
+    const s = entering(), hub = HALOS[0];
+    s.pos = { x: hub.x, y: hub.y, z: hub.z + DF.haloR + 40 }; s.speed = 400;
+    for (let i = 0; i < 60 && !s.inHalo; i++) stepDogfight(s, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, () => 0.5);
+    expect(s.inHalo).toBe(true);
+    for (let i = 0; i < 90; i++) stepDogfight(s, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, () => 0.5);
+    expect(s.inHalo).toBe(true);
+    expect(s.speed).toBe(0);
+    expect(Math.hypot(s.pos.x - hub.x, s.pos.y - hub.y, s.pos.z - hub.z)).toBeLessThan(6);
+  });
+  it("makes a chasing missile explode on the hub, shaking it without hurting the craft", () => {
+    const s = entering(), hub = HALOS[0];
+    s.pos = { ...hub }; s.speed = 0;
+    stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, () => 0.5);
+    const hull = s.hull, shield = s.shield;
+    s.torpedoes.push({ id: 900, pos: { x: hub.x, y: hub.y, z: hub.z + DF.haloR + 60 }, dir: { x: 0, y: 0, z: -1 }, life: 5, by: { name: "RAZOR-09", country: "BR" } });
+    let shook = 0;
+    for (let i = 0; i < 120; i++) { stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, () => 0.5); shook = Math.max(shook, s.haloHit); }
+    expect(shook).toBeGreaterThan(1);
+    expect(s.torpedoes.some(torp => torp.id === 900 && torp.life > 0)).toBe(false);
+    expect(s.hull).toBeGreaterThanOrEqual(hull); expect(s.shield).toBeGreaterThanOrEqual(shield); expect(s.torpHits).toBe(0);
+    for (let i = 0; i < 120; i++) stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, () => 0.5);
+    expect(s.haloHit).toBe(0);
   });
 });

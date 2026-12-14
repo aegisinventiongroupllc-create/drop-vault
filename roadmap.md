@@ -578,4 +578,4 @@
 - [x] BRB screen (Dec 14): the member's country space station behind the spinning globe, seen from far away, with jets flying around it
 - [x] Game (Dec 14): every craft's bullets fly at the same fast speed
 - [x] Space comms (Dec 14): BOTH added and a choice made before sign-in is saved to the account; replace GIRL / BOY with "who are you looking for" (women, men and the other categories), used to match who a pilot meets
-- [ ] Hubs (Dec 14): a jet flying full speed into a hub is caught and held; chasing missiles hit the hub and explode while the hub shakes; more futuristic look with visible repair of the craft's outside; "HEALTH AND AMMO HUB" written at the top of every hub
+- [x] Hubs (Dec 14): a jet flying full speed into a hub is caught and held; chasing missiles hit the hub and explode while the hub shakes; more futuristic look with visible repair of the craft's outside; "HEALTH AND AMMO HUB" written at the top of every hub

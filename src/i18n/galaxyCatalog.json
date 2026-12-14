@@ -155,7 +155,9 @@
     "MEN": "HOMBRES",
     "TRANS WOMEN": "MUJERES TRANS",
     "TRANS MEN": "HOMBRES TRANS",
-    "BOTH": "AMBOS"
+    "BOTH": "AMBOS",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "CENTRO DE SALUD Y MUNICIÓN: PROTEGIDO, RECARGANDO",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Entra en un CENTRO DE SALUD Y MUNICIÓN a cualquier velocidad: te atrapa, repara tu nave y los misiles que te persiguen explotan contra su escudo."
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -313,7 +315,9 @@
     "MEN": "HOMENS",
     "TRANS WOMEN": "MULHERES TRANS",
     "TRANS MEN": "HOMENS TRANS",
-    "BOTH": "AMBOS"
+    "BOTH": "AMBOS",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "CENTRO DE SAÚDE E MUNIÇÃO: PROTEGIDO, RECARREGANDO",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Entre em um CENTRO DE SAÚDE E MUNIÇÃO a qualquer velocidade: ele segura você, repara sua nave e os mísseis que perseguem você explodem no escudo dele."
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -471,7 +475,9 @@
     "MEN": "HOMMES",
     "TRANS WOMEN": "FEMMES TRANS",
     "TRANS MEN": "HOMMES TRANS",
-    "BOTH": "LES DEUX"
+    "BOTH": "LES DEUX",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "STATION SOINS ET MUNITIONS : PROTÉGÉ, RECHARGE EN COURS",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Entrez dans une STATION SOINS ET MUNITIONS à n'importe quelle vitesse : elle vous attrape, répare votre appareil, et les missiles qui vous poursuivent explosent sur son bouclier."
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -629,7 +635,9 @@
     "MEN": "MÄNNER",
     "TRANS WOMEN": "TRANS FRAUEN",
     "TRANS MEN": "TRANS MÄNNER",
-    "BOTH": "BEIDE"
+    "BOTH": "BEIDE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "GESUNDHEITS- UND MUNITIONSSTATION: GESCHÜTZT, WIRD AUFGELADEN",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Flieg mit beliebigem Tempo in eine GESUNDHEITS- UND MUNITIONSSTATION: Sie fängt dich auf, repariert dein Schiff, und Raketen, die dich verfolgen, explodieren an ihrem Schild."
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -787,7 +795,9 @@
     "MEN": "UOMINI",
     "TRANS WOMEN": "DONNE TRANS",
     "TRANS MEN": "UOMINI TRANS",
-    "BOTH": "ENTRAMBI"
+    "BOTH": "ENTRAMBI",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HUB SALUTE E MUNIZIONI: PROTETTO, IN RICARICA",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Entra in un HUB SALUTE E MUNIZIONI a qualsiasi velocità: ti cattura, ripara il tuo velivolo e i missili che ti inseguono esplodono sul suo scudo."
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -945,7 +955,9 @@
     "MEN": "MANNEN",
     "TRANS WOMEN": "TRANS VROUWEN",
     "TRANS MEN": "TRANS MANNEN",
-    "BOTH": "BEIDE"
+    "BOTH": "BEIDE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "GEZONDHEIDS- EN MUNITIEHUB: BESCHERMD, WORDT OPGELADEN",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Vlieg op elke snelheid een GEZONDHEIDS- EN MUNITIEHUB in: hij vangt je op, repareert je toestel en raketten die je achtervolgen ontploffen op zijn schild."
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1103,7 +1115,9 @@
     "MEN": "МУЖЧИНЫ",
     "TRANS WOMEN": "ТРАНС-ЖЕНЩИНЫ",
     "TRANS MEN": "ТРАНС-МУЖЧИНЫ",
-    "BOTH": "ОБА"
+    "BOTH": "ОБА",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ХАБ ЗДОРОВЬЯ И БОЕПРИПАСОВ: ПОД ЩИТОМ, ИДЁТ ЗАРЯДКА",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Влетайте в ХАБ ЗДОРОВЬЯ И БОЕПРИПАСОВ на любой скорости: он поймает вас, починит корабль, а преследующие ракеты взорвутся о его щит."
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1261,7 +1275,9 @@
     "MEN": "MĘŻCZYŹNI",
     "TRANS WOMEN": "TRANS KOBIETY",
     "TRANS MEN": "TRANS MĘŻCZYŹNI",
-    "BOTH": "OBIE OPCJE"
+    "BOTH": "OBIE OPCJE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HUB ZDROWIA I AMUNICJI: OSŁONA, ŁADOWANIE",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Wleć do HUBU ZDROWIA I AMUNICJI z dowolną prędkością: złapie cię, naprawi maszynę, a ścigające cię pociski wybuchną na jego osłonie."
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -1419,7 +1435,9 @@
     "MEN": "ЧОЛОВІКИ",
     "TRANS WOMEN": "ТРАНС-ЖІНКИ",
     "TRANS MEN": "ТРАНС-ЧОЛОВІКИ",
-    "BOTH": "ОБИДВА"
+    "BOTH": "ОБИДВА",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ХАБ ЗДОРОВ'Я ТА БОЄПРИПАСІВ: ПІД ЩИТОМ, ЗАРЯДЖАННЯ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Влітайте в ХАБ ЗДОРОВ'Я ТА БОЄПРИПАСІВ на будь-якій швидкості: він упіймає вас, полагодить корабель, а ракети, що вас переслідують, вибухнуть об його щит."
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -1577,7 +1595,9 @@
     "MEN": "ERKEKLER",
     "TRANS WOMEN": "TRANS KADINLAR",
     "TRANS MEN": "TRANS ERKEKLER",
-    "BOTH": "İKİSİ DE"
+    "BOTH": "İKİSİ DE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "SAĞLIK VE CEPHANE İSTASYONU: KORUMADA, ŞARJ OLUYOR",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "SAĞLIK VE CEPHANE İSTASYONUNA istediğin hızda gir: seni yakalar, aracını onarır ve peşindeki füzeler kalkanında patlar."
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -1735,7 +1755,9 @@
     "MEN": "رجال",
     "TRANS WOMEN": "نساء ترانس",
     "TRANS MEN": "رجال ترانس",
-    "BOTH": "كلاهما"
+    "BOTH": "كلاهما",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "مركز الصحة والذخيرة: محمي، جارٍ الشحن",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "ادخل مركز الصحة والذخيرة بأي سرعة: يلتقطك ويصلح مركبتك، والصواريخ التي تطاردك تنفجر على درعه."
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -1893,7 +1915,9 @@
     "MEN": "גברים",
     "TRANS WOMEN": "נשים טרנסיות",
     "TRANS MEN": "גברים טרנסים",
-    "BOTH": "שניהם"
+    "BOTH": "שניהם",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "מרכז בריאות ותחמושת: מוגן, בטעינה",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "טוסו אל מרכז בריאות ותחמושת בכל מהירות: הוא תופס אתכם, מתקן את כלי הטיס, והטילים שרודפים אחריכם מתפוצצים על המגן שלו."
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -2051,7 +2075,9 @@
     "MEN": "पुरुष",
     "TRANS WOMEN": "ट्रांस महिलाएँ",
     "TRANS MEN": "ट्रांस पुरुष",
-    "BOTH": "दोनों"
+    "BOTH": "दोनों",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "हेल्थ और एम्युनिशन हब: सुरक्षित, रिचार्ज हो रहा है",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "किसी भी गति से हेल्थ और एम्युनिशन हब में उड़ें: वह आपको थाम लेता है, आपके यान की मरम्मत करता है, और पीछा करती मिसाइलें उसकी ढाल पर फट जाती हैं।"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -2209,7 +2235,9 @@
     "MEN": "男性",
     "TRANS WOMEN": "跨性别女性",
     "TRANS MEN": "跨性别男性",
-    "BOTH": "两者都要"
+    "BOTH": "两者都要",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "生命与弹药补给站：已受护盾保护，正在充能",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "以任何速度飞入生命与弹药补给站：它会接住你，修复你的战机，追击你的导弹会在它的护盾上爆炸。"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -2367,7 +2395,9 @@
     "MEN": "남성",
     "TRANS WOMEN": "트랜스 여성",
     "TRANS MEN": "트랜스 남성",
-    "BOTH": "둘 다"
+    "BOTH": "둘 다",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "체력·탄약 허브: 보호 중, 충전 중",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "어떤 속도로든 체력·탄약 허브에 들어가세요. 허브가 기체를 붙잡아 수리하고, 쫓아오던 미사일은 허브의 방어막에서 폭발합니다."
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -2525,7 +2555,9 @@
     "MEN": "男性",
     "TRANS WOMEN": "トランス女性",
     "TRANS MEN": "トランス男性",
-    "BOTH": "両方"
+    "BOTH": "両方",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ヘルス＆弾薬ハブ：シールド中、チャージ中",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "どんな速度でもヘルス＆弾薬ハブに飛び込めます。ハブが機体を受け止めて修理し、追ってくるミサイルはハブのシールドで爆発します。"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -2683,7 +2715,9 @@
     "MEN": "PRIA",
     "TRANS WOMEN": "WANITA TRANS",
     "TRANS MEN": "PRIA TRANS",
-    "BOTH": "KEDUANYA"
+    "BOTH": "KEDUANYA",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HUB KESEHATAN DAN AMUNISI: TERLINDUNGI, MENGISI DAYA",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Terbanglah ke HUB KESEHATAN DAN AMUNISI dengan kecepatan berapa pun: hub menangkapmu, memperbaiki pesawatmu, dan misil yang mengejarmu meledak di perisainya."
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -2841,7 +2875,9 @@
     "MEN": "NAM",
     "TRANS WOMEN": "NỮ CHUYỂN GIỚI",
     "TRANS MEN": "NAM CHUYỂN GIỚI",
-    "BOTH": "CẢ HAI"
+    "BOTH": "CẢ HAI",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "TRẠM MÁU VÀ ĐẠN: ĐƯỢC CHE CHẮN, ĐANG NẠP",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Bay vào TRẠM MÁU VÀ ĐẠN ở bất kỳ tốc độ nào: trạm sẽ giữ bạn lại, sửa chữa phi cơ, và tên lửa đuổi theo bạn sẽ nổ trên lá chắn của trạm."
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -2999,7 +3035,9 @@
     "MEN": "男性",
     "TRANS WOMEN": "跨性別女性",
     "TRANS MEN": "跨性別男性",
-    "BOTH": "兩者都要"
+    "BOTH": "兩者都要",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "生命與彈藥補給站：已受護盾保護，正在充能",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "以任何速度飛入生命與彈藥補給站：它會接住你，修復你的戰機，追擊你的飛彈會在它的護盾上爆炸。"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -3157,7 +3195,9 @@
     "MEN": "ผู้ชาย",
     "TRANS WOMEN": "ผู้หญิงข้ามเพศ",
     "TRANS MEN": "ผู้ชายข้ามเพศ",
-    "BOTH": "ทั้งสอง"
+    "BOTH": "ทั้งสอง",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ฮับพลังชีวิตและกระสุน: มีเกราะป้องกัน กำลังชาร์จ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "บินเข้าฮับพลังชีวิตและกระสุนด้วยความเร็วเท่าใดก็ได้ ฮับจะรับยานของคุณไว้ ซ่อมแซมให้ และขีปนาวุธที่ไล่ตามคุณจะระเบิดบนเกราะของฮับ"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -3315,7 +3355,9 @@
     "MEN": "LELAKI",
     "TRANS WOMEN": "WANITA TRANS",
     "TRANS MEN": "LELAKI TRANS",
-    "BOTH": "KEDUA-DUANYA"
+    "BOTH": "KEDUA-DUANYA",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HAB KESIHATAN DAN PELURU: DILINDUNGI, SEDANG DICAS",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Terbang masuk ke HAB KESIHATAN DAN PELURU pada sebarang kelajuan: ia menangkap anda, membaiki pesawat anda, dan peluru berpandu yang mengejar anda meletup pada perisainya."
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -3473,7 +3515,9 @@
     "MEN": "MÄN",
     "TRANS WOMEN": "TRANSKVINNOR",
     "TRANS MEN": "TRANSMÄN",
-    "BOTH": "BÅDA"
+    "BOTH": "BÅDA",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HÄLSO- OCH AMMUNITIONSHUBB: SKYDDAD, LADDAR",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Flyg in i en HÄLSO- OCH AMMUNITIONSHUBB i vilken fart som helst: den fångar dig, reparerar din farkost, och robotar som jagar dig exploderar mot dess sköld."
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -3631,7 +3675,9 @@
     "MEN": "MENN",
     "TRANS WOMEN": "TRANSKVINNER",
     "TRANS MEN": "TRANSMENN",
-    "BOTH": "BEGGE"
+    "BOTH": "BEGGE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HELSE- OG AMMUNISJONSHUB: BESKYTTET, LADER",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Fly inn i en HELSE- OG AMMUNISJONSHUB i hvilken som helst fart: den fanger deg, reparerer fartøyet ditt, og missiler som jager deg eksploderer mot skjoldet."
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -3789,7 +3835,9 @@
     "MEN": "MGA LALAKI",
     "TRANS WOMEN": "MGA TRANS NA BABAE",
     "TRANS MEN": "MGA TRANS NA LALAKI",
-    "BOTH": "PAREHO"
+    "BOTH": "PAREHO",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HEALTH AT AMMO HUB: PROTEKTADO, NAGRE-RECHARGE",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Lumipad papasok sa HEALTH AT AMMO HUB sa anumang bilis: sasaluhin ka nito, aayusin ang iyong craft, at sasabog sa kalasag nito ang mga misil na humahabol sa iyo."
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -3947,7 +3995,9 @@
     "MEN": "MÆND",
     "TRANS WOMEN": "TRANSKVINDER",
     "TRANS MEN": "TRANSMÆND",
-    "BOTH": "BEGGE"
+    "BOTH": "BEGGE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "SUNDHEDS- OG AMMUNITIONSHUB: BESKYTTET, OPLADER",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Flyv ind i en SUNDHEDS- OG AMMUNITIONSHUB i enhver fart: den griber dig, reparerer dit fartøj, og missiler der jagter dig eksploderer mod dens skjold."
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -4105,7 +4155,9 @@
     "MEN": "MIEHET",
     "TRANS WOMEN": "TRANSNAISET",
     "TRANS MEN": "TRANSMIEHET",
-    "BOTH": "MOLEMMAT"
+    "BOTH": "MOLEMMAT",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "TERVEYS- JA AMMUSKESKUS: SUOJATTU, LATAUTUU",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Lennä TERVEYS- JA AMMUSKESKUKSEEN millä nopeudella tahansa: se ottaa sinut kiinni, korjaa aluksesi, ja sinua jahtaavat ohjukset räjähtävät sen kilpeen."
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -4263,7 +4315,9 @@
     "MEN": "ΑΝΔΡΕΣ",
     "TRANS WOMEN": "ΤΡΑΝΣ ΓΥΝΑΙΚΕΣ",
     "TRANS MEN": "ΤΡΑΝΣ ΑΝΔΡΕΣ",
-    "BOTH": "ΚΑΙ ΤΑ ΔΥΟ"
+    "BOTH": "ΚΑΙ ΤΑ ΔΥΟ",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ΚΟΜΒΟΣ ΥΓΕΙΑΣ ΚΑΙ ΠΥΡΟΜΑΧΙΚΩΝ: ΠΡΟΣΤΑΣΙΑ, ΦΟΡΤΙΣΗ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Πέτα μέσα σε έναν ΚΟΜΒΟ ΥΓΕΙΑΣ ΚΑΙ ΠΥΡΟΜΑΧΙΚΩΝ με όποια ταχύτητα θέλεις: σε πιάνει, επισκευάζει το σκάφος σου και οι πύραυλοι που σε κυνηγούν εκρήγνυνται στην ασπίδα του."
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -4421,7 +4475,9 @@
     "MEN": "MUŽI",
     "TRANS WOMEN": "TRANS ŽENY",
     "TRANS MEN": "TRANS MUŽI",
-    "BOTH": "OBOJÍ"
+    "BOTH": "OBOJÍ",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "STANICE ZDRAVÍ A MUNICE: POD ŠTÍTEM, DOBÍJENÍ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Vleť do STANICE ZDRAVÍ A MUNICE jakoukoli rychlostí: zachytí tě, opraví tvůj stroj a střely, které tě pronásledují, vybuchnou o její štít."
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -4579,7 +4635,9 @@
     "MEN": "BĂRBAȚI",
     "TRANS WOMEN": "FEMEI TRANS",
     "TRANS MEN": "BĂRBAȚI TRANS",
-    "BOTH": "AMBELE"
+    "BOTH": "AMBELE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HUB DE SĂNĂTATE ȘI MUNIȚIE: PROTEJAT, SE ÎNCARCĂ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Intră într-un HUB DE SĂNĂTATE ȘI MUNIȚIE cu orice viteză: te prinde, îți repară nava, iar rachetele care te urmăresc explodează pe scutul lui."
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -4737,7 +4795,9 @@
     "MEN": "FÉRFIAK",
     "TRANS WOMEN": "TRANSZ NŐK",
     "TRANS MEN": "TRANSZ FÉRFIAK",
-    "BOTH": "MINDKETTŐ"
+    "BOTH": "MINDKETTŐ",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ÉLET- ÉS LŐSZERKÖZPONT: VÉDVE, TÖLTÉS",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Repülj be bármilyen sebességgel egy ÉLET- ÉS LŐSZERKÖZPONTBA: elkap, megjavítja a gépedet, és az üldöző rakéták a pajzsán robbannak fel."
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -4895,7 +4955,9 @@
     "MEN": "МЪЖЕ",
     "TRANS WOMEN": "ТРАНС ЖЕНИ",
     "TRANS MEN": "ТРАНС МЪЖЕ",
-    "BOTH": "И ДВЕТЕ"
+    "BOTH": "И ДВЕТЕ",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ХЪБ ЗА ЗДРАВЕ И БОЕПРИПАСИ: ЗАЩИТЕН, ЗАРЕЖДАНЕ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Влети в ХЪБ ЗА ЗДРАВЕ И БОЕПРИПАСИ с каквато и да е скорост: той те хваща, поправя кораба ти, а ракетите, които те преследват, избухват в щита му."
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -5053,7 +5115,9 @@
     "MEN": "МУШКАРЦИ",
     "TRANS WOMEN": "ТРАНС ЖЕНЕ",
     "TRANS MEN": "ТРАНС МУШКАРЦИ",
-    "BOTH": "ОБОЈЕ"
+    "BOTH": "ОБОЈЕ",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "ХАБ ЗА ЗДРАВЉЕ И МУНИЦИЈУ: ЗАШТИЋЕН, ПУЊЕЊЕ",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Улети у ХАБ ЗА ЗДРАВЉЕ И МУНИЦИЈУ било којом брзином: он те хвата, поправља летелицу, а пројектили који те јуре експлодирају о његов штит."
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -5211,7 +5275,9 @@
     "MEN": "MUŠKARCI",
     "TRANS WOMEN": "TRANS ŽENE",
     "TRANS MEN": "TRANS MUŠKARCI",
-    "BOTH": "OBOJE"
+    "BOTH": "OBOJE",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "HUB ZA ZDRAVLJE I STRELJIVO: ZAŠTIĆEN, PUNJENJE",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Uleti u HUB ZA ZDRAVLJE I STRELJIVO bilo kojom brzinom: on te hvata, popravlja letjelicu, a projektili koji te gone eksplodiraju o njegov štit."
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -5369,7 +5435,9 @@
     "MEN": "MANS",
     "TRANS WOMEN": "TRANSVROUE",
     "TRANS MEN": "TRANSMANS",
-    "BOTH": "ALBEI"
+    "BOTH": "ALBEI",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "GESONDHEID- EN AMMUNISIEHUB: BESKERM, LAAI TANS",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Vlieg teen enige spoed in 'n GESONDHEID- EN AMMUNISIEHUB in: dit vang jou, herstel jou tuig, en missiele wat jou jaag ontplof teen sy skild."
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -5527,6 +5595,8 @@
     "MEN": "WANAUME",
     "TRANS WOMEN": "WANAWAKE TRANS",
     "TRANS MEN": "WANAUME TRANS",
-    "BOTH": "WOTE WAWILI"
+    "BOTH": "WOTE WAWILI",
+    "HEALTH AND AMMO HUB: SHIELDED, RECHARGING": "KITUO CHA AFYA NA RISASI: UMELINDWA, INACHAJI",
+    "Fly into a HEALTH AND AMMO HUB at any speed: it catches you, repairs your craft, and missiles chasing you explode on its shield.": "Ruka ndani ya KITUO CHA AFYA NA RISASI kwa kasi yoyote: kinakudaka, kinarekebisha chombo chako, na makombora yanayokufuata hulipuka kwenye ngao yake."
   }
 }
