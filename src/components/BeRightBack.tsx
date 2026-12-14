@@ -10,7 +10,6 @@ import { createQrSwipe, QR_SWIPE } from "@/lib/qrSwipe";
 import { creatorShareUrl } from "@/lib/creatorSharing";
 import { loadTheme } from "@/lib/userTheme";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
-import IdleStation from "@/components/IdleStation";
 import { openGlobeDestination, displayedGlobeRole, type GlobeRole } from "@/lib/globeMenu";
 
 const IDLE_MS = 60_000;
@@ -124,7 +123,6 @@ const BeRightBack = () => {
       <div className="absolute inset-0 bg-background/25" aria-hidden />
       <div className="relative flex flex-col items-center gap-6 p-6">
         <div className="relative flex items-center justify-center">
-        {!(showQr && creatorUrl) && <IdleStation />}
         <div className="relative">
         {showQr && creatorUrl ? (
           <div className="relative flex h-[220px] w-[220px] items-center justify-center rounded-full animate-in zoom-in-75 fade-in duration-500" data-testid="brb-creator-qr"
