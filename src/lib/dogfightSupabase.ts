@@ -6,7 +6,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseLobbyRow, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
 
-export const DOGFIGHT_BACKEND = { url: "", publishableKey: "" };
+export const DOGFIGHT_BACKEND = { url: "https://aqfuaeestlexmgnekzsc.supabase.co", publishableKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxZnVhZWVzdGxleG1nbmVrenNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzg3NDEsImV4cCI6MjExMjcxNDc0MX0.rfxlY91-B5jrJpt_uc79f_jyDFuV3Mx-27xyTT0WGYw" };
 const TABLE = "dogfight_lobby_players";
 
 export const dogfightSupabase: SupabaseClient | null = DOGFIGHT_BACKEND.url && DOGFIGHT_BACKEND.publishableKey
