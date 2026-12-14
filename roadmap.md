@@ -559,3 +559,4 @@
 - [x] Game demo (Dec 14): portrait is The real you or DTT logo only, no sign-in for the first flight, sign-up/sign-in after one flight, welcome email (stations, creators, feed, updates, suggestion box, New Year countdown in the game), suggestion box on the game page
 - [x] Game missiles (Dec 14): 3-second lock warning with red blink and faint tick, alarm and red blink at launch, mirror follows the missile, two missile hits destroy any craft, shot-down pilot watches the winner fly by
 - [ ] Welcome email: a real send to a newly signed-up pilot still needs the owner to try it with a real account
+- [x] Game damage and perks (Dec 14): guns alone shoot a jet down with a health bar over every jet; a few asteroids each hide one perk for one minute (invincible with the craft shining in the pilot's colour, double missiles with both guns together, invisible with a faint pulse every 3 seconds), given only to the pilot who shoots that asteroid

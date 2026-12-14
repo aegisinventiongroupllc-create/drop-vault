@@ -4,4 +4,4 @@
 - The game's free demo (lib/galaxyDemo) is a device-side courtesy gate, one flight per visitor; sign-up always goes through DTT's own sign-up with its 18+ and Terms confirmation, never a second form in the game. The welcome email goes to the signed-in account's own confirmed address, once per account. Why: a game form must not create accounts without consent records or mail arbitrary addresses.
 - Enemy missiles lock for DF.torpLock seconds before launch and state.alert drives every warning (overlay, sounds, mirror); warning blinks stay at or under two a second. Why: one source for the warning, and fast full-screen flashes are a seizure risk.
 - Ship glow is stored as the picked colour and always read through neonOf (lib/shipBuild). Why: every craft must glow bright whatever the wheel or a saved profile colour gives.
-
+- Game perks are hidden in asteroids (Rock.perk, derived from the rock's seed) and granted only in the branch where the player's own bolt breaks the rock; state.perk drives rules, craft effects and the screen tint. Why: a perk belongs to the pilot who shot the asteroid, and seeded rounds must not gain random draws.

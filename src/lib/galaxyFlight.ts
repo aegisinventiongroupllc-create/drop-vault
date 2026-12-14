@@ -205,4 +205,5 @@ export const GALAXY_COPY = {
   demoUsed: "Your free flight is used. Sign up or sign in with an email to keep flying.",
   demoJoin: "SIGN UP OR SIGN IN",
   suggest: "SUGGESTION BOX",
+  perkHelp: "A few asteroids hide a perk. Shoot one apart and it is yours for one minute: nothing can hurt you, double missiles with both guns firing together, or invisible.",
 } as const;

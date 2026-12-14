@@ -18,7 +18,7 @@ import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
 import FlagPins, { PIN_SCALE } from "@/components/dogfight/FlagPins";
 
-const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 14, MAX_TORPS = DF.torpMax, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
+const MAX_ENEMIES = 8, MAX_BOLTS = 160, MAX_MISSILES = 14, MAX_TORPS = DF.torpMax, TRAIL = 320, MAX_PIPS = 6, MAX_SHARDS = 6, MAX_DEBRIS = 9, MAX_PERKS = 14, MAX_SPARKS = DF.maxSparks, DUST = 220, DUST_BOX = 260;
 
 function texture(canvas: HTMLCanvasElement) { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; }
 function tinted(geometry: THREE.BufferGeometry, color: string) {
@@ -134,6 +134,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
   const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
+  const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.Points>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
@@ -212,6 +213,15 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
     if (ship.current) {
       ship.current.visible = aerial && s.phase !== "down";
       ship.current.position.set(s.pos.x, s.pos.y, s.pos.z); ship.current.quaternion.copy(shipQ);
+      // Perks on the craft: invincible floods it with the pilot's colour; invisible thins it to a ghost that shows faintly on each pulse.
+      const paint = (card.current?.material as THREE.ShaderMaterial | undefined)?.uniforms;
+      if (paint?.fade) {
+        paint.fade.value = s.perk !== "ghost" ? 1 : calm ? 0.3 : 0.1 + 0.5 * Math.max(0, 1 - s.pulse / DF.ghostShow);
+        paint.shine.value = s.perk === "armor" ? 0.9 + (calm ? 0 : Math.sin(s.t * 5) * 0.25) : 0;
+      }
+      if (aura.current) { aura.current.visible = s.perk === "armor"; aura.current.scale.setScalar(95 + (calm ? 0 : Math.sin(s.t * 5) * 9)); }
+      if (shipLight.current) shipLight.current.intensity = s.perk === "armor" ? 260 : s.perk === "ghost" ? 8 : 60;
+      if (flames.current) flames.current.visible = s.perk !== "ghost";
       if (flames.current) flames.current.scale.setScalar(0.7 + Math.min(1.3, s.speed / 110) + (s.boosting ? 0.8 : 0) + Math.sin(s.t * 47) * 0.05);
       // The craft's own picture, seen from behind: it stays square to the camera and banks with the roll and into each turn.
       if (card.current) {
@@ -248,7 +258,7 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
     }
     muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
-    if (cabin.current) cabin.current.intensity = 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
+    if (cabin.current) cabin.current.intensity = (s.perk === "armor" ? 5 : 0) + 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 
     // Interceptors and their engine glows.
     if (enemies.current && glows.current) {
@@ -335,6 +345,13 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
         o.updateMatrix(); debris.current.setMatrixAt(i, o.matrix);
       }
       debris.current.instanceMatrix.needsUpdate = true;
+    }
+    if (perkGlows.current) {
+      // A gold beacon on the few asteroids that hide a perk, so a pilot can pick one out against the galaxy.
+      const beacon = perkGlows.current.geometry.attributes.position as THREE.BufferAttribute; let lit = 0;
+      for (const rock of s.rocks) { if (rock.perk && lit < MAX_PERKS) beacon.setXYZ(lit++, rock.pos.x, rock.pos.y, rock.pos.z); }
+      for (; lit < MAX_PERKS; lit++) beacon.setXYZ(lit, 0, -1e6, 0);
+      beacon.needsUpdate = true;
     }
     if (rocks.current) {
       for (let i = 0; i < DF.rocks; i++) {
@@ -488,6 +505,10 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
     <instancedMesh ref={debris} args={[art.rock, undefined, MAX_DEBRIS]} frustumCulled={false}>
       <meshStandardMaterial map={art.stone} color="#b8a59a" bumpMap={art.stone} bumpScale={2.4} emissive="#ff5a1e" emissiveIntensity={0.85} roughness={0.9} metalness={0.05} envMapIntensity={0.4} />
     </instancedMesh>
+    <points ref={perkGlows} frustumCulled={false}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_PERKS * 3).fill(-1e6), 3]} /></bufferGeometry>
+      <pointsMaterial map={art.dot} color="#ffc64a" size={34} sizeAttenuation transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </points>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
       <meshStandardMaterial vertexColors roughness={0.08} metalness={0.96} envMapIntensity={2.4} side={THREE.DoubleSide} />
     </instancedMesh>
@@ -519,7 +540,8 @@ function World({ rig, onReady, sector }: { rig: Rig; onReady: () => void; sector
 
     {/* The pilot's own craft, seen only in the view from above. Its lights and engine glow take the pilot's neon colour. */}
     <group ref={ship} visible={false}>
-      <pointLight color={glow} intensity={60} distance={40} decay={1.6} position={[0, 4, 4]} />
+      <pointLight ref={shipLight} color={glow} intensity={60} distance={40} decay={1.6} position={[0, 4, 4]} />
+      <sprite ref={aura} visible={false} scale={[95, 95, 1]} renderOrder={1}><spriteMaterial map={art.dot} color={glow} opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       <group ref={flames} position={[0, -1, 9]}>
         <sprite scale={[20, 20, 1]} renderOrder={-1}><spriteMaterial map={art.dot} color={glow} opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>

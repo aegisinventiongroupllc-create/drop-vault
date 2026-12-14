@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DF, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy } from "@/lib/dogfight";
+import { BAR_STEPS, barStep } from "@/components/dogfight/FlagPins";
+import { DF, IDLE_INPUT, LANDMARKS, forward, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -564,5 +565,118 @@ describe("places the pilot can fly to", () => {
       // It kept moving round the outside instead of stopping dead.
       expect(s.pos.z).toBeLessThan(start.z - mark.r);
     }
+  });
+});
+
+describe("health bars and asteroid perks", () => {
+  const step = (s: Dogfight, seconds: number, input = IDLE_INPUT) => { for (let i = 0; i < seconds * 60; i++) stepDogfight(s, input, STEP, seeded()); };
+  const rock = (perk?: PerkKind) => ({ id: 800, pos: v3(0, 0, -120), r: 8, hp: 1, spin: 0, seed: 0.5, perk });
+  /** Shoot the asteroid ahead apart, then stop firing. Returns what happened on the way. */
+  const open = (s: Dogfight, perk?: PerkKind) => {
+    s.rocks = [rock(perk)]; const events: string[] = [];
+    for (let i = 0; i < 300 && s.rocksBroken === 0; i++) { stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded()); events.push(...s.events); s.events.length = 0; }
+    s.bolts = []; s.rocks = []; return events;
+  };
+
+  it("guns alone shoot a jet down, and its health bar empties a little with every hit until it explodes", () => {
+    const s = quiet(); s.power = 1; s.enemies.push(dummy(-150));
+    const seen: number[] = [];
+    for (let i = 0; i < 900 && s.kills === 0; i++) {
+      stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded());
+      const now = barStep(s.enemies[0]?.hp ?? 0); if (seen[seen.length - 1] !== now) seen.push(now);
+    }
+    expect(s.kills).toBe(1); expect(s.missilesOut.length).toBe(0);
+    expect(seen.length).toBeGreaterThan(2); expect(seen[seen.length - 1]).toBe(0);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThan(seen[i - 1]);
+    expect(barStep(DF.enemyHp)).toBe(BAR_STEPS); expect(barStep(0.01)).toBe(1);
+  });
+
+  it("enemy guns alone wear the fighter's shield and hull down until it explodes", () => {
+    const s = quiet(); let lowest = s.shield + s.hull;
+    for (let i = 0; i < 400 && s.phase === "fight"; i++) {
+      s.bolts.push({ pos: v3(0, 0, -30), vel: v3(0, 0, 300), life: 1, mine: false, by: { name: "NOVA-07", country: "JP" } });
+      stepDogfight(s, IDLE_INPUT, STEP, seeded()); s.sinceHit = 0;
+      expect(s.shield + s.hull).toBeLessThanOrEqual(lowest); lowest = s.shield + s.hull;
+    }
+    expect(s.phase).toBe("down"); expect(s.torpHits).toBe(0); expect(s.downedBy).toEqual({ name: "NOVA-07", country: "JP" });
+  });
+
+  it("only a few asteroids hide a perk, one each, and every kind is out there", () => {
+    const s = newDogfight(seeded(3)), hidden = s.rocks.filter(item => item.perk);
+    expect(hidden.length).toBeGreaterThan(0); expect(hidden.length).toBeLessThan(s.rocks.length / 4);
+    const kinds = new Set<string>(); for (let seed = 1; seed < 12; seed++) newDogfight(seeded(seed)).rocks.forEach(item => { if (item.perk) kinds.add(item.perk); });
+    expect([...kinds].sort()).toEqual(["armor", "ghost", "salvo"]);
+  });
+
+  it("the pilot who shoots a perk asteroid apart gets its one perk for a minute, while its debris flies at the jet on their tail", () => {
+    const s = quiet(); s.enemies.push(dummy(120, { mode: "attack", dir: v3(0, 0, -1), speed: 10 }));
+    const events = open(s, "salvo");
+    expect(s.perk).toBe("salvo"); expect(events.filter(event => event === "perk").length).toBe(1);
+    expect(s.shards.length).toBe(DF.shardCount); expect(s.shards.every(shard => shard.target === 900)).toBe(true);
+    // The chunks fly back past the fighter toward the jet behind it, which gains nothing from them.
+    expect(s.shards[0].dir.z).toBeGreaterThan(0.9);
+    expect(DF.perkTime).toBe(60); step(s, 58.5); expect(s.perk).toBe("salvo"); step(s, 1.6); expect(s.perk).toBeNull();
+  });
+
+  it("an ordinary asteroid gives no perk, and an enemy's shot never wins one", () => {
+    const plain = quiet(); open(plain); expect(plain.rocksBroken).toBe(1); expect(plain.perk).toBeNull();
+    const s = quiet(); s.rocks = [rock("armor")];
+    for (let i = 0; i < 20; i++) { s.bolts.push({ pos: v3(0, 30, -120), vel: v3(0, -300, 0), life: 1, mine: false, by: { name: "NOVA-07", country: "JP" } }); stepDogfight(s, IDLE_INPUT, STEP, seeded()); }
+    expect(s.perk).toBeNull(); expect(s.rocksBroken).toBe(0); expect(s.rocks.length).toBe(1);
+  });
+
+  it("invincible: guns, debris, asteroids and missiles do no damage for the minute, then they do again", () => {
+    const s = quiet(); open(s, "armor");
+    const full = s.shield + s.hull, foe = { name: "RAZOR-09", country: "BR" };
+    for (let i = 0; i < 3; i++) {
+      s.bolts.push({ pos: v3(0, 0, s.pos.z - 30), vel: v3(0, 0, 300), life: 1, mine: false, by: foe });
+      s.debris.push({ id: 700 + i, pos: v3(0, 0, s.pos.z - 60), vel: v3(0, 0, 200), r: 5, life: 2, seed: 0 });
+      s.torpedoes.push({ id: 750 + i, pos: v3(0, 0, s.pos.z + 80), dir: v3(0, 0, -1), life: 5, by: foe });
+      step(s, 1.5);
+    }
+    expect(s.shield + s.hull).toBe(full); expect(s.torpHits).toBe(0); expect(s.phase).toBe("fight"); expect(s.torpedoes.length).toBe(0);
+    step(s, 60); expect(s.perk).toBeNull();
+    s.bolts.push({ pos: v3(0, 0, s.pos.z - 30), vel: v3(0, 0, 300), life: 1, mine: false, by: foe }); step(s, 0.5);
+    expect(s.shield + s.hull).toBeLessThan(full);
+  });
+
+  it("double missiles: every launch sends twice as many, and either gun button fires both guns", () => {
+    const launch = (perk: boolean) => {
+      const s = quiet(); if (perk) open(s, "salvo");
+      s.enemies.push(dummy(-300, { hp: 999 }));
+      stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded()); step(s, DF.lockTime + 0.3);
+      stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
+      return s.missilesOut.length;
+    };
+    const plain = launch(false); expect(plain).toBeGreaterThan(0); expect(launch(true)).toBe(plain * 2);
+
+    const guns = (perk: boolean) => {
+      const s = quiet(); if (perk) { open(s, "salvo"); s.fireIn = s.altIn = 0; s.heat = 0; s.overheated = false; }
+      const events: string[] = []; for (let i = 0; i < 30; i++) { stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded()); events.push(...s.events); s.events.length = 0; }
+      return events;
+    };
+    expect(guns(false)).not.toContain("alt");
+    expect(guns(true)).toContain("alt"); expect(guns(true)).toContain("fire");
+  });
+
+  it("invisible: other pilots only learn where the fighter is on a faint pulse every three seconds, and cannot lock a missile on it", () => {
+    const s = quiet(); s.wave = 1; s.torpIn = 0; open(s, "ghost");
+    s.enemies.push(dummy(300, { mode: "attack", dir: v3(0, 0, -1), speed: 40, hp: 999 }));
+    expect(DF.ghostPulse).toBe(3);
+    const pulses: number[] = []; let glimpse = { ...s.ghostSeen };
+    for (let i = 0; i < 60 * 10; i++) {
+      stepDogfight(s, { ...IDLE_INPUT, throttle: 1 }, STEP, seeded());
+      if (s.events.includes("pulse")) { pulses.push(s.t); expect(length(v3(s.ghostSeen.x - s.pos.x, s.ghostSeen.y - s.pos.y, s.ghostSeen.z - s.pos.z))).toBeLessThan(3); glimpse = { ...s.ghostSeen }; }
+      else expect(s.ghostSeen).toEqual(glimpse);
+      expect(s.threat).toBeNull(); expect(s.alert).toBe(0); s.events.length = 0;
+    }
+    // One glimpse as the perk starts, then one every three seconds.
+    expect(pulses.length).toBe(4);
+    expect(pulses[2] - pulses[1]).toBeCloseTo(3, 1); expect(pulses[3] - pulses[2]).toBeCloseTo(3, 1);
+    // Between pulses the fighter has flown on from where it was last seen.
+    expect(length(v3(s.ghostSeen.x - s.pos.x, s.ghostSeen.y - s.pos.y, s.ghostSeen.z - s.pos.z))).toBeGreaterThan(5);
+    // Seen normally, the same jet does start locking on.
+    const plain = quiet(); plain.wave = 1; plain.torpIn = 0; plain.enemies.push(dummy(300, { mode: "attack", dir: v3(0, 0, -1), speed: 40, hp: 999 }));
+    step(plain, 1); expect(plain.threat).not.toBeNull();
   });
 });
