@@ -560,5 +560,4 @@
 - [x] Game missiles (Dec 14): 3-second lock warning with red blink and faint tick, alarm and red blink at launch, mirror follows the missile, two missile hits destroy any craft, shot-down pilot watches the winner fly by
 - [ ] Welcome email: a real send to a newly signed-up pilot still needs the owner to try it with a real account
 - [x] Game damage and perks (Dec 14): guns alone shoot a jet down with a health bar over every jet; a few asteroids each hide one perk for one minute (invincible with the craft shining in the pilot's colour, double missiles with both guns together, invisible with a faint pulse every 3 seconds), given only to the pilot who shoots that asteroid
-- [x] Creator Payments "Earnings and timing" wording (Dec 14): $18 per standard unlock, fans get 14 days, creators paid weekly; saved in all 35 languages
-- [x] Weekly payouts (Dec 14): owner chose to keep the 14-day hold and pay released money once a week; money rules unchanged, creator dashboard payout card says paid out weekly
+- [x] Creator payout wording (Dec 14): owner tried weekly-payout wording, then chose to put the original back; page, dashboard label and all languages restored, 14-day hold never changed

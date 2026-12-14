@@ -8,7 +8,7 @@ const CreatorPaymentOverview = () => (
       <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div>
           <dt className="text-sm font-semibold text-foreground">Earnings and timing</dt>
-          <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">A standard vault unlock earns $18 (90% of the $20 Bit-Token spending value) and gives fans 14 days of access to your vault. Creator earnings are processed and paid out weekly rather than through instant per-transaction wallet transfers.</dd>
+          <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">A standard vault unlock earns $18: 90% of the $20 Bit-Token spending value. Vault-access earnings are held for each 14-day access period, then released to the available payout balance. Release is not an instant wallet payment.</dd>
         </div>
         <div>
           <dt className="text-sm font-semibold text-foreground">Card payments · preparing for launch</dt>
