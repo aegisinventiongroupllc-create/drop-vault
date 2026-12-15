@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROFILE_BACKDROPS } from "@/lib/profileBackdrops";
+import { defaultProfileBackdrop } from "@/hooks/useProfileBackdrop";
+import GalaxyReel from "@/components/GalaxyReel";
+import { ENTRY_GLOBE } from "@/lib/userTheme";
 
 /** Motion is confined to the backdrop, never the portrait. A member's own video plays silently, only while on screen. */
 export default function LivingProfileBackdrop({ image, video = false, alt = "" }: { image?: string; video?: boolean; alt?: string }) {
@@ -10,6 +13,7 @@ export default function LivingProfileBackdrop({ image, video = false, alt = "" }
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
   const design = video ? undefined : PROFILE_BACKDROPS.find(item => item.image === image)?.id;
+  const plain = !video && image === defaultProfileBackdrop().src;
   const running = visible && !paused;
   useEffect(() => {
     const node = container.current;
@@ -26,7 +30,8 @@ export default function LivingProfileBackdrop({ image, video = false, alt = "" }
     else node.pause();
   }, [running, image, video]);
   return <div ref={container} className="living-backdrop absolute inset-0 overflow-hidden" data-design={design} data-running={running}>
-    {video
+    {/* No backdrop of their own yet: the DTT pink galaxy, never the untinted (blue) star photo. */}
+    {plain ? <GalaxyReel seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} /> : video
       ? <video ref={clip} src={image} muted loop playsInline preload="auto" aria-label={alt || undefined} data-testid="backdrop-video" className="h-full w-full object-cover" />
       : <img src={image} alt={alt} className="living-backdrop-photo h-full w-full object-cover" />}
     {design && <>

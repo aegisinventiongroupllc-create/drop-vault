@@ -8,6 +8,7 @@ vi.mock("@/components/GlobePicker", () => ({ default: () => null }));
 vi.mock("@/components/ProfileAvatar", () => ({ default: () => null }));
 vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/EntryPassGlobe", () => ({ ENTRY_GLOBE: { tone: "#ff2d95" } }));
+vi.mock("@/components/DttGlobeIcon", () => ({ default: () => null }));
 vi.mock("@/lib/teaserUrls", () => ({ signTeaser: vi.fn() }));
 import NewsFeed from "@/components/NewsFeed";
 

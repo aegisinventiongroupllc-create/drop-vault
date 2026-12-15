@@ -627,7 +627,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
                 }
                 setShowMyPage(true);
               }}
-              className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-[10px] font-bold tracking-widest hover:bg-gold/25 transition-colors"
+              className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"
               aria-label="Preview how customers see my page"
             >
               <Eye className="w-3.5 h-3.5" />

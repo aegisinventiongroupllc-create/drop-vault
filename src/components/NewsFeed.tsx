@@ -8,6 +8,7 @@ import { countryName } from "@/lib/siteTranslate";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import DttGlobeIcon from "@/components/DttGlobeIcon";
 import PageTitleCard, { usePageTone } from "@/components/PageTitleCard";
 import { DTT_PUBLIC_ORIGIN } from "@/lib/publicBranding";
 
@@ -202,7 +203,7 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const open = (n: string) => onOpenCreator?.(n);
   return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
     <PageTitleCard as="h2" title="TWERK FEED" top={<div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><span aria-hidden="true">{country === "WW" ? "🌐" : flagOf(country)}</span><span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
+        <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><DttGlobeIcon />{country !== "WW" && <span aria-hidden="true">{flagOf(country)}</span>}<span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
       </div>}>
       <p data-testid="feed-page-title" className="mt-2 text-xs font-bold tracking-widest text-foreground/80" style={{ textShadow: "0 1px 10px hsl(var(--background))" }}>ENDLESS <span style={{ color: tone }}>{page}</span> · {place.toUpperCase()}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">

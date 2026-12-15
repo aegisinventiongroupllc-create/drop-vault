@@ -267,7 +267,7 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
             <CreatorTeaserAvatar creatorId={creatorId} creatorName={creatorName} avatarConfig={avatarConfig} photoPath={profilePhotoPath} unlocked={isUnlocked} unlocking={unlocking} onUnlock={() => handleUnlock()} canUnlock={libraryAvailable} accessAck={accessAck} onAccessAckChange={setAccessAck} isMen={isMen} toss={toss} onSequenceComplete={finishSequence} />
             <div className="mt-3 flex items-center justify-center gap-2">
               <h2 className="text-xl font-bold text-foreground">@{creatorName}</h2>
-              {vipBadge && <span title="Elite VIP pass holder" className="text-xs font-semibold text-gold">VERIFIED VIP</span>}
+              {vipBadge && <span title="Elite VIP pass holder" className="text-xs font-semibold text-primary">VERIFIED VIP</span>}
             </div>
             <p className="text-sm text-muted-foreground mt-1">Content Creator</p>
             <AdaptiveTagBadges tags={adaptiveTags} />
@@ -287,10 +287,10 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
         </div>
 
         {/* King of the Vault — empty until first top supporter */}
-        <div className="mt-4 mx-auto max-w-xs bg-secondary/50 border border-gold/30 rounded-lg px-4 py-3 gold-glow">
+        <div className="mt-4 mx-auto max-w-xs bg-secondary/50 border border-primary/30 rounded-lg px-4 py-3">
           <div className="flex items-center justify-center gap-2">
-            <Crown className="w-5 h-5 text-gold" />
-            <span className="text-sm font-semibold text-gold">King of the Vault</span>
+            <Crown className="w-5 h-5 text-primary" />
+            <span className="text-sm font-semibold text-primary">King of the Vault</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1">No top supporter yet</p>
         </div>
@@ -304,9 +304,9 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
       </div>
       <div className="px-4 mt-6">
         <Button
-          variant="gold"
+          variant="outline"
           size="lg"
-          className="w-full text-base font-semibold gap-2"
+          className="w-full text-base font-semibold gap-2 border-primary/50 text-primary hover:border-primary hover:text-primary"
           onClick={() => setShowRequest(true)}
         >
           <Palette className="w-5 h-5" />
@@ -434,11 +434,11 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
                     <p className="text-xs font-semibold text-foreground p-2 truncate">{v.title}</p>
                     {v.url && <ContentEmojiReactions mediaId={v.id} />}
                     {v.allow_permanent_buyout && (v.owned ? (
-                      <p className="text-[10px] font-bold text-gold px-2 pb-2">✓ IN YOUR PERMANENT VAULT</p>
+                      <p className="text-[10px] font-bold text-primary px-2 pb-2">✓ IN YOUR PERMANENT VAULT</p>
                     ) : (
                       <div className="px-2 pb-2 space-y-1.5">
                         {rotatingSoon && <p role="status" className="text-[10px] font-bold text-primary bg-primary/10 border border-primary/40 rounded-md px-2 py-1 leading-snug">Rotating soon! Purchase to keep permanently in your account.</p>}
-                        <Button variant="gold" size="sm" className="w-full h-auto py-1.5 text-[10px] font-bold whitespace-normal leading-tight" disabled={buyingId === v.id} onClick={() => handleBuyout(v.id)}>
+                        <Button variant="neon" size="sm" className="w-full h-auto py-1.5 text-[10px] font-bold whitespace-normal leading-tight" disabled={buyingId === v.id} onClick={() => handleBuyout(v.id)}>
                           {buyingId === v.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Save to Permanent Vault — 1 Bit-Token"}
                         </Button>
                       </div>
