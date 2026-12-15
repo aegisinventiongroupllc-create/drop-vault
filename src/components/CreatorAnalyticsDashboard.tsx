@@ -626,10 +626,10 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
           <button
             onClick={() => { setActiveSection("feed"); window.scrollTo({ top: 0 }); }}
             className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"
-            aria-label="Browse the scrollable feed"
+            aria-label="Browse the Twerk Feed"
           >
             <Play className="w-3.5 h-3.5" />
-            FEED
+            TWERK FEED
           </button>
             <Button
               variant="ghost"
