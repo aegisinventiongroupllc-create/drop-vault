@@ -13,10 +13,13 @@ import GalaxyReel from "@/components/GalaxyReel";
 import ShootingStarCatch from "@/components/ShootingStarCatch";
 import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
 import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
+import { GameGuideContent } from "@/components/dogfight/GameGuide";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
 
-type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "dmca" | "about" | "rules";
+type LegalView = null | "tos" | "privacy" | "2257" | "contact" | "refund" | "aml" | "risk" | "complaints" | "dmca" | "about" | "rules" | "gaming";
 
 const LEGAL_LINKS: { id: Exclude<LegalView, null>; label: string; compactLabel?: string; icon: string }[] = [
+  { id: "gaming", label: GALAXY_COPY.guide, compactLabel: GALAXY_COPY.guideShort, icon: "gaming" },
   { id: "about", label: "About DTT™", compactLabel: "About", icon: "about" },
   { id: "rules", label: "Creator & Purchase Rules", compactLabel: "Rules", icon: "rules" },
   { id: "tos", label: "Terms of Service", compactLabel: "Terms", icon: "document" },
@@ -83,6 +86,7 @@ const LegalFooter = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex-1 overflow-y-auto overscroll-contain p-6" style={{ WebkitOverflowScrolling: "touch" }}>
+              {view === "gaming" && <SectionShell title={GALAXY_COPY.guide}><GameGuideContent showPlay onPlay={close} /></SectionShell>}
               {view === "about" && <AboutDtt />}
               {view === "rules" && <CreatorPurchaseRules />}
               {view === "2257" && <Statement2257 />}

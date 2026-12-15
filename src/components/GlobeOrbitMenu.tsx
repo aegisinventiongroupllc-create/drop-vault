@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Newspaper, BarChart3, BookOpenCheck, CalendarDays, Copyright, Crown, Eye, FileText, Flame, Gem, Globe2, Heart, Inbox, Info, Landmark, LockKeyhole, Mail, MapPinned, MessageCircle, MessageSquareText, RotateCcw, Scale, ScrollText, Settings, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
+import { Newspaper, BarChart3, BookOpenCheck, CalendarDays, Copyright, Crown, Eye, FileText, Flame, Gamepad2, Gem, Globe2, Heart, Inbox, Info, Landmark, LockKeyhole, Mail, MapPinned, MessageCircle, MessageSquareText, RotateCcw, Scale, ScrollText, Settings, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GLOBE_DESTINATIONS, orbitPositions, orbitVisibility, type GlobeDestination, type GlobeRole } from "@/lib/globeMenu";
 import { legalOrbitPositions, legalSwipeOffset } from "@/lib/legalOrbit";
 
-const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings, eye: Eye, about: Info, rules: Scale, document: ScrollText, privacy: LockKeyhole, refund: RotateCcw, aml: Landmark, risk: TriangleAlert, countries: MapPinned, complaints: MessageSquareText, records: BookOpenCheck, copyright: Copyright, contact: Mail };
+const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings, eye: Eye, about: Info, rules: Scale, document: ScrollText, privacy: LockKeyhole, refund: RotateCcw, aml: Landmark, risk: TriangleAlert, countries: MapPinned, complaints: MessageSquareText, records: BookOpenCheck, copyright: Copyright, contact: Mail, gaming: Gamepad2 };
 interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void; destinations?: GlobeDestination[]; compact?: boolean; singleTap?: boolean }
 
 /** Options travel a tilted orbit around the globe: near ones large and bright, far ones small and dim; swipe left or right to spin them. */

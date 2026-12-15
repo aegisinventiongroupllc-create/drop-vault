@@ -21,6 +21,7 @@ import { adoptSeek } from "@/lib/spaceMeet";
 import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import MatchLobby from "@/components/dogfight/MatchLobby";
+import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
 import RadarScope from "@/components/dogfight/RadarScope";
 import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
@@ -585,6 +586,7 @@ export default function CockpitDogfight() {
           <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
           <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
         </h1>
+        <GameGuide className="mt-4 w-full max-w-sm" />
         {/* A found match always drops into the first-person cockpit of the chosen station's sector. */}
         {locked ? <div data-testid="demo-gate" className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>

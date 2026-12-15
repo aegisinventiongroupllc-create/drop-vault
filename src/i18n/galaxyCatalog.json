@@ -188,7 +188,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BALIZA A BORDO: VUELA A UN CENTRO ROSA",
     "HOLD THE ZONE": "MANTÉN LA ZONA",
     "CREATORS": "CREADORES",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "GUÍA DEL JUEGO",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Ahora mismo, solo los pilotos de la computadora se convierten en objetivos de tu batalla. Los pilotos reales del vestíbulo todavía no entran en esa pelea."
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -379,7 +381,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "FAROL A BORDO: VOE ATÉ UM HUB ROSA",
     "HOLD THE ZONE": "MANTENHA A ZONA",
     "CREATORS": "CRIADORES",
-    "FANS": "FÃS"
+    "FANS": "FÃS",
+    "GAME GUIDE": "GUIA DO JOGO",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "No momento, apenas pilotos do computador se tornam alvos na sua batalha. Pilotos reais do lobby ainda não entram nessa luta."
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -570,7 +574,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BALISE À BORD : VOLEZ VERS UN HUB ROSE",
     "HOLD THE ZONE": "TENEZ LA ZONE",
     "CREATORS": "CRÉATEURS",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "GUIDE DU JEU",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Pour le moment, seuls les pilotes de l'ordinateur deviennent des cibles dans votre bataille. Les vrais pilotes du salon ne participent pas encore à ce combat."
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -761,7 +767,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BAKE AN BORD: FLIEGE ZU EINEM PINKEN HUB",
     "HOLD THE ZONE": "HALTE DIE ZONE",
     "CREATORS": "CREATOR",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "SPIELANLEITUNG",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Im Moment werden nur Computerpiloten zu Zielen in deinem Kampf. Echte Piloten aus der Lobby nehmen an diesem Kampf noch nicht teil."
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -952,7 +960,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "FARO A BORDO: VOLA A UN HUB ROSA",
     "HOLD THE ZONE": "TIENI LA ZONA",
     "CREATORS": "CREATOR",
-    "FANS": "FAN"
+    "FANS": "FAN",
+    "GAME GUIDE": "GUIDA AL GIOCO",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Per ora, solo i piloti del computer diventano bersagli nella tua battaglia. I piloti reali della lobby non entrano ancora in quel combattimento."
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1143,7 +1153,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BAKEN AAN BOORD: VLIEG NAAR EEN ROZE HUB",
     "HOLD THE ZONE": "HOUD DE ZONE",
     "CREATORS": "CREATORS",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "HANDLEIDING",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Op dit moment worden alleen computerpiloten doelwitten in je gevecht. Echte piloten uit de lobby doen nog niet mee aan dat gevecht."
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1334,7 +1346,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "МАЯК НА БОРТУ: ЛЕТИТЕ К РОЗОВОМУ ХАБУ",
     "HOLD THE ZONE": "УДЕРЖИВАЙТЕ ЗОНУ",
     "CREATORS": "АВТОРЫ",
-    "FANS": "ФАНАТЫ"
+    "FANS": "ФАНАТЫ",
+    "GAME GUIDE": "РУКОВОДСТВО ПО ИГРЕ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Сейчас целями в вашем бою становятся только компьютерные пилоты. Настоящие пилоты из лобби пока не участвуют в этом сражении."
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1525,7 +1539,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "ZNACZNIK NA POKŁADZIE: LEĆ DO RÓŻOWEGO HUBU",
     "HOLD THE ZONE": "UTRZYMAJ STREFĘ",
     "CREATORS": "TWÓRCY",
-    "FANS": "FANI"
+    "FANS": "FANI",
+    "GAME GUIDE": "PRZEWODNIK PO GRZE",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Obecnie tylko piloci komputerowi stają się celami w twojej bitwie. Prawdziwi piloci z lobby nie dołączają jeszcze do tej walki."
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -1716,7 +1732,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "МАЯК НА БОРТУ: ЛЕТІТЬ ДО РОЖЕВОГО ХАБУ",
     "HOLD THE ZONE": "УТРИМУЙТЕ ЗОНУ",
     "CREATORS": "АВТОРИ",
-    "FANS": "ФАНАТИ"
+    "FANS": "ФАНАТИ",
+    "GAME GUIDE": "ПОСІБНИК З ГРИ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Наразі цілями у вашому бою стають лише комп'ютерні пілоти. Справжні пілоти з лобі поки не беруть участі в цьому бою."
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -1907,7 +1925,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "İŞARET UÇAKTA: PEMBE BİR MERKEZE UÇ",
     "HOLD THE ZONE": "BÖLGEYİ TUT",
     "CREATORS": "İÇERİK ÜRETİCİLERİ",
-    "FANS": "HAYRANLAR"
+    "FANS": "HAYRANLAR",
+    "GAME GUIDE": "OYUN REHBERİ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Şu anda savaşınızda yalnızca bilgisayar pilotları hedef olur. Gerçek lobi pilotları henüz bu savaşa katılmaz."
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2098,7 +2118,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "المنارة معك: طِر إلى مركز وردي",
     "HOLD THE ZONE": "حافظ على المنطقة",
     "CREATORS": "صناع المحتوى",
-    "FANS": "المعجبون"
+    "FANS": "المعجبون",
+    "GAME GUIDE": "دليل اللعبة",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "في الوقت الحالي، يصبح الطيارون الذين يتحكم بهم الحاسوب وحدهم أهدافًا في معركتك. لا يدخل الطيارون الحقيقيون في الردهة تلك المعركة بعد."
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -2289,7 +2311,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "המשואה אצלכם: טוסו למוקד ורוד",
     "HOLD THE ZONE": "החזיקו באזור",
     "CREATORS": "יוצרים",
-    "FANS": "מעריצים"
+    "FANS": "מעריצים",
+    "GAME GUIDE": "מדריך למשחק",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "כרגע רק טייסי מחשב הופכים למטרות בקרב שלך. טייסים אמיתיים מהלובי עדיין לא נכנסים לקרב הזה."
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -2480,7 +2504,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "बीकन आपके पास: गुलाबी हब तक उड़ें",
     "HOLD THE ZONE": "ज़ोन थामे रखें",
     "CREATORS": "क्रिएटर",
-    "FANS": "फ़ैन"
+    "FANS": "फ़ैन",
+    "GAME GUIDE": "गेम गाइड",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "अभी आपकी लड़ाई में केवल कंप्यूटर पायलट ही निशाना बनते हैं। लॉबी के असली पायलट अभी उस लड़ाई में शामिल नहीं होते।"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -2671,7 +2697,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "信标已到手：飞往粉色补给站",
     "HOLD THE ZONE": "守住区域",
     "CREATORS": "创作者",
-    "FANS": "粉丝"
+    "FANS": "粉丝",
+    "GAME GUIDE": "游戏指南",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "目前，只有电脑飞行员会成为你战斗中的目标。大厅中的真实玩家尚未进入该战斗。"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -2862,7 +2890,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "비콘 획득: 분홍 허브로 비행하세요",
     "HOLD THE ZONE": "구역을 지키세요",
     "CREATORS": "크리에이터",
-    "FANS": "팬"
+    "FANS": "팬",
+    "GAME GUIDE": "게임 가이드",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "현재 전투에서는 컴퓨터 파일럿만 표적이 됩니다. 로비의 실제 플레이어는 아직 그 전투에 참여하지 않습니다."
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -3053,7 +3083,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "ビーコン回収：ピンクのハブへ飛べ",
     "HOLD THE ZONE": "ゾーンをキープ",
     "CREATORS": "クリエイター",
-    "FANS": "ファン"
+    "FANS": "ファン",
+    "GAME GUIDE": "ゲームガイド",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "現在、戦闘で標的になるのはコンピューターのパイロットだけです。ロビーの実際のプレイヤーはまだその戦闘には参加しません。"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -3244,7 +3276,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "SUAR DI TANGAN: TERBANG KE HUB MERAH MUDA",
     "HOLD THE ZONE": "KUASAI ZONA",
     "CREATORS": "KREATOR",
-    "FANS": "PENGGEMAR"
+    "FANS": "PENGGEMAR",
+    "GAME GUIDE": "PANDUAN GAME",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Saat ini, hanya pilot komputer yang menjadi target dalam pertempuranmu. Pilot asli di lobi belum masuk ke pertarungan itu."
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -3435,7 +3469,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "ĐÃ CÓ ĐÈN HIỆU: BAY ĐẾN TRẠM HỒNG",
     "HOLD THE ZONE": "GIỮ VÙNG",
     "CREATORS": "NHÀ SÁNG TẠO",
-    "FANS": "NGƯỜI HÂM MỘ"
+    "FANS": "NGƯỜI HÂM MỘ",
+    "GAME GUIDE": "HƯỚNG DẪN TRÒ CHƠI",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Hiện tại, chỉ phi công máy mới trở thành mục tiêu trong trận chiến của bạn. Người chơi thật trong sảnh chờ chưa tham gia trận đó."
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -3626,7 +3662,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "信標已到手：飛往粉紅補給站",
     "HOLD THE ZONE": "守住區域",
     "CREATORS": "創作者",
-    "FANS": "粉絲"
+    "FANS": "粉絲",
+    "GAME GUIDE": "遊戲指南",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "目前，只有電腦飛行員會成為你戰鬥中的目標。大廳中的真實玩家尚未進入該戰鬥。"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -3817,7 +3855,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "ได้บีคอนแล้ว: บินไปฮับสีชมพู",
     "HOLD THE ZONE": "ยึดโซนไว้",
     "CREATORS": "ครีเอเตอร์",
-    "FANS": "แฟน"
+    "FANS": "แฟน",
+    "GAME GUIDE": "คู่มือเกม",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "ขณะนี้มีเพียงนักบินคอมพิวเตอร์เท่านั้นที่กลายเป็นเป้าหมายในการต่อสู้ของคุณ ผู้เล่นจริงในล็อบบี้ยังไม่เข้าร่วมการต่อสู้นั้น"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -4008,7 +4048,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "SUAR DI TANGAN: TERBANG KE HAB MERAH JAMBU",
     "HOLD THE ZONE": "KUASAI ZON",
     "CREATORS": "PENCIPTA",
-    "FANS": "PEMINAT"
+    "FANS": "PEMINAT",
+    "GAME GUIDE": "PANDUAN PERMAINAN",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Buat masa ini, hanya juruterbang komputer menjadi sasaran dalam pertempuran anda. Juruterbang sebenar di lobi belum memasuki pertempuran itu."
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -4199,7 +4241,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "FYREN OMBORD: FLYG TILL EN ROSA HUBB",
     "HOLD THE ZONE": "HÅLL ZONEN",
     "CREATORS": "KREATÖRER",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "SPELGUIDE",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Just nu blir bara datorpiloter mål i din strid. Riktiga piloter i lobbyn deltar ännu inte i den striden."
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -4390,7 +4434,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "FYRET OM BORD: FLY TIL EN ROSA HUB",
     "HOLD THE ZONE": "HOLD SONEN",
     "CREATORS": "SKAPERE",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "SPILLGUIDE",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Akkurat nå blir bare datapiloter mål i kampen din. Virkelige piloter i lobbyen deltar ikke i den kampen ennå."
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -4581,7 +4627,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "HAWAK ANG BEACON: LUMIPAD SA PINK NA HUB",
     "HOLD THE ZONE": "HAWAKAN ANG SONA",
     "CREATORS": "MGA CREATOR",
-    "FANS": "MGA FAN"
+    "FANS": "MGA FAN",
+    "GAME GUIDE": "GABAY SA LARO",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Sa ngayon, mga computer pilot lang ang nagiging target sa labanan mo. Hindi pa sumasali sa labanang iyon ang mga tunay na pilot sa lobby."
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -4772,7 +4820,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "FYRET OM BORD: FLYV TIL EN LYSERØD HUB",
     "HOLD THE ZONE": "HOLD ZONEN",
     "CREATORS": "SKABERE",
-    "FANS": "FANS"
+    "FANS": "FANS",
+    "GAME GUIDE": "SPILGUIDE",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Lige nu bliver kun computerpiloter mål i din kamp. Rigtige piloter fra lobbyen deltager ikke i den kamp endnu."
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -4963,7 +5013,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "MAJAKKA MUKANA: LENNÄ PINKKIIN HUBIIN",
     "HOLD THE ZONE": "PIDÄ ALUE",
     "CREATORS": "SISÄLLÖNTUOTTAJAT",
-    "FANS": "FANIT"
+    "FANS": "FANIT",
+    "GAME GUIDE": "PELIOPAS",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Tällä hetkellä vain tietokonelentäjät ovat kohteita taistelussasi. Aulassa olevat oikeat pelaajat eivät vielä osallistu siihen taisteluun."
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -5154,7 +5206,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "Ο ΦΑΡΟΣ ΜΑΖΙ ΣΟΥ: ΠΕΤΑ ΣΕ ΡΟΖ ΚΟΜΒΟ",
     "HOLD THE ZONE": "ΚΡΑΤΑ ΤΗ ΖΩΝΗ",
     "CREATORS": "ΔΗΜΙΟΥΡΓΟΙ",
-    "FANS": "ΘΑΥΜΑΣΤΕΣ"
+    "FANS": "ΘΑΥΜΑΣΤΕΣ",
+    "GAME GUIDE": "ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Αυτή τη στιγμή, μόνο οι πιλότοι υπολογιστή γίνονται στόχοι στη μάχη σου. Οι πραγματικοί πιλότοι στο λόμπι δεν συμμετέχουν ακόμη σε αυτή τη μάχη."
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -5345,7 +5399,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "MAJÁK NA PALUBĚ: LEŤ DO RŮŽOVÉHO HUBU",
     "HOLD THE ZONE": "UDRŽ ZÓNU",
     "CREATORS": "TVŮRCI",
-    "FANS": "FANOUŠCI"
+    "FANS": "FANOUŠCI",
+    "GAME GUIDE": "HERNÍ PRŮVODCE",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "V tuto chvíli se ve tvém souboji stávají cíli pouze počítačoví piloti. Skuteční piloti z lobby se tohoto boje zatím neúčastní."
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -5536,7 +5592,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BALIZA LA BORD: ZBOARĂ LA UN HUB ROZ",
     "HOLD THE ZONE": "ȚINE ZONA",
     "CREATORS": "CREATORI",
-    "FANS": "FANI"
+    "FANS": "FANI",
+    "GAME GUIDE": "GHID DE JOC",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Momentan, doar piloții controlați de calculator devin ținte în bătălia ta. Piloții reali din lobby nu intră încă în lupta respectivă."
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -5727,7 +5785,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "JELADÓ A FEDÉLZETEN: REPÜLJ EGY RÓZSASZÍN HUBHOZ",
     "HOLD THE ZONE": "TARTSD A ZÓNÁT",
     "CREATORS": "ALKOTÓK",
-    "FANS": "RAJONGÓK"
+    "FANS": "RAJONGÓK",
+    "GAME GUIDE": "JÁTÉKÚTMUTATÓ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Jelenleg csak a számítógépes pilóták lesznek célpontok a csatádban. A lobby valódi pilótái még nem vesznek részt ebben a harcban."
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -5918,7 +5978,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "МАЯКЪТ Е НА БОРДА: ЛЕТИ КЪМ РОЗОВ ХЪБ",
     "HOLD THE ZONE": "ЗАДРЪЖ ЗОНАТА",
     "CREATORS": "СЪЗДАТЕЛИ",
-    "FANS": "ФЕНОВЕ"
+    "FANS": "ФЕНОВЕ",
+    "GAME GUIDE": "РЪКОВОДСТВО ЗА ИГРАТА",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "В момента само компютърните пилоти стават цели във вашата битка. Истинските пилоти в лобито все още не влизат в тази битка."
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -6109,7 +6171,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "СВЕТИОНИК ЈЕ КОД ТЕБЕ: ЛЕТИ ДО РОЗЕ ХАБА",
     "HOLD THE ZONE": "ДРЖИ ЗОНУ",
     "CREATORS": "КРЕАТОРИ",
-    "FANS": "ФАНОВИ"
+    "FANS": "ФАНОВИ",
+    "GAME GUIDE": "ВОДИЧ ЗА ИГРУ",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Тренутно само компјутерски пилоти постају мете у вашој борби. Стварни пилоти из лобија још не учествују у тој борби."
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -6300,7 +6364,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "SVJETIONIK JE KOD TEBE: LETI DO RUŽIČASTOG HUBA",
     "HOLD THE ZONE": "DRŽI ZONU",
     "CREATORS": "KREATORI",
-    "FANS": "FANOVI"
+    "FANS": "FANOVI",
+    "GAME GUIDE": "VODIČ ZA IGRU",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Trenutno samo računalni piloti postaju mete u tvojoj borbi. Stvarni piloti iz lobija još ne ulaze u tu borbu."
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -6491,7 +6557,9 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "BAKEN AAN BOORD: VLIEG NA 'N PIENK HUB",
     "HOLD THE ZONE": "HOU DIE SONE",
     "CREATORS": "SKEPPERS",
-    "FANS": "AANHANGERS"
+    "FANS": "AANHANGERS",
+    "GAME GUIDE": "SPELGIDS",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Op die oomblik word slegs rekenaarvlieëniers teikens in jou geveg. Regte vlieëniers in die lobby neem nog nie aan daardie geveg deel nie."
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -6682,6 +6750,8 @@
     "BEACON ON BOARD: FLY TO A PINK HUB": "UNA MNARA: RUKA HADI KITUO CHA WARIDI",
     "HOLD THE ZONE": "SHIKILIA ENEO",
     "CREATORS": "WATAYARISHI",
-    "FANS": "MASHABIKI"
+    "FANS": "MASHABIKI",
+    "GAME GUIDE": "MWONGOZO WA MCHEZO",
+    "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.": "Kwa sasa, marubani wa kompyuta ndio pekee wanaokuwa malengo katika mapigano yako. Marubani halisi walioko kwenye lobi bado hajaingia katika pambano hilo."
   }
 }

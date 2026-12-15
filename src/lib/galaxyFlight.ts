@@ -279,4 +279,7 @@ export const GALAXY_COPY = {
   teamCreators: "CREATORS",
   teamFans: "FANS",
   perkHelp: "A few asteroids hide a perk. Shoot one apart and it is yours for one minute: nothing can hurt you, double missiles with both guns firing together, or invisible.",
+  guide: "GAME GUIDE",
+  guideShort: "GAMING",
+  guideBattleNote: "Right now, only computer pilots become targets in your battle. Real lobby pilots do not enter that fight yet.",
 } as const;

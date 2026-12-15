@@ -615,3 +615,4 @@
 - [x] Cockpit (Dec 15): more futuristic and the main attraction on all four craft; the pilot's arms move when speeding up, slowing down, shooting bullets and firing missiles; must look real
 - [ ] Creators vs Fans, still open: teammates fight out of sight (not drawn flying beside the pilot); every pilot except the player is a computer pilot until real pilot-against-pilot is built
 - [ ] Owner to try the moving arms and the four games on a real phone (only seen in a test browser)
+- [x] Gaming guide (Dec 15): a Gaming icon in the shared globe footer and a Game Guide button in the game open one complete, translated guide to controls, all four games, weapons, perks, hubs, station feeds, comms and progression, with an honest computer-pilot note and a Play link

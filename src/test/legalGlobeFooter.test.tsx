@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import LegalFooter from "@/components/LegalFooter";
 import { GlobeOverrideContext } from "@/lib/userTheme";
 
@@ -26,18 +27,27 @@ describe("legal globe footer", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens eleven legal shortcuts after a double-tap and closes after another", () => {
+  it("opens twelve legal and gaming shortcuts after a double-tap and closes after another", () => {
     render(<LegalFooter />);
     const globe = screen.getByRole("button", { name: "DTT globe destinations" });
     expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
 
     openWithDoubleTap(globe);
     expect(globe).toHaveAttribute("aria-expanded", "true");
-    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(11);
+    expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(12);
 
     openWithDoubleTap(globe);
     expect(globe).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
+  });
+
+  it("opens the complete game guide from the Gaming shortcut", () => {
+    render(<MemoryRouter><LegalFooter /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "DTT globe destinations" }), { detail: 0 });
+    fireEvent.click(screen.getByTitle("GAME GUIDE"));
+    expect(screen.getByTestId("game-guide")).toBeVisible();
+    expect(screen.getByTestId("guide-mode-cvf")).toBeVisible();
+    expect(screen.getByRole("link", { name: "DOGFIGHT IN THE CREATOR & FAN GALAXY" })).toHaveAttribute("href", "/galaxy");
   });
 
   it("opens the same privacy policy from an orbiting shortcut without duplicate footer links", () => {
@@ -54,7 +64,7 @@ describe("legal globe footer", () => {
     const globe = screen.getByRole("button", { name: "DTT globe destinations" });
     fireEvent.click(globe, { detail: 0 });
     const shortcuts = document.querySelectorAll<HTMLElement>("[data-orbit-item]");
-    expect(shortcuts).toHaveLength(11);
+    expect(shortcuts).toHaveLength(12);
     shortcuts.forEach(shortcut => {
       const orbitPosition = shortcut.parentElement!;
       expect(orbitPosition.style.opacity).toBe("1");

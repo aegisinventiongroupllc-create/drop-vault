@@ -1,0 +1,2 @@
+# Dogfight component rules
+- The footer Gaming badge and the game start screen open the same GameGuideContent, built from GALAXY_COPY and MODES so rules and translations stay current; its play link enters /galaxy through the normal gates and the guide states the current computer-pilot limitation. Why: creators and fans asked for one complete, honest explanation of fighting, stations, feeds, comms, perks and progression.
