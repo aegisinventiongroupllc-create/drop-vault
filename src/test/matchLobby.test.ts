@@ -10,7 +10,7 @@ describe("match lobby roster", () => {
     const roster = buildRoster(me, [], aiPool(seeded()));
     expect(roster.all).toHaveLength(8);
     expect(roster.alpha).toHaveLength(4); expect(roster.bravo).toHaveLength(4);
-    expect(roster.alpha[0]).toBe(me);
+    expect(roster.alpha[0]).toMatchObject(me);
     expect(roster.all.slice(1).every(seat => seat.ai && seat.badge === "fan")).toBe(true);
     expect(new Set(roster.all.map(seat => seat.callsign)).size).toBe(8);
   });

@@ -32,6 +32,39 @@ const SPOTS: Record<string, [Spots, Spots]> = {
 };
 export const COCKPIT_CRAFT = Object.keys(SPOTS);
 
+/**
+ * Where the pilot's left glove and control sit in each craft's artwork, as fractions from the top-left: centre and half-size, [wide, upright].
+ * The right hand mirrors it. The cockpit shader slides this patch of the picture, so the painted arm itself moves.
+ */
+export type HandSpot = { x: number; y: number; rx: number; ry: number };
+export const HANDS: Record<string, [HandSpot, HandSpot]> = {
+  aegis: [{ x: 0.23, y: 0.82, rx: 0.12, ry: 0.2 }, { x: 0.22, y: 0.88, rx: 0.19, ry: 0.13 }],
+  solnova: [{ x: 0.17, y: 0.87, rx: 0.1, ry: 0.17 }, { x: 0.15, y: 0.89, rx: 0.16, ry: 0.12 }],
+  storm: [{ x: 0.16, y: 0.88, rx: 0.11, ry: 0.16 }, { x: 0.14, y: 0.87, rx: 0.16, ry: 0.13 }],
+  viper: [{ x: 0.15, y: 0.87, rx: 0.1, ry: 0.16 }, { x: 0.15, y: 0.85, rx: 0.16, ry: 0.13 }],
+};
+export const handSpot = (craft: string, portrait: boolean): HandSpot => (HANDS[craft] ?? HANDS.aegis)[portrait ? 1 : 0];
+
+/** What the pilot is doing this instant, as the cockpit needs it. Speeds and turn rates are -1..1 or 0..1. */
+export type PilotAct = { throttle: number; boosting: boolean; braking: boolean; pitch: number; yaw: number; firing: boolean; /** 1 right after a missile leaves, fading to 0. */ launch: number; t: number };
+/**
+ * Where the pilot's hands go, as fractions of the artwork (x right, y up). Left hand on the throttle: forward (up) with speed and boost,
+ * pulled back when braking. Right hand on the stick: follows pitch and yaw, kicks with every burst of the guns, and jabs forward as a
+ * missile leaves. `drive` (0..1) is how hard the engines are pushed; the cabin lights answer to it.
+ */
+export function cockpitPose(act: PilotAct) {
+  const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+  const throttle = clamp(act.throttle, 0, 1), pitch = clamp(act.pitch, -1, 1), yaw = clamp(act.yaw, -1, 1), launch = clamp(act.launch, 0, 1);
+  const leftY = act.braking ? -0.026 : -0.012 + throttle * 0.026 + (act.boosting ? 0.014 : 0);
+  // The gun kick: a small fast shudder, the same from frame to frame for a given time so it never drifts.
+  const kick = act.firing ? Math.sin(act.t * 95) * 0.0035 : 0;
+  return {
+    left: { x: act.braking ? -0.004 : throttle * 0.006 + (act.boosting ? 0.004 : 0), y: leftY },
+    right: { x: yaw * 0.014 + kick * 0.5, y: pitch * 0.012 - Math.abs(kick) + launch * 0.012 },
+    drive: act.braking ? 0 : clamp(throttle * 0.6 + (act.boosting ? 0.4 : 0), 0, 1),
+  };
+}
+
 export type CockpitLayout = ReturnType<typeof cockpitLayout>;
 export function cockpitLayout(width: number, height: number, craft = "aegis") {
   const aspect = width / Math.max(1, height), portrait = aspect < 0.85;

@@ -190,7 +190,7 @@ export class DogfightAudio {
       case "hull": this.texture(1600, 65, 0.48, 0.33); this.body(95, 30, 0.38, 0.24); this.sample("metal", 0.25, 0.7); break;
       case "crash": this.explosion(0.8, 0.65); break;
       case "overheat": this.texture(3800, 800, 0.8, 0.2, false, 0, 0.025); this.cue(true); break;
-      case "wave": case "cleared": this.texture(900, 180, 0.35, 0.12, true); this.cue(); break;
+      case "grab": case "capture": case "zone": case "wave": case "cleared": this.texture(900, 180, 0.35, 0.12, true); this.cue(); break;
       case "won": this.texture(1400, 220, 1.2, 0.21, true, 0, 0.12); this.cue(); break;
       case "down": this.explosion(0.95, 1.5); break;
     }

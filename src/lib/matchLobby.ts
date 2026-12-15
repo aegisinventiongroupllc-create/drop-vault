@@ -3,15 +3,20 @@
  * Real pilots come from the separate game backend; open slots are always filled by computer pilots.
  */
 import { CRAFT, type CraftId } from "@/lib/shipBuild";
-import { newPilot } from "@/lib/dogfight";
+import { GAME, newPilot, type GameMode } from "@/lib/dogfight";
 
-export const LOBBY = { size: 8, fillMs: 4500, countdown: 5 } as const;
+/** After a match is found the pilot gets `countdown` seconds to check stats or a creator feed; the last `beeps` seconds sound a tick. */
+export const LOBBY = { size: 8, fillMs: 4500, countdown: 60, beeps: 5 } as const;
+/** Every playlist is a real game with its own way to win (rules in lib/dogfight); `help` names the line that explains it. */
 export const MODES = [
-  { id: "tdm", name: "TEAM DOGFIGHT", tag: "4v4" },
-  { id: "ctf", name: "CAPTURE THE BEACON", tag: "CTF" },
-  { id: "hardpoint", name: "ORBITAL HARDPOINT", tag: "HP" },
-] as const;
-export type ModeId = (typeof MODES)[number]["id"];
+  { id: "tdm", name: "TEAM DOGFIGHT", tag: "4v4", help: "howTdm" },
+  { id: "ctf", name: "CAPTURE THE BEACON", tag: "CTF", help: "howCtf" },
+  { id: "hardpoint", name: "ORBITAL HARDPOINT", tag: "HP", help: "howHardpoint" },
+  { id: "cvf", name: "CREATORS VS FANS", tag: "10v10", help: "howCvf" },
+] as const satisfies readonly { id: GameMode; name: string; tag: string; help: string }[];
+export type ModeId = GameMode;
+/** Seats in a match: ten a side for creators against fans, four a side otherwise. */
+export const seatsFor = (mode: ModeId): number => (mode === "cvf" ? GAME.teamSize * 2 : LOBBY.size);
 export const GLOBAL_STATION = "GLOBAL";
 const STATIONS = ["US", "JP", "GB", GLOBAL_STATION] as const;
 /** The pilot's own country station comes first, then the standing stations and Global Orbit. */
@@ -20,7 +25,7 @@ export function stationsFor(home?: string | null): string[] {
   return [...new Set([...own, ...STATIONS])];
 }
 
-export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean };
+export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean; /** Set when the roster locks: 0 is this pilot's own team, 1 the other team. */ side?: 0 | 1 };
 const CALLSIGN = /^[A-Z]{3,8}-\d{2}$/;
 
 export type RosterGroup = { country: string; pilots: LobbyPilot[] };
@@ -55,12 +60,22 @@ export function aiPool(random: () => number, count: number = LOBBY.size - 1): Lo
   return pool;
 }
 
-/** The locked roster: this pilot, then real pilots, then computer pilots until all eight seats are taken. Seats alternate Alpha, Bravo. */
-export function buildRoster(me: LobbyPilot, real: LobbyPilot[], pool: LobbyPilot[]): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } {
-  const seen = new Set([me.id]), names = new Set([me.callsign]), all = [me];
-  for (const pilot of real) { if (all.length >= LOBBY.size) break; if (pilot.ai || seen.has(pilot.id)) continue; seen.add(pilot.id); names.add(pilot.callsign); all.push(pilot); }
-  for (const pilot of pool) { if (all.length >= LOBBY.size) break; if (names.has(pilot.callsign)) continue; names.add(pilot.callsign); all.push(pilot); }
-  return { all, alpha: all.filter((_, seat) => seat % 2 === 0), bravo: all.filter((_, seat) => seat % 2 === 1) };
+/**
+ * The locked roster: this pilot, then real pilots, then computer pilots until every seat is taken. Alpha is this pilot's team.
+ * Seats alternate Alpha, Bravo, except creators against fans: there real pilots sit with their own kind (creators on one team, fans on
+ * the other), and computer pilots fill both teams without ever carrying a creator badge.
+ */
+export function buildRoster(me: LobbyPilot, real: LobbyPilot[], pool: LobbyPilot[], mode: ModeId = "tdm"): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } {
+  const size = seatsFor(mode), half = size / 2, seen = new Set([me.id]), names = new Set([me.callsign]);
+  const alpha: LobbyPilot[] = [{ ...me, side: 0 }], bravo: LobbyPilot[] = [];
+  const seat = (pilot: LobbyPilot, mine: boolean) => { const team = mine ? alpha : bravo; if (team.length >= half) return false; names.add(pilot.callsign); team.push({ ...pilot, side: mine ? 0 : 1 }); return true; };
+  /** Outside creators against fans the next pilot takes the emptier team, which alternates the seats. */
+  const even = () => alpha.length <= bravo.length;
+  for (const pilot of real) { if (pilot.ai || seen.has(pilot.id)) continue; if (seat(pilot, mode === "cvf" ? pilot.badge === me.badge : even())) seen.add(pilot.id); }
+  for (const pilot of pool) { if (alpha.length + bravo.length >= size) break; if (names.has(pilot.callsign)) continue; seat(pilot, alpha.length < half && (bravo.length >= half || even())); }
+  const all: LobbyPilot[] = [];
+  for (let row = 0; row < half; row++) { if (alpha[row]) all.push(alpha[row]); if (bravo[row]) all.push(bravo[row]); }
+  return { all, alpha, bravo };
 }
 
 /** How many seats show after this long searching: the roster fills evenly across the search. */

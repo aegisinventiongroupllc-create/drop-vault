@@ -91,6 +91,12 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
         ctx.strokeStyle = pink(c.far ? 0.6 : 1); ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.moveTo(x - 2, y); ctx.lineTo(x + 2, y); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 2); ctx.stroke();
       }
+      // The game's goal (beacon or zone to hold): a gold square, pinned to the rim while out of range.
+      if (s.goal) {
+        const c = radarContact(s.pos, s.quat, s.goal), x = c.x * (R - 4), y = -c.y * (R - 4);
+        ctx.fillStyle = "rgb(255 198 74)"; ctx.strokeStyle = "rgb(255 240 200)"; ctx.lineWidth = 1;
+        ctx.fillRect(x - 3.2, y - 3.2, 6.4, 6.4); ctx.strokeRect(x - 3.2, y - 3.2, 6.4, 6.4);
+      }
       // Home station: a pink diamond, pinned to the rim while it is out of range.
       {
         const c = radarContact(s.pos, s.quat, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);

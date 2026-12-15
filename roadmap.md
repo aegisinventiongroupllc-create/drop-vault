@@ -609,3 +609,9 @@
 - [ ] Owner to feel the vibration on a real Android phone (only tested in code)
 - [x] Reel v11 delivered (Dec 14): missile on the tail, jet into the hub just in time, missile explodes on the hub, health and missiles refill
 - [ ] Reel v11, still open: hub shake hard to see, ending filmed in the normal view with the mirror box and a brief SPIN NOW bar, end card starts at 55 s
+- [x] Match wait (Dec 15): one-minute countdown after a match is found, with stats and the creator feed to look at while waiting
+- [x] Game types (Dec 15): Team Dogfight, Capture the Beacon and Orbital Hardpoint are real games, each explaining how to win when picked
+- [x] Creators vs Fans (Dec 15): 10 against 10, one life each, searched worldwide
+- [x] Cockpit (Dec 15): more futuristic and the main attraction on all four craft; the pilot's arms move when speeding up, slowing down, shooting bullets and firing missiles; must look real
+- [ ] Creators vs Fans, still open: teammates fight out of sight (not drawn flying beside the pilot); every pilot except the player is a computer pilot until real pilot-against-pilot is built
+- [ ] Owner to try the moving arms and the four games on a real phone (only seen in a test browser)

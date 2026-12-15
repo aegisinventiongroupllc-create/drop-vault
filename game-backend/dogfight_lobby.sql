@@ -5,7 +5,7 @@ create table if not exists public.dogfight_lobby_players (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null unique,
   station text not null check (station ~ '^([A-Z]{2}|GLOBAL)$'),
-  mode text not null check (mode in ('tdm', 'ctf', 'hardpoint')),
+  mode text not null check (mode in ('tdm', 'ctf', 'hardpoint', 'cvf')),
   callsign text not null check (callsign ~ '^[A-Z]{3,8}-[0-9]{2}$'),
   badge text not null default 'fan' check (badge in ('creator', 'fan')),
   craft text not null check (craft in ('aegis', 'viper', 'storm', 'solnova')),

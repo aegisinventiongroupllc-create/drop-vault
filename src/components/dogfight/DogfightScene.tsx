@@ -8,6 +8,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DF, IDLE_INPUT, gunSight, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import HealthHubs from "@/components/dogfight/HealthHubs";
+import Objective from "@/components/dogfight/Objective";
 import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
@@ -229,6 +230,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       cockpit.current.position.copy(cam.position); cockpit.current.quaternion.copy(cam.quaternion);
       const push = THREE.MathUtils.clamp((s.speed - m.speed) * 0.004, -0.03, 0.03); m.speed += (s.speed - m.speed) * (1 - Math.exp(-3 * dt));
       const shake = calm ? 0 : s.jolt * 0.035 + fxShake.v * 0.02;
+      // Drawn a little oversize while it sways, so a hard turn never shows the edge of the cockpit picture.
+      sway.current.scale.set(calm ? 1 : 1.07, calm ? 1 : 1.07, 1);
       if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); }
       else {
         sway.current.rotation.set(s.rates.p * 0.03, -s.rates.y * 0.035, -s.rates.y * 0.06 - s.rates.r * 0.045);
@@ -485,6 +488,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
 
     {/* Health and ammo hubs on the outer edge: they catch a craft, shield it, repair and rearm it. */}
     <HealthHubs rig={rig} dot={art.dot} />
+    <Objective rig={rig} dot={art.dot} />
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>
@@ -571,7 +575,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         <pointLight ref={cabin} color={glow} intensity={1.1} distance={4} decay={1.5} position={[0, 0.05, -0.35]} />
         <pointLight color="#dce8ff" intensity={2.2} distance={3} decay={1.2} position={[0, 0.12, 0.15]} />
         <group ref={skin}>
-          <Suspense fallback={null}><DetailedCockpit layout={layout} glow={glow} /></Suspense>
+          <Suspense fallback={null}><DetailedCockpit layout={layout} glow={glow} rig={rig} /></Suspense>
 
           {/* Live muzzle flashes sit on the detailed nose cannons. */}
           {[-1, 1].map((side, index) => <sprite key={side} ref={node => { muzzles.current[index] = node; }} position={[side * layout.muzzleX, layout.muzzleY, glassZ + 0.004]} scale={[layout.imageW * 0.09, layout.imageW * 0.09, 1]} visible={false} renderOrder={6}>

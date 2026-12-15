@@ -1,25 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { countryName } from "@/lib/siteTranslate";
 import { craftOf, type CraftId } from "@/lib/shipBuild";
 import { joinLobby, type LobbySeat } from "@/lib/dogfightSupabase";
-import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, rosterByCountry, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
+import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, rosterByCountry, seatsFor, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
 import { rankName } from "@/lib/galaxyCareer";
 import { stationFeedLink } from "@/lib/stationVisit";
 import StationSelect from "@/components/dogfight/StationSelect";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
 
-type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[]) => void };
+type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[]) => void; /** The pilot's own stats, shown while the found match counts down. */ stats?: ReactNode };
 
 function StationName({ code }: { code: string }) {
   if (code === GLOBAL_STATION) return <span>{GALAXY_COPY.globalOrbit}</span>;
   return <><span className="notranslate" translate="no">{countryName(code, code)}</span> <span>{GALAXY_COPY.station}</span></>;
 }
 
-function Seat({ pilot, mine = false }: { pilot?: LobbyPilot; mine?: boolean }) {
+function Seat({ pilot, mine = false, team }: { pilot?: LobbyPilot; mine?: boolean; /** Creators against fans: the team this seat flies for. */ team?: string }) {
   if (!pilot) return <li className="lobby-seat lobby-seat-open" aria-hidden="true"><span className="lobby-scan" /></li>;
   return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined} data-rank={pilot.rank} data-mine={mine || undefined} style={mine ? { borderLeftColor: "hsl(var(--primary))" } : undefined}>
     <p className="notranslate flex items-center gap-1.5 font-display text-[11px] font-bold text-foreground" translate="no">
@@ -29,6 +29,7 @@ function Seat({ pilot, mine = false }: { pilot?: LobbyPilot; mine?: boolean }) {
     <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1 text-[9px] font-semibold leading-tight">
       <span translate="no" className="notranslate text-gold">{rankName(pilot.rank)}</span>
       <span className={pilot.ai ? "lobby-tag" : "lobby-tag lobby-tag-live"}>{mine ? GALAXY_COPY.you : pilot.ai ? GALAXY_COPY.cpu : pilot.badge === "creator" ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
+      {team && <span data-testid="seat-team" className="lobby-tag text-gold">{team}</span>}
     </p>
     <p className="lobby-holo notranslate mt-0.5 truncate text-[9px]" translate="no">{craftOf(pilot.craft).name}</p>
   </li>;
@@ -38,7 +39,7 @@ function Seat({ pilot, mine = false }: { pilot?: LobbyPilot; mine?: boolean }) {
  * Station hub and Find Match lobby. Real pilots come from the separate game backend when it is connected;
  * otherwise, and for every open seat, computer pilots fill the roster. The match itself is the cockpit battle.
  */
-export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDeploy }: Props) {
+export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDeploy, stats }: Props) {
   /** Any other country the pilot picked from the full list joins the station choices. */
   const [extra, setExtra] = useState<string | null>(null);
   const stations = useMemo(() => [...new Set([...stationsFor(home), ...(extra ? [extra] : [])])], [home, extra]);
@@ -56,6 +57,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const roster = useRef<HTMLDivElement>(null), locked = useRef<LobbyPilot[]>([]);
   const [meId, setMeId] = useState("");
   const act = useRef({ onPulse, onDeploy }); act.current = { onPulse, onDeploy };
+  const deployNow = useRef<() => void>(() => undefined);
 
   // The Creator badge is only shown for an account the main backend confirms is a creator. Signed-out visitors cause no request.
   useEffect(() => {
@@ -73,12 +75,13 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   useEffect(() => {
     if (stage !== "searching") return;
     const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
-    const pool = aiPool(Math.random), real: LobbyPilot[] = [], began = performance.now();
+    const pool = aiPool(Math.random, seatsFor(mode) - 1), real: LobbyPilot[] = [], began = performance.now();
     setMeId(me.id);
     let seat: LobbySeat | null = null, open = true;
-    void joinLobby(me, station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
+    // Creators against fans is searched in one worldwide queue, so pilots from every country meet; the station only picks the sector flown in.
+    void joinLobby(me, mode === "cvf" ? GLOBAL_STATION : station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
     const tick = () => {
-      const elapsed = performance.now() - began, all = buildRoster(me, real, pool).all;
+      const elapsed = performance.now() - began, all = buildRoster(me, real, pool, mode).all;
       setSeats(all); locked.current = all; setShown(revealed(elapsed, all.length));
       if (elapsed >= LOBBY.fillMs) { setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); }
     };
@@ -90,18 +93,24 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   useEffect(() => {
     if (stage !== "locked") return;
     act.current.onPulse(false);
-    let left: number = LOBBY.countdown;
+    // The wait is long enough to look at stats or a creator feed, so only its last seconds tick.
+    let left: number = LOBBY.countdown, gone = false;
+    const go = () => { if (gone) return; gone = true; window.clearInterval(timer); act.current.onDeploy(station, mode, locked.current); };
     const timer = window.setInterval(() => {
       left -= 1; setCount(left);
-      if (left <= 0) { window.clearInterval(timer); act.current.onDeploy(station, mode, locked.current); } else act.current.onPulse(left === 1);
+      if (left <= 0) go(); else if (left <= LOBBY.beeps) act.current.onPulse(left === 1);
     }, 1000);
-    return () => window.clearInterval(timer);
+    deployNow.current = go;
+    return () => { gone = true; window.clearInterval(timer); };
   }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = stage !== "idle";
   const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setStage("searching"); };
   /** Everyone found so far, by country, highest rank first; seats still being filled show as scanning. */
-  const groups = rosterByCountry(seats.slice(0, shown)), waiting = Math.max(0, LOBBY.size - Math.min(shown, seats.length));
+  const groups = rosterByCountry(seats.slice(0, shown)), waiting = Math.max(0, seatsFor(mode) - Math.min(shown, seats.length));
+  const chosen = MODES.find(item => item.id === mode) ?? MODES[0];
+  /** Creators against fans: which team a seat flies for, from this pilot's own badge. */
+  const teamOf = (pilot: LobbyPilot) => mode !== "cvf" ? undefined : (pilot.side === 0) === (badge === "creator") ? GALAXY_COPY.teamCreators : GALAXY_COPY.teamFans;
 
   return <>
     <section data-testid="match-lobby" className="lobby-panel mt-4 w-full max-w-sm px-4 py-4 text-left">
@@ -134,6 +143,10 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           <span>{item.name}</span><span className="lobby-code">{item.tag}</span>
         </button>)}
       </div>
+      <div data-testid="mode-help" data-mode={mode} role="status" className="lobby-found mt-2 px-3 py-2">
+        <p className="lobby-holo text-[10px] font-bold tracking-[.22em]">{GALAXY_COPY.howToWin}</p>
+        <p className="mt-1 text-sm font-semibold leading-snug text-foreground">{GALAXY_COPY[chosen.help]}</p>
+      </div>
 
       <div ref={roster}>
         {busy && <div className="mt-4" data-testid="lobby-roster">
@@ -143,7 +156,14 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           </div> : <div role="status" data-testid="match-found" className="lobby-found px-3 py-3 text-center">
             <p className="font-display text-sm font-bold tracking-widest text-foreground">{GALAXY_COPY.matchFound}</p>
             <p className="mt-1 text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.deploying}</p>
-            <p className="notranslate mt-1 font-display text-3xl font-bold tabular-nums text-foreground" translate="no">0:{String(Math.max(0, count)).padStart(2, "0")}</p>
+            <p className="notranslate mt-1 font-display text-3xl font-bold tabular-nums text-foreground" translate="no" data-testid="match-count">{Math.floor(Math.max(0, count) / 60)}:{String(Math.max(0, count) % 60).padStart(2, "0")}</p>
+            <p className="mt-2 text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.waitNote}</p>
+            {stats && <div className="mt-2 text-left" data-testid="wait-stats">{stats}</div>}
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {/* A new tab, so the found match keeps counting down here. */}
+              <Link to={stationFeedLink(station)} target="_blank" rel="noopener" data-testid="wait-feed" className="lobby-chip flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider text-primary">{GALAXY_COPY.openFeed}</Link>
+              <button type="button" data-testid="deploy-now" onClick={() => deployNow.current()} className="lobby-chip min-h-11 px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.deployNow}</button>
+            </div>
           </div>}
           <h3 className="lobby-holo mt-3 text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.roster}</h3>
           <div className="mt-1 grid gap-2">
@@ -153,7 +173,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
                 <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
                 <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
               </p>
-              <ul className="mt-1 grid grid-cols-2 gap-1">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} />)}</ul>
+              <ul className="mt-1 grid grid-cols-2 gap-1">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} />)}</ul>
             </div>)}
             {waiting > 0 && <ul className="grid grid-cols-2 gap-1">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
           </div>

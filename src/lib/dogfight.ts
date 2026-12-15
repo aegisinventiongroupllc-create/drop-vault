@@ -62,6 +62,16 @@ export const DF = {
   dockReach: 260,
 } as const;
 
+/** tdm: clear every wave. ctf: carry beacons to a hub. hardpoint: hold the marked zone. cvf: creators against fans, one life each. */
+export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf";
+/**
+ * What each game asks for. Capture the Beacon: fly within beaconGrab of the beacon (placed beaconFar away) and carry it into any halo hub,
+ * `beacons` times. Orbital Hardpoint: stay inside the zone (zoneR wide, placed zoneFar away) for zoneHold seconds in all; it moves after
+ * every zoneMove seconds held. Creators vs Fans: teamSize a side and nobody comes back; `sky` opposing jets fight the pilot at a time while
+ * the rest of the two teams trade one pilot every duelEvery seconds out of sight.
+ */
+export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
+
 /** The pink halo hubs on the outer edge of the battle: one dead ahead of the start, the others spread evenly round the ring. */
 export const HALOS: readonly V3[] = [0, 1, 2].map(i => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 3; return { x: Math.cos(a) * DF.haloRing, y: [60, -50, 20][i], z: Math.sin(a) * DF.haloRing }; });
 
@@ -91,7 +101,7 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
@@ -139,6 +149,10 @@ export type Dogfight = {
   haloAt: number; haloHold: number; haloHit: number;
   /** Docked at the station: the whole fight stands still until the pilot deploys again. */
   docked?: boolean;
+  /** The game being played. `goal` is the beacon or the zone to reach (null while a beacon is carried), `score` the beacons delivered, `held` the seconds spent in the zone. */
+  mode: GameMode; goal: V3 | null; carrying: boolean; score: number; held: number;
+  /** Creators vs Fans: teammates still flying, opposing pilots not yet met, and seconds to the next trade between them. */
+  team: Pilot[]; reserve: Pilot[]; duelIn: number;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -212,7 +226,19 @@ function placeRock(s: Dogfight, rock: Rock, random: () => number, far: boolean) 
   rock.perk = rock.seed < DF.perkShare ? PERKS[Math.min(PERKS.length - 1, Math.floor(rock.seed / DF.perkShare * PERKS.length))] : undefined;
 }
 
-export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK, foes: Pilot[] = []): Dogfight {
+/** Put the beacon or the zone `far` from the fighter, roughly level with it and clear of the station and the globe. */
+function placeGoal(s: Dogfight, random: () => number, far: number) {
+  for (let tries = 0; tries < 6; tries++) {
+    const way = randomDir(random), at = add(s.pos, unit({ x: way.x, y: way.y * 0.25, z: way.z }), far);
+    s.goal = at;
+    if (Object.values(LANDMARKS).every(mark => length(sub(at, mark.at)) > mark.r + GAME.zoneR + 40) && HALOS.every(hub => length(sub(at, hub)) > DF.haloR + GAME.zoneR)) return;
+  }
+}
+
+/** What is left of each team in Creators vs Fans, the pilot included. */
+export const teamsLeft = (s: Dogfight) => ({ mine: (s.phase === "down" ? 0 : 1) + s.team.length, theirs: s.enemies.length + s.reserve.length });
+
+export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK, foes: Pilot[] = [], mode: GameMode = "tdm", team: Pilot[] = []): Dogfight {
   const s: Dogfight = {
     t: 0, phase: "fight", ship, pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
     shield: ship.shield, hull: ship.hull, sinceHit: 99, jolt: 0, joltKind: 0,
@@ -225,23 +251,29 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
     foes, spawned: 0, board: {}, inHalo: false, haloFill: 0, haloAt: -1, haloHold: 0, haloHit: 0,
+    mode, goal: null, carrying: false, score: 0, held: 0,
+    team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
+  if (mode === "ctf") placeGoal(s, random, GAME.beaconFar); else if (mode === "hardpoint") placeGoal(s, random, GAME.zoneFar);
+  for (const mate of s.team) lineOf(s, mate);
+  for (const foe of s.reserve) lineOf(s, foe);
   return s;
 }
 
 /** How many interceptors a wave brings. */
 export const waveSize = (wave: number) => 2 + wave;
 
-function spawnWave(s: Dogfight, random: () => number) {
-  const ahead = forward(s.quat);
-  for (let i = 0; i < waveSize(s.wave); i++) {
+function spawnWave(s: Dogfight, random: () => number, only?: Pilot) {
+  // Games without a last wave keep sending the third wave's strength.
+  const ahead = forward(s.quat), wave = Math.min(s.wave, DF.waves);
+  for (let i = 0; i < (only ? 1 : waveSize(wave)); i++) {
     const out = unit(add(ahead, randomDir(random), 0.75)), pos = add(s.pos, out, 430 + random() * 170);
     // The round's own pilots fly in turn, so one who is shot down can come back in a later wave; without a roster each jet gets a new pilot.
-    const pilot = s.foes.length ? { ...s.foes[s.spawned % s.foes.length] } : newPilot(random);
+    const pilot = only ? { ...only } : s.foes.length ? { ...s.foes[s.spawned % s.foes.length] } : newPilot(random);
     s.spawned += 1; lineOf(s, pilot);
     s.enemies.push({
-      pilot, id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + s.wave * 5 + random() * 8, hp: DF.enemyHp,
+      pilot, id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + wave * 5 + random() * 8, hp: DF.enemyHp,
       mode: "attack", modeT: 0, breakDir: v3(1, 0, 0), phase: random() * 6.28, fireIn: 1.5 + random() * 2, bank: 0,
     });
   }
@@ -716,10 +748,45 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const spark of s.sparks) { spark.pos = add(spark.pos, spark.vel, dt); spark.life -= dt; }
   s.sparks = s.sparks.filter(spark => spark.life > 0);
 
+  // --- The game's own goal ---
+  if (live && s.mode === "ctf") {
+    if (!s.carrying && s.goal && length(sub(s.pos, s.goal)) < GAME.beaconGrab) { s.carrying = true; s.goal = null; s.events.push("grab"); }
+    else if (s.carrying && s.inHalo) {
+      s.carrying = false; s.score += 1; s.events.push("capture");
+      if (s.score >= GAME.beacons) { s.phase = "won"; s.events.push("won"); return; }
+      placeGoal(s, random, GAME.beaconFar);
+    }
+  } else if (live && s.mode === "hardpoint" && s.goal && length(sub(s.pos, s.goal)) < GAME.zoneR) {
+    const before = Math.floor(s.held / GAME.zoneMove); s.held += dt;
+    if (s.held >= GAME.zoneHold) { s.held = GAME.zoneHold; s.phase = "won"; s.events.push("won"); return; }
+    if (Math.floor(s.held / GAME.zoneMove) > before) { placeGoal(s, random, GAME.zoneFar); s.events.push("zone"); }
+  }
+
+  // --- Creators vs Fans: nobody comes back. A few opposing jets fight the pilot at a time; the rest trade pilots with the pilot's team ---
+  if (live && s.mode === "cvf") {
+    if (!s.enemies.length && !s.reserve.length) { s.phase = "won"; s.events.push("won"); return; }
+    s.waveIn -= dt;
+    if (s.waveIn <= 0 && s.reserve.length && s.enemies.length < GAME.sky) {
+      const first = s.wave === 0; s.wave = 1;
+      for (let i = 0; i < (first ? GAME.sky : 1) && s.reserve.length; i++) spawnWave(s, random, s.reserve.shift());
+      s.waveIn = DF.waveGap; if (first) s.events.push("wave");
+    }
+    s.duelIn -= dt;
+    if (s.duelIn <= 0) {
+      s.duelIn = GAME.duelEvery;
+      if (s.team.length && s.reserve.length) {
+        const at = Math.min(s.team.length - 1, Math.floor(random() * s.team.length)), mate = s.team[at], foe = s.reserve[s.reserve.length - 1];
+        if (random() < 0.5) { s.team.splice(at, 1); lineOf(s, mate).deaths += 1; lineOf(s, foe).kills += 1; s.events.push("mateDown"); }
+        else { s.reserve.pop(); lineOf(s, foe).deaths += 1; lineOf(s, mate).kills += 1; s.events.push("foeDown"); }
+      }
+    }
+    return;
+  }
+
   // --- Waves ---
   if (live && s.enemies.length === 0) {
     if (s.waveIn < 0) {
-      if (s.wave >= DF.waves) { s.phase = "won"; s.events.push("won"); return; }
+      if (s.wave >= DF.waves && s.mode === "tdm") { s.phase = "won"; s.events.push("won"); return; }
       s.waveIn = DF.waveGap; s.events.push("cleared");
     } else {
       s.waveIn -= dt;
