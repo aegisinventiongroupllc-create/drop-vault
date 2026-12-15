@@ -13,7 +13,6 @@ import AdaptiveTagChoices from "@/components/AdaptiveTagChoices";
 import type { AdaptiveTag } from "@/lib/adaptiveTags";
 import CreatorLaunchCountdown from "@/components/CreatorLaunchCountdown";
 import GalaxyReel from "@/components/GalaxyReel";
-import MiniGlobe from "@/components/MiniGlobe";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import { isCreatorSignup } from "@/lib/foundingInvitation";
 
@@ -37,7 +36,8 @@ const PostAuthRolePicker = ({ email, onSelect, existingCreator, initialAdaptiveT
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-background">
-      <div className="sky-backdrop-fixed pointer-events-none" aria-hidden="true"><GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} /><div className="absolute inset-0 flex items-center justify-center opacity-75" style={{ transform: "translateZ(0)" }}><MiniGlobe size={320} speed={0.05} lowPower lights backdrop={false} cameraDistance={3.8} /></div><div className="absolute inset-0 bg-background/40" /></div>
+      {/* Galaxy only: the one globe on this screen is the footer's, so nothing gets cut off behind the buttons. */}
+      <div className="sky-backdrop-fixed pointer-events-none" aria-hidden="true"><GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} /><div className="absolute inset-0 bg-background/40" /></div>
       <div className="relative flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
         <div>
