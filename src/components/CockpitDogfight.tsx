@@ -604,6 +604,7 @@ export default function CockpitDogfight() {
           onDeploy={(station, mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode); }} />}
         <div className="mt-4 grid w-full max-w-sm gap-3">
           <CareerCard career={career} />
+          {pilot.id && <p data-testid="pilot-thanks" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.thanksPilot}</p>}
           {pilot.known && !pilot.id && !locked && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
           <FlightLog career={career} show={3} />
           <StationGrowthNote home={home} />

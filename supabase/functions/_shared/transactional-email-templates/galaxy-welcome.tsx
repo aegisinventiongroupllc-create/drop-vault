@@ -14,44 +14,54 @@ const Step = ({ title, children }: { title: string; children: React.ReactNode })
 const Email = () => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to DTT Space Galaxy, pilot. Here is how the galaxy works.</Preview>
+    <Preview>You're in, pilot. Your country's space station just got bigger.</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={brand}>DTT</Heading>
-        <Heading style={h1}>Welcome to DTT Space Galaxy, pilot</Heading>
-        <Text style={text}>
-          You are cleared for take-off. Your account now lets you fly as often as you like. Here is how the galaxy works.
-        </Text>
-        <Text style={thanks}>
-          Thank you for helping your country's space station grow. Every pilot who joins makes it bigger. Keep flying while
-          your profile is reviewed.
-        </Text>
+        {/* Same title card as every DTT page: white lettering, last words in pink, on the dark pink galaxy. */}
+        <Section style={hero}>
+          <Text style={kicker}>YOU'RE CLEARED FOR TAKE-OFF</Text>
+          <Heading style={title}>DTT<br /><span style={pink}>SPACE GALAXY</span></Heading>
+          <Text style={heroLine}>Welcome aboard, pilot. The galaxy is yours.</Text>
+        </Section>
 
-        <Step title="EVERY COUNTRY HAS ITS OWN SPACE STATION">
-          Each country floats in the pink galaxy as its own station, with its own billboards for that country's creators and stores.
-          You fly for your home country, and your flights count toward its record.
+        <Section style={thanksCard}>
+          <Text style={thanksTitle}>THANK YOU FOR GROWING YOUR STATION</Text>
+          <Text style={text}>
+            Every pilot who joins makes their country's space station bigger, and you just made yours bigger. Keep flying
+            while your profile is reviewed. Your account lets you fly as often as you like.
+          </Text>
+        </Section>
+
+        <Step title="FLY FOR YOUR COUNTRY">
+          Every country floats in the pink galaxy as its own space station, with its own billboards for that country's creators
+          and stores. Every flight you take counts toward your country's record.
         </Step>
-        <Step title="TRAVEL TO ANY STATION">
-          Any fan can dock at any country's station to see that country's creators and open its news feed.
-          Pick a station in the lobby, choose a mode and press FIND MATCH.
+        <Step title="DOCK ANYWHERE IN THE GALAXY">
+          Fly to any country's station to see its creators and open its Twerk Feed. Pick a station in the lobby, choose a
+          game and press FIND MATCH.
         </Step>
-        <Step title="FLY SMART">
-          When an enemy starts locking on, your screen blinks red. When the missile launches, the alarm sounds and your mirror follows it.
-          Spin, flip or stop at the right moment to throw it off. Two missile hits and a craft is gone.
+        <Step title="FOUR WAYS TO FIGHT">
+          Team Dogfight, Capture the Beacon, Orbital Hardpoint, and Creators vs Fans: 10 against 10, one life each.
         </Step>
-        <Step title="WATCH THE COUNTDOWN ON NEW YEAR'S">
-          The New Year countdown floats above the pink DTT globe inside the game. Fly out to it on New Year's Eve and watch it reach
-          zero at midnight, New York time.
+        <Step title="OUTFLY THE MISSILE">
+          Your screen blinks red when an enemy locks on. Spin, flip or dive into a HEALTH AND AMMO HUB at the right moment and
+          watch the missile explode behind you. Blow up an asteroid to shake a chaser and grab the perk hidden inside.
         </Step>
-        <Step title="FUTURE UPDATES">
-          DTT Space Galaxy is a free preview that keeps growing: real pilots flying against each other, more country stations and
-          more ways to play are on the way. There are no prizes and nothing to buy.
+        <Step title="RANK UP">
+          Every kill and every win earns experience. Climb the ranks, top the scoreboard and put your country first.
         </Step>
-        <Step title="SUGGESTION BOX">
-          Creators and fans shape this game. Open the suggestion box on the game page and tell us what you want next.
+        <Step title="NEW YEAR'S IN SPACE">
+          The New Year countdown floats above the pink DTT globe inside the game. Fly out to it on New Year's Eve and watch it
+          hit zero at midnight, New York time.
+        </Step>
+        <Step title="YOU SHAPE WHAT COMES NEXT">
+          DTT Space Galaxy is a free preview that keeps growing, with no prizes and nothing to buy. Open the suggestion box on
+          the game page and tell us what you want next.
         </Step>
 
-        <Button style={button} href={GAME}>FLY NOW</Button>
+        <Section style={{ textAlign: 'center' as const }}>
+          <Button style={button} href={GAME}>FLY NOW</Button>
+        </Section>
         <Hr style={rule} />
         <Text style={footer}>DTT, dropthatthing.com. You are getting this because you joined DTT and opened DTT Space Galaxy.</Text>
       </Container>
@@ -61,23 +71,31 @@ const Email = () => (
 
 export const template = {
   component: Email,
-  subject: 'Welcome to DTT Space Galaxy, pilot',
+  subject: "You're in, pilot. Welcome to DTT Space Galaxy",
   displayName: 'DTT Space Galaxy welcome',
   previewData: {},
 } satisfies TemplateEntry
 
+const PINK = '#ff0080'
 const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '24px 25px', maxWidth: '520px', margin: '0 auto' }
-const brand = { color: '#e0447c', fontSize: '28px', letterSpacing: '4px', margin: '0 0 16px' }
-const h1 = { color: '#111111', fontSize: '22px', margin: '0 0 12px' }
-const text = { color: '#333333', fontSize: '14px', lineHeight: '22px', margin: '0' }
-const thanks = { color: '#111111', fontSize: '14px', fontWeight: 'bold', lineHeight: '22px', margin: '14px 0 0' }
-const step = { borderLeft: '3px solid #e0447c', padding: '2px 0 2px 14px', margin: '18px 0 0' }
-const stepTitle = { color: '#e0447c', fontSize: '12px', fontWeight: 'bold', letterSpacing: '1.5px', margin: '0 0 4px' }
+const container = { padding: '20px 16px', maxWidth: '520px', margin: '0 auto' }
+const hero = {
+  backgroundColor: '#12060d', backgroundImage: 'radial-gradient(circle at 50% 0%, #5a1238 0%, #12060d 70%)',
+  border: `1px solid ${PINK}`, borderRadius: '18px', padding: '28px 20px', textAlign: 'center' as const,
+}
+const kicker = { color: '#f5c9dd', fontSize: '11px', fontWeight: 'bold', letterSpacing: '3px', margin: '0 0 10px' }
+const title = { color: '#ffffff', fontSize: '30px', fontWeight: 'bold', letterSpacing: '3px', lineHeight: '36px', margin: '0' }
+const pink = { color: PINK, whiteSpace: 'nowrap' as const }
+const heroLine = { color: '#ffffff', fontSize: '14px', lineHeight: '22px', margin: '10px 0 0' }
+const card = { backgroundColor: '#12060d', borderRadius: '16px', padding: '14px 16px', margin: '12px 0 0' }
+const thanksCard = { ...card, border: `1px solid ${PINK}` }
+const thanksTitle = { color: PINK, fontSize: '13px', fontWeight: 'bold', letterSpacing: '1.5px', margin: '0 0 6px' }
+const step = { ...card, border: '1px solid #5a1238' }
+const stepTitle = { color: PINK, fontSize: '12px', fontWeight: 'bold', letterSpacing: '1.5px', margin: '0 0 4px' }
+const text = { color: '#f3e9ee', fontSize: '14px', lineHeight: '22px', margin: '0' }
 const button = {
-  backgroundColor: '#e0447c', color: '#ffffff', fontSize: '14px', fontWeight: 'bold',
-  padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', display: 'inline-block',
-  marginTop: '24px',
+  backgroundColor: PINK, color: '#ffffff', fontSize: '15px', fontWeight: 'bold', letterSpacing: '2px',
+  padding: '14px 36px', borderRadius: '999px', textDecoration: 'none', display: 'inline-block', marginTop: '22px',
 }
 const rule = { borderColor: '#eeeeee', margin: '24px 0 0' }
 const footer = { color: '#888888', fontSize: '11px', marginTop: '12px' }
