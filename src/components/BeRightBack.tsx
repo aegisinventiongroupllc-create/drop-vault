@@ -8,7 +8,8 @@ import IdleCountdown from "@/components/IdleCountdown";
 import { QRCodeSVG } from "qrcode.react";
 import { createQrSwipe, QR_SWIPE } from "@/lib/qrSwipe";
 import { creatorShareUrl } from "@/lib/creatorSharing";
-import { loadTheme } from "@/lib/userTheme";
+import { hasPersonalLook, loadTheme } from "@/lib/userTheme";
+import PinkUntilPersonal from "@/components/PinkUntilPersonal";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import { openGlobeDestination, displayedGlobeRole, type GlobeRole } from "@/lib/globeMenu";
 
@@ -34,6 +35,8 @@ const BeRightBack = () => {
   const [role, setRole] = useState<GlobeRole | null>(null);
   const menuRole = displayedGlobeRole(role, localStorage.getItem("dtt_admin_view_as_creator") === "1", localStorage.getItem("dtt_admin_view_as_customer") === "1");
   const qrTone = (signedIn && loadTheme().globe) || ENTRY_GLOBE.tone;
+  const saved = loadTheme();
+  const ownSky = hasPersonalLook(saved) || !!saved.brbStyle || !!saved.brbTone;
 
   // Creators only: look up their own share link for the corner-swipe QR.
   useEffect(() => {
@@ -117,7 +120,8 @@ const BeRightBack = () => {
   if (!away) return null;
   return (
     <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-6 overflow-hidden bg-background animate-in fade-in duration-700" role="status" aria-label="Be right back">
-      {signedIn
+      {/* Signed-in members see their own sky only once they saved one; untouched accounts stay DTT pink. */}
+      {signedIn && ownSky
         ? <GalaxyReel scope="brb" seconds={240} />
         : <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />}
       <div className="absolute inset-0 bg-background/25" aria-hidden />
@@ -136,7 +140,7 @@ const BeRightBack = () => {
           <GlobeOrbitMenu key={String(away)} role={menuRole} tone={qrTone} size={220}
             onPick={(id) => { lastTap.current = null; setAway(false); window.setTimeout(() => openGlobeDestination(id), 0); }}>
             <div className="relative inline-flex select-none globe-breathe" data-testid="personal-brb-globe">
-              <MiniGlobe size={220} speed={0.15} lights backdrop={false} cameraDistance={3.8} />
+              <PinkUntilPersonal><MiniGlobe size={220} speed={0.15} lights backdrop={false} cameraDistance={3.8} /></PinkUntilPersonal>
               <p translate="no" className="notranslate absolute inset-0 flex items-center justify-center font-display text-3xl font-bold tracking-[0.35em] text-primary">DTT</p>
             </div>
           </GlobeOrbitMenu>

@@ -1,3 +1,4 @@
+import PinkUntilPersonal from "@/components/PinkUntilPersonal";
 import { PURCHASE_ACCESS_NOTICE } from "@/components/PurchaseAccessNotice";
 import { signTeaser, signTeasers, TEASER_REFRESH_MS } from "@/lib/teaserUrls";
 import ProtectedVideo from "@/components/ProtectedVideo";
@@ -508,7 +509,7 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
                 aria-label="Pick a country"
                 className="flex items-center gap-2 bg-secondary/80 border border-border rounded-full pl-2 pr-3.5 py-1.5 text-xs font-bold tracking-wider hover:border-primary/50 transition-all active:scale-95"
               >
-                <MiniGlobe size={36} lights />
+                <PinkUntilPersonal><MiniGlobe size={36} lights /></PinkUntilPersonal>
                 <span className="text-foreground">{!countryFilter || countryFilter === "GLOBAL" ? "GLOBAL" : countryFilter}</span>
               </button>
             )}
