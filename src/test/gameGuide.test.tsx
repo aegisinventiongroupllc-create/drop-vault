@@ -18,7 +18,6 @@ describe("DTT Space Galaxy guide", () => {
     expect(screen.getByText(GALAXY_COPY.commsHelp)).toBeVisible();
     expect(screen.getByText(GALAXY_COPY.haloHelp)).toBeVisible();
     expect(screen.getByText(GALAXY_COPY.perkHelp)).toBeVisible();
-    expect(screen.getByText(GALAXY_COPY.guideBattleNote)).toBeVisible();
     expect(screen.getByTestId("guide-emojis").children).toHaveLength(5);
     expect(screen.getByText(GALAXY_COPY.note)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "CLOSE" }));

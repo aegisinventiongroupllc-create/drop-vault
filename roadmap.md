@@ -1,5 +1,8 @@
 # Roadmap
 
+## Computer pilots now, live matches later — December 15
+- [ ] Replace computer pilots with real live matches only once enough players join; until then gameplay stays computer-controlled and the Gaming guide does not discuss opponent control.
+
 ## Epic look for DTT Space Galaxy — December 14
 - [x] Combat: every kill is a flash, shock ring, fireball that cools into smoke and tumbling hull plates; damaged jets trail smoke, then fire; broken asteroids leave dust; nearby blasts shake the view. Seen in the test browser, upright and sideways.
 - [x] Flying: engine trails behind every craft (the pilot's in their colour), speed streaks that lengthen with speed, the behind view pulls back on boost.

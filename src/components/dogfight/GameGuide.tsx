@@ -67,8 +67,6 @@ export function GameGuideContent({ onPlay, showPlay = false }: { onPlay?: () => 
     </GuideSection>
 
     <GuideSection title={GALAXY_COPY.scoreboard} icon={<Trophy className="h-4 w-4" aria-hidden="true" />}>
-      <p>{GALAXY_COPY.guideBattleNote}</p>
-      <p>{GALAXY_COPY.backfill}</p>
       <p>{GALAXY_COPY.recordsGuest}</p>
       <div className="flex flex-wrap gap-1.5 text-[10px] font-bold tracking-wider">
         {[GALAXY_COPY.flights, GALAXY_COPY.level, GALAXY_COPY.mostKills, GALAXY_COPY.mostDeaths].map(label => <span key={label} className="rounded-full border border-foreground/20 px-2.5 py-1">{label}</span>)}
