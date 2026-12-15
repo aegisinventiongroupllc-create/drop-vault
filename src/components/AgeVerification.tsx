@@ -95,9 +95,6 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
           <p className="text-sm leading-relaxed text-foreground">Drop That Thing™ is an 18+ adult creator marketplace operated by DTT Media LLC. By entering, you certify that you are at least 18 years of age (or the age of majority in your jurisdiction) and agree to our Terms of Service and Privacy Policy.</p>
         </div>
 
-        <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
-        <StationGrowthNote />
-
         <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
           <Checkbox id="age-check" checked={ageChecked} onCheckedChange={(v) => checkWithRipple(v, setAgeChecked, "age-check")} className="mt-0.5 shrink-0" />
           <label htmlFor="age-check" className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer select-none">
@@ -139,6 +136,11 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
 
       </div>
       <InsideDttPreview />
+      {/* The game invitation sits under the Twerk Feed preview, above the payment information. */}
+      <div className="mx-auto mb-8 w-full max-w-sm px-6">
+        <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+        <div className="mt-3"><StationGrowthNote /></div>
+      </div>
       {/* Payment information stays public on this page, below the welcome and the 18+ confirmation. */}
       <CreatorPaymentOverview />
       <LegalFooter />
