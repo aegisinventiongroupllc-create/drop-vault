@@ -391,6 +391,7 @@ describe("crystal shards, the rear view and who shot whom", () => {
 
 import { CRAFT, DEFAULT_BUILD, PLASMA, buildGlow, neonOf, parseBuild, shipGauges, shipStats, type CraftId } from "@/lib/shipBuild";
 import { COCKPIT_CRAFT, cockpitLayout } from "@/lib/cockpitLayout";
+import { GUN_LOOKS } from "@/lib/gunLooks";
 
 describe("hangar: four DTT craft, each with three working weapons", () => {
   const fly = (craft: CraftId) => { const s = newDogfight(seeded(), shipStats({ ...DEFAULT_BUILD, craft })); s.rocks = []; s.waveIn = 9999; return s; };
@@ -433,6 +434,14 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(new Set(CRAFT.map(numbers)).size).toBe(1);
     expect(CRAFT[0].speed).toBeGreaterThanOrEqual(1.2);
     for (const craft of CRAFT) { expect(craft.heavy.kind).toBe("missile"); expect(craft.heavy.rack).toBe(4); }
+  });
+
+  it("each craft's gunfire looks different while what a shot does stays the same", () => {
+    const shapes = CRAFT.flatMap(craft => [GUN_LOOKS[craft.id].main, GUN_LOOKS[craft.id].side].map(look => `${look.wide}/${look.long}/${look.tint}`));
+    expect(new Set(shapes).size).toBe(8);
+    const shot = (craft: CraftId, input: Partial<typeof IDLE_INPUT>) => { const s = fly(craft); stepDogfight(s, { ...IDLE_INPUT, ...input }, STEP, seeded()); return s.bolts.filter(bolt => bolt.mine).map(({ dmg, life, alt }) => ({ dmg, life, alt })); };
+    for (const craft of CRAFT) { expect(shot(craft.id, { fire: true })).toEqual(shot("aegis", { fire: true })); expect(shot(craft.id, { alt: true })).toEqual(shot("aegis", { alt: true })); }
+    expect(shot("viper", { alt: true }).every(bolt => bolt.alt)).toBe(true); expect(shot("viper", { fire: true }).some(bolt => bolt.alt)).toBe(false);
   });
 
   it("every hangar gauge sits past half with room to advance, the same for each craft, and bullets are endless", () => {

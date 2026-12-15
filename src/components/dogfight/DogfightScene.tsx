@@ -14,6 +14,7 @@ import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls"
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
+import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
@@ -126,7 +127,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
     o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), watch: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
-    trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", theirs: new THREE.Color("#ff2a18"),
+    trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", craft: "", main: new THREE.Color("#ff8ad0"), side: new THREE.Color("#ff8ad0"), flash: new THREE.Color("#ff8ad0"), tint: new THREE.Color(), theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
     locked: new THREE.Color("#ff2a2a"), tracking: new THREE.Color("#3dff7a"), seeking: new THREE.Color(PINK), hot: new THREE.Color("#ff3020"), cool: new THREE.Color(HOLO),
@@ -209,7 +210,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         card.current.scale.set(1, flipped < 0 ? 1 : Math.cos(over * Math.PI) || 0.001, 1);
         card.current.quaternion.multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
         // Gun flashes on the barrels, so shots read from above where the tracers fly straight away from the eye.
-        if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar(rig.calm ? 12 : 11 + ((s.t * 31 + i * 1.7) % 1) * 9)); }
+        if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar((rig.calm ? 12 : 11 + ((s.t * gunLook(s.ship.craft).flash.rate + i * 1.7) % 1) * 9) * gunLook(s.ship.craft).flash.size)); }
       }
     }
     if (aim.current) {
@@ -238,7 +239,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         sway.current.position.set((Math.random() - 0.5) * shake, Math.sin(s.t * 1.7) * 0.004 + (Math.random() - 0.5) * shake, push);
       }
     }
-    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; const core = i > 1 ? 0.07 : 0.16; sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * 37 + i * 0.6) % 1) * 0.5)); } });
+    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; const flare = gunLook(s.ship.craft).flash, core = (i > 1 ? 0.07 : 0.16) * flare.size; if (i < 2) sprite.material.color.copy(tools.flash); sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * flare.rate + i * 0.6) % 1) * 0.5)); } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
     if (cabin.current) cabin.current.intensity = (s.perk === "armor" ? 5 : 0) + 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 
@@ -260,12 +261,21 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       enemies.current.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
     }
     if (bolts.current) {
-      if (tools.plasma !== s.ship.plasma) { tools.plasma = s.ship.plasma; tools.mine.set(s.ship.plasma); }
+      const look = gunLook(s.ship.craft);
+      if (tools.plasma !== s.ship.plasma || tools.craft !== s.ship.craft) {
+        tools.plasma = s.ship.plasma; tools.craft = s.ship.craft; tools.mine.set(s.ship.plasma);
+        tools.main.set(s.ship.plasma).lerp(tools.tint.set(look.main.tint), look.main.mix); tools.side.set(s.ship.plasma).lerp(tools.tint.set(look.side.tint), look.side.mix);
+        tools.flash.set(s.ship.plasma).lerp(tools.tint.set(look.flash.tint), look.flash.mix);
+      }
       for (let i = 0; i < MAX_BOLTS; i++) {
         const bolt = s.bolts[i];
         if (bolt) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
-          { const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, wide = (bolt.mine ? bolt.size ?? 1 : 1.5) * far; o.scale.set(wide, wide, (bolt.mine ? 1.7 : 1) * (far > 1 ? 1.6 : 1)); } // seen from above the pilot's shots are drawn bolder so they read past the craft bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
+          // Each craft's guns have their own streak shape and colour (looks only). Seen from above the pilot's shots are drawn bolder so they read past the craft.
+          const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, style = bolt.mine ? (bolt.alt ? look.side : look.main) : null;
+          const throb = style && !calm ? 1 + style.pulse * Math.sin(bolt.life * 46 + i) : 1, wide = (style ? style.wide * throb : 1.5) * far;
+          o.scale.set(wide, wide, (style ? style.long : 1) * (far > 1 ? 1.6 : 1));
+          bolts.current.setColorAt(i, style ? (bolt.alt ? tools.side : tools.main) : tools.theirs);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
         o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix); cores.current?.setMatrixAt(i, o.matrix);
       }

@@ -91,7 +91,7 @@ export const PERKS: readonly PerkKind[] = ["armor", "salvo", "ghost"];
 export type Pilot = { name: string; country: string };
 export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break" | "run"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number; /** Missiles that have hit this craft; the second one destroys it. */ hits?: number; /** Break-aways so far; every second one becomes a run the pilot can chase. */ passes?: number };
 /** A player's bolt carries its gun's damage and effects; `struck` lists the interceptors a piercing bolt already went through. */
-export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
+export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; /** Drawn as the second gun; looks only. */ alt?: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
 /** A chunk of asteroid debris. It flies straight; `target` only records who it was thrown toward (0 for nobody), `passed` that it has gone by them. */
 export type Shard = { pos: V3; dir: V3; target: number; life: number; passed?: boolean };
 /** A fast chunk of debris on a straight path toward where the fighter was heading. It never steers. */
@@ -485,7 +485,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     for (let i = 0; i < gun.barrels; i++) {
       const side = gun.barrels === 1 ? 0 : (i / (gun.barrels - 1)) * 2 - 1;
       const muzzle = add(add(add(s.pos, right, side * gun.offset), up, gun.turret ? 0.9 : DF.muzzle.y), ahead, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
-      s.bolts.push({ pos: muzzle, vel: add(vel, dir, gun.speed), life: gun.life, mine: true, dmg: gun.damage * boost(), size: gun.size, pierce: gun.pierce, blast: gun.blast, stun: gun.stun, siphon: gun.siphon });
+      s.bolts.push({ pos: muzzle, vel: add(vel, dir, gun.speed), life: gun.life, mine: true, alt: gun === s.ship.secondary, dmg: gun.damage * boost(), size: gun.size, pierce: gun.pierce, blast: gun.blast, stun: gun.stun, siphon: gun.siphon });
     }
   };
   // With the double perk either gun button fires both guns.
