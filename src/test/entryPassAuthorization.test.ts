@@ -14,10 +14,18 @@ describe.skipIf(!db)("live entry-pass server authorization", () => {
     await sql.unsafe('DROP TABLE IF EXISTS pg_temp.entry_pass_payment_receipts; DROP TABLE IF EXISTS pg_temp.entry_passes');
     await sql`CREATE TEMP TABLE entry_pass_payment_receipts (LIKE public.entry_pass_payment_receipts INCLUDING ALL)`;
     await sql`CREATE TEMP TABLE entry_passes (LIKE public.entry_passes INCLUDING ALL)`;
+    // The $10 waiting-list rule is server-only, so the copy calls a copy of the price rule too.
+    await sql.unsafe('DROP TABLE IF EXISTS pg_temp.customer_launch_waitlist');
+    await sql`CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL)`;
+    const price = await sql`SELECT pg_get_functiondef('public.customer_entry_price(uuid)'::regprocedure) AS definition`;
+    await sql.unsafe(price[0].definition
+      .replaceAll('public.customer_entry_price', 'pg_temp.customer_entry_price')
+      .replaceAll('public.customer_launch_waitlist', 'pg_temp.customer_launch_waitlist'));
     await sql.unsafe(rows[0].definition
       .replace('public.credit_entry_pass(', 'pg_temp.test_credit_entry_pass(')
       .replaceAll('public.entry_pass_payment_receipts', 'pg_temp.entry_pass_payment_receipts')
       .replaceAll('public.entry_passes', 'pg_temp.entry_passes')
+      .replaceAll('public.customer_entry_price', 'pg_temp.customer_entry_price')
       .replaceAll('auth.role()', "(current_setting('request.jwt.claims', true)::jsonb->>'role')"));
   };
   afterAll(async () => { await db?.end(); });
@@ -70,7 +78,14 @@ describe.skipIf(!db)("live entry-pass server authorization", () => {
       await expect(sql.savepoint(async tx => {
         await tx`SELECT pg_temp.test_credit_entry_pass(${uid},${id},0,'crypto')`;
       })).rejects.toMatchObject({ code: "22023" });
-      const passes = await sql`SELECT id FROM pg_temp.entry_passes WHERE payment_id=${id}`;
+      // A verified $10 payment from someone who never joined the waiting list is refused.
+      const cheap = `security-test-${crypto.randomUUID()}`;
+      await sql`INSERT INTO pg_temp.entry_pass_payment_receipts(payment_id,user_id,order_id,method,amount_usd,verified_at)
+        VALUES (${cheap},${uid},${cheap},'crypto',10,now())`;
+      await expect(sql.savepoint(async tx => {
+        await tx`SELECT pg_temp.test_credit_entry_pass(${uid},${cheap},10,'crypto')`;
+      })).rejects.toMatchObject({ code: "42501" });
+      const passes = await sql`SELECT id FROM pg_temp.entry_passes WHERE payment_id IN (${id},${cheap})`;
       expect(passes).toHaveLength(0);
       throw rollback;
     }).catch(error => { if (error !== rollback) throw error; return "rolled back"; });
