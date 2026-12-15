@@ -586,7 +586,14 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       </div>
       {/* The same title card as the Twerk Feed, which carries its own. */}
       {activeSection !== "feed" && <div className="mx-auto mb-4 w-full max-w-xl px-3 sm:px-4"><PageTitleCard title={SECTION_TITLES[activeSection]} /></div>}
-      {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" countryFilter={stationVisit(window.location.search) ?? undefined} /></div>}
+      {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" countryFilter={stationVisit(window.location.search) ?? undefined} />
+        {/* Passive announcement: billboards are planned, nothing is booked or sold here. */}
+        <div className="mx-auto mt-4 w-full max-w-xl px-3 sm:px-4"><div className="rounded-2xl border border-primary/40 bg-card p-4" data-testid="creator-billboard-note">
+          <h3 className="text-xs font-bold tracking-widest text-primary">GAME BILLBOARDS</h3>
+          <p className="mt-2 text-sm text-foreground">Gamers in DTT Space Galaxy will be able to see you on the billboards around your country's space station.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Every country has its own billboards, where creators and companies can advertise to bring in more fans.</p>
+        </div></div>
+      </div>}
       {activeSection === "drafts" && authUserId && <div className="px-4"><CreatorDrafts userId={authUserId} approved={uploadEligible} /></div>}
       {authUserId && <FoundingCongrats userId={authUserId} />}
       <CreatorWelcomeBack summary={rewardPreview ?? welcomeBack.summary} preview={rewardPreview !== null} onDismiss={dismissReward} onAnalytics={() => {

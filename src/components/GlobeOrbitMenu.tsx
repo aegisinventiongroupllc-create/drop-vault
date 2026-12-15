@@ -66,6 +66,8 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
         title={singleTap ? "Tap to open destinations" : "Double-tap to open destinations"} onClick={e => { if (e.detail === 0) setOpen(o => !o); }} data-testid="globe-orbit-globe">
         {children}
       </Button>
+      {/* Members landing on the bare globe need one line saying how it opens; it leaves once the options are out. */}
+      {!compact && !open && items.length > 0 && <p data-testid="globe-open-hint" className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold tracking-[0.2em] text-foreground/75 [text-shadow:0_1px_4px_hsl(var(--background))]">{singleTap ? "TAP THE GLOBE" : "DOUBLE-TAP THE GLOBE"}</p>}
       {open && <div className={compact ? "pointer-events-none absolute inset-x-0 top-0 overflow-hidden" : "contents"} style={compact ? { height: still ? 460 : 260 } : undefined}>{positions.map((p, i) => {
         const item = items[i]; const Icon = ICONS[item.icon];
         const shown = still ? 1 : orbitVisibility(p, size / 2);
