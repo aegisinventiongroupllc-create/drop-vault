@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#12020b",
   "theme_color": "#12020b",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
       "src": "/dtt-globe-icon-192.png",

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, act, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+import manifest from "../../public/manifest.json";
 
 const auth = vi.hoisted(() => ({ callback: undefined as undefined | ((event: string, session: { user: { id: string } } | null) => void) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: {
@@ -23,6 +24,9 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("installation confirmation", () => {
+  it("allows the installed app to turn sideways for flight instead of locking portrait", () => {
+    expect(manifest.orientation).toBe("any");
+  });
   it("clicking Save to Home Screen opens the available native install prompt", async () => {
     render(<PWAInstallPrompt />);
     const event = offer();
