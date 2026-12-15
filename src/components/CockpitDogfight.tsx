@@ -583,7 +583,7 @@ export default function CockpitDogfight() {
     {phase === "ready" && <div className="galaxy-ready absolute inset-0 overflow-y-auto">
       <div className="flex min-h-full flex-col items-center justify-start px-4 pb-12 pt-6 text-center sm:px-6">
         <div className="galaxy-hero relative w-full max-w-sm overflow-hidden rounded-2xl px-5 pb-5 pt-4 text-left">
-          <p className="relative z-10 text-[10px] font-bold tracking-[.18em] text-gold">{GALAXY_COPY.kicker}</p>
+          <p className="galaxy-hero-caption relative z-10 text-[10px] font-semibold tracking-[.18em]">{GALAXY_COPY.heroKicker}</p>
           <div className="relative mt-1">
             <img src={SHIP_PICTURES[build.craft]} alt="" aria-hidden="true" data-testid="galaxy-hero-craft" className="galaxy-hero-craft" style={{ filter: `drop-shadow(0 0 14px ${buildGlow(build)}55)` }} />
             <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate relative z-10 font-display font-bold">

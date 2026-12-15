@@ -103,6 +103,7 @@ export function stepFlight(flight: Flight, dt: number, random: () => number = Ma
 /** Words on the preview page. English sources; saved translations live in i18n/galaxyCatalog.json. */
 export const GALAXY_COPY = {
   kicker: "A LOOK AT WHAT'S COMING",
+  heroKicker: "FREE GAME PREVIEW",
   title: "DTT SPACE GALAXY",
   intro: "Fly your fighter to your country's planet.",
   how: "Slide your finger to steer. Your fighter fires on its own.",

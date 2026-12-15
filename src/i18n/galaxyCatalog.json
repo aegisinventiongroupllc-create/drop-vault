@@ -190,7 +190,8 @@
     "HOLD THE ZONE": "MANTÉN LA ZONA",
     "CREATORS": "CREADORES",
     "FANS": "FANS",
-    "GAME GUIDE": "GUÍA DEL JUEGO"
+    "GAME GUIDE": "GUÍA DEL JUEGO",
+    "FREE GAME PREVIEW": "AVANCE GRATUITO DEL JUEGO"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -383,7 +384,8 @@
     "HOLD THE ZONE": "MANTENHA A ZONA",
     "CREATORS": "CRIADORES",
     "FANS": "FÃS",
-    "GAME GUIDE": "GUIA DO JOGO"
+    "GAME GUIDE": "GUIA DO JOGO",
+    "FREE GAME PREVIEW": "PRÉVIA GRATUITA DO JOGO"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -576,7 +578,8 @@
     "HOLD THE ZONE": "TENEZ LA ZONE",
     "CREATORS": "CRÉATEURS",
     "FANS": "FANS",
-    "GAME GUIDE": "GUIDE DU JEU"
+    "GAME GUIDE": "GUIDE DU JEU",
+    "FREE GAME PREVIEW": "APERÇU GRATUIT DU JEU"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -769,7 +772,8 @@
     "HOLD THE ZONE": "HALTE DIE ZONE",
     "CREATORS": "CREATOR",
     "FANS": "FANS",
-    "GAME GUIDE": "SPIELANLEITUNG"
+    "GAME GUIDE": "SPIELANLEITUNG",
+    "FREE GAME PREVIEW": "KOSTENLOSE SPIELVORSCHAU"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -962,7 +966,8 @@
     "HOLD THE ZONE": "TIENI LA ZONA",
     "CREATORS": "CREATOR",
     "FANS": "FAN",
-    "GAME GUIDE": "GUIDA AL GIOCO"
+    "GAME GUIDE": "GUIDA AL GIOCO",
+    "FREE GAME PREVIEW": "ANTEPRIMA GRATUITA DEL GIOCO"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1155,7 +1160,8 @@
     "HOLD THE ZONE": "HOUD DE ZONE",
     "CREATORS": "CREATORS",
     "FANS": "FANS",
-    "GAME GUIDE": "HANDLEIDING"
+    "GAME GUIDE": "HANDLEIDING",
+    "FREE GAME PREVIEW": "GRATIS SPELPREVIEW"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1348,7 +1354,8 @@
     "HOLD THE ZONE": "УДЕРЖИВАЙТЕ ЗОНУ",
     "CREATORS": "АВТОРЫ",
     "FANS": "ФАНАТЫ",
-    "GAME GUIDE": "РУКОВОДСТВО ПО ИГРЕ"
+    "GAME GUIDE": "РУКОВОДСТВО ПО ИГРЕ",
+    "FREE GAME PREVIEW": "БЕСПЛАТНЫЙ ПРЕДПРОСМОТР ИГРЫ"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1541,7 +1548,8 @@
     "HOLD THE ZONE": "UTRZYMAJ STREFĘ",
     "CREATORS": "TWÓRCY",
     "FANS": "FANI",
-    "GAME GUIDE": "PRZEWODNIK PO GRZE"
+    "GAME GUIDE": "PRZEWODNIK PO GRZE",
+    "FREE GAME PREVIEW": "BEZPŁATNY PODGLĄD GRY"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -1734,7 +1742,8 @@
     "HOLD THE ZONE": "УТРИМУЙТЕ ЗОНУ",
     "CREATORS": "АВТОРИ",
     "FANS": "ФАНАТИ",
-    "GAME GUIDE": "ПОСІБНИК З ГРИ"
+    "GAME GUIDE": "ПОСІБНИК З ГРИ",
+    "FREE GAME PREVIEW": "БЕЗКОШТОВНИЙ ОГЛЯД ГРИ"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -1927,7 +1936,8 @@
     "HOLD THE ZONE": "BÖLGEYİ TUT",
     "CREATORS": "İÇERİK ÜRETİCİLERİ",
     "FANS": "HAYRANLAR",
-    "GAME GUIDE": "OYUN REHBERİ"
+    "GAME GUIDE": "OYUN REHBERİ",
+    "FREE GAME PREVIEW": "ÜCRETSİZ OYUN ÖNİZLEMESİ"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2120,7 +2130,8 @@
     "HOLD THE ZONE": "حافظ على المنطقة",
     "CREATORS": "صناع المحتوى",
     "FANS": "المعجبون",
-    "GAME GUIDE": "دليل اللعبة"
+    "GAME GUIDE": "دليل اللعبة",
+    "FREE GAME PREVIEW": "معاينة مجانية للعبة"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -2313,7 +2324,8 @@
     "HOLD THE ZONE": "החזיקו באזור",
     "CREATORS": "יוצרים",
     "FANS": "מעריצים",
-    "GAME GUIDE": "מדריך למשחק"
+    "GAME GUIDE": "מדריך למשחק",
+    "FREE GAME PREVIEW": "תצוגה מקדימה חינמית של המשחק"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -2506,7 +2518,8 @@
     "HOLD THE ZONE": "ज़ोन थामे रखें",
     "CREATORS": "क्रिएटर",
     "FANS": "फ़ैन",
-    "GAME GUIDE": "गेम गाइड"
+    "GAME GUIDE": "गेम गाइड",
+    "FREE GAME PREVIEW": "मुफ़्त गेम प्रीव्यू"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -2699,7 +2712,8 @@
     "HOLD THE ZONE": "守住区域",
     "CREATORS": "创作者",
     "FANS": "粉丝",
-    "GAME GUIDE": "游戏指南"
+    "GAME GUIDE": "游戏指南",
+    "FREE GAME PREVIEW": "免费游戏预览"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -2892,7 +2906,8 @@
     "HOLD THE ZONE": "구역을 지키세요",
     "CREATORS": "크리에이터",
     "FANS": "팬",
-    "GAME GUIDE": "게임 가이드"
+    "GAME GUIDE": "게임 가이드",
+    "FREE GAME PREVIEW": "무료 게임 미리보기"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -3085,7 +3100,8 @@
     "HOLD THE ZONE": "ゾーンをキープ",
     "CREATORS": "クリエイター",
     "FANS": "ファン",
-    "GAME GUIDE": "ゲームガイド"
+    "GAME GUIDE": "ゲームガイド",
+    "FREE GAME PREVIEW": "無料ゲームプレビュー"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -3278,7 +3294,8 @@
     "HOLD THE ZONE": "KUASAI ZONA",
     "CREATORS": "KREATOR",
     "FANS": "PENGGEMAR",
-    "GAME GUIDE": "PANDUAN GAME"
+    "GAME GUIDE": "PANDUAN GAME",
+    "FREE GAME PREVIEW": "PRATINJAU GAME GRATIS"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -3471,7 +3488,8 @@
     "HOLD THE ZONE": "GIỮ VÙNG",
     "CREATORS": "NHÀ SÁNG TẠO",
     "FANS": "NGƯỜI HÂM MỘ",
-    "GAME GUIDE": "HƯỚNG DẪN TRÒ CHƠI"
+    "GAME GUIDE": "HƯỚNG DẪN TRÒ CHƠI",
+    "FREE GAME PREVIEW": "XEM TRƯỚC TRÒ CHƠI MIỄN PHÍ"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -3664,7 +3682,8 @@
     "HOLD THE ZONE": "守住區域",
     "CREATORS": "創作者",
     "FANS": "粉絲",
-    "GAME GUIDE": "遊戲指南"
+    "GAME GUIDE": "遊戲指南",
+    "FREE GAME PREVIEW": "免費遊戲預覽"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -3857,7 +3876,8 @@
     "HOLD THE ZONE": "ยึดโซนไว้",
     "CREATORS": "ครีเอเตอร์",
     "FANS": "แฟน",
-    "GAME GUIDE": "คู่มือเกม"
+    "GAME GUIDE": "คู่มือเกม",
+    "FREE GAME PREVIEW": "ทดลองดูเกมฟรี"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -4050,7 +4070,8 @@
     "HOLD THE ZONE": "KUASAI ZON",
     "CREATORS": "PENCIPTA",
     "FANS": "PEMINAT",
-    "GAME GUIDE": "PANDUAN PERMAINAN"
+    "GAME GUIDE": "PANDUAN PERMAINAN",
+    "FREE GAME PREVIEW": "PRATONTON PERMAINAN PERCUMA"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -4243,7 +4264,8 @@
     "HOLD THE ZONE": "HÅLL ZONEN",
     "CREATORS": "KREATÖRER",
     "FANS": "FANS",
-    "GAME GUIDE": "SPELGUIDE"
+    "GAME GUIDE": "SPELGUIDE",
+    "FREE GAME PREVIEW": "GRATIS SPELFÖRHANDSVISNING"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -4436,7 +4458,8 @@
     "HOLD THE ZONE": "HOLD SONEN",
     "CREATORS": "SKAPERE",
     "FANS": "FANS",
-    "GAME GUIDE": "SPILLGUIDE"
+    "GAME GUIDE": "SPILLGUIDE",
+    "FREE GAME PREVIEW": "GRATIS FORHÅNDSVISNING AV SPILLET"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -4629,7 +4652,8 @@
     "HOLD THE ZONE": "HAWAKAN ANG SONA",
     "CREATORS": "MGA CREATOR",
     "FANS": "MGA FAN",
-    "GAME GUIDE": "GABAY SA LARO"
+    "GAME GUIDE": "GABAY SA LARO",
+    "FREE GAME PREVIEW": "LIBRENG SILIP SA LARO"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -4822,7 +4846,8 @@
     "HOLD THE ZONE": "HOLD ZONEN",
     "CREATORS": "SKABERE",
     "FANS": "FANS",
-    "GAME GUIDE": "SPILGUIDE"
+    "GAME GUIDE": "SPILGUIDE",
+    "FREE GAME PREVIEW": "GRATIS SPILFORHÅNDSVISNING"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -5015,7 +5040,8 @@
     "HOLD THE ZONE": "PIDÄ ALUE",
     "CREATORS": "SISÄLLÖNTUOTTAJAT",
     "FANS": "FANIT",
-    "GAME GUIDE": "PELIOPAS"
+    "GAME GUIDE": "PELIOPAS",
+    "FREE GAME PREVIEW": "ILMAINEN PELIN ENNAKKOKATSAUS"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -5208,7 +5234,8 @@
     "HOLD THE ZONE": "ΚΡΑΤΑ ΤΗ ΖΩΝΗ",
     "CREATORS": "ΔΗΜΙΟΥΡΓΟΙ",
     "FANS": "ΘΑΥΜΑΣΤΕΣ",
-    "GAME GUIDE": "ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ"
+    "GAME GUIDE": "ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ",
+    "FREE GAME PREVIEW": "ΔΩΡΕΑΝ ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΠΑΙΧΝΙΔΙΟΥ"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -5401,7 +5428,8 @@
     "HOLD THE ZONE": "UDRŽ ZÓNU",
     "CREATORS": "TVŮRCI",
     "FANS": "FANOUŠCI",
-    "GAME GUIDE": "HERNÍ PRŮVODCE"
+    "GAME GUIDE": "HERNÍ PRŮVODCE",
+    "FREE GAME PREVIEW": "BEZPLATNÁ UKÁZKA HRY"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -5594,7 +5622,8 @@
     "HOLD THE ZONE": "ȚINE ZONA",
     "CREATORS": "CREATORI",
     "FANS": "FANI",
-    "GAME GUIDE": "GHID DE JOC"
+    "GAME GUIDE": "GHID DE JOC",
+    "FREE GAME PREVIEW": "PREVIZUALIZARE GRATUITĂ A JOCULUI"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -5787,7 +5816,8 @@
     "HOLD THE ZONE": "TARTSD A ZÓNÁT",
     "CREATORS": "ALKOTÓK",
     "FANS": "RAJONGÓK",
-    "GAME GUIDE": "JÁTÉKÚTMUTATÓ"
+    "GAME GUIDE": "JÁTÉKÚTMUTATÓ",
+    "FREE GAME PREVIEW": "INGYENES JÁTÉKELŐZETES"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -5980,7 +6010,8 @@
     "HOLD THE ZONE": "ЗАДРЪЖ ЗОНАТА",
     "CREATORS": "СЪЗДАТЕЛИ",
     "FANS": "ФЕНОВЕ",
-    "GAME GUIDE": "РЪКОВОДСТВО ЗА ИГРАТА"
+    "GAME GUIDE": "РЪКОВОДСТВО ЗА ИГРАТА",
+    "FREE GAME PREVIEW": "БЕЗПЛАТЕН ПРЕГЛЕД НА ИГРАТА"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -6173,7 +6204,8 @@
     "HOLD THE ZONE": "ДРЖИ ЗОНУ",
     "CREATORS": "КРЕАТОРИ",
     "FANS": "ФАНОВИ",
-    "GAME GUIDE": "ВОДИЧ ЗА ИГРУ"
+    "GAME GUIDE": "ВОДИЧ ЗА ИГРУ",
+    "FREE GAME PREVIEW": "БЕСПЛАТАН ПРЕГЛЕД ИГРЕ"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -6366,7 +6398,8 @@
     "HOLD THE ZONE": "DRŽI ZONU",
     "CREATORS": "KREATORI",
     "FANS": "FANOVI",
-    "GAME GUIDE": "VODIČ ZA IGRU"
+    "GAME GUIDE": "VODIČ ZA IGRU",
+    "FREE GAME PREVIEW": "BESPLATNI PREGLED IGRE"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -6559,7 +6592,8 @@
     "HOLD THE ZONE": "HOU DIE SONE",
     "CREATORS": "SKEPPERS",
     "FANS": "AANHANGERS",
-    "GAME GUIDE": "SPELGIDS"
+    "GAME GUIDE": "SPELGIDS",
+    "FREE GAME PREVIEW": "GRATIS SPELVOORSKOU"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -6752,6 +6786,7 @@
     "HOLD THE ZONE": "SHIKILIA ENEO",
     "CREATORS": "WATAYARISHI",
     "FANS": "MASHABIKI",
-    "GAME GUIDE": "MWONGOZO WA MCHEZO"
+    "GAME GUIDE": "MWONGOZO WA MCHEZO",
+    "FREE GAME PREVIEW": "HAKIKI YA MCHEZO BILA MALIPO"
   }
 }
