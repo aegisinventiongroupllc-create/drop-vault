@@ -33,7 +33,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
   const light = (hex: string) => { setWheel(hex); onChange({ ...build, plasma: -1, glow: neonOf(hex) }); };
   // A member who saved their own globe colour can light the craft with it in one tap.
   const profileGlow = useMemo(() => { const theme = loadTheme(); return hasPersonalGlobe(theme) ? theme.globe ?? theme.globeBorder ?? null : null; }, []);
-  const bars = [[GALAXY_COPY.speed, gauges.speed], [GALAXY_COPY.turning, gauges.turning], [GALAXY_COPY.armor, gauges.armor], [GALAXY_COPY.firepower, gauges.firepower], [GALAXY_COPY.missiles, gauges.missiles]] as const;
+  const bars = [[GALAXY_COPY.speed, gauges.speed], [GALAXY_COPY.turning, gauges.turning], [GALAXY_COPY.armor, gauges.armor], [GALAXY_COPY.firepower, gauges.firepower], [GALAXY_COPY.missiles, gauges.missiles], [GALAXY_COPY.bullets, gauges.bullets]] as const;
   return <section className="mt-4 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="ship-hangar">
     <h2 className="text-center text-sm font-bold tracking-widest text-primary">{GALAXY_COPY.hangar}</h2>
     <ShipPicture build={build} />
@@ -45,7 +45,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
     </p>
     <dl className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5">
       {bars.map(([label, value]) => <div key={label} className="contents">
-        <dt className="text-xs font-bold tracking-wider text-foreground">{label}</dt>
+        <dt className="text-xs font-bold tracking-wider text-foreground">{label}{value >= 1 && <span aria-hidden="true" className="ml-1 text-primary">∞</span>}</dt>
         <dd className="h-2 overflow-hidden rounded-full bg-foreground/20" data-testid="ship-gauge" data-value={value.toFixed(2)}><span className="block h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(value * 100)}%` }} /></dd>
       </div>)}
     </dl>

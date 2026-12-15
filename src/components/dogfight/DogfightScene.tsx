@@ -209,7 +209,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         card.current.scale.set(1, flipped < 0 ? 1 : Math.cos(over * Math.PI) || 0.001, 1);
         card.current.quaternion.multiply(cam.quaternion).multiply(tip.setFromAxisAngle(into, bank));
         // Gun flashes on the barrels, so shots read from above where the tracers fly straight away from the eye.
-        if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar(7 + ((s.t * 31 + i * 1.7) % 1) * 5)); }
+        if (gunFlash.current) { gunFlash.current.quaternion.copy(card.current.quaternion); gunFlash.current.visible = s.fired > 0 || s.altFired > 0; gunFlash.current.children.forEach((spark, i) => spark.scale.setScalar(rig.calm ? 12 : 11 + ((s.t * 31 + i * 1.7) % 1) * 9)); }
       }
     }
     if (aim.current) {
@@ -238,7 +238,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         sway.current.position.set((Math.random() - 0.5) * shake, Math.sin(s.t * 1.7) * 0.004 + (Math.random() - 0.5) * shake, push);
       }
     }
-    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; } });
+    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; const core = i > 1 ? 0.07 : 0.16; sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * 37 + i * 0.6) % 1) * 0.5)); } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
     if (cabin.current) cabin.current.intensity = (s.perk === "armor" ? 5 : 0) + 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 
@@ -265,7 +265,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         const bolt = s.bolts[i];
         if (bolt) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
-          { const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, wide = (bolt.mine ? bolt.size ?? 1 : 1.5) * far; o.scale.set(wide, wide, (bolt.mine && wide > 2 ? 2.4 : 1) * (far > 1 ? 1.6 : 1)); } // seen from above the pilot's shots are drawn bolder so they read past the craft bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
+          { const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, wide = (bolt.mine ? bolt.size ?? 1 : 1.5) * far; o.scale.set(wide, wide, (bolt.mine ? 1.7 : 1) * (far > 1 ? 1.6 : 1)); } // seen from above the pilot's shots are drawn bolder so they read past the craft bolts.current.setColorAt(i, bolt.mine ? tools.mine : tools.theirs);
         } else { o.position.set(0, 0, 0); o.scale.setScalar(0); }
         o.updateMatrix(); bolts.current.setMatrixAt(i, o.matrix); cores.current?.setMatrixAt(i, o.matrix);
       }
@@ -580,6 +580,10 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
           {/* Live muzzle flashes sit on the detailed nose cannons. */}
           {[-1, 1].map((side, index) => <sprite key={side} ref={node => { muzzles.current[index] = node; }} position={[side * layout.muzzleX, layout.muzzleY, glassZ + 0.004]} scale={[layout.imageW * 0.09, layout.imageW * 0.09, 1]} visible={false} renderOrder={6}>
             <spriteMaterial map={art.dot} color={glow} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+          </sprite>)}
+          {/* White-hot core inside each flash, so every craft fires with the same punch. */}
+          {[-1, 1].map((side, index) => <sprite key={`core${side}`} ref={node => { muzzles.current[index + 2] = node; }} position={[side * layout.muzzleX, layout.muzzleY, glassZ + 0.004]} scale={[layout.imageW * 0.09, layout.imageW * 0.09, 1]} visible={false} renderOrder={7}>
+            <spriteMaterial map={art.dot} color="#ffffff" blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
           </sprite>)}
 
           {/* Floating cyan glass: shield, hull, heat and missile state remain live. */}

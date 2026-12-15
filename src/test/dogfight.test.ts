@@ -389,7 +389,7 @@ describe("crystal shards, the rear view and who shot whom", () => {
   });
 });
 
-import { CRAFT, DEFAULT_BUILD, PLASMA, buildGlow, neonOf, parseBuild, shipStats, type CraftId } from "@/lib/shipBuild";
+import { CRAFT, DEFAULT_BUILD, PLASMA, buildGlow, neonOf, parseBuild, shipGauges, shipStats, type CraftId } from "@/lib/shipBuild";
 import { COCKPIT_CRAFT, cockpitLayout } from "@/lib/cockpitLayout";
 
 describe("hangar: four DTT craft, each with three working weapons", () => {
@@ -406,7 +406,7 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
       ["DTT-04 AEGIS STRIKER", "KINETIC RAILGUNS", "ROTARY PLASMA TURRET", "MICRO-MISSILES"],
       ["DTT-07 VIPER-WRAITH", "ION BEAM REPEATERS", "PULSE LASER AUTOCANNONS", "QUANTUM TORPEDOES"],
       ["DTT-11 STORM-BRINGER", "CHARGED PARTICLE LANCE", "EMP FLAK CANNONS", "GUIDED CLUSTER ROCKETS"],
-      ["DTT-09 SOL-NOVA", "PLASMA SIPHON BLASTERS", "FUSION AUTOCANNONS", "KINETIC FLECHETTE GUNS"],
+      ["DTT-09 SOL-NOVA", "PLASMA SIPHON BLASTERS", "FUSION AUTOCANNONS", "KINETIC FLECHETTE MISSILES"],
     ]);
   });
 
@@ -418,12 +418,6 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     }
   });
 
-  it("the Aegis turret hits an interceptor well off the nose that the fixed railguns cannot", () => {
-    const side = (input: Partial<typeof IDLE_INPUT>) => { const s = fly("aegis"); s.enemies.push(dummy(-140, { pos: v3(90, 0, -140) })); run(s, 6, { ...IDLE_INPUT, ...input }); return s.kills; };
-    expect(side({ alt: true })).toBe(1);
-    expect(side({ fire: true })).toBe(0);
-  });
-
   it("a rocket whose target is gone finds the interceptor ahead of it", () => {
     const s = quiet(); s.enemies.push(dummy(-200));
     s.missilesOut.push({ pos: v3(0, 0, -5), dir: v3(0, 0, -1), target: 0, life: DF.missileLife, dmg: 99, blast: 0, speed: 240, turn: 3.2 });
@@ -431,47 +425,32 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
     expect(s.kills).toBe(1);
   });
 
-  it("the Viper torpedo's blast takes a neighbour too", () => {
-    const s = fly("viper"); s.enemies.push(dummy(-300), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded()); run(s, DF.lockTime + 0.2); stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(1);
-    run(s, 5);
-    expect(s.kills).toBe(2);
-  });
-
-  it("the Storm-Bringer lance goes through one interceptor into the next, and its flak jams enemy guns", () => {
-    const s = fly("storm"); s.enemies.push(dummy(-120, { hp: 20 }), dummy(-220, { id: 901, hp: 20 }));
-    stepDogfight(s, { ...IDLE_INPUT, fire: true }, STEP, seeded()); run(s, 0.5);
-    expect(s.enemies.map(enemy => enemy.hp)).toEqual([12, 12]);
-    const jam = fly("storm"); jam.enemies.push(dummy(-150, { hp: 50, fireIn: 0.5 }));
-    run(jam, 1.2, { ...IDLE_INPUT, alt: true });
-    expect(jam.enemies[0].fireIn).toBeGreaterThan(1.5);
-  });
-
-  it("Storm-Bringer rockets lock one interceptor and split between it and the others ahead", () => {
-    const s = fly("storm"); s.enemies.push(dummy(-300, { pos: v3(-40, 0, -300) }), dummy(-300, { id: 901, pos: v3(40, 0, -300) }));
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(0);
-    for (let i = 0; i < 60 * (DF.lockTime + 0.2); i++) { stepDogfight(s, IDLE_INPUT, STEP, seeded()); s.enemies.forEach((enemy, n) => { enemy.pos = v3(s.pos.x + (n ? 40 : -40), s.pos.y, s.pos.z - 300); }); }
-    stepDogfight(s, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(s.missilesOut).toHaveLength(4);
-    expect(new Set(s.missilesOut.map(rocket => rocket.target)).size).toBe(2);
-  });
-
-  it("Sol-Nova siphon hits refill the shield, and flechettes fire without a lock", () => {
-    const s = fly("solnova"); s.shield = 20; s.sinceHit = 0; s.enemies.push(dummy(-150, { hp: 999 }));
-    run(s, 2, { ...IDLE_INPUT, fire: true });
-    expect(s.shield).toBeGreaterThan(30);
-    const darts = fly("solnova"); stepDogfight(darts, { ...IDLE_INPUT, missile: true }, STEP, seeded());
-    expect(darts.bolts.filter(bolt => bolt.mine)).toHaveLength(9);
-    expect(darts.missiles).toBe(DF.missileRack - 1);
-  });
-
-  it("every craft flies at the same fast speed, and the toughest still turns the slowest", () => {
-    expect(new Set(CRAFT.map(craft => craft.speed)).size).toBe(1);
+  it("all four craft share one loadout: same speed, turning, armor, guns and missiles", () => {
+    const numbers = (craft: (typeof CRAFT)[number]) => {
+      const { name: _a, code: _b, ...primary } = craft.primary, { name: _c, code: _d, ...secondary } = craft.secondary, { name: _e, code: _f, ...heavy } = craft.heavy;
+      return JSON.stringify({ speed: craft.speed, turn: craft.turn, shield: craft.shield, hull: craft.hull, primary, secondary, heavy });
+    };
+    expect(new Set(CRAFT.map(numbers)).size).toBe(1);
     expect(CRAFT[0].speed).toBeGreaterThanOrEqual(1.2);
-    const by = (score: (craft: (typeof CRAFT)[number]) => number) => [...CRAFT].sort((one, two) => score(two) - score(one)).map(craft => craft.id);
-    expect(by(craft => craft.hull + craft.shield)[0]).toBe(by(craft => craft.turn)[3]);
+    for (const craft of CRAFT) { expect(craft.heavy.kind).toBe("missile"); expect(craft.heavy.rack).toBe(4); }
+  });
+
+  it("every hangar gauge sits past half with room to advance, the same for each craft, and bullets are endless", () => {
+    for (const craft of CRAFT) {
+      const { bullets, ...bars } = shipGauges(shipStats({ ...DEFAULT_BUILD, craft: craft.id }));
+      expect(bullets, craft.id).toBe(1);
+      for (const [name, value] of Object.entries(bars)) { expect(value, `${craft.id} ${name}`).toBeGreaterThan(0.5); expect(value, `${craft.id} ${name}`).toBeLessThan(0.8); expect(value).toBe(bars.speed); }
+    }
+  });
+
+  it("two missile hits destroy an interceptor for every craft", () => {
+    for (const craft of CRAFT) {
+      const s = fly(craft.id); s.enemies.push(dummy(-200));
+      for (let i = 0; i < 2; i++) s.missilesOut.push({ pos: v3(0, 0, -5 - i * 20), dir: v3(0, 0, -1), target: s.enemies[0].id, life: DF.missileLife, dmg: craft.heavy.damage, blast: 0, speed: craft.heavy.speed, turn: craft.heavy.turn });
+      const hp = s.enemies[0].hp; expect(craft.heavy.damage, craft.id).toBeLessThan(hp);
+      run(s, 4);
+      expect(s.kills, craft.id).toBe(1);
+    }
   });
 
   it("any colour picked on the wheel lights the craft as a bright neon", () => {

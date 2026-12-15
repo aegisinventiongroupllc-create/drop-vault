@@ -174,6 +174,7 @@ export const GALAXY_COPY = {
   armor: "ARMOR",
   firepower: "FIREPOWER",
   missiles: "MISSILES",
+  bullets: "BULLETS",
   saved: "Your fighter is saved on this device.",
   neonWheel: "Touch the wheel to pick any neon color.",
   pilotStyle: "CHOOSE YOUR LOOK",

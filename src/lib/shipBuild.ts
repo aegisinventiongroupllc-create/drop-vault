@@ -1,8 +1,8 @@
 import { isBlockedCountry } from "@/lib/restrictedCountries";
 
 /**
- * Hangar for the Galaxy Fighter preview: the player picks one of four DTT craft. Each craft has its own
- * flight feel, its own three fixed weapons and its own cockpit; the only thing a pilot recolours is the
+ * Hangar for the Galaxy Fighter preview: the player picks one of four DTT craft. Every craft shares one
+ * fair loadout (same speed, armor, guns and missiles) and has its own look and cockpit; the only thing a pilot recolours is the
  * neon glow. Pure rules, no drawing. The pick is kept on this device only; nothing is bought, unlocked or won.
  */
 /** A gun that fires bolts while its control is held. Both guns of a craft share one heat gauge. */
@@ -53,34 +53,41 @@ export const STOCK: ShipStats = {
   heavy: { name: "MISSILES", code: "MSL", kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 99, blast: 0, speed: 240, turn: 3.2 },
 };
 
-/** Every craft flies at the same fast speed (owner's rule); they differ in turning, armor and weapons. */
+/** Every craft flies at the same fast speed (owner's rule). */
 export const FLIGHT_SPEED = 1.3;
+/**
+ * One fair loadout for all four craft (owner's rule): the same speed, turning, armor, gun numbers and missiles.
+ * Craft differ only in looks, cockpit and the names painted on their weapons. Bullets never run out.
+ */
+export const LOADOUT = { speed: FLIGHT_SPEED, turn: 1.05, shield: 100, hull: 100 } as const;
+const MAIN = { fireEvery: 0.14, damage: 1, heat: 0.085, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.2, size: 1.5 } as const;
+const SIDE = { fireEvery: 0.08, damage: 0.5, heat: 0.045, speed: BOLT_SPEED, life: 0.75, barrels: 2, offset: 2, size: 1.2 } as const;
+/** A lock-on missile: two hits destroy an interceptor. */
+const ROCKET: Omit<Heavy, "name" | "code"> = { kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 2.5, blast: 0, speed: 260, turn: 3.6 };
+/** Every hangar gauge sits at this share of its bar, leaving visible room for later advancements. */
+export const GAUGE_START = 0.6;
 
 /** Model and weapon names are the same in every language, like the markings on the cockpit. */
 export const CRAFT = [
   {
-    id: "aegis", name: "DTT-04 AEGIS STRIKER", role: "HEAVY ASSAULT FIGHTER", speed: FLIGHT_SPEED, turn: 0.95, shield: 110, hull: 120,
-    primary: { name: "KINETIC RAILGUNS", code: "RAIL", fireEvery: 0.42, damage: 2.6, heat: 0.17, speed: BOLT_SPEED, life: 0.982, barrels: 2, offset: 1.3, size: 1.5 },
-    secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", fireEvery: 0.09, damage: 0.45, heat: 0.05, speed: BOLT_SPEED, life: 0.52, barrels: 1, offset: 0, size: 0.7, turret: true },
-    heavy: { name: "MICRO-MISSILES", code: "MICRO", kind: "missile", rack: 6, reload: 3.5, salvo: 2, damage: 2.5, blast: 0, speed: 280, turn: 4 },
+    id: "aegis", name: "DTT-04 AEGIS STRIKER", role: "HEAVY ASSAULT FIGHTER", ...LOADOUT,
+    primary: { name: "KINETIC RAILGUNS", code: "RAIL", ...MAIN }, secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", ...SIDE },
+    heavy: { name: "MICRO-MISSILES", code: "MICRO", ...ROCKET },
   },
   {
-    id: "viper", name: "DTT-07 VIPER-WRAITH", role: "STEALTH INTERCEPTOR", speed: FLIGHT_SPEED, turn: 1.22, shield: 70, hull: 70,
-    primary: { name: "ION BEAM REPEATERS", code: "ION", fireEvery: 0.1, damage: 0.7, heat: 0.06, speed: BOLT_SPEED, life: 0.898, barrels: 2, offset: 0.8, size: 0.8 },
-    secondary: { name: "PULSE LASER AUTOCANNONS", code: "PULSE", fireEvery: 0.06, damage: 0.32, heat: 0.035, speed: BOLT_SPEED, life: 0.742, barrels: 2, offset: 3.4, size: 0.55 },
-    heavy: { name: "QUANTUM TORPEDOES", code: "TORP", kind: "torpedo", rack: 2, reload: 10, salvo: 1, damage: 99, blast: 70, speed: 190, turn: 2.4 },
+    id: "viper", name: "DTT-07 VIPER-WRAITH", role: "STEALTH INTERCEPTOR", ...LOADOUT,
+    primary: { name: "ION BEAM REPEATERS", code: "ION", ...MAIN }, secondary: { name: "PULSE LASER AUTOCANNONS", code: "PULSE", ...SIDE },
+    heavy: { name: "QUANTUM TORPEDOES", code: "TORP", ...ROCKET },
   },
   {
-    id: "storm", name: "DTT-11 STORM-BRINGER", role: "HEAVY BEAM GUNSHIP", speed: FLIGHT_SPEED, turn: 0.8, shield: 140, hull: 150,
-    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", fireEvery: 0.9, damage: 5, heat: 0.34, speed: BOLT_SPEED, life: 1, barrels: 1, offset: 0, size: 2.6, pierce: true },
-    secondary: { name: "EMP FLAK CANNONS", code: "FLAK", fireEvery: 0.5, damage: 1.2, heat: 0.2, speed: BOLT_SPEED, life: 0.19, barrels: 2, offset: 1.6, size: 1.2, blast: 38, stun: 3 },
-    heavy: { name: "GUIDED CLUSTER ROCKETS", code: "ROCKETS", kind: "cluster", rack: 2, reload: 9, salvo: 4, damage: 2.5, blast: 0, speed: 230, turn: 3.4 },
+    id: "storm", name: "DTT-11 STORM-BRINGER", role: "HEAVY BEAM GUNSHIP", ...LOADOUT,
+    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", ...MAIN }, secondary: { name: "EMP FLAK CANNONS", code: "FLAK", ...SIDE },
+    heavy: { name: "GUIDED CLUSTER ROCKETS", code: "ROCKETS", ...ROCKET },
   },
   {
-    id: "solnova", name: "DTT-09 SOL-NOVA", role: "PLASMA-SIPHON STRIKE FIGHTER", speed: FLIGHT_SPEED, turn: 1.08, shield: 95, hull: 90,
-    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", fireEvery: 0.16, damage: 0.9, heat: 0.08, speed: BOLT_SPEED, life: 0.818, barrels: 2, offset: 1, size: 1, siphon: 3 },
-    secondary: { name: "FUSION AUTOCANNONS", code: "FUSION", fireEvery: 0.24, damage: 1.5, heat: 0.13, speed: BOLT_SPEED, life: 0.827, barrels: 2, offset: 1.8, size: 1.2 },
-    heavy: { name: "KINETIC FLECHETTE GUNS", code: "FLECH", kind: "flechette", rack: 5, reload: 2.2, salvo: 9, damage: 1.1, blast: 0, speed: BOLT_SPEED, turn: 0 },
+    id: "solnova", name: "DTT-09 SOL-NOVA", role: "PLASMA-SIPHON STRIKE FIGHTER", ...LOADOUT,
+    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", ...MAIN }, secondary: { name: "FUSION AUTOCANNONS", code: "FUSION", ...SIDE },
+    heavy: { name: "KINETIC FLECHETTE MISSILES", code: "FLECH", ...ROCKET },
   },
 ] as const satisfies readonly ({ id: string; name: string; role: string; speed: number; turn: number; shield: number; hull: number; primary: Gun; secondary: Gun; heavy: Heavy })[];
 export type CraftId = (typeof CRAFT)[number]["id"];
@@ -114,15 +121,18 @@ export function shipStats(build: ShipBuild): ShipStats {
   return { craft: craft.id, speed: craft.speed, turn: craft.turn, shield: craft.shield, hull: craft.hull, primary: craft.primary, secondary: craft.secondary, heavy: craft.heavy, plasma: buildGlow(build) };
 }
 
-/** Five 0..1 gauges for the hangar card, measured against the best craft on offer. */
+/**
+ * Hangar gauges, 0..1. Every craft shares one loadout, so each bar starts at GAUGE_START of what the best craft
+ * on offer has, leaving room for advancements; bullets are endless, so that bar is always full.
+ */
 export function shipGauges(stats: ShipStats) {
-  const share = (value: number, best: number) => Math.max(0.08, Math.min(1, value / best));
+  const share = (value: number, best: number) => Math.max(0.08, Math.min(1, value / best)) * GAUGE_START;
   const rate = (gun: Gun) => gun.damage * gun.barrels / gun.fireEvery, punch = (ship: Pick<ShipStats, "primary" | "secondary">) => rate(ship.primary) + rate(ship.secondary);
-  const heavy = (item: Heavy) => Math.min(item.damage, 4) * item.salvo / item.reload;
+  const heavy = (item: Heavy) => Math.min(item.damage, 4) * item.salvo * item.rack;
   const best = <T,>(score: (craft: (typeof CRAFT)[number]) => T) => Math.max(...CRAFT.map(craft => Number(score(craft))));
   return {
     speed: share(stats.speed, best(craft => craft.speed)), turning: share(stats.turn, best(craft => craft.turn)), armor: share(stats.shield + stats.hull, best(craft => craft.shield + craft.hull)),
-    firepower: share(punch(stats), best(punch)), missiles: share(heavy(stats.heavy), best(craft => heavy(craft.heavy))),
+    firepower: share(punch(stats), best(punch)), missiles: share(heavy(stats.heavy), best(craft => heavy(craft.heavy))), bullets: 1,
   };
 }
 
