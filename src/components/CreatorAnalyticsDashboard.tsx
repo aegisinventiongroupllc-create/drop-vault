@@ -1,11 +1,12 @@
 import NewsFeed from "@/components/NewsFeed";
+import PageTitleCard, { usePageTone } from "@/components/PageTitleCard";
 import { stationVisit } from "@/lib/stationVisit";
 import FoundingCongrats from "@/components/FoundingCongrats";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import ContentEmojiReactions from "@/components/ContentEmojiReactions";
 import CreatorReactionSetting from "@/components/CreatorReactionSetting";
 import CreatorAgreementModal, { CREATOR_AGREEMENT_TEXT, CREATOR_AGREEMENT_VERSION } from "@/components/CreatorAgreementModal";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import TopFansSection from "@/components/TopFansSection";
 import PersonalSkyBackdrop from "@/components/PersonalSkyBackdrop";
 import CreatorFanInsights from "@/components/CreatorFanInsights";
@@ -75,6 +76,7 @@ const SECTION_TITLES: Record<Section, string> = { feed: "TWERK FEED", overview: 
 
 const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSignInPreview }: { onBack: () => void; adminPreview?: boolean; onFeed?: () => void; onSignInPreview?: () => void }) => {
   const [showMyPage, setShowMyPage] = useState(false);
+  const pageTone = usePageTone();
   const ct = useCreatorText();
   const navigate = useNavigate();
   const [rewardPreview, setRewardPreview] = useState<{ usd: number; tokens: number } | null>(null);
@@ -568,7 +570,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   );
 
   return (
-    <div className="dtt-dashboard mobile-scroll-shell relative isolate">
+    <div className="dtt-dashboard dtt-page mobile-scroll-shell relative isolate" style={{ "--page-tone": pageTone } as CSSProperties}>
       {!adminPreview && <PersonalSkyBackdrop />}
       <CreatorLaunchCountdown compact hideGlobe />
       {!uploadEligible && <div className="mx-4 mt-4 border border-primary/40 rounded-md p-3"><p className="text-sm font-semibold text-primary">{kycStatus === "rejected" ? "Account Verification Declined — Publishing and draft uploads are unavailable." : "Private creator setup — Complete identity review first. Eligible accounts can prepare private drafts; publishing also requires age-at-recording evidence and content-specific consent for everyone appearing."}</p><div className="mt-1 flex flex-wrap gap-x-4"><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("verification")}>OPEN IDENTITY VERIFICATION</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("drafts")}>PRIVATE DRAFTS</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("overview")}>VIP WAITING LIST</Button></div></div>}
@@ -641,8 +643,9 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         <Button variant="ghost" className="h-10 gap-2 px-0 text-sm font-bold" onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
         {sectionHistory.length > 0 && <Button variant="outline" size="sm" aria-label="Go back" onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); }}>PREVIOUS</Button>}
         <div className="ml-auto"><LanguageToggle /></div>
-        <h2 className="w-full text-sm font-bold leading-snug text-primary">{SECTION_TITLES[activeSection]}</h2>
       </div>
+      {/* The same title card as the Twerk Feed, which carries its own. */}
+      {activeSection !== "feed" && <div className="mx-auto mb-4 w-full max-w-xl px-3 sm:px-4"><PageTitleCard as="h2" title={SECTION_TITLES[activeSection]} /></div>}
 
       {!adminPreview && activeSection === "overview" && <CreatorVipInterest creatorId={authUserId} />}
       {/* Payment Split Banner */}

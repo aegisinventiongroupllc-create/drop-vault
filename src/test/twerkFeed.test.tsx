@@ -49,6 +49,15 @@ describe("Twerk Feed", () => {
     fireEvent.click(screen.getByRole("tab", { name: "TRANS MEN" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("get_feed_posts", expect.objectContaining({ _country: "JP", _category: "trans_men" })));
   });
+  it("keeps a customer on the page they were last on when a shared link names a page they did not pick", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    localStorage.setItem("dtt_feed_category", "trans_men");
+    window.history.replaceState(null, "", "/?page=women");
+    render(<NewsFeed role="customer" countryFilter="JP" categories={["men", "trans_men"]} />);
+    window.history.replaceState(null, "", "/");
+    expect(screen.getByTestId("feed-page-title").textContent).toContain("TRANS MEN");
+    expect(localStorage.getItem("dtt_feed_category")).toBe("trans_men");
+  });
   it("shares a page with the DTT address, whatever address the app is open on", async () => {
     rpc.mockResolvedValue({ data: [], error: null });
     const writeText = vi.fn().mockResolvedValue(undefined);

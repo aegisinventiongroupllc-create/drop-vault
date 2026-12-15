@@ -1,14 +1,16 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import GalaxyReel from "@/components/GalaxyReel";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import LanguageToggle from "@/components/LanguageToggle";
+import PageTitleCard, { usePageTone } from "@/components/PageTitleCard";
 import { GLOBE_DESTINATIONS, GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestination } from "@/lib/globeMenu";
 
 export default function CustomerGlobeHub({ renderPage, preview = false, start = null }: { renderPage: (id: string) => ReactNode; preview?: boolean; start?: string | null }) {
   const [destination, setDestination] = useState<string | null>(start);
+  const tone = usePageTone();
   const back = () => { setDestination(null); window.scrollTo({ top: 0 }); };
   useEffect(() => {
     const go = (event: Event) => {
@@ -26,14 +28,18 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
     <GlobeOrbitMenu role="customer" tone={ENTRY_GLOBE.tone} size={220} onPick={setDestination}><EntryPassGlobe size={220} solid /></GlobeOrbitMenu>
   </main>;
   const title = GLOBE_DESTINATIONS.customer.find(item => item.id === destination)?.label;
-  return <div className="relative min-h-[100dvh] bg-background text-foreground" data-customer-page={destination}>
+  // The feed carries its own title card; every other page opens with the same one.
+  const ownTitle = destination === "feed" || destination === "trending";
+  return <div className="dtt-page relative min-h-[100dvh] bg-background text-foreground" data-customer-page={destination} style={{ "--page-tone": tone } as CSSProperties}>
     <header className={`sticky ${preview ? "top-9" : "top-0"} z-[100] border-b border-border bg-background/95 backdrop-blur-md`}>
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <div className="mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2">
         <Button variant="ghost" className="h-10 shrink-0 gap-2 px-0 text-sm font-bold" onClick={back}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
         <LanguageToggle />
-        <h1 className="w-full text-sm font-bold leading-snug">{title}</h1>
       </div>
     </header>
-    <div className="customer-globe-page mx-auto max-w-2xl pb-8 pt-4">{renderPage(destination)}</div>
+    <div className="customer-globe-page mx-auto max-w-xl pb-8 pt-4">
+      {!ownTitle && title && <div className="mb-4 px-3 sm:px-4"><PageTitleCard title={title} /></div>}
+      {renderPage(destination)}
+    </div>
   </div>;
 }
