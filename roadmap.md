@@ -1,5 +1,9 @@
 # Roadmap
 
+## Game start-screen visual polish — December 15
+- [x] Replaced the crowded phone layout with a selected-craft hero, compact mission-control panels, two-column game modes and an in-flow Find Match button; preserved all station, feed, guide and matchmaking actions.
+- [x] Verified 384×629 phone and 1280×1800 desktop layouts, station/mode selection, eight-seat match search and the found-match stats view without gameplay changes; 25 related tests and app checks passed. Real phone not checked.
+
 ## Computer pilots now, live matches later — December 15
 - [ ] Replace computer pilots with real live matches only once enough players join; until then gameplay stays computer-controlled and the Gaming guide does not discuss opponent control.
 

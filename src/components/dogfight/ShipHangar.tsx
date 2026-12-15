@@ -1,26 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type CraftId, type ShipBuild } from "@/lib/shipBuild";
+import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type ShipBuild } from "@/lib/shipBuild";
+import { SHIP_PICTURES } from "@/lib/shipPictures";
 import HexColorWheel from "@/components/HexColorWheel";
 import PilotFace from "@/components/dogfight/PilotFace";
 import PilotSnap from "@/components/dogfight/PilotSnap";
 import { hasPersonalGlobe, loadTheme } from "@/lib/userTheme";
-import aegisArt from "@/assets/cockpit/aegis-original-panel.webp.asset.json";
-import viperArt from "@/assets/cockpit/viper-original-panel.webp.asset.json";
-import stormArt from "@/assets/cockpit/storm-original-panel.webp.asset.json";
-import solnovaArt from "@/assets/cockpit/solnova-original-panel.webp.asset.json";
 import { countryFlag, selectableCountries } from "@/lib/countryOptions";
 import { loadFlagArt } from "@/lib/flagArt";
 import { countryName } from "@/lib/siteTranslate";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-
-const PICTURES: Record<CraftId, string> = { aegis: aegisArt.url, viper: viperArt.url, storm: stormArt.url, solnova: solnovaArt.url };
 
 /** The chosen craft, lit from behind by the pilot's neon colour. */
 function ShipPicture({ build }: { build: ShipBuild }) {
   const craft = craftOf(build.craft), glow = buildGlow(build);
   return <div className="relative mx-auto mt-2 flex h-52 w-full items-center justify-center sm:h-64" data-testid="ship-picture" data-craft={craft.id} data-glow={glow}>
     <span aria-hidden="true" className="absolute inset-x-6 inset-y-4 rounded-full blur-2xl" style={{ background: glow, opacity: 0.16 }} />
-    <img src={PICTURES[craft.id]} alt={craft.name} className="relative max-h-full max-w-full object-contain" style={{ filter: `drop-shadow(0 0 2px ${glow})` }} />
+    <img src={SHIP_PICTURES[craft.id]} alt={craft.name} className="relative max-h-full max-w-full object-contain" style={{ filter: `drop-shadow(0 0 2px ${glow})` }} />
   </div>;
 }
 
@@ -56,7 +51,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
     </dl>
     <div className="notranslate mt-3 grid grid-cols-2 gap-2 sm:gap-3" translate="no" role="group" aria-label={GALAXY_COPY.hangar}>
       {CRAFT.map(item => <button key={item.id} type="button" data-testid="craft-choice" aria-pressed={build.craft === item.id} className={chosen(build.craft === item.id)} onClick={() => onChange({ ...build, craft: item.id })}>
-        <img src={PICTURES[item.id]} alt="" className="mx-auto mb-2 h-14 w-full rounded-md object-contain sm:h-16" />
+        <img src={SHIP_PICTURES[item.id]} alt="" className="mx-auto mb-2 h-14 w-full rounded-md object-contain sm:h-16" />
         <span className="block">{item.name}</span>
       </button>)}
     </div>

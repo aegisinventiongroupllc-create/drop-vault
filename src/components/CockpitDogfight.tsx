@@ -20,6 +20,7 @@ import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
 import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
+import { SHIP_PICTURES } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
@@ -579,14 +580,21 @@ export default function CockpitDogfight() {
       </>}
     </>}
 
-    {phase === "ready" && <div className="absolute inset-0 overflow-y-auto">
-      <div className="flex min-h-full flex-col items-center justify-center px-6 pb-28 pt-16 text-center">
-        <p className="text-xs font-bold tracking-widest text-gold">{GALAXY_COPY.kicker}</p>
-        <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate mt-3 font-display font-bold">
-          <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
-          <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
-        </h1>
-        <GameGuide className="mt-4 w-full max-w-sm" />
+    {phase === "ready" && <div className="galaxy-ready absolute inset-0 overflow-y-auto">
+      <div className="flex min-h-full flex-col items-center justify-start px-4 pb-12 pt-6 text-center sm:px-6">
+        <div className="galaxy-hero relative w-full max-w-sm overflow-hidden rounded-2xl px-5 pb-5 pt-4 text-left">
+          <p className="relative z-10 text-[10px] font-bold tracking-[.18em] text-gold">{GALAXY_COPY.kicker}</p>
+          <div className="relative mt-1">
+            <img src={SHIP_PICTURES[build.craft]} alt="" aria-hidden="true" data-testid="galaxy-hero-craft" className="galaxy-hero-craft" style={{ filter: `drop-shadow(0 0 14px ${buildGlow(build)}55)` }} />
+            <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate relative z-10 font-display font-bold">
+              <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
+              <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
+            </h1>
+            <p className="notranslate relative z-10 max-w-[16rem] text-[10px] font-bold leading-relaxed tracking-[.12em] text-foreground/70" translate="no">{craft.name}</p>
+          </div>
+          <p className="relative z-10 mt-3 text-sm leading-relaxed text-foreground/80">{GALAXY_COPY.cockpitIntro}</p>
+          <GameGuide className="galaxy-guide-button mt-4 w-full" />
+        </div>
         {/* A found match always drops into the first-person cockpit of the chosen station's sector. */}
         {locked ? <div data-testid="demo-gate" className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
           <p className="text-base font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>
