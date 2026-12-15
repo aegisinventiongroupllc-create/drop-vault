@@ -29,3 +29,24 @@ export function postLink(origin: string, postId: string): string {
 export function flagOf(code: string): string {
   return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌐";
 }
+/** The four creator pages every country's Twerk Feed is organized into. */
+export const FEED_PAGES = ["women", "men", "trans_women", "trans_men"] as const;
+/** The category page named in a shared address (`?page=men`), or null. A member's picks still decide whether it opens. */
+export function feedPage(search: string): FeedCategory | null {
+  const v = (new URLSearchParams(search).get("page") ?? "").trim().toLowerCase();
+  return FEED_CATEGORIES.find(c => c.id === v)?.id ?? null;
+}
+/** The address of one country's category page. It only chooses the page: sign-in, 18+ and paid entry still apply. */
+export function feedPageLink(origin: string, country: string, category: FeedCategory): string {
+  const code = feedCountry(country);
+  return `${origin}/?nointro=1${code === "WW" ? "" : `&station=${code}`}&page=${category}`;
+}
+/** Short age of a post, as feeds show it: now, 5m, 3h, 2d, 6w. */
+export function postAge(iso: string, now = Date.now()): string {
+  const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
+  if (!Number.isFinite(s) || s < 60) return "now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  if (s < 604800) return `${Math.floor(s / 86400)}d`;
+  return `${Math.floor(s / 604800)}w`;
+}

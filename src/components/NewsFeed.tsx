@@ -1,14 +1,16 @@
 import GlobePicker from "@/components/GlobePicker";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePersonalGlobe } from "@/lib/userTheme";
 import { signTeaser } from "@/lib/teaserUrls";
-import { FEED_CATEGORIES, FeedCategory, FeedTab, feedActive, feedCountry, feedTabs, flagOf, plainCaption, postLink } from "@/lib/feed";
+import { FEED_CATEGORIES, FeedCategory, FeedTab, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
+import ProfileAvatar from "@/components/ProfileAvatar";
+import { countryName } from "@/lib/siteTranslate";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
-type Post = { id: string; creator_id: string; country_code: string; creator_category: string; caption: string; media_path: string | null; media_type: string | null; vault_preview: boolean; created_at: string; display_name: string | null; likes: number; comments: number; liked: boolean };
+type Post = { id: string; creator_id: string; country_code: string; creator_category: string; caption: string; media_path: string | null; media_type: string | null; vault_preview: boolean; created_at: string; display_name: string | null; avatar_config: unknown; profile_photo_path: string | null; likes: number; comments: number; liked: boolean };
 type Comment = { id: string; user_id: string; body: string; created_at: string };
 
 const CAT_LABEL: Record<string, string> = { women: "Women", men: "Men", trans_women: "Trans Women", trans_men: "Trans Men" };
@@ -16,10 +18,10 @@ const CAT_LABEL: Record<string, string> = { women: "Women", men: "Men", trans_wo
 function Media({ path, type }: { path: string; type: string | null }) {
   const [url, setUrl] = useState<string | null>(null);
   const load = useCallback(async () => { const r = await signTeaser(path); setUrl(r.data?.signedUrl ?? null); }, [path]);
-  if (!url) return <button onClick={() => void load()} className="flex aspect-[4/5] w-full items-center justify-center rounded-xl bg-muted text-xs font-bold tracking-widest text-foreground">TAP TO PLAY TEASER</button>;
+  if (!url) return <button onClick={() => void load()} className="flex aspect-[4/5] w-full items-center justify-center bg-muted text-xs font-bold tracking-widest text-foreground">TAP TO PLAY TEASER</button>;
   return type === "video"
-    ? <video src={url} className="w-full rounded-xl" controls autoPlay playsInline onError={() => setUrl(null)} />
-    : <img src={url} alt="" className="w-full rounded-xl" onError={() => setUrl(null)} />;
+    ? <video src={url} className="w-full" controls autoPlay playsInline onError={() => setUrl(null)} />
+    : <img src={url} alt="" className="w-full" onError={() => setUrl(null)} />;
 }
 
 function Comments({ post, me, onCount }: { post: Post; me: string | null; onCount: (n: number) => void }) {
@@ -48,12 +50,14 @@ function Comments({ post, me, onCount }: { post: Post; me: string | null; onCoun
   </div>;
 }
 
-function PostCard({ post, me, tone, onTip, onUnlock }: { post: Post; me: string | null; tone: string; onTip: (name: string) => void; onUnlock: (name: string) => void }) {
+function PostCard({ post, me, tone, onOpen, onTip, onUnlock }: { post: Post; me: string | null; tone: string; onOpen: (name: string) => void; onTip: (name: string) => void; onUnlock: (name: string) => void }) {
   const [liked, setLiked] = useState(post.liked);
   const [likes, setLikes] = useState(Number(post.likes));
   const [comments, setComments] = useState(Number(post.comments));
   const [open, setOpen] = useState(false);
+  const [full, setFull] = useState(false);
   const name = post.display_name || "Creator";
+  const caption = plainCaption(post.caption ?? "");
   const toggleLike = async () => {
     if (!me) return;
     const next = !liked; setLiked(next); setLikes(n => n + (next ? 1 : -1));
@@ -61,30 +65,53 @@ function PostCard({ post, me, tone, onTip, onUnlock }: { post: Post; me: string 
     if (error) { setLiked(!next); setLikes(n => n + (next ? -1 : 1)); }
   };
   const share = async () => { await navigator.clipboard?.writeText(postLink(window.location.origin, post.id)); toast.success("Post link copied"); };
-  return <article className="rounded-2xl border bg-card/90 p-4 space-y-3" style={{ borderColor: `color-mix(in srgb, ${tone} 45%, transparent)`, boxShadow: `0 0 18px color-mix(in srgb, ${tone} 18%, transparent)` }}>
-    <header className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-foreground" style={{ background: `color-mix(in srgb, ${tone} 35%, transparent)` }}>{name.slice(0, 1).toUpperCase()}</div>
+  const action = "min-h-11 flex-1 rounded-lg text-[11px] font-bold tracking-widest text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground";
+  return <article data-testid="feed-post" className="overflow-hidden rounded-2xl border bg-card/90 backdrop-blur" style={{ borderColor: `color-mix(in srgb, ${tone} 30%, transparent)`, boxShadow: `0 18px 50px hsl(var(--background) / .6), 0 0 22px color-mix(in srgb, ${tone} 12%, transparent)` }}>
+    <header className="flex items-center gap-3 p-4 pb-3">
+      <button type="button" onClick={() => onOpen(name)} aria-label={`Open ${name}'s page`} className="shrink-0 rounded-full p-0.5" style={{ background: `linear-gradient(135deg, ${tone}, hsl(var(--foreground) / .35))` }}>
+        <ProfileAvatar config={post.avatar_config as never} creatorPhotoPath={post.profile_photo_path} label={name} className="h-11 w-11 rounded-full bg-background" />
+      </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-bold text-foreground">{name} <span style={{ color: tone }} aria-label="Verified creator">✔</span></p>
-        <p className="text-[11px] text-muted-foreground">{flagOf(post.country_code)} {post.country_code} · <span className="font-bold" style={{ color: tone }}>{CAT_LABEL[post.creator_category]}</span> · {new Date(post.created_at).toLocaleString()}</p>
+        <button type="button" onClick={() => onOpen(name)} className="block max-w-full truncate text-left font-bold text-foreground hover:underline">{name} <span style={{ color: tone }} aria-label="Verified creator">✔</span></button>
+        <p className="truncate text-[11px] text-muted-foreground">{postAge(post.created_at)} · {flagOf(post.country_code)} {post.country_code} · <span className="font-bold" style={{ color: tone }}>{CAT_LABEL[post.creator_category]}</span></p>
       </div>
+      <button type="button" onClick={() => onOpen(name)} className="tap-target relative shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-bold tracking-widest text-foreground hover:bg-foreground/5" style={{ borderColor: `color-mix(in srgb, ${tone} 60%, transparent)` }}>VIEW PAGE</button>
     </header>
-    {post.caption && <p className="whitespace-pre-wrap break-words text-sm text-foreground">{plainCaption(post.caption)}</p>}
+    {caption && <p className="px-4 pb-3 text-[15px] leading-relaxed text-foreground"><span className={`whitespace-pre-wrap break-words ${full ? "" : "line-clamp-3"}`}>{caption}</span>{!full && caption.length > 160 && <button type="button" onClick={() => setFull(true)} className="font-bold text-muted-foreground hover:text-foreground">… more</button>}</p>}
     {post.media_path && !post.vault_preview && <Media path={post.media_path} type={post.media_type} />}
-    {post.vault_preview && <div className="relative overflow-hidden rounded-xl">
+    {post.vault_preview && <div className="relative overflow-hidden">
       <div className="aspect-[4/5] w-full blur-xl" style={{ background: `radial-gradient(circle, ${tone}, transparent 75%)` }} />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/40">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/40 px-4 text-center">
         <p className="text-xs font-bold tracking-widest text-foreground">LOCKED VAULT PREVIEW</p>
-        <Button onClick={() => onUnlock(name)}>UNLOCK VAULT (1 BIT-TOKEN / 14 DAYS)</Button>
+        <Button onClick={() => onUnlock(name)} className="h-auto min-h-11 whitespace-normal">UNLOCK VAULT (1 BIT-TOKEN / 14 DAYS)</Button>
       </div>
     </div>}
-    <div className="flex items-center justify-between text-xs font-bold tracking-widest">
-      <button onClick={() => void toggleLike()} aria-pressed={liked} style={liked ? { color: tone } : undefined} className="text-muted-foreground">{liked ? "♥" : "♡"} LIKE · {likes}</button>
-      <button onClick={() => setOpen(o => !o)} className="text-muted-foreground">COMMENTS · {comments}</button>
-      <button onClick={() => void share()} className="text-muted-foreground">SHARE</button>
-      <button onClick={() => onTip(name)} className="text-muted-foreground">TIP</button>
+    <p className="flex items-center justify-between px-4 pt-3 text-xs text-muted-foreground"><span><span style={{ color: tone }}>♥</span> {likes}</span><button type="button" onClick={() => setOpen(o => !o)} className="hover:text-foreground hover:underline">{comments} {comments === 1 ? "comment" : "comments"}</button></p>
+    <div className="mx-4 mt-2 flex gap-1 border-t border-border py-1">
+      <button type="button" onClick={() => void toggleLike()} aria-pressed={liked} style={liked ? { color: tone } : undefined} className={action}>{liked ? "♥" : "♡"} LIKE</button>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={action}>COMMENT</button>
+      <button type="button" onClick={() => void share()} className={action}>SHARE</button>
+      <button type="button" onClick={() => onTip(name)} className={action} style={{ color: tone }}>TIP</button>
     </div>
-    {open && <Comments post={post} me={me} onCount={setComments} />}
+    {open && <div className="px-4 pb-4"><Comments post={post} me={me} onCount={setComments} /></div>}
+  </article>;
+}
+
+/** Shown while a country page has no posts yet: the layout of a post with an open place, never a made-up creator. */
+function PreviewPost({ tone, page, place, creator, n }: { tone: string; page: string; place: string; creator: boolean; n: number }) {
+  return <article data-testid="feed-preview-post" aria-label="Preview of a post" className="overflow-hidden rounded-2xl border border-dashed bg-card/70" style={{ borderColor: `color-mix(in srgb, ${tone} 40%, transparent)` }}>
+    <header className="flex items-center gap-3 p-4 pb-3">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dashed text-lg font-bold" style={{ borderColor: tone, color: tone }}>+</div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold text-foreground">OPEN SPOT {n}</p>
+        <p className="truncate text-[11px] text-muted-foreground">COMING SOON · <span className="font-bold" style={{ color: tone }}>{page}</span> · {place}</p>
+      </div>
+    </header>
+    <p className="px-4 pb-3 text-[15px] leading-relaxed text-muted-foreground">{creator ? `Your post could be the first one here. Fans who fly to ${place} land on this page.` : `The first ${page.toLowerCase()} creators from ${place} will post their teasers here.`}</p>
+    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden px-4" style={{ background: `radial-gradient(circle at 50% 38%, color-mix(in srgb, ${tone} 55%, transparent), transparent 62%), linear-gradient(160deg, hsl(var(--card)), hsl(var(--background)))` }}>
+      <p className="text-center font-display text-2xl font-black tracking-[.18em] text-foreground/80">COMING SOON</p>
+    </div>
+    <div className="mx-4 flex gap-1 border-t border-border py-3 text-center text-[11px] font-bold tracking-widest text-muted-foreground/60" aria-hidden="true"><span className="flex-1">♡ LIKE</span><span className="flex-1">COMMENT</span><span className="flex-1">SHARE</span><span className="flex-1">TIP</span></div>
   </article>;
 }
 
@@ -94,14 +121,19 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
   const [mediaId, setMediaId] = useState("");
   const [locked, setLocked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   useEffect(() => { void supabase.from("creator_media").select("id,title").eq("creator_id", me).eq("bucket", "teasers").order("created_at", { ascending: false }).limit(20).then(({ data }) => setTeasers(data ?? [])); }, [me]);
   const post = async () => {
     setBusy(true);
     const { error } = await supabase.from("feed_posts").insert({ creator_id: me, caption: caption.slice(0, 1000), media_id: mediaId || null, vault_preview: locked, country_code: "XX", creator_category: "women" });
     setBusy(false);
     if (error) toast.error(error.message.includes("APPROVED") ? "Posting opens after your age check is approved." : error.message.includes("COUNTRY") ? "Add your country and category in your profile first." : "Couldn't post. Try again.");
-    else { setCaption(""); setMediaId(""); setLocked(false); onPosted(); }
+    else { setCaption(""); setMediaId(""); setLocked(false); setOpen(false); onPosted(); }
   };
+  if (!open) return <button type="button" data-testid="feed-compose" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 rounded-full border bg-card/80 px-4 text-left backdrop-blur hover:bg-card" style={{ borderColor: `color-mix(in srgb, ${tone} 55%, transparent)` }}>
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-background" style={{ background: tone }}>+</span>
+    <span className="text-sm text-muted-foreground">What are you dropping today?</span>
+  </button>;
   return <section className="rounded-2xl border bg-card/80 p-4 space-y-3" style={{ borderColor: tone }} aria-label="Create post">
     <h2 className="text-xs font-bold tracking-widest text-foreground">CREATE POST</h2>
     <Textarea value={caption} maxLength={1000} onChange={e => setCaption(e.target.value)} placeholder="Share an update with your fans…" aria-label="Post text" />
@@ -116,10 +148,10 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
 }
 
 export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator, initialTab = "latest", categories, onPreferences }: { role: "creator" | "customer"; /** The creator categories this member picked: only these are offered. Left out for creators. */ categories?: string[]; onPreferences?: () => void; countryFilter?: string; onCountry?: (code: string) => void; onOpenCreator?: (name: string) => void; initialTab?: FeedTab }) {
-  const { tone } = usePersonalGlobe();
+  // Members who never picked a globe colour get the DTT pink.
+  const tone = usePersonalGlobe().tone ?? "hsl(var(--primary))";
   const [me, setMe] = useState<string | null>(null);
-  const [category, setCategory] = useState<FeedCategory>(() => (localStorage.getItem("dtt_feed_category") as FeedCategory) || "women");
-  const [showCats, setShowCats] = useState(() => localStorage.getItem("dtt_feed_cats_hidden") !== "1");
+  const [category, setCategory] = useState<FeedCategory>(() => feedPage(window.location.search) ?? (localStorage.getItem("dtt_feed_category") as FeedCategory) ?? "women");
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const [posts, setPosts] = useState<Post[]>([]);
   const [offset, setOffset] = useState(0);
@@ -142,24 +174,59 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
     setPosts(p => from === 0 ? rows : [...p, ...rows]); setOffset(from + rows.length); setMore(rows.length === 20);
   }, [country, active, tab]);
   useEffect(() => { void load(0); }, [load]);
-  const pill = (active: boolean) => active ? { background: tone, color: "hsl(var(--background))" } : { borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` };
-  return <div className="mx-auto w-full max-w-xl space-y-4 px-4 pb-8" data-testid="news-feed">
-    <div className="flex items-center justify-between">
-      <h2 className="font-display text-lg font-bold tracking-wider text-foreground">NEWS FEED</h2>
-      <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary/60" style={{ borderColor: `color-mix(in srgb, ${tone} 50%, transparent)` }}>{country === "WW" ? "🌐 WORLDWIDE" : `${flagOf(country)} ${country}`} ▾</button>
-    </div>
+  // Endless scrolling: the next page loads as the end of the list comes into view; the button stays for browsers without it.
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more || loading || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(e => { if (e[0]?.isIntersecting) void load(offset); }, { rootMargin: "600px" });
+    io.observe(el); return () => io.disconnect();
+  }, [more, loading, offset, load]);
+  const place = country === "WW" ? "Worldwide" : countryName(country, country);
+  const page = FEED_CATEGORIES.find(c => c.id === active)?.label ?? "";
+  // The star strip: each creator on this page once, in the order their posts appear.
+  const stars = useMemo(() => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.creator_id) && seen.add(p.creator_id)).slice(0, 12); }, [posts]);
+  const sharePage = async () => { await navigator.clipboard?.writeText(feedPageLink(window.location.origin, country, active)); toast.success("Page link copied"); };
+  const edge = `color-mix(in srgb, ${tone} 45%, transparent)`;
+  const open = (n: string) => onOpenCreator?.(n);
+  return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
+    <section className="relative overflow-hidden rounded-3xl border bg-card/85 p-4 backdrop-blur sm:p-5" style={{ borderColor: edge, backgroundImage: `radial-gradient(circle at 92% 0%, color-mix(in srgb, ${tone} 34%, transparent), transparent 55%)`, boxShadow: `0 24px 70px hsl(var(--background) / .7)` }}>
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wider text-foreground hover:bg-foreground/5" style={{ borderColor: edge }}><span aria-hidden="true">{country === "WW" ? "🌐" : flagOf(country)}</span><span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
+      </div>
+      <h2 className="mt-4 font-display text-4xl font-black leading-none tracking-wider text-foreground sm:text-5xl">TWERK <span style={{ color: tone }}>FEED</span></h2>
+      <p data-testid="feed-page-title" className="mt-2 text-xs font-bold tracking-widest text-muted-foreground">ENDLESS <span style={{ color: tone }}>{page}</span> · {place.toUpperCase()}</p>
+      <button type="button" data-testid="feed-share-page" onClick={() => void sharePage()} className="tap-target relative mt-2 text-[10px] font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>SHARE THIS PAGE</button>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Category page">
+        {tabs.map(c => <button key={c.id} type="button" role="tab" aria-selected={active === c.id} onClick={() => setCategory(c.id)} className={`min-h-11 rounded-xl border px-2 py-2 text-[11px] font-bold tracking-widest transition-colors ${active === c.id ? "text-background" : "text-foreground hover:bg-foreground/5"} ${c.id === "adaptive" ? "col-span-2 sm:col-span-4" : ""}`} style={active === c.id ? { background: tone, borderColor: tone } : { borderColor: "hsl(var(--foreground) / .14)" }}>{c.label}</button>)}
+      </div>
+      {categories && <p data-testid="feed-picks" className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">You only see the creator types you picked.{onPreferences && <button type="button" onClick={onPreferences} className="tap-target relative font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>LOOKING FOR ▾</button>}</p>}
+    </section>
     {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
-    <button onClick={() => { const n = !showCats; setShowCats(n); localStorage.setItem("dtt_feed_cats_hidden", n ? "0" : "1"); }} aria-expanded={showCats} className="tap-target relative -my-1 py-2 text-left text-[11px] font-bold tracking-widest hover:underline" style={{ color: tone }}>{showCats ? "HIDE CATEGORIES ▲" : `SHOW CATEGORIES ▼ · ${FEED_CATEGORIES.find(c => c.id === active)?.label}`}</button>
-    {showCats && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category page">
-      {tabs.map(c => <button key={c.id} role="tab" aria-selected={active === c.id} onClick={() => setCategory(c.id)} className="tap-target relative min-h-9 rounded-full border px-3 py-1 text-[11px] font-bold tracking-widest text-foreground hover:bg-secondary/60" style={pill(active === c.id)}>{c.label}</button>)}
-    </div>}
-    {categories && <p data-testid="feed-picks" className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">You only see the creator types you picked.{onPreferences && <button type="button" onClick={onPreferences} className="tap-target relative font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>LOOKING FOR ▾</button>}</p>}
-    <div className="-my-2 flex gap-4 text-xs font-bold tracking-widest" role="tablist" aria-label="Feed order">
-      {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 py-3 ${tab === t ? "underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
-    </div>
+    <section aria-label={`Stars of ${place}`}>
+      <h3 className="mb-2 px-1 text-[11px] font-bold tracking-widest text-muted-foreground">STARS OF {place.toUpperCase()}</h3>
+      <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-2 sm:-mx-4 sm:px-4" style={{ scrollbarWidth: "none" }}>
+        {stars.map(p => { const n = p.display_name || "Creator"; return <button key={p.creator_id} type="button" data-testid="feed-star" onClick={() => open(n)} className="relative flex h-40 w-24 shrink-0 snap-start flex-col items-center justify-end overflow-hidden rounded-2xl border bg-card/80 p-2" style={{ borderColor: edge, backgroundImage: `linear-gradient(180deg, color-mix(in srgb, ${tone} 30%, transparent), transparent 70%)` }}>
+          <span className="absolute top-3 rounded-full p-0.5" style={{ background: tone }}><ProfileAvatar config={p.avatar_config as never} creatorPhotoPath={p.profile_photo_path} label={n} className="h-16 w-16 rounded-full bg-background" /></span>
+          <span className="w-full truncate text-center text-xs font-bold text-foreground">{n}</span>
+        </button>; })}
+        {Array.from({ length: Math.max(0, 5 - stars.length) }, (_, i) => <div key={i} data-testid="feed-open-spot" className="flex h-40 w-24 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-card/50 p-2 text-center" style={{ borderColor: edge }}>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed text-lg font-bold" style={{ borderColor: tone, color: tone }}>+</span>
+          <span className="text-[10px] font-bold leading-tight tracking-widest text-muted-foreground">OPEN SPOT<br />COMING SOON</span>
+        </div>)}
+      </div>
+    </section>
     {role === "creator" && me && <Composer me={me} tone={tone} onPosted={() => void load(0)} />}
-    {posts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onTip={n => onOpenCreator?.(n)} onUnlock={n => onOpenCreator?.(n)} />)}
-    {!loading && posts.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No posts here yet.</p>}
-    {more && <Button variant="outline" className="w-full" onClick={() => void load(offset)}>LOAD MORE</Button>}
+    <div className="sticky top-0 z-10 -mx-3 flex gap-1 border-y border-border bg-background/85 px-3 backdrop-blur sm:-mx-4 sm:px-4" role="tablist" aria-label="Feed order">
+      {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 flex-1 border-b-2 py-3 text-[11px] font-bold tracking-widest ${tab === t ? "" : "border-transparent text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone, borderColor: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
+    </div>
+    {posts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onOpen={open} onTip={open} onUnlock={open} />)}
+    {loading && posts.length === 0 && <div className="h-64 animate-pulse rounded-2xl bg-card/60 motion-reduce:animate-none" aria-label="Loading the feed" />}
+    {!loading && posts.length === 0 && <div data-testid="feed-preview" className="space-y-4">
+      <p className="rounded-xl border px-3 py-2.5 text-center text-xs text-foreground" style={{ borderColor: edge }}><span className="font-bold tracking-widest" style={{ color: tone }}>PREVIEW</span> · {tab === "following" ? "Posts from creators you follow will show here." : `No ${page.toLowerCase()} posts from ${place} yet. This is how the page will look.`}</p>
+      {tab !== "following" && [1, 2].map(n => <PreviewPost key={n} n={n} tone={tone} page={page} place={place} creator={role === "creator"} />)}
+    </div>}
+    <div ref={end} aria-hidden="true" />
+    {more && <Button variant="outline" className="w-full" disabled={loading} onClick={() => void load(offset)}>{loading ? "LOADING…" : "LOAD MORE"}</Button>}
   </div>;
 }

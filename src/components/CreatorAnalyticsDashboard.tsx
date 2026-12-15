@@ -71,7 +71,7 @@ const VAULT_CONTENT: { id: string; type: "video" | "photo"; title: string; views
 const FOLLOWERS_LIST: string[] = [];
 
 type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts" | "profile" | "settings" | "mypage";
-const SECTION_TITLES: Record<Section, string> = { feed: "FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
+const SECTION_TITLES: Record<Section, string> = { feed: "TWERK FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
 
 const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSignInPreview }: { onBack: () => void; adminPreview?: boolean; onFeed?: () => void; onSignInPreview?: () => void }) => {
   const [showMyPage, setShowMyPage] = useState(false);
