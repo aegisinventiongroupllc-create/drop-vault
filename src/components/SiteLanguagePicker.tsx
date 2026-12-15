@@ -26,6 +26,9 @@ const DEFAULT_TOP = 48; // clears the administrator preview banner
 export default function SiteLanguagePicker() {
   const [duplicate, setDuplicate] = useState(false);
   const [intro, setIntro] = useState(false);
+  // The consent landing page scrolls inside its own box; the pill rides with its top so it never covers what scrolls past.
+  const [landing, setLanding] = useState<HTMLElement | null>(null);
+  const [landingScroll, setLandingScroll] = useState(0);
   // Administrator pages keep the corner by their title free.
   const adminRoute = useLocation().pathname.startsWith("/admin");
   const [signedIn, setSignedIn] = useState(false);
@@ -65,12 +68,21 @@ export default function SiteLanguagePicker() {
       const otherVisible = Array.from(document.querySelectorAll('[aria-label="Change language"]')).some((node) => !pillRef.current?.contains(node) && node instanceof HTMLElement && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
       setDuplicate(!introVisible && otherVisible);
       setIntro(introVisible);
+      setLanding(document.querySelector<HTMLElement>(".dtt-consent-screen"));
     };
     check();
     const observer = new MutationObserver(check);
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!landing) { setLandingScroll(0); return; }
+    const read = () => setLandingScroll(landing.scrollTop);
+    read();
+    landing.addEventListener("scroll", read, { passive: true });
+    return () => landing.removeEventListener("scroll", read);
+  }, [landing]);
 
   const size = sizeRef.current;
   const clamp = (left: number, top: number) => ({
@@ -82,6 +94,9 @@ export default function SiteLanguagePicker() {
   const anchored = pos
     ? clamp(pos.fx * viewport.w, pos.fy * viewport.h)
     : clamp(viewport.w - size.w - MARGIN, intro || adminRoute ? viewport.h - size.h - MARGIN : DEFAULT_TOP);
+  // Only the default spot rides with the page; a spot the visitor dragged to stays put.
+  const riding = !pos && !intro && !adminRoute && Boolean(landing);
+  if (riding) anchored.top = DEFAULT_TOP - landingScroll;
   const openAbove = anchored.top + size.h + 320 > viewport.h;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -126,12 +141,12 @@ export default function SiteLanguagePicker() {
   return (
     <div
       ref={pillRef}
-      data-language-pill="" className={`fixed z-[240] notranslate ${duplicate ? "hidden" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
+      data-language-pill="" data-riding={riding ? "" : undefined} className={`fixed z-[240] notranslate ${duplicate ? "hidden" : ""} ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}
       style={{
         left: anchored.left,
         top: anchored.top,
         touchAction: menuOpen ? "auto" : "none",
-        transition: dragging ? "none" : "left .25s ease, top .25s ease",
+        transition: dragging ? "none" : riding ? "left .25s ease" : "left .25s ease, top .25s ease",
       }}
       translate="no"
       onPointerDown={onPointerDown}
