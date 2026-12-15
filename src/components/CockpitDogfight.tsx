@@ -675,6 +675,7 @@ export default function CockpitDogfight() {
             <CareerCard career={career} gained={gain?.xp} leveled={gain?.leveled} />
             {board.length > 0 && <ScoreTable rows={board} cpu={GALAXY_COPY.cpu} />}
             <FlightLog career={career} />
+            {pilot.id && <p data-testid="pilot-thanks" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.thanksPilot}</p>}
             {pilot.known && !pilot.id && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
           </div>
           {(records.length > 0 || guest) && <section className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="country-records">

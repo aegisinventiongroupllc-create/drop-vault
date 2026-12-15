@@ -17,13 +17,25 @@ export function gamerRows(data: unknown): Row[] {
   });
 }
 
+type Play = { country: string; gamers: number; flights: number; wins: number; kills: number; last_played: string | null };
+/** Countries by how much they play, most flights first; bad numbers count as zero. */
+export function playRows(data: unknown): Play[] {
+  const list = Array.isArray((data as any)?.play) ? (data as any).play : [];
+  const count = (value: unknown) => Math.max(0, Math.floor(Number(value) || 0));
+  return list.filter((row: any) => typeof row?.country === "string").map((row: any): Play => ({
+    country: row.country.toUpperCase(), gamers: count(row.gamers), flights: count(row.flights), wins: count(row.wins), kills: count(row.kills),
+    last_played: typeof row.last_played === "string" && !Number.isNaN(Date.parse(row.last_played)) ? row.last_played : null,
+  })).sort((a: Play, b: Play) => b.flights - a.flights || b.gamers - a.gamers || a.country.localeCompare(b.country));
+}
+
 /** Owner count of Space Galaxy gamers per country, split by who fans are looking for. Totals only: no account is listed. */
 export default function AdminSpaceGamers({ callFinance }: { callFinance: (action: string, extra?: Record<string, unknown>) => Promise<any> }) {
   const [rows, setRows] = useState<Row[]>([]);
+  const [play, setPlay] = useState<Play[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const load = useCallback(async () => {
     setState("loading");
-    try { setRows(gamerRows(await callFinance("space_gamers"))); setState("ready"); } catch { setState("error"); }
+    try { const data = await callFinance("space_gamers"); setRows(gamerRows(data)); setPlay(playRows(data)); setState("ready"); } catch { setState("error"); }
   // callFinance is recreated on every render of the portal; the list loads once and on Refresh.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -41,6 +53,17 @@ export default function AdminSpaceGamers({ callFinance }: { callFinance: (action
     </div>
     {state === "error" && <p role="alert" className="text-xs font-semibold text-destructive">The gamer count could not be loaded. Press Refresh to try again.</p>}
     {state === "ready" && rows.length === 0 && <p className="text-xs text-muted-foreground">No signed-in gamers have flown yet.</p>}
+    {play.length > 0 && <div data-testid="space-play-ranking" className="rounded-xl border border-primary/40 bg-card p-3">
+      <p className="text-sm font-bold text-foreground">Countries playing the most</p>
+      <p className="text-xs text-muted-foreground">Ranked by flights flown by signed-in gamers. Free flights before sign-up are not counted.</p>
+      <ol className="mt-2 space-y-1">
+        {play.map((row, index) => <li key={row.country} data-testid="space-play-country" className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/50 py-1.5 text-xs last:border-0">
+          <span className="min-w-0 break-words text-sm font-bold text-foreground"><span className="mr-2 text-primary">#{index + 1}</span>{countryFlag(row.country)} {names[row.country] ?? row.country}</span>
+          <span className="shrink-0 font-bold text-primary">{row.flights} flights</span>
+          <span className="w-full text-muted-foreground">{row.gamers} gamers · {row.wins} wins · {row.kills} kills{row.last_played ? ` · last played ${new Date(row.last_played).toLocaleDateString()}` : ""}</span>
+        </li>)}
+      </ol>
+    </div>}
     <ul className="grid gap-2 sm:grid-cols-2">
       {rows.map(row => <li key={row.country} data-testid="space-gamer-country" className="space-y-2 rounded-xl border border-border bg-card p-3">
         <div className="flex items-baseline justify-between gap-2">

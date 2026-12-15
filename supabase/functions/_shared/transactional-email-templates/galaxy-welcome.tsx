@@ -22,6 +22,10 @@ const Email = () => (
         <Text style={text}>
           You are cleared for take-off. Your account now lets you fly as often as you like. Here is how the galaxy works.
         </Text>
+        <Text style={thanks}>
+          Thank you for helping your country's space station grow. Every pilot who joins makes it bigger. Keep flying while
+          your profile is reviewed.
+        </Text>
 
         <Step title="EVERY COUNTRY HAS ITS OWN SPACE STATION">
           Each country floats in the pink galaxy as its own station, with its own billboards for that country's creators and stores.
@@ -67,6 +71,7 @@ const container = { padding: '24px 25px', maxWidth: '520px', margin: '0 auto' }
 const brand = { color: '#e0447c', fontSize: '28px', letterSpacing: '4px', margin: '0 0 16px' }
 const h1 = { color: '#111111', fontSize: '22px', margin: '0 0 12px' }
 const text = { color: '#333333', fontSize: '14px', lineHeight: '22px', margin: '0' }
+const thanks = { color: '#111111', fontSize: '14px', fontWeight: 'bold', lineHeight: '22px', margin: '14px 0 0' }
 const step = { borderLeft: '3px solid #e0447c', padding: '2px 0 2px 14px', margin: '18px 0 0' }
 const stepTitle = { color: '#e0447c', fontSize: '12px', fontWeight: 'bold', letterSpacing: '1.5px', margin: '0 0 4px' }
 const button = {

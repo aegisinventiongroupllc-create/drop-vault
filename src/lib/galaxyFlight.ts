@@ -212,6 +212,7 @@ export const GALAXY_COPY = {
   haloHelp: "Pink halo hubs float on the outer edge. Stop inside one: nothing can hurt you there and your craft recharges fully in 10 seconds. Every craft carries 4 missiles and endless bullets; the double-missile perk adds 4 more.",
   freeLeft: "FREE FLIGHTS LEFT",
   stationNote: "The more gamers and creators join DTT in your country, the bigger your country's space station grows. Tap to see every station.",
+  thanksPilot: "Thank you for helping your country's space station grow. Keep flying while your profile is reviewed.",
   activeMembers: "ACTIVE MEMBERS",
   activeNote: "Active members signed in to DTT during the last 30 days.",
   roster: "PILOTS IN THIS MATCH",

@@ -1170,6 +1170,13 @@
       "when": 1797289012630,
       "tag": "0166_pilot_about_me_card",
       "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1797355562579,
+      "tag": "0167_admin_galaxy_country_play",
+      "breakpoints": true
     }
   ]
 }

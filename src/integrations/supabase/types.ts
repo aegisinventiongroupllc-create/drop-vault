@@ -3532,6 +3532,17 @@ export type Database = {
         Returns: Json
       }
       admin_founder_poke_top_ten: { Args: { _end_day?: string }; Returns: Json }
+      admin_galaxy_country_play: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          flights: number
+          gamers: number
+          kills: number
+          last_played: string
+          wins: number
+        }[]
+      }
       admin_galaxy_gamer_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
