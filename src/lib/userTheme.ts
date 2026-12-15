@@ -172,6 +172,13 @@ export function themeOwner(): string | null {
 export type GlobeOverride = { tone?: string; borderTone?: string; whiteLights?: boolean };
 export const GlobeOverrideContext = createContext<GlobeOverride | null>(null);
 
+/** The DTT pink globe and galaxy every visitor and untouched account sees. Lives here so scenes can use it without importing a globe component. */
+export const ENTRY_GLOBE: GlobeOverride = {
+  tone: "#ff4da6",
+  borderTone: "#d6337f",
+  whiteLights: true,
+};
+
 export function usePersonalGlobe() {
   const override = useContext(GlobeOverrideContext);
   const [theme, setTheme] = useState(activeTheme);

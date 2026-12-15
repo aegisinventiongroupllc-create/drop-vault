@@ -1,5 +1,6 @@
 import "@/lib/threeSourceTags";
 import GalaxyReel from "@/components/GalaxyReel";
+import { ENTRY_GLOBE, hasPersonalLook, loadTheme } from "@/lib/userTheme";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -253,7 +254,8 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
 
       {/* 3D holographic globe */}
       <div className="relative h-[42vh] min-h-[260px] select-none" onPointerDown={touchStart} onPointerUp={touchEnd} onPointerCancel={touchEnd} onPointerLeave={touchEnd}>
-        <GalaxyReel className="rounded-xl" />
+        {/* Pink until the member saves a look of their own; the untinted star photo reads blue. */}
+        {hasPersonalLook(loadTheme()) ? <GalaxyReel className="rounded-xl" /> : <GalaxyReel className="rounded-xl" styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />}
         <Canvas camera={{ position: [0, 0.4, 2.6], fov: 50 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
           <GlobeScene style={style} showNames={showNames} counts={counts} selected={effectiveSelected} onSelect={viewOnly ? () => {} : (code) => { onSelect(code); onClose(); }} onHover={setHovered} />
         </Canvas>

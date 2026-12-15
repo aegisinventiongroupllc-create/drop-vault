@@ -1,11 +1,7 @@
 import MiniGlobe from "@/components/MiniGlobe";
-import { GlobeOverrideContext, type GlobeOverride } from "@/lib/userTheme";
+import { ENTRY_GLOBE, GlobeOverrideContext } from "@/lib/userTheme";
 
-export const ENTRY_GLOBE: GlobeOverride = {
-  tone: "#ff4da6",
-  borderTone: "#d6337f",
-  whiteLights: true,
-};
+export { ENTRY_GLOBE };
 
 /** The entry-pass artwork, reused without changing anyone's saved theme. */
 export default function EntryPassGlobe({ size = 128, solid = false, sharp = false, bright = false, motionless = false, speed = 0.15, lowPower = false }: { speed?: number; lowPower?: boolean; size?: number; solid?: boolean; sharp?: boolean; bright?: boolean; motionless?: boolean }) {
