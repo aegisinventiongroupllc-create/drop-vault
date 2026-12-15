@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Landing-page inside preview — December 15
-- [x] Added the approved 30-second v2 reel with its earlier music in a pink galaxy title card; labelled sample preview, tap-to-play controls, no private-media reads or early video download. Desktop and phone-size playback checked; not published.
+- [x] Added the approved 30-second inside-preview visuals with the Space Galaxy gameplay reel soundtrack in a pink galaxy title card; labelled sample preview, tap-to-play controls, no private-media reads or early video download. Video and audio stream identity verified. Not published.
 
 ## Game start-screen visual polish — December 15
 - [x] Replaced the crowded phone layout with a selected-craft hero, compact mission-control panels, two-column game modes and an in-flow Find Match button; preserved all station, feed, guide and matchmaking actions.
