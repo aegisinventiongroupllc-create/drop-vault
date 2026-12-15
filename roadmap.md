@@ -1,5 +1,8 @@
 # Roadmap
 
+## Landing-page inside preview — December 15
+- [x] Added the approved 30-second v2 reel with its earlier music in a pink galaxy title card; labelled sample preview, tap-to-play controls, no private-media reads or early video download. Desktop and phone-size playback checked; not published.
+
 ## Game start-screen visual polish — December 15
 - [x] Replaced the crowded phone layout with a selected-craft hero, compact mission-control panels, two-column game modes and an in-flow Find Match button; preserved all station, feed, guide and matchmaking actions.
 - [x] Verified 384×629 phone and 1280×1800 desktop layouts, station/mode selection, eight-seat match search and the found-match stats view without gameplay changes; 25 related tests and app checks passed. Real phone not checked.

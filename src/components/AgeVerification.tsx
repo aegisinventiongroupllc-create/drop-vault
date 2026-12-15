@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import LegalFooter from "@/components/LegalFooter";
 import { affirmAgeConsent } from "@/lib/ageConsent";
 import CreatorPaymentOverview from "@/components/CreatorPaymentOverview";
+import InsideDttPreview from "@/components/InsideDttPreview";
 import { Link } from "react-router-dom";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 
@@ -137,6 +138,7 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
         </div>
 
       </div>
+      <InsideDttPreview />
       {/* Payment information stays public on this page, below the welcome and the 18+ confirmation. */}
       <CreatorPaymentOverview />
       <LegalFooter />
