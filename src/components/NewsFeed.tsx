@@ -3,12 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePersonalGlobe } from "@/lib/userTheme";
 import { signTeaser } from "@/lib/teaserUrls";
-import { FEED_CATEGORIES, FeedCategory, FeedTab, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
+import { FEED_CATEGORIES, FEED_PAGES, FeedCategory, FeedTab, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { countryName } from "@/lib/siteTranslate";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import GalaxyReel from "@/components/GalaxyReel";
+import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
+import { DTT_PUBLIC_ORIGIN } from "@/lib/publicBranding";
 
 type Post = { id: string; creator_id: string; country_code: string; creator_category: string; caption: string; media_path: string | null; media_type: string | null; vault_preview: boolean; created_at: string; display_name: string | null; avatar_config: unknown; profile_photo_path: string | null; likes: number; comments: number; liked: boolean };
 type Comment = { id: string; user_id: string; body: string; created_at: string };
@@ -64,7 +67,7 @@ function PostCard({ post, me, tone, onOpen, onTip, onUnlock }: { post: Post; me:
     const { error } = next ? await supabase.from("feed_post_likes").insert({ post_id: post.id, user_id: me }) : await supabase.from("feed_post_likes").delete().eq("post_id", post.id).eq("user_id", me);
     if (error) { setLiked(!next); setLikes(n => n + (next ? -1 : 1)); }
   };
-  const share = async () => { await navigator.clipboard?.writeText(postLink(window.location.origin, post.id)); toast.success("Post link copied"); };
+  const share = async () => { await navigator.clipboard?.writeText(postLink(DTT_PUBLIC_ORIGIN, post.id)); toast.success("Post link copied"); };
   const action = "min-h-11 flex-1 rounded-lg text-[11px] font-bold tracking-widest text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground";
   return <article data-testid="feed-post" className="overflow-hidden rounded-2xl border bg-card/90 backdrop-blur" style={{ borderColor: `color-mix(in srgb, ${tone} 30%, transparent)`, boxShadow: `0 18px 50px hsl(var(--background) / .6), 0 0 22px color-mix(in srgb, ${tone} 12%, transparent)` }}>
     <header className="flex items-center gap-3 p-4 pb-3">
@@ -151,6 +154,9 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   // Members who never picked a globe colour get the DTT pink.
   const tone = usePersonalGlobe().tone ?? "hsl(var(--primary))";
   const [me, setMe] = useState<string | null>(null);
+  // No page asked for and none remembered: a creator opens on the category saved at sign-up.
+  const fresh = useRef(!feedPage(window.location.search) && !localStorage.getItem("dtt_feed_category"));
+  const [switching, setSwitching] = useState(false);
   const [category, setCategory] = useState<FeedCategory>(() => feedPage(window.location.search) ?? (localStorage.getItem("dtt_feed_category") as FeedCategory) ?? "women");
   const [tab, setTab] = useState<FeedTab>(initialTab);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -163,7 +169,13 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const country = feedCountry(onCountry ? countryFilter : picked ?? countryFilter);
   // A member only ever gets the categories they picked, in every country; a saved tab outside them falls back to their first pick.
   const tabs = feedTabs(categories), active = feedActive(category, categories);
-  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMe(data.user?.id ?? null)); }, []);
+  useEffect(() => { void supabase.auth.getUser().then(async ({ data }) => {
+    const id = data.user?.id ?? null; setMe(id);
+    if (!id || role !== "creator" || !fresh.current) return;
+    const { data: own } = await supabase.from("profiles").select("vault_side").eq("user_id", id).maybeSingle();
+    const side = own?.vault_side as FeedCategory | undefined;
+    if (side && (FEED_PAGES as readonly string[]).includes(side) && fresh.current) setCategory(side);
+  }); }, [role]);
   useEffect(() => { localStorage.setItem("dtt_feed_category", category); }, [category]);
   const load = useCallback(async (from: number) => {
     setLoading(true);
@@ -186,21 +198,30 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const page = FEED_CATEGORIES.find(c => c.id === active)?.label ?? "";
   // The star strip: each creator on this page once, in the order their posts appear.
   const stars = useMemo(() => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.creator_id) && seen.add(p.creator_id)).slice(0, 12); }, [posts]);
-  const sharePage = async () => { await navigator.clipboard?.writeText(feedPageLink(window.location.origin, country, active)); toast.success("Page link copied"); };
+  const sharePage = async () => { await navigator.clipboard?.writeText(feedPageLink(DTT_PUBLIC_ORIGIN, country, active)); toast.success("Page link copied"); };
   const edge = `color-mix(in srgb, ${tone} 45%, transparent)`;
   const open = (n: string) => onOpenCreator?.(n);
   return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
-    <section className="relative overflow-hidden rounded-3xl border bg-card/85 p-4 backdrop-blur sm:p-5" style={{ borderColor: edge, backgroundImage: `radial-gradient(circle at 92% 0%, color-mix(in srgb, ${tone} 34%, transparent), transparent 55%)`, boxShadow: `0 24px 70px hsl(var(--background) / .7)` }}>
+    <section className="relative isolate overflow-hidden rounded-3xl border p-4 sm:p-5" style={{ borderColor: edge, boxShadow: `0 24px 70px hsl(var(--background) / .7)` }}>
+      {/* The DTT pink galaxy behind the title; no globe here, the globe lives in the footer. */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="feed-galaxy">
+        <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(var(--background) / .3), hsl(var(--background) / .72))" }} />
+      </div>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wider text-foreground hover:bg-foreground/5" style={{ borderColor: edge }}><span aria-hidden="true">{country === "WW" ? "🌐" : flagOf(country)}</span><span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
+        <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><span aria-hidden="true">{country === "WW" ? "🌐" : flagOf(country)}</span><span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
       </div>
-      <h2 className="mt-4 font-display text-4xl font-black leading-none tracking-wider text-foreground sm:text-5xl">TWERK <span style={{ color: tone }}>FEED</span></h2>
-      <p data-testid="feed-page-title" className="mt-2 text-xs font-bold tracking-widest text-muted-foreground">ENDLESS <span style={{ color: tone }}>{page}</span> · {place.toUpperCase()}</p>
-      <button type="button" data-testid="feed-share-page" onClick={() => void sharePage()} className="tap-target relative mt-2 text-[10px] font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>SHARE THIS PAGE</button>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Category page">
-        {tabs.map(c => <button key={c.id} type="button" role="tab" aria-selected={active === c.id} onClick={() => setCategory(c.id)} className={`min-h-11 rounded-xl border px-2 py-2 text-[11px] font-bold tracking-widest transition-colors ${active === c.id ? "text-background" : "text-foreground hover:bg-foreground/5"} ${c.id === "adaptive" ? "col-span-2 sm:col-span-4" : ""}`} style={active === c.id ? { background: tone, borderColor: tone } : { borderColor: "hsl(var(--foreground) / .14)" }}>{c.label}</button>)}
+      <h2 className="mt-6 font-display text-4xl font-black leading-none tracking-wider text-foreground sm:text-5xl" style={{ textShadow: "0 2px 18px hsl(var(--background) / .9)" }}>TWERK <span style={{ color: tone }}>FEED</span></h2>
+      <p data-testid="feed-page-title" className="mt-2 text-xs font-bold tracking-widest text-foreground/80" style={{ textShadow: "0 1px 10px hsl(var(--background))" }}>ENDLESS <span style={{ color: tone }}>{page}</span> · {place.toUpperCase()}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">
+        <button type="button" data-testid="feed-share-page" onClick={() => void sharePage()} className="tap-target relative text-[10px] font-bold tracking-widest text-foreground underline underline-offset-4">SHARE THIS PAGE</button>
+        {/* The page comes from what was saved at sign-up; the other pages stay tucked away until asked for. */}
+        {tabs.length > 1 && <button type="button" data-testid="feed-switch" aria-expanded={switching} onClick={() => setSwitching(o => !o)} className="tap-target relative text-[10px] font-bold tracking-widest text-foreground/80 underline underline-offset-4">SWITCH PAGE {switching ? "▴" : "▾"}</button>}
       </div>
-      {categories && <p data-testid="feed-picks" className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">You only see the creator types you picked.{onPreferences && <button type="button" onClick={onPreferences} className="tap-target relative font-bold tracking-widest underline underline-offset-4" style={{ color: tone }}>LOOKING FOR ▾</button>}</p>}
+      {switching && <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Category page">
+        {tabs.map(c => <button key={c.id} type="button" role="tab" aria-selected={active === c.id} onClick={() => { fresh.current = false; setCategory(c.id); setSwitching(false); }} className={`min-h-11 rounded-xl border px-2 py-2 text-[11px] font-bold tracking-widest backdrop-blur transition-colors ${active === c.id ? "text-background" : "bg-background/60 text-foreground hover:bg-background/80"} ${c.id === "adaptive" ? "col-span-2 sm:col-span-4" : ""}`} style={active === c.id ? { background: tone, borderColor: tone } : { borderColor: "hsl(var(--foreground) / .18)" }}>{c.label}</button>)}
+        {categories && onPreferences && <button type="button" data-testid="feed-picks" onClick={onPreferences} className="col-span-2 min-h-11 text-[10px] font-bold tracking-widest text-foreground/80 underline underline-offset-4 sm:col-span-4">CHANGE WHO I'M LOOKING FOR</button>}
+      </div>}
     </section>
     {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
     <section aria-label={`Stars of ${place}`}>

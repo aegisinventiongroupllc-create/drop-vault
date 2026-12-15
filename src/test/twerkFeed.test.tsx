@@ -6,6 +6,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unkno
 vi.mock("@/lib/userTheme", () => ({ usePersonalGlobe: () => ({ tone: "#ff2d95" }) }));
 vi.mock("@/components/GlobePicker", () => ({ default: () => null }));
 vi.mock("@/components/ProfileAvatar", () => ({ default: () => null }));
+vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
+vi.mock("@/components/EntryPassGlobe", () => ({ ENTRY_GLOBE: { tone: "#ff2d95" } }));
 vi.mock("@/lib/teaserUrls", () => ({ signTeaser: vi.fn() }));
 import NewsFeed from "@/components/NewsFeed";
 
@@ -17,7 +19,11 @@ describe("Twerk Feed", () => {
     rpc.mockResolvedValue({ data: [], error: null });
     render(<NewsFeed role="customer" countryFilter="JP" categories={["men"]} />);
     expect(screen.getByRole("heading", { name: /TWERK FEED/ })).toBeTruthy();
-    expect(screen.getAllByRole("tab").map(t => t.textContent)).toEqual(expect.arrayContaining(["MEN"]));
+    // The page comes from the saved pick; no category buttons show until the member asks to switch.
+    expect(screen.getByTestId("feed-page-title").textContent).toContain("MEN");
+    expect(screen.queryByRole("tablist", { name: "Category page" })).toBeNull();
+    fireEvent.click(screen.getByTestId("feed-switch"));
+    expect(screen.getByRole("tab", { name: "MEN" })).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "WOMEN" })).toBeNull();
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("get_feed_posts", { _country: "JP", _category: "men", _tab: "latest", _offset: 0 }));
   });
@@ -39,7 +45,16 @@ describe("Twerk Feed", () => {
   it("switches to another of the four pages", async () => {
     rpc.mockResolvedValue({ data: [], error: null });
     render(<NewsFeed role="creator" countryFilter="JP" />);
+    fireEvent.click(screen.getByTestId("feed-switch"));
     fireEvent.click(screen.getByRole("tab", { name: "TRANS MEN" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("get_feed_posts", expect.objectContaining({ _country: "JP", _category: "trans_men" })));
+  });
+  it("shares a page with the DTT address, whatever address the app is open on", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render(<NewsFeed role="creator" countryFilter="JP" />);
+    fireEvent.click(screen.getByTestId("feed-share-page"));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("https://dropthatthing.com/?nointro=1&station=JP&page=women"));
   });
 });
