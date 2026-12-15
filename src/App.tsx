@@ -61,7 +61,8 @@ const App = () => (
             <BeRightBack />
             <LaunchIntro />
             <NewYearFinale />
-            <GeoGate>
+            {/* Every page shares the Twerk Feed card look. */}
+            <div className="dtt-page"><GeoGate>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/index" element={<Index />} />
@@ -80,7 +81,7 @@ const App = () => (
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </GeoGate>
+            </GeoGate></div>
               </>} />
             </Routes>
           </BrowserRouter>

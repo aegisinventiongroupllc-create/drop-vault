@@ -1,3 +1,4 @@
+import PageTitleCard from "@/components/PageTitleCard";
 import { useEffect,useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ export default function ParticipantInvite(){
    await participantCall({action:link?'link-creator':'guest-submit',token,legal_name:name,dob,aliases,country,agreed,files:encoded});setFiles({});setDone(true);
   }catch(e){setError(e instanceof Error?e.message:'Submission failed. Ask the creator for a new invitation before retrying.');}finally{setBusy(false);}
  };
- return <main className="mx-auto max-w-2xl px-4 py-20 space-y-5"><Helmet><title>DTT Private Participant Review</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></Helmet><h1 className="text-2xl font-bold text-gold">DTT · PRIVATE PARTICIPANT REVIEW</h1>
+ return <main className="dtt-page mx-auto max-w-2xl px-4 py-16 space-y-5"><Helmet><title>DTT Private Participant Review</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></Helmet><PageTitleCard title="PARTICIPANT REVIEW" />
  {done?<p role="status" className="text-success">Submitted for administrator review. This does not publish content or create a public creator profile.</p>:info&&<><p className="text-muted-foreground">Invitation for {info.label}. Your ID documents are visible only to authorized DTT administrators, not the inviting creator or customers.</p>
  {info.manifest&&<div className="space-y-2"><h2 className="font-semibold">{info.manifest.title}</h2><p className="text-sm">Content reference: {info.manifest.id}<br/>Use: {info.manifest.bucket}<br/>Recorded: {info.manifest.recorded_on}</p><p className="text-sm">Review the exact video or photo with the uploader before signing. If you cannot identify it, do not agree.</p></div>}
  <label className="block">Full legal name<Input aria-label="Full legal name" value={name} maxLength={160} onChange={e=>setName(e.target.value)}/></label><label className="block">Date of birth<Input aria-label="Date of birth" type="date" value={dob} onChange={e=>setDob(e.target.value)}/></label><label className="block">Other names / stage names<Input aria-label="Other names" value={aliases} maxLength={500} onChange={e=>setAliases(e.target.value)}/></label><label className="block">Country code<Input aria-label="Country code" value={country} maxLength={2} onChange={e=>setCountry(e.target.value.toUpperCase())}/></label>

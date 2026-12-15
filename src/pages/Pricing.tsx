@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PageTitleCard from "@/components/PageTitleCard";
 import LegalFooter from "@/components/LegalFooter";
 import {
   TOKEN_INVOICE_USD,
@@ -17,7 +18,7 @@ const plans = [
 ];
 
 const Pricing = () => (
-  <div className="min-h-screen bg-background text-foreground">
+  <div className="dtt-page min-h-screen bg-background text-foreground">
     <Helmet>
       <title>Pricing — DTT Bit-Tokens</title>
       <meta name="description" content="Simple Bit-Token pricing. One coin unlocks a creator vault for 14 days." />
@@ -27,13 +28,12 @@ const Pricing = () => (
         <Link to="/"><ArrowLeft className="h-4 w-4" /> GO BACK</Link>
       </Button>
 
-      <header className="space-y-2 text-center">
-        <h1 className="font-display text-2xl font-bold tracking-wider">PRICING</h1>
-        <p className="text-base text-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
-      </header>
+      <PageTitleCard title="PRICING">
+        <p className="mt-3 text-base text-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
+      </PageTitleCard>
 
       <section className="rounded-2xl border-2 border-primary neon-glow-sm bg-card p-5 space-y-2">
-        <p className="text-xs font-bold tracking-widest text-gold">VAULT ENTRY PASS</p>
+        <p className="text-xs font-bold tracking-widest text-foreground/70">VAULT ENTRY PASS</p>
         <p className="text-3xl font-bold text-primary">$20<span className="text-sm text-foreground"> / YEAR</span></p>
         <p className="text-sm text-foreground">
           Required annual entry to the teaser feed and discovery floor. Bit-Tokens to unlock creators are sold separately below.

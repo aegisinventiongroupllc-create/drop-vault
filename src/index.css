@@ -607,7 +607,7 @@ body { top: 0 !important; }
 }
 
 /* Member pages share the Twerk Feed card: rounded, edged and softly lit in the page colour. Saved neon outlines below still win. */
-.dtt-page :is(div, section, article).border:is([class*="bg-card"], .dtt-panel):not(.fixed, .fixed *) {
+.dtt-page :is(div, section, article).border:is([class*="bg-card"], .dtt-panel):not(.fixed, .fixed *, .dtt-galaxy-preview *, .dtt-admin-theme *) {
   border-radius: 1rem;
   border-color: color-mix(in srgb, var(--page-tone, hsl(var(--primary))) 30%, transparent);
   box-shadow: 0 18px 50px hsl(var(--background) / .6), 0 0 22px color-mix(in srgb, var(--page-tone, hsl(var(--primary))) 12%, transparent);

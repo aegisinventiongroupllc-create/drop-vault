@@ -119,7 +119,6 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   useEffect(() => {
     const go = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (isGlobeDestination("creator", id)) { setActiveSection((prev) => { if (prev !== id) setSectionHistory((h) => [...h.slice(-19), prev]); return id as Section; }); requestAnimationFrame(() => showSectionStart(id)); } };
     window.addEventListener(GLOBE_NAV_EVENT, go);
-    if (!adminPreview) window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
     return () => window.removeEventListener(GLOBE_NAV_EVENT, go);
   }, [adminPreview]);
   const [profileUsername, setProfileUsername] = useState("");
@@ -153,6 +152,13 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     });
     return () => { off = true; };
   }, []);
+  // Sign-in starts on the globe, but only once the required safety and creator agreements are accepted: the globe must never cover them.
+  const openedGlobe = useRef(false);
+  useEffect(() => {
+    if (adminPreview || openedGlobe.current || !safetyChecked || showSafetyModal || !creatorAgreed) return;
+    openedGlobe.current = true;
+    window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
+  }, [adminPreview, safetyChecked, showSafetyModal, creatorAgreed]);
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadMsg, setUploadMsg] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);

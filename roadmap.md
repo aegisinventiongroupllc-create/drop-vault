@@ -627,3 +627,5 @@
 - [ ] Twerk Feed, still open: the globe menu and the game buttons still say FEED / OPEN CREATOR FEED (their saved translations in every language need redoing with the new name); not yet seen with real posts or a signed-in account
 - [x] Twerk Feed country button: spinning sparkling mini DTT globe instead of the flat globe icon
 - [x] Creator's public page: pink galaxy header by default and no yellow (King of the Vault, Request Custom Media)
+- [x] Every page uses today's Twerk Feed look (pink galaxy title card, rounded glowing cards)
+- [x] Walk a brand-new customer and a brand-new creator through every sign-up route

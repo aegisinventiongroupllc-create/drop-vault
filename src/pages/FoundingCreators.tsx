@@ -41,12 +41,12 @@ export default function FoundingCreators() {
         <img src={sky.url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-background/40" aria-hidden="true" />
         <div className="mx-auto max-w-2xl">
-          <p className="mb-4 text-sm font-semibold text-gold">THE FOUNDING ERA · 18+ CREATORS</p>
+          <p className="mb-4 text-sm font-semibold tracking-widest text-foreground/80">THE FOUNDING ERA · 18+ CREATORS</p>
           <h1 className="font-display text-3xl font-bold leading-tight sm:text-5xl notranslate" translate="no">Drop That Thing<span className="text-primary">™</span></h1>
           <h2 className="mx-auto mt-5 max-w-lg text-3xl font-semibold leading-tight">Twerk for an audience.<br /><span className="text-primary">Make the stage yours.</span></h2>
           <p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed">Fast or slow. Your style. Your spotlight.</p>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed">Build your creator profile before DTT’s global twerking feed opens. Free private setup is open now.</p>
-          <p className="mt-5 text-lg font-semibold text-gold">Founding creators: 91% of eligible vault earnings. For life.</p>
+          <p className="mt-5 text-lg font-semibold text-primary">Founding creators: 91% of eligible vault earnings. For life.</p>
           <p className="mt-2 text-xs">First 5 qualifying approved creators per category, per country. Eligibility and available places apply.</p>
           <div className="mt-6 flex flex-col items-center gap-3">
             <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
@@ -74,7 +74,7 @@ export default function FoundingCreators() {
             <p>Founding Creators receive a {FOUNDING_OFFER.creatorPercent}% creator / {FOUNDING_OFFER.platformPercent}% platform revenue split on eligible Bit-Token vault transactions for life. Custom requests and other transaction types follow their separately disclosed rates.</p>
             <p>Signing up alone does not guarantee a spot or a VIP pass; identity, age, residence, category and content-clearance requirements and remaining availability apply. Pro and Elite passes are separate paid products. DTT has no recurring subscriptions or pay-per-view fees.</p>
           </div>
-          <div className="border-l-2 border-gold pl-5">
+          <div className="border-l-2 border-primary pl-5">
             <p className="text-lg font-semibold text-foreground">What 91% means</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">A Bit-Token has ${FOUNDING_OFFER.tokenValueUsd} spending value. A qualifying vault unlock at 91% allocates $18.20 to the creator and $1.80 to DTT, before applicable adjustments and your taxes. It is not 91% of the checkout price.</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">This is a revenue split, not a salary or promised income. Custom requests use 85/15, or 90/10 only for payment-verified Elite holders. Creator payouts are planned through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval, country availability and final payout checks. We’re preparing payments and payouts for launch; sales are not open yet.</p>

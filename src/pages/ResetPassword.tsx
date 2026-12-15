@@ -1,3 +1,4 @@
+import PageTitleCard from "@/components/PageTitleCard";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -60,12 +61,9 @@ const ResetPassword = () => {
     <div className="fixed inset-0 z-50 overflow-y-auto bg-background">
       <div className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-wider text-foreground mb-1">
-            <span className="notranslate" translate="no">DROPTHAT<span className="text-primary">THING™</span></span>
-          </h1>
-          <p className="text-muted-foreground text-sm">Set a new password.</p>
-        </div>
+        <PageTitleCard title="DTT™" className="w-full text-left">
+          <p className="mt-3 text-sm text-foreground/80">Set a new password.</p>
+        </PageTitleCard>
 
         {!recoveryReady ? (
           <p className="text-xs text-muted-foreground">Verifying your reset link…</p>
