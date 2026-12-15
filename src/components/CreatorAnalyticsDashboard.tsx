@@ -572,8 +572,14 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   return (
     <div className="dtt-dashboard dtt-page mobile-scroll-shell relative isolate" style={{ "--page-tone": pageTone } as CSSProperties}>
       {!adminPreview && <PersonalSkyBackdrop />}
-      <CreatorLaunchCountdown compact hideGlobe />
-      {!uploadEligible && <div className="mx-4 mt-4 border border-primary/40 rounded-md p-3"><p className="text-sm font-semibold text-primary">{kycStatus === "rejected" ? "Account Verification Declined — Publishing and draft uploads are unavailable." : "Private creator setup — Complete identity review first. Eligible accounts can prepare private drafts; publishing also requires age-at-recording evidence and content-specific consent for everyone appearing."}</p><div className="mt-1 flex flex-wrap gap-x-4"><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("verification")}>OPEN IDENTITY VERIFICATION</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("drafts")}>PRIVATE DRAFTS</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("overview")}>VIP WAITING LIST</Button></div></div>}
+      {/* Same opening as every member page: Back to Globe, then the title card. */}
+      <div data-creator-section-bar className={`sticky ${adminPreview ? "top-9 scroll-mt-9" : "top-0"} z-30 mb-4 flex flex-wrap items-center justify-start gap-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md`}>
+        <Button variant="ghost" className="h-10 gap-2 px-0 text-sm font-bold" onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
+        {sectionHistory.length > 0 && <Button variant="outline" size="sm" aria-label="Go back" onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); }}>PREVIOUS</Button>}
+        <div className="ml-auto"><LanguageToggle /></div>
+      </div>
+      {/* The same title card as the Twerk Feed, which carries its own. */}
+      {activeSection !== "feed" && <div className="mx-auto mb-4 w-full max-w-xl px-3 sm:px-4"><PageTitleCard title={SECTION_TITLES[activeSection]} /></div>}
       {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" countryFilter={stationVisit(window.location.search) ?? undefined} /></div>}
       {activeSection === "drafts" && authUserId && <div className="px-4"><CreatorDrafts userId={authUserId} approved={uploadEligible} /></div>}
       {authUserId && <FoundingCongrats userId={authUserId} />}
@@ -588,9 +594,11 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
           <CreatorProfile creatorName={profileUsername} onBack={() => setShowMyPage(false)} />
         </div>
       )}
-      {/* Header */}
-      <div className="px-4 pt-4 pb-3 flex flex-wrap items-center justify-between gap-y-2">
-        <div className="flex items-center gap-3">
+      <CreatorLaunchCountdown compact hideGlobe />
+      {!uploadEligible && <div className="mx-4 mt-4 border border-primary/40 rounded-md p-3"><p className="text-sm font-semibold text-primary">{kycStatus === "rejected" ? "Account Verification Declined — Publishing and draft uploads are unavailable." : "Private creator setup — Complete identity review first. Eligible accounts can prepare private drafts; publishing also requires age-at-recording evidence and content-specific consent for everyone appearing."}</p><div className="mt-1 flex flex-wrap gap-x-4"><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("verification")}>OPEN IDENTITY VERIFICATION</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("drafts")}>PRIVATE DRAFTS</Button><Button variant="link" className="h-auto min-h-11 whitespace-normal px-0 py-2 text-left" onClick={() => setActiveSection("overview")}>VIP WAITING LIST</Button></div></div>}
+      {/* Account row: portrait, feed, my page, wallet, log out */}
+      <div className="px-4 pt-4 pb-3 flex flex-wrap items-center gap-2">
+        <div className="contents">
           {adminPreview ? (
             <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0" aria-label="DTT celebration preview" title="Triple-tap to preview coin rain" onClick={previewCoinRain}>
               <ProfileAvatar config={DEFAULT_AVATAR} label="DTT" className="h-10 w-10 border-primary/50" />
@@ -600,9 +608,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
               <ProfileAvatar config={profileAvatar} creatorPhotoPath={profilePhotoPath} label={profileUsername || "Creator"} className="h-10 w-10 border-primary/50" />
             </button>
           )}
-          <h1 className="text-lg font-bold text-foreground tracking-wider font-display">DASHBOARD</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="contents">
           <button
             onClick={() => { setActiveSection("feed"); window.scrollTo({ top: 0 }); }}
             className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"
@@ -638,14 +645,6 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         </div>
       </div>
 
-      {/* Destinations live on the globe menu */}
-      <div data-creator-section-bar className={`sticky ${adminPreview ? "top-9 scroll-mt-9" : "top-0"} z-30 mb-4 flex flex-wrap items-center justify-start gap-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md`}>
-        <Button variant="ghost" className="h-10 gap-2 px-0 text-sm font-bold" onClick={() => window.dispatchEvent(new Event(GLOBE_OPEN_EVENT))}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
-        {sectionHistory.length > 0 && <Button variant="outline" size="sm" aria-label="Go back" onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); }}>PREVIOUS</Button>}
-        <div className="ml-auto"><LanguageToggle /></div>
-      </div>
-      {/* The same title card as the Twerk Feed, which carries its own. */}
-      {activeSection !== "feed" && <div className="mx-auto mb-4 w-full max-w-xl px-3 sm:px-4"><PageTitleCard as="h2" title={SECTION_TITLES[activeSection]} /></div>}
 
       {!adminPreview && activeSection === "overview" && <CreatorVipInterest creatorId={authUserId} />}
       {/* Payment Split Banner */}

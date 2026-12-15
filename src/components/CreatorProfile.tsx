@@ -1,6 +1,7 @@
 import ProtectedVideo from "@/components/ProtectedVideo";
 import ContentEmojiReactions from "@/components/ContentEmojiReactions";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from "react";
+import { usePageTone } from "@/components/PageTitleCard";
 import dttCoin from "@/assets/dtt-reward-coin.png";
 import { ArrowLeft, BadgeCheck, Crown, Lock, Sparkles, Palette, Heart, DollarSign, Play, Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ interface Vault {
 }
 
 const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: () => void }) => {
+  const pageTone = usePageTone();
   const [showRequest, setShowRequest] = useState(false);
   const [avatarConfig, setAvatarConfig] = useState<unknown>(null);
   const [profilePhotoPath, setProfilePhotoPath] = useState<string | null>(null);
@@ -247,7 +249,7 @@ const CreatorProfile = ({ creatorName, onBack }: { creatorName: string; onBack: 
   };
 
   return (
-    <div className="mobile-scroll-shell">
+    <div className="dtt-page mobile-scroll-shell" style={{ "--page-tone": pageTone } as CSSProperties}>
       {/* Header — backdrop now runs down to right above the heart row */}
       <div className="relative">
         <div className="relative overflow-hidden bg-card">
