@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import PageTitleCard from "@/components/PageTitleCard";
-import reel from "@/assets/dtt-inside-gameplay-music.mp4.asset.json";
-import poster from "@/assets/dtt-inside-preview.jpg.asset.json";
+import reel from "@/assets/dtt-inside-v3.mp4.asset.json";
+import poster from "@/assets/dtt-inside-v3-poster.jpg.asset.json";
 
 /** Public, clothed sample footage only; no account or private-media reads. */
 export default function InsideDttPreview() {
