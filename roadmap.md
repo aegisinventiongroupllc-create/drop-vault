@@ -1,5 +1,8 @@
 # Roadmap
 
+## Creator outreach reply — December 16
+- [x] Drafted the onboarding/upload test invitation and added the proposed first space-billboard placement with a clickable creator-library link; described billboards as planned, not already live. No account benefits or app behaviour changed.
+
 ## Landing-page inside preview — December 15
 - [x] Added the approved 30-second inside-preview visuals with the Space Galaxy gameplay reel soundtrack in a pink galaxy title card; labelled sample preview, tap-to-play controls, no private-media reads or early video download. Video and audio stream identity verified. Not published.
 - [x] Swapped the preview clip for the re-cut version: the real DTT spinning globe, the "NOTHING IS BLURRED ON THE GLOBAL TWERK FEED" note worded as the creator's videos, and a slower talking scene with a woman's and a man's sample profile picture. Same 30 seconds, same Space Galaxy music. Not published.
