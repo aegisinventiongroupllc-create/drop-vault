@@ -169,6 +169,11 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const country = feedCountry(onCountry ? countryFilter : picked ?? countryFilter);
   // A member only ever gets the categories they picked, in every country; a saved tab outside them falls back to their first pick.
   const tabs = feedTabs(categories), active = feedActive(category, categories);
+  const scopeKey = `${role}|${country}|${active}|${tab}|${categories?.join(",") ?? "creator"}`;
+  const currentScope = useRef(scopeKey);
+  currentScope.current = scopeKey;
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const visiblePosts = loadedScope === scopeKey ? posts : [];
   useEffect(() => { void supabase.auth.getUser().then(async ({ data }) => {
     const id = data.user?.id ?? null; setMe(id);
     if (!id || role !== "creator" || !fresh.current) return;
@@ -180,11 +185,12 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const load = useCallback(async (from: number) => {
     setLoading(true);
     const { data, error } = await supabase.rpc("get_feed_posts", { _country: country, _category: active, _tab: tab, _offset: from });
+    if (currentScope.current !== scopeKey) return;
     setLoading(false);
     if (error) { toast.error("Couldn't load the feed."); return; }
     const rows = (data ?? []) as Post[];
-    setPosts(p => from === 0 ? rows : [...p, ...rows]); setOffset(from + rows.length); setMore(rows.length === 20);
-  }, [country, active, tab]);
+    setPosts(p => from === 0 ? rows : [...p, ...rows.filter(row => !p.some(existing => existing.id === row.id))]); setLoadedScope(scopeKey); setOffset(from + rows.length); setMore(rows.length === 20);
+  }, [country, active, tab, scopeKey]);
   useEffect(() => { void load(0); }, [load]);
   // Endless scrolling: the next page loads as the end of the list comes into view; the button stays for browsers without it.
   const end = useRef<HTMLDivElement>(null);
@@ -197,10 +203,15 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const place = country === "WW" ? "Worldwide" : countryName(country, country);
   const page = FEED_CATEGORIES.find(c => c.id === active)?.label ?? "";
   // The star strip: each creator on this page once, in the order their posts appear.
-  const stars = useMemo(() => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.creator_id) && seen.add(p.creator_id)).slice(0, 12); }, [posts]);
+  const stars = useMemo(() => { const seen = new Set<string>(); return visiblePosts.filter(p => !seen.has(p.creator_id) && seen.add(p.creator_id)).slice(0, 12); }, [visiblePosts]);
   const sharePage = async () => { await navigator.clipboard?.writeText(feedPageLink(DTT_PUBLIC_ORIGIN, country, active)); toast.success("Page link copied"); };
   const edge = `color-mix(in srgb, ${tone} 45%, transparent)`;
   const open = (n: string) => onOpenCreator?.(n);
+  if (!tabs.length) return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10" data-testid="news-feed">
+    <PageTitleCard as="h2" title="TWERK FEED"><p className="mt-3 text-sm text-foreground">No browsing categories selected. Your feed stays empty until you choose who you are looking for.</p>
+      {onPreferences && <button type="button" onClick={onPreferences} className="mt-3 min-h-11 text-xs font-bold text-primary">CHANGE WHO I'M LOOKING FOR</button>}
+    </PageTitleCard>
+  </div>;
   return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
     <PageTitleCard as="h2" title="TWERK FEED" top={<div className="flex items-center justify-between gap-2">
         <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><DttGlobeIcon />{country !== "WW" && <span aria-hidden="true">{flagOf(country)}</span>}<span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
@@ -234,9 +245,9 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
     <div className="sticky top-0 z-10 -mx-3 flex gap-1 border-y border-border bg-background/85 px-3 backdrop-blur sm:-mx-4 sm:px-4" role="tablist" aria-label="Feed order">
       {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 flex-1 border-b-2 py-3 text-[11px] font-bold tracking-widest ${tab === t ? "" : "border-transparent text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone, borderColor: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
     </div>
-    {posts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onOpen={open} onTip={open} onUnlock={open} />)}
-    {loading && posts.length === 0 && <div className="h-64 animate-pulse rounded-2xl bg-card/60 motion-reduce:animate-none" aria-label="Loading the feed" />}
-    {!loading && posts.length === 0 && <div data-testid="feed-preview" className="space-y-4">
+    {visiblePosts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onOpen={open} onTip={open} onUnlock={open} />)}
+    {loading && visiblePosts.length === 0 && <div className="h-64 animate-pulse rounded-2xl bg-card/60 motion-reduce:animate-none" aria-label="Loading the feed" />}
+    {!loading && visiblePosts.length === 0 && <div data-testid="feed-preview" className="space-y-4">
       <p className="rounded-xl border px-3 py-2.5 text-center text-xs text-foreground" style={{ borderColor: edge }}><span className="font-bold tracking-widest" style={{ color: tone }}>PREVIEW</span> · {tab === "following" ? "Posts from creators you follow will show here." : `No ${page.toLowerCase()} posts from ${place} yet. This is how the page will look.`}</p>
       {tab !== "following" && [1, 2].map(n => <PreviewPost key={n} n={n} tone={tone} page={page} place={place} creator={role === "creator"} />)}
     </div>}

@@ -4,21 +4,21 @@ import { useState } from "react";
 import { allowedVaults, type CustomerPreference as Preference } from "@/lib/customerPreference";
 
 import ContentPreferenceChoices from "./ContentPreferenceChoices";
-import type { CreatorCategory } from "@/lib/creatorCategories";
+import type { BrowsingCategory } from "@/lib/creatorCategories";
 import AdaptiveTagChoices from "./AdaptiveTagChoices";
 import type { AdaptiveTag } from "@/lib/adaptiveTags";
 
 export type GenderPreference = Preference;
 
 interface CustomerPreferenceProps {
-  onSelect: (pref: CreatorCategory[], adaptiveTags: AdaptiveTag[]) => Promise<void>;
+  onSelect: (pref: BrowsingCategory[], adaptiveTags: AdaptiveTag[]) => Promise<void>;
   initial?: Preference | null;
   initialAdaptiveTags?: AdaptiveTag[];
   onCancel?: () => void;
 }
 
 const CustomerPreference = ({ onSelect, initial, initialAdaptiveTags = [], onCancel }: CustomerPreferenceProps) => {
-  const [selected, setSelected] = useState<CreatorCategory[]>(initial == null ? [] : allowedVaults(initial));
+  const [selected, setSelected] = useState<BrowsingCategory[]>(initial == null ? [] : allowedVaults(initial));
   const [adaptiveTags, setAdaptiveTags] = useState<AdaptiveTag[]>(initialAdaptiveTags);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

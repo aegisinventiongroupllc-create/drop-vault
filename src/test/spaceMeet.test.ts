@@ -48,16 +48,16 @@ describe("stop-and-talk in space", () => {
   });
   it("keeps a visitor's 'who are you looking for' choice to the four known categories, and never assumes everyone", async () => {
     saveSeek(["men", "everyone" as never, "women"]);
-    expect(readSeek()).toEqual(["women", "men"]);
+    expect(readSeek()).toEqual(["men", "women"]);
     saveSeek([]);
     expect(readSeek()).toEqual([]);
     expect(await loadMyPicks()).toBeNull();
   });
   it("BOTH means Women and Men only, and leaves the trans choices as they were", () => {
-    expect(toggleBoth([])).toEqual(["women", "men"]);
-    expect(toggleBoth(["women"])).toEqual(["women", "men"]);
+    expect(toggleBoth([])).toEqual(["men", "women"]);
+    expect(toggleBoth(["women"])).toEqual(["men", "women"]);
     expect(toggleBoth(["women", "men", "trans_women"])).toEqual(["trans_women"]);
-    expect(toggleBoth(["trans_men"])).toEqual(["women", "men", "trans_men"]);
+    expect(toggleBoth(["trans_men"])).toEqual(["men", "women", "trans_men"]);
   });
   it("tells a signed-in pilot who is not yet 18+ verified to verify, and lists nobody", () => {
     const reply = parseMeet({ state: "verify", pilots: [{ handle: "NOVA-07", craft: "viper", creator: false, me: false }] });

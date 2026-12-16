@@ -11,10 +11,10 @@ describe.skipIf(!db)("saved multi-select discovery", () => {
     await db.begin(async sql => {
       await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
       await sql.unsafe(`CREATE TEMP TABLE profiles (LIKE public.profiles INCLUDING DEFAULTS INCLUDING CONSTRAINTS); CREATE TEMP TABLE account_preferences (LIKE public.account_preferences INCLUDING DEFAULTS INCLUDING CONSTRAINTS); CREATE TEMP TABLE public_profiles (LIKE public.public_profiles); CREATE TEMP TABLE creator_media (LIKE public.creator_media INCLUDING DEFAULTS); CREATE TEMP TABLE creator_heart_totals(creator_id uuid,hearts bigint); CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS $$ SELECT current_setting('test.creator')='true' $$; CREATE FUNCTION pg_temp.get_creator_vip_status(uuid) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{"priority_active":false}'::jsonb $$; CREATE FUNCTION pg_temp.get_active_teasers() RETURNS SETOF pg_temp.creator_media LANGUAGE sql AS $$ SELECT * FROM pg_temp.creator_media $$;`);
-      for (const name of ["save_my_content_preferences","save_my_creator_discovery","search_creator_categories","get_teaser_categories"]) {
+      for (const name of ["creator_browsing_pages","matches_browsing_categories","save_my_content_preferences","save_my_creator_discovery","search_creator_categories","get_teaser_categories"]) {
         const [row] = await sql`SELECT pg_get_functiondef(oid) definition FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname=${name}`;
         let definition = String(row.definition).split("auth.uid()").join("current_setting('request.jwt.claim.sub')::uuid");
-        for (const object of [name,"profiles","account_preferences","public_profiles","creator_media","creator_heart_totals","has_role","get_creator_vip_status","get_active_teasers"]) definition = definition.split(`public.${object}`).join(`pg_temp.${object}`);
+        for (const object of [name,"creator_browsing_pages","matches_browsing_categories","profiles","account_preferences","public_profiles","creator_media","creator_heart_totals","has_role","get_creator_vip_status","get_active_teasers"]) definition = definition.split(`public.${object}`).join(`pg_temp.${object}`);
         await sql.unsafe(definition);
       }
       const user=crypto.randomUUID(),other=crypto.randomUUID();

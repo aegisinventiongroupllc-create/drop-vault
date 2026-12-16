@@ -9,7 +9,7 @@ import RequestDelivery from "@/components/RequestDelivery";
 import PrivateMessages from "@/components/PrivateMessages";
 import PermanentVault from "@/components/PermanentVault";
 import { allowedVaults, type CustomerPreference } from "@/lib/customerPreference";
-import { CATEGORY_LABELS, isCreatorCategory } from "@/lib/creatorCategories";
+import { BROWSING_LABELS, isCreatorCategory, matchesBrowsingCategories } from "@/lib/creatorCategories";
 import SuggestionBox from "@/components/SuggestionBox";
 import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT } from "@/lib/globeMenu";
 import { useState, useEffect, useCallback } from "react";
@@ -90,6 +90,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
   const { requests: myRequests, loading: reqLoading, refresh: refreshReqs } = useCustomRequests("customer");
   const [reqBusy, setReqBusy] = useState(false);
   const { subs } = useSubscriptions();
+  const [descriptorMap, setDescriptorMap] = useState<Record<string, string[]>>({});
   const [genderMap, setGenderMap] = useState<Record<string, VaultType>>({});
   const { hearts } = useMyHearts();
   const [savedNames, setSavedNames] = useState<Record<string, string>>({});
@@ -103,12 +104,13 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
     (async () => {
       const { data } = await supabase
         .from("public_profiles")
-        .select("user_id, vault_side, display_name, avatar_config, profile_photo_path")
+        .select("user_id, vault_side, display_name, avatar_config, profile_photo_path, adaptive_tags")
         .in("user_id", ids);
       if (cancel || !data) return;
       const map: Record<string, VaultType> = {};
       data.forEach((p) => { if (isCreatorCategory(p.vault_side)) map[p.user_id] = p.vault_side; });
       setGenderMap(map);
+      setDescriptorMap(Object.fromEntries(data.map(p => [p.user_id, p.adaptive_tags ?? []])));
       const names: Record<string, string> = {};
       data.forEach((p: any) => { names[p.user_id] = p.display_name || "creator"; });
       setSavedNames(names);
@@ -175,11 +177,11 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
   const savedLocked = hearts
     .filter((h) => !unlockedIds.has(h.creator_id))
     .map((h) => ({ id: h.creator_id, name: savedNames[h.creator_id] || "creator", side: genderMap[h.creator_id] }))
-    .filter((c) => visibleVaults.includes(c.side));
-  const hasUnlocks = activeUnlocks.some(u => visibleVaults.includes(genderMap[u.creatorId])) || savedLocked.length > 0;
+    .filter((c) => matchesBrowsingCategories(c.side, descriptorMap[c.id], visibleVaults));
+  const hasUnlocks = activeUnlocks.some(u => matchesBrowsingCategories(genderMap[u.creatorId], descriptorMap[u.creatorId], visibleVaults)) || savedLocked.length > 0;
 
   // Dynamic header based on vault preference
-  const libraryTitle = visibleVaults.length !== 1 ? "MY LIBRARY" : visibleVaults[0] === "men" ? "MY GUYS" : visibleVaults[0] === "women" ? "MY GIRLS" : `MY ${CATEGORY_LABELS[visibleVaults[0]].toUpperCase()}`;
+  const libraryTitle = visibleVaults.length !== 1 ? "MY LIBRARY" : visibleVaults[0] === "men" ? "MY GUYS" : visibleVaults[0] === "women" ? "MY GIRLS" : `MY ${BROWSING_LABELS[visibleVaults[0]].toUpperCase()}`;
 
   const expiringCreators = activeUnlocks.filter(u => {
     const remaining = getUnlockTimeRemaining(u);
@@ -364,9 +366,9 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
               )}
 
               {visibleVaults.map(side => {
-                const unlocks = activeUnlocks.filter(u => genderMap[u.creatorId] === side);
+                const unlocks = activeUnlocks.filter(u => matchesBrowsingCategories(genderMap[u.creatorId], descriptorMap[u.creatorId], [side]));
                 return <div key={side}>
-                  <h3 className="text-xs font-bold tracking-widest text-muted-foreground mb-3">{side === "women" ? "MY GIRLS" : side === "men" ? "MY GUYS" : `MY ${CATEGORY_LABELS[side].toUpperCase()}`}</h3>
+                  <h3 className="text-xs font-bold tracking-widest text-muted-foreground mb-3">{side === "women" ? "MY GIRLS" : side === "men" ? "MY GUYS" : `MY ${BROWSING_LABELS[side].toUpperCase()}`}</h3>
                   {unlocks.length ? <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">{unlocks.map(renderCreatorCircle)}</div> : <p className="text-xs text-muted-foreground/60 italic">No unlocked creators yet</p>}
                 </div>;
               })}

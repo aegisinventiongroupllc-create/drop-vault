@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Country feed choices and respectful labels — December 16
-- [ ] Confirm whether new gay/lesbian options describe creator identity or the audience they welcome; keep existing categories and benefits unchanged pending the answer.
-- [ ] Confirm the disability-related label and voluntary opt-in; never infer identity from photos or preferences.
-- [ ] Connect the agreed choices across signup, saved preferences, country feeds, search, station visits and admin counts, then exercise the affected member paths. Waiting on category decisions.
+- [x] Confirmed Gay men and Lesbian women are voluntary public creator identities, with overlapping pages; primary categories and benefits stay unchanged.
+- [x] Confirmed the seventh page is Adaptive creators, with voluntary opt-in and no disability inference.
+- [x] Connected all seven choices across signup, saved preferences, country feeds, search, libraries, station visits and protected admin counts.
+- [x] Passed 69 focused checks, including deployed-rule fixtures for saved picks, identity overlap, country isolation and payment-gate preservation; phone/desktop screen checks used mocked empty feeds. Deployed admin-finance. Real signed-in signup, email confirmation, media uploads and owner admin counts were not exercised; no live member records changed.
 
 ## Creator outreach reply — December 16
 - [x] Drafted the onboarding/upload test invitation and added the proposed first space-billboard placement with a clickable creator-library link; described billboards as planned, not already live. No account benefits or app behaviour changed.

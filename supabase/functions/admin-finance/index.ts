@@ -152,10 +152,12 @@ Deno.serve(async (req) => {
     if (action === "space_gamers") {
       const { data, error } = await supabase.rpc("admin_galaxy_gamer_counts");
       if (error) return json({ error: "Gamer counts unavailable" }, 500);
+      const { data: browsing, error: browsingError } = await supabase.rpc("admin_galaxy_browsing_counts");
+      if (browsingError) return json({ error: "Gamer counts unavailable" }, 500);
       // Which countries play the most: flights per country, totals only.
       const { data: play, error: playError } = await supabase.rpc("admin_galaxy_country_play");
       if (playError) return json({ error: "Gamer counts unavailable" }, 500);
-      return json({ countries: data ?? [], play: play ?? [] });
+      return json({ countries: (data ?? []).map((row: { country: string }) => ({ ...row, ...(browsing ?? []).find((item: { country: string }) => item.country === row.country) })), play: play ?? [] });
     }
 
     if (action === "suggestions") {

@@ -9,7 +9,7 @@ import type { VaultType } from "@/lib/tokenEconomy";
 import { COUNTRIES } from "@/components/GlobalPassport";
 import ContentFilterMenu from "./ContentFilterMenu";
 import { allowedVaults } from "@/lib/customerPreference";
-import { matchesCategory } from "@/lib/creatorCategories";
+import { matchesBrowsingCategories, type BrowsingCategory } from "@/lib/creatorCategories";
 import AdaptiveTagBadges from "./AdaptiveTagBadges";
 import { matchesAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 
@@ -27,9 +27,9 @@ interface CreatorRow {
 const countryFlag = (code: string | null) =>
   COUNTRIES.find((c) => c.code === code)?.flag ?? "🌍";
 
-const GlobalSearch = ({ onCreatorClick, onClose, vault, categories, onCategoriesChange, adaptiveTags = [] }: { adaptiveTags?: AdaptiveTag[]; categories?: VaultType[]; onCategoriesChange?: (categories: VaultType[]) => Promise<void>; vault?: VaultType; onCreatorClick: (name: string) => void; onClose: () => void }) => {
+const GlobalSearch = ({ onCreatorClick, onClose, vault, categories, onCategoriesChange, adaptiveTags = [] }: { adaptiveTags?: AdaptiveTag[]; categories?: BrowsingCategory[]; onCategoriesChange?: (categories: BrowsingCategory[]) => Promise<void>; vault?: VaultType; onCreatorClick: (name: string) => void; onClose: () => void }) => {
   const categoryKey = (categories ?? allowedVaults(vault ?? "both")).join(",");
-  const selectedCategories = categoryKey ? categoryKey.split(",") as VaultType[] : [];
+  const selectedCategories = categoryKey ? categoryKey.split(",") as BrowsingCategory[] : [];
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [demandSent, setDemandSent] = useState(false);
@@ -57,7 +57,7 @@ const GlobalSearch = ({ onCreatorClick, onClose, vault, categories, onCategories
     },300);
     return()=>{cancelled=true;clearTimeout(timer);};
   },[q,categoryKey,offset,adaptiveKey]);
-  const creatorResults=creators.filter(creator => selectedCategories.includes(creator.vault_side) && matchesAdaptiveTags(creator.adaptive_tags, adaptiveTags));
+  const creatorResults=creators.filter(creator => matchesBrowsingCategories(creator.vault_side, creator.adaptive_tags, selectedCategories) && matchesAdaptiveTags(creator.adaptive_tags, adaptiveTags));
   const noResults=q.length>0&&!loading&&!error&&creatorResults.length===0;
 
   const handleRequestDemand = async () => {

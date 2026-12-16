@@ -8,6 +8,7 @@ import ContentLabelingNotice from "./ContentLabelingNotice";
 import AdaptiveTagChoices from "./AdaptiveTagChoices";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import CreatorDebutBadge from "./CreatorDebutBadge";
+import CreatorIdentityChoices from "./CreatorIdentityChoices";
 
 export default function CreatorCategorySetting() {
   const [category, setCategory] = useState<CreatorCategory | "">("");
@@ -42,6 +43,7 @@ export default function CreatorCategorySetting() {
       {CREATOR_CATEGORIES.map(value => <option key={value} value={value}>{CATEGORY_LABELS[value]}</option>)}
     </select>
     <ContentLabelChoices value={labels} onChange={setLabels} disabled={busy} />
+    <CreatorIdentityChoices value={adaptiveTags} onChange={setAdaptiveTags} disabled={busy} />
     <AdaptiveTagChoices value={adaptiveTags} onChange={setAdaptiveTags} disabled={busy} />
     <ContentLabelingNotice />
     <Button variant="outline" disabled={busy || !category || !validContentLabels(labels)} onClick={() => void save()}>SAVE CATEGORY</Button>

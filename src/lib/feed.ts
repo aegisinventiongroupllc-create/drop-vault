@@ -1,17 +1,14 @@
-export const FEED_CATEGORIES = [
-  { id: "women", label: "WOMEN" }, { id: "men", label: "MEN" },
-  { id: "trans_women", label: "TRANS WOMEN" }, { id: "trans_men", label: "TRANS MEN" },
-  { id: "adaptive", label: "HANDICAP" },
-] as const;
+import { BROWSING_CATEGORIES, BROWSING_LABELS } from "./creatorCategories";
+export const FEED_CATEGORIES = BROWSING_CATEGORIES.map(id => ({ id, label: BROWSING_LABELS[id].toUpperCase() }));
 export type FeedCategory = typeof FEED_CATEGORIES[number]["id"];
-/** The category pages a member is offered: only the creator categories they picked (plus the adaptive page, which the server also limits to their picks). Creators pass nothing and get every page. */
+/** The category pages a member is offered: only the creator categories they picked. Creators pass nothing and get every page. */
 export function feedTabs(categories?: readonly string[]) {
-  return categories ? FEED_CATEGORIES.filter(c => c.id === "adaptive" || categories.includes(c.id)) : [...FEED_CATEGORIES];
+  return categories ? FEED_CATEGORIES.filter(c => categories.includes(c.id)) : [...FEED_CATEGORIES];
 }
 /** The page to show: the saved one when it is among the member's picks, otherwise their first pick. */
 export function feedActive(saved: string, categories?: readonly string[]): FeedCategory {
   const tabs = feedTabs(categories);
-  return tabs.find(c => c.id === saved)?.id ?? tabs[0].id;
+  return tabs.find(c => c.id === saved)?.id ?? tabs[0]?.id ?? "women";
 }
 export type FeedTab = "trending" | "following" | "latest";
 /** Country passed to the feed: "WW" means Worldwide within the active category only. */
@@ -29,8 +26,8 @@ export function postLink(origin: string, postId: string): string {
 export function flagOf(code: string): string {
   return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌐";
 }
-/** The four creator pages every country's Twerk Feed is organized into. */
-export const FEED_PAGES = ["women", "men", "trans_women", "trans_men"] as const;
+/** The seven browsing pages every country's Twerk Feed is organized into. */
+export const FEED_PAGES = BROWSING_CATEGORIES;
 /** The category page named in a shared address (`?page=men`), or null. A member's picks still decide whether it opens. */
 export function feedPage(search: string): FeedCategory | null {
   const v = (new URLSearchParams(search).get("page") ?? "").trim().toLowerCase();

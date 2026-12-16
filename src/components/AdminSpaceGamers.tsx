@@ -3,8 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { countryFlag, countryOptions } from "@/lib/countryOptions";
 
-type Row = { country: string; gamers: number; creators: number; fans: number; women: number; men: number; trans_women: number; trans_men: number; both_picks: number; unpicked: number };
-const PICKS = [["women", "Women"], ["men", "Men"], ["trans_women", "Trans Women"], ["trans_men", "Trans Men"], ["both_picks", "Both (Women + Men)"], ["unpicked", "Not picked yet"]] as const;
+type Row = { country: string; gamers: number; creators: number; fans: number; women: number; men: number; trans_women: number; trans_men: number; gay_men: number; lesbian_women: number; adaptive: number; both_picks: number; unpicked: number };
+const PICKS = [["women", "Women"], ["men", "Men"], ["gay_men", "Gay men"], ["lesbian_women", "Lesbian women"], ["trans_women", "Trans Women"], ["trans_men", "Trans Men"], ["adaptive", "Adaptive creators"], ["both_picks", "Both (Women + Men)"], ["unpicked", "Not picked yet"]] as const;
 const KEYS = ["gamers", "creators", "fans", ...PICKS.map(([key]) => key)] as const;
 
 /** Server rows arrive as text or numbers; anything else counts as zero. */

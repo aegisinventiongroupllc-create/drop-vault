@@ -10,6 +10,7 @@ import { validContentLabels } from "@/lib/contentLabels";
 import ContentLabelChoices from "./ContentLabelChoices";
 import ContentLabelingNotice from "@/components/ContentLabelingNotice";
 import AdaptiveTagChoices from "@/components/AdaptiveTagChoices";
+import CreatorIdentityChoices from "@/components/CreatorIdentityChoices";
 import type { AdaptiveTag } from "@/lib/adaptiveTags";
 import CreatorLaunchCountdown from "@/components/CreatorLaunchCountdown";
 import GalaxyReel from "@/components/GalaxyReel";
@@ -66,6 +67,7 @@ const PostAuthRolePicker = ({ email, onSelect, existingCreator, initialAdaptiveT
             </label>
             <p className="text-left text-xs text-muted-foreground">Choose a profile category and at least one accurate content label to continue. Adaptive tags below are optional.</p>
             <ContentLabelChoices value={labels} onChange={setLabels} disabled={busy} />
+            <CreatorIdentityChoices value={adaptiveTags} onChange={setAdaptiveTags} disabled={busy} />
             <AdaptiveTagChoices value={adaptiveTags} onChange={setAdaptiveTags} disabled={busy} />
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             <Button variant="neon" disabled={busy || !category || !validContentLabels(labels)} onClick={() => void submit("creator")}>CONTINUE</Button>

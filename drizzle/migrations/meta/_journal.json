@@ -1177,6 +1177,13 @@
       "when": 1797355562579,
       "tag": "0167_admin_galaxy_country_play",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1797417788030,
+      "tag": "0168_seven_country_browsing_pages",
+      "breakpoints": true
     }
   ]
 }

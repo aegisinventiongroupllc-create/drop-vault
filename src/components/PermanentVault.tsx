@@ -5,7 +5,7 @@ import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { allowedVaults, type CustomerPreference } from "@/lib/customerPreference";
-import { isCreatorCategory } from "@/lib/creatorCategories";
+import { matchesBrowsingCategories } from "@/lib/creatorCategories";
 
 type Item = { id: string; creator_id: string; title: string; media_type: string; creator_name: string | null; purchased_at: string; url: string | null };
 
@@ -26,9 +26,9 @@ export default function PermanentVault({ preference }: { preference?: CustomerPr
       if (cancel) return;
       const rows: Item[] = data?.items ?? [];
       const ids = Array.from(new Set(rows.map(item => item.creator_id)));
-      const { data: profiles, error: profileError } = ids.length ? await supabase.from("public_profiles").select("user_id, vault_side").in("user_id", ids) : { data: [], error: null };
+      const { data: profiles, error: profileError } = ids.length ? await supabase.from("public_profiles").select("user_id, vault_side, adaptive_tags").in("user_id", ids) : { data: [], error: null };
       if (cancel) return;
-      const visible = new Set((profiles ?? []).filter(profile => isCreatorCategory(profile.vault_side) && allowedVaults(preference).includes(profile.vault_side)).map(profile => profile.user_id));
+      const visible = new Set((profiles ?? []).filter(profile => matchesBrowsingCategories(profile.vault_side, profile.adaptive_tags, allowedVaults(preference))).map(profile => profile.user_id));
       const filtered = rows.filter(item => visible.has(item.creator_id));
       setLoading(false);
       if (error || profileError || !data?.items) { setError("Your permanent vault is unavailable right now."); return; }

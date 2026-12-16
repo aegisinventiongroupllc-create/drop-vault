@@ -21,7 +21,7 @@ import BuyTokensModal from "@/components/BuyTokensModal";
 import { teaserGateTime } from "@/lib/teaserGate";
 import TeaserShelves from "@/components/TeaserShelves";
 import { publicCreatorUrl } from "@/lib/publicBranding";
-import { isCreatorCategory } from "@/lib/creatorCategories";
+import { isCreatorCategory, isBrowsingCategory, matchesBrowsingCategories, type BrowsingCategory } from "@/lib/creatorCategories";
 import { matchesAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 
 interface VideoItem {
@@ -373,9 +373,9 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
     </div>
   );
 });
-const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countryFilter, searchQuery, onGlobeOpen, topOffset, onLogoTripleTap, categories, adaptiveTags = [] }: { adaptiveTags?: AdaptiveTag[]; categories?: VaultType[]; onCreatorClick: (name: string) => void; vault: VaultType; onSearch: () => void; hasVaultToggle?: boolean; countryFilter?: string; searchQuery?: string; onGlobeOpen?: () => void; topOffset?: boolean; onLogoTripleTap?: () => void }) => {
+const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countryFilter, searchQuery, onGlobeOpen, topOffset, onLogoTripleTap, categories, adaptiveTags = [] }: { adaptiveTags?: AdaptiveTag[]; categories?: BrowsingCategory[]; onCreatorClick: (name: string) => void; vault: VaultType; onSearch: () => void; hasVaultToggle?: boolean; countryFilter?: string; searchQuery?: string; onGlobeOpen?: () => void; topOffset?: boolean; onLogoTripleTap?: () => void }) => {
   const categoryKey = (categories ?? [vault]).join(",");
-  const selectedCategories = categoryKey ? categoryKey.split(",").filter(isCreatorCategory) : [];
+  const selectedCategories = categoryKey ? categoryKey.split(",").filter(isBrowsingCategory) : [];
   const [liveVideos, setLiveVideos] = useState<VideoItem[]>([]);
   const [pageOffset, setPageOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -454,7 +454,7 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
       if (signingError && !cancelled) setLoadError("Some teasers couldn’t load. Please try again.");
       const urlMap: Record<string, string> = {};
       (signed ?? []).forEach((s) => { if (s.path && s.signedUrl) urlMap[s.path] = s.signedUrl; });
-      const items: VideoItem[] = media.filter((m) => urlMap[m.storage_path] && selectedCategories.includes(profMap[m.creator_id]?.side)).map((m) => {
+      const items: VideoItem[] = media.filter((m) => urlMap[m.storage_path] && matchesBrowsingCategories(profMap[m.creator_id]?.side, profMap[m.creator_id]?.adaptiveTags, selectedCategories)).map((m) => {
         const prof = profMap[m.creator_id];
         const name = prof?.name || "creator";
         return {

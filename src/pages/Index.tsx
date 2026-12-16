@@ -1,11 +1,11 @@
 import AdminPinkBackdrop from "@/components/AdminPinkBackdrop";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import { GlobeOverrideContext } from "@/lib/userTheme";
-import { allowedVaults } from "@/lib/customerPreference";
+import { allowedVaults, primaryVault } from "@/lib/customerPreference";
 import { stationVisit } from "@/lib/stationVisit";
 import { parseAdaptiveTags, type AdaptiveTag } from "@/lib/adaptiveTags";
 import ContentFilterMenu from "@/components/ContentFilterMenu";
-import { CATEGORY_LABELS, isCreatorCategory, type CreatorCategory } from "@/lib/creatorCategories";
+import { CATEGORY_LABELS, isCreatorCategory, type CreatorCategory, isBrowsingCategory, type BrowsingCategory } from "@/lib/creatorCategories";
 import { previewNeedsSignIn } from "@/lib/adminSession";
 import CustomerExperience from "@/components/CustomerExperience";
 import { verifyEntryConsent } from "@/lib/ageConsent";
@@ -72,7 +72,7 @@ interface UserPrefs {
 interface AccountPreference {
   account_type: UserRole | null;
   customer_preference: GenderPreference | null;
-  content_categories: CreatorCategory[] | null;
+  content_categories: BrowsingCategory[] | null;
   adaptive_preferences: string[];
 }
 
@@ -150,26 +150,26 @@ const Index = () => {
     if (handle) { openedSharedCreator.current = true; setSelectedCreator(handle); }
   }, [verified, authedUserId, roleChosen, role, prelaunch, preference, entryPass.status, sharedHandle]);
 
-  const updateContentPreferences = async (categories: CreatorCategory[]) => {
+  const updateContentPreferences = async (categories: BrowsingCategory[]) => {
     const previous = preference;
     setPreference(categories);
     setSelectedCreator(null);
     const { data, error } = await supabase.rpc("save_my_content_preferences", { _categories: categories });
     if (error) { setPreference(previous); throw error; }
-    const selected = allowedVaults((data ?? categories).filter(isCreatorCategory));
-    setPreference(selected); setVault(selected[0] ?? "women");
-    savePrefs({ email, role: role ?? "customer", vault: selected[0] ?? "women", preference: selected });
+    const selected = allowedVaults((data ?? categories).filter(isBrowsingCategory));
+    setPreference(selected); setVault(primaryVault(selected));
+    savePrefs({ email, role: role ?? "customer", vault: primaryVault(selected), preference: selected });
   };
 
-  const updateBrowsingPreferences = async (categories: CreatorCategory[], tags: AdaptiveTag[]) => {
+  const updateBrowsingPreferences = async (categories: BrowsingCategory[], tags: AdaptiveTag[]) => {
     const { error } = await supabase.rpc("save_my_browsing_preferences", { _categories: categories, _adaptive_tags: tags });
     if (error) throw error;
     const selected = allowedVaults(categories);
     setPreference(selected);
     setAdaptivePreferences(parseAdaptiveTags(tags));
-    setVault(selected[0] ?? "women");
+    setVault(primaryVault(selected));
     setSelectedCreator(null);
-    savePrefs({ email, role: role ?? "customer", vault: selected[0] ?? "women", preference: selected });
+    savePrefs({ email, role: role ?? "customer", vault: primaryVault(selected), preference: selected });
   };
 
   // Listen for auth changes and restore the account's saved dashboard choice.
@@ -203,10 +203,11 @@ const Index = () => {
         if (dbRole === "creator") {
           const { data: prof } = await supabase
             .from("profiles")
-            .select("vault_side, content_labels")
+            .select("vault_side, content_labels, adaptive_tags")
             .eq("user_id", userId)
             .maybeSingle();
           if (hydratedUserId !== userId) return;
+          setAdaptivePreferences(parseAdaptiveTags(prof?.adaptive_tags));
           const side: VaultType = isCreatorCategory(prof?.vault_side) ? prof.vault_side : "women";
           if (isCreatorCategory(prof?.vault_side) && prof.content_labels?.length) {
             setCreatorSetup({ category: prof.vault_side, labels: prof.content_labels });
@@ -218,7 +219,7 @@ const Index = () => {
           savePrefs(prefs);
         } else if (preferenceRow?.content_categories != null || preferenceRow?.customer_preference) {
           const customerPreference = preferenceRow.content_categories ?? preferenceRow.customer_preference ?? [];
-          const activeVault: VaultType = allowedVaults(customerPreference)[0] ?? "women";
+          const activeVault: VaultType = primaryVault(customerPreference);
           setPreference(customerPreference);
           setVault(activeVault);
           savePrefs({ email: userEmail ?? "", role: "customer", vault: activeVault, preference: customerPreference });
@@ -556,7 +557,7 @@ const Index = () => {
       {activeTab === "trending" && (
         <TrendingPage
           onCreatorClick={handleCreatorClick}
-          vault={allowedVaults(preference)[0] ?? "women"}
+          vault={primaryVault(preference)}
           hasVaultToggle={true}
           countryFilter={countryFilter}
         />

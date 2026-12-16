@@ -3532,6 +3532,15 @@ export type Database = {
         Returns: Json
       }
       admin_founder_poke_top_ten: { Args: { _end_day?: string }; Returns: Json }
+      admin_galaxy_browsing_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          adaptive: number
+          country: string
+          gay_men: number
+          lesbian_women: number
+        }[]
+      }
       admin_galaxy_country_play: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3654,6 +3663,10 @@ export type Database = {
           _offer: number
         }
         Returns: string
+      }
+      creator_browsing_pages: {
+        Args: { _side: string; _tags: string[] }
+        Returns: string[]
       }
       creator_is_star_eligible: { Args: { _creator: string }; Returns: boolean }
       creator_request_split_percent: {
@@ -3975,6 +3988,10 @@ export type Database = {
       }
       mark_custom_request_paid: {
         Args: { _payment_id: string; _request_id: string }
+        Returns: boolean
+      }
+      matches_browsing_categories: {
+        Args: { _picks: string[]; _side: string; _tags: string[] }
         Returns: boolean
       }
       my_customer_age_collection_status: {

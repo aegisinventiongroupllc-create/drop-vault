@@ -1,6 +1,8 @@
-export const ADAPTIVE_TAGS = ["adaptive-creator", "mobility-aid-wheelchair-user", "prosthetic-limb-difference", "sensory-inclusive", "plus-size-curvy", "petite", "muscle-athletic", "mature", "custom-request-friendly"] as const;
+export const ADAPTIVE_TAGS = ["adaptive-creator", "mobility-aid-wheelchair-user", "prosthetic-limb-difference", "sensory-inclusive", "plus-size-curvy", "petite", "muscle-athletic", "mature", "custom-request-friendly", "gay-men", "lesbian-women"] as const;
 export type AdaptiveTag = typeof ADAPTIVE_TAGS[number];
 export const ADAPTIVE_LABELS: Record<AdaptiveTag, string> = {
+  "gay-men": "Gay men",
+  "lesbian-women": "Lesbian women",
   "adaptive-creator": "Adaptive Creator",
   "mobility-aid-wheelchair-user": "Mobility Aid / Wheelchair User",
   "prosthetic-limb-difference": "Prosthetic / Limb Difference",
