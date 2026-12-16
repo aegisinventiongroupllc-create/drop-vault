@@ -1,5 +1,10 @@
 # Roadmap
 
+## Country feed choices and respectful labels — December 16
+- [ ] Confirm whether new gay/lesbian options describe creator identity or the audience they welcome; keep existing categories and benefits unchanged pending the answer.
+- [ ] Confirm the disability-related label and voluntary opt-in; never infer identity from photos or preferences.
+- [ ] Connect the agreed choices across signup, saved preferences, country feeds, search, station visits and admin counts, then exercise the affected member paths. Waiting on category decisions.
+
 ## Creator outreach reply — December 16
 - [x] Drafted the onboarding/upload test invitation and added the proposed first space-billboard placement with a clickable creator-library link; described billboards as planned, not already live. No account benefits or app behaviour changed.
 
