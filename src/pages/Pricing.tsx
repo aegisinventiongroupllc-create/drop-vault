@@ -36,7 +36,7 @@ const Pricing = () => (
         <p className="text-xs font-bold tracking-widest text-foreground/70">VAULT ENTRY PASS</p>
         <p className="text-3xl font-bold text-primary">$20<span className="text-sm text-foreground"> / YEAR</span></p>
         <p className="text-sm text-foreground">
-          Required annual entry to the teaser feed and discovery floor. Bit-Tokens to unlock creators are sold separately below.
+          Required annual entry to the Twerk Feed and creator discovery. Watch full feed posts from start to finish; Bit-Tokens to unlock private creator vaults are sold separately below.
         </p>
       </section>
 

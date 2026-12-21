@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef, type VideoHTMLAttributes } from 'react';
 import Hls from 'hls.js';
-// Shared HTML video surface preserves existing controls, refs and teaser gates.
+// Shared HTML video surface preserves existing controls and refs.
 const ProtectedVideo=forwardRef<HTMLVideoElement,VideoHTMLAttributes<HTMLVideoElement>>(function ProtectedVideo({src,...props},forwardedRef){
  const ref=useRef<HTMLVideoElement|null>(null);
  useEffect(()=>{

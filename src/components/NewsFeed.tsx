@@ -20,7 +20,7 @@ const CAT_LABEL: Record<string, string> = { women: "Women", men: "Men", trans_wo
 function Media({ path, type }: { path: string; type: string | null }) {
   const [url, setUrl] = useState<string | null>(null);
   const load = useCallback(async () => { const r = await signTeaser(path); setUrl(r.data?.signedUrl ?? null); }, [path]);
-  if (!url) return <button onClick={() => void load()} className="flex aspect-[4/5] w-full items-center justify-center bg-muted text-xs font-bold tracking-widest text-foreground">TAP TO PLAY TEASER</button>;
+  if (!url) return <button onClick={() => void load()} className="flex aspect-[4/5] w-full items-center justify-center bg-muted text-xs font-bold tracking-widest text-foreground">TAP TO PLAY POST</button>;
   return type === "video"
     ? <video src={url} className="w-full" controls autoPlay playsInline onError={() => setUrl(null)} />
     : <img src={url} alt="" className="w-full" onError={() => setUrl(null)} />;
@@ -88,6 +88,10 @@ function PostCard({ post, me, tone, onOpen, onTip, onUnlock }: { post: Post; me:
         <Button onClick={() => onUnlock(name)} className="h-auto min-h-11 whitespace-normal">UNLOCK VAULT (1 BIT-TOKEN / 14 DAYS)</Button>
       </div>
     </div>}
+    {!post.vault_preview && me !== post.creator_id && <div className="space-y-1 px-4 pt-3">
+      <Button className="h-auto min-h-11 w-full whitespace-normal py-2" onClick={() => onUnlock(name)}>UNLOCK @{name.toUpperCase()} · 1 BIT-TOKEN</Button>
+      <p className="text-center text-[11px] text-muted-foreground">Add their complete private vault to your library for 14 days of unlimited access.</p>
+    </div>}
     <p className="flex items-center justify-between px-4 pt-3 text-xs text-muted-foreground"><span><span style={{ color: tone }}>♥</span> {likes}</span><button type="button" onClick={() => setOpen(o => !o)} className="hover:text-foreground hover:underline">{comments} {comments === 1 ? "comment" : "comments"}</button></p>
     <div className="mx-4 mt-2 flex gap-1 border-t border-border py-1">
       <button type="button" onClick={() => void toggleLike()} aria-pressed={liked} style={liked ? { color: tone } : undefined} className={action}>{liked ? "♥" : "♡"} LIKE</button>
@@ -109,7 +113,7 @@ function PreviewPost({ tone, page, place, creator, n }: { tone: string; page: st
         <p className="truncate text-[11px] text-muted-foreground">COMING SOON · <span className="font-bold" style={{ color: tone }}>{page}</span> · {place}</p>
       </div>
     </header>
-    <p className="px-4 pb-3 text-[15px] leading-relaxed text-muted-foreground">{creator ? `Your post could be the first one here. Fans who fly to ${place} land on this page.` : `The first ${page.toLowerCase()} creators from ${place} will post their teasers here.`}</p>
+    <p className="px-4 pb-3 text-[15px] leading-relaxed text-muted-foreground">{creator ? `Your post could be the first one here. Fans who fly to ${place} land on this page.` : `The first ${page.toLowerCase()} creators from ${place} will post full videos, photos, and updates here.`}</p>
     <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden px-4" style={{ background: `radial-gradient(circle at 50% 38%, color-mix(in srgb, ${tone} 55%, transparent), transparent 62%), linear-gradient(160deg, hsl(var(--card)), hsl(var(--background)))` }}>
       <p className="text-center font-display text-2xl font-black tracking-[.18em] text-foreground/80">COMING SOON</p>
     </div>
@@ -139,9 +143,9 @@ function Composer({ me, tone, onPosted }: { me: string; tone: string; onPosted: 
   return <section className="rounded-2xl border bg-card/80 p-4 space-y-3" style={{ borderColor: tone }} aria-label="Create post">
     <h2 className="text-xs font-bold tracking-widest text-foreground">CREATE POST</h2>
     <Textarea value={caption} maxLength={1000} onChange={e => setCaption(e.target.value)} placeholder="Share an update with your fans…" aria-label="Post text" />
-    <select value={mediaId} onChange={e => setMediaId(e.target.value)} aria-label="Add a teaser" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">
-      <option value="">No teaser</option>
-      {teasers.map(t => <option key={t.id} value={t.id}>{t.title || "Teaser"}</option>)}
+    <select value={mediaId} onChange={e => setMediaId(e.target.value)} aria-label="Add feed media" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">
+      <option value="">No feed media</option>
+      {teasers.map(t => <option key={t.id} value={t.id}>{t.title || "Feed post"}</option>)}
     </select>
     <label className="flex items-center gap-2 text-xs text-foreground"><input type="checkbox" checked={locked} onChange={e => setLocked(e.target.checked)} /> Show as a locked vault preview</label>
     <p className="text-[10px] text-muted-foreground">Posts go to your own country and category automatically.</p>

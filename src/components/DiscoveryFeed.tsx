@@ -18,7 +18,6 @@ import type { TeaserFrame } from "@/components/TeaserViewport";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import MiniGlobe from "@/components/MiniGlobe";
 import BuyTokensModal from "@/components/BuyTokensModal";
-import { teaserGateTime } from "@/lib/teaserGate";
 import TeaserShelves from "@/components/TeaserShelves";
 import { publicCreatorUrl } from "@/lib/publicBranding";
 import { isCreatorCategory, isBrowsingCategory, matchesBrowsingCategories, type BrowsingCategory } from "@/lib/creatorCategories";
@@ -100,16 +99,6 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
     return () => {cancelled=true;clearInterval(timer);};
   }, [isVisible, video.storagePath]);
 
-  const handleTimeUpdate = () => {
-    const v = videoRef.current;
-    if (!v || gateFree || gateOpen) return;
-    const stopAt = teaserGateTime(v.duration);
-    if (stopAt !== null && v.currentTime >= stopAt) {
-      v.pause();
-      setGateOpen(true);
-    }
-  };
-
   const handleMakeMine = async () => {
     if (!video.creatorId || unlocking) return;
     if (!viewerId) { toast({ title: "Sign in to unlock", variant: "destructive" }); return; }
@@ -125,7 +114,7 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
     setUnlocked(true);
     setGateOpen(false);
     onUnlocked(video.creatorId);
-    toast({ title: `@${video.creator} added to your library`, description: "14 days of full access. Enjoy the rest of the teaser." });
+    toast({ title: `@${video.creator} added to your library`, description: "14 days of unlimited access to their complete private vault." });
     videoRef.current?.play().catch(() => {});
   };
 
@@ -139,7 +128,7 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
   }, []);
 
   useEffect(() => {
-    // Real teasers from creators are free in full — no paywall countdown
+    // Real creator feed posts play in full — no paywall countdown
     if (isRealTeaser) return;
     if (!isVisible || locked) return;
     const interval = setInterval(() => {
@@ -151,12 +140,12 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
     return () => clearInterval(interval);
   }, [isVisible, locked, isRealTeaser]);
 
-  // Play/pause the real teaser video based on viewport visibility
+  // Play/pause the real feed video based on viewport visibility
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (isVisible && !gateOpen) { v.play().catch(() => {}); } else { v.pause(); }
-  }, [isVisible, gateOpen]);
+    if (isVisible) { v.play().catch(() => {}); } else { v.pause(); }
+  }, [isVisible]);
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.muted = muted;
@@ -224,10 +213,7 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
           ref={videoRef}
           src={isVisible ? playbackUrl : undefined}
           className="absolute inset-0 w-full h-full object-cover"
-          loop={gateFree}
           playsInline
-          onTimeUpdate={handleTimeUpdate}
-          onEnded={() => { if (!gateFree) { setGateOpen(true); } }}
           muted={muted}
           preload="none"
         />
@@ -274,7 +260,7 @@ const VideoCard = memo(({ video, onCreatorClick, initiallyLiked, viewerId, initi
           <h3 className="font-display text-2xl font-bold tracking-wider text-foreground">
             DROP THAT THING IN YOUR LIBRARY
           </h3>
-          <p className="text-sm text-muted-foreground">1 Bit-Token adds @{video.creator} to your library, finishes this teaser and opens their full vault for 14 days.</p>
+          <p className="text-sm text-muted-foreground">1 Bit-Token adds @{video.creator}'s complete private vault to your library for 14 days of unlimited access.</p>
           <p className="text-[11px] leading-snug text-muted-foreground">{PURCHASE_ACCESS_NOTICE} You'll confirm this before paying.</p>
           <Button variant="neon" size="lg" className="text-base px-8" disabled={unlocking} onClick={() => { setGateOpen(false); onCreatorClick(video.creator); }}>
             {unlocking ? "UNLOCKING..." : `UNLOCK @${video.creator.toUpperCase()} CONTENT`}
@@ -423,7 +409,7 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
       setLoading(true);setLoadError("");
       const { data: media, error: mediaError } = adaptiveTags.length ? await supabase.rpc("get_teaser_adaptive", {_categories:selectedCategories,_adaptive_tags:adaptiveTags,_country:countryFilter ?? null,_query:searchQuery ?? "",_offset:pageOffset}) : await supabase.rpc("get_teaser_categories", {_categories:selectedCategories,_country:countryFilter ?? null,_query:searchQuery ?? "",_offset:pageOffset});
       if (cancelled) return;
-      if (mediaError || !media) {setLoadError("Couldn’t load teasers. Please try again.");setLoading(false);return;}
+      if (mediaError || !media) {setLoadError("Couldn’t load feed posts. Please try again.");setLoading(false);return;}
       setHasMore(media.length === 24);
       if (!media.length) {setLoading(false);return;}
       const creatorIds = Array.from(new Set(media.map((m) => m.creator_id)));
@@ -447,11 +433,11 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
           adaptiveTags: p.adaptive_tags ?? [],
         };
       });
-      // Teaser files are private: only pass holders, creators and admins get short-lived links.
+      // Feed media files are private: only pass holders, creators and admins get short-lived links.
       const { data: signed, error: signingError } = media.length
         ? await signTeasers(media.map((m) => m.storage_path))
         : { data: [] as { path: string | null; signedUrl: string }[], error:null };
-      if (signingError && !cancelled) setLoadError("Some teasers couldn’t load. Please try again.");
+      if (signingError && !cancelled) setLoadError("Some feed posts couldn’t load. Please try again.");
       const urlMap: Record<string, string> = {};
       (signed ?? []).forEach((s) => { if (s.path && s.signedUrl) urlMap[s.path] = s.signedUrl; });
       const items: VideoItem[] = media.filter((m) => urlMap[m.storage_path] && matchesBrowsingCategories(profMap[m.creator_id]?.side, profMap[m.creator_id]?.adaptiveTags, selectedCategories)).map((m) => {
@@ -464,7 +450,7 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
           creator: name,
           creatorAvatar: prof?.avatar,
           creatorPhotoPath: prof?.photoPath,
-          title: m.title || "Teaser",
+          title: m.title || "Feed post",
           description: "",
           likes: countMap[m.creator_id] ?? 0,
           creatorId: m.creator_id,
@@ -480,7 +466,7 @@ const DiscoveryFeed = ({ onCreatorClick, vault, onSearch, hasVaultToggle, countr
         };
       });
       if (!cancelled) {setLiveVideos(previous => pageOffset === 0 ? items : [...previous, ...items.filter(item => !previous.some(p => p.id === item.id))]);setLoading(false);}
-    })().catch(() => {if(!cancelled){setLoadError("Couldn’t load teasers. Please try again.");setLoading(false);}});
+    })().catch(() => {if(!cancelled){setLoadError("Couldn’t load feed posts. Please try again.");setLoading(false);}});
     return () => { cancelled = true; };
   }, [categoryKey,countryFilter,searchQuery,pageOffset,retry,adaptiveKey]);
 

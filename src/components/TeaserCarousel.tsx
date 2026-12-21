@@ -33,19 +33,19 @@ export default function TeaserCarousel({ items, onRefresh, onDelete }: { items: 
   const activate = async (item: CreatorMediaItem, period: "day" | "month") => {
     setBusy(true);
     const { error } = await supabase.rpc("set_my_active_teaser", { _media_id: item.id, _period: period });
-    if (error) toast.error("Couldn't set active teaser"); else { await onRefresh(); toast.success("Active teaser saved", { duration: 4000 }); }
+    if (error) toast.error("Couldn't set active feed post"); else { await onRefresh(); toast.success("Active feed post saved", { duration: 4000 }); }
     setBusy(false);
   };
   const open = (item: CreatorMediaItem, edit: boolean) => { setSelected(item); setFrame(item.teaser_frame); setTitle(item.title); setEditing(edit); };
   return <section className="space-y-3">
     <div className="flex items-center justify-between gap-2">
-      <h3 className="text-base font-semibold text-foreground">Your Teasers ({items.length})</h3>
+      <h3 className="text-base font-semibold text-foreground">Your Feed Posts ({items.length})</h3>
       <div className="flex gap-1">
-        <Button variant="ghost" size="icon" aria-label="Previous teaser" title="Previous teaser" onClick={() => track.current?.scrollBy({ left: -250, behavior: "smooth" })}><ChevronLeft className="h-5 w-5" /></Button>
-        <Button variant="ghost" size="icon" aria-label="Next teaser" title="Next teaser" onClick={() => track.current?.scrollBy({ left: 250, behavior: "smooth" })}><ChevronRight className="h-5 w-5" /></Button>
+        <Button variant="ghost" size="icon" aria-label="Previous feed post" title="Previous feed post" onClick={() => track.current?.scrollBy({ left: -250, behavior: "smooth" })}><ChevronLeft className="h-5 w-5" /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next feed post" title="Next feed post" onClick={() => track.current?.scrollBy({ left: 250, behavior: "smooth" })}><ChevronRight className="h-5 w-5" /></Button>
       </div>
     </div>
-    {!items.length ? <p className="text-xs text-muted-foreground py-4">No teasers yet.</p> : <div ref={track} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3">
+    {!items.length ? <p className="text-xs text-muted-foreground py-4">No feed posts yet.</p> : <div ref={track} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3">
       {items.map((item) => {
         const active = !!item.active_until && new Date(item.active_until).getTime() > Date.now();
         const url = urls[item.storage_path];
@@ -59,17 +59,17 @@ export default function TeaserCarousel({ items, onRefresh, onDelete }: { items: 
             <p className="text-sm font-semibold truncate text-foreground">{item.title}</p>
             {active && <p className="text-xs text-primary">ACTIVE · {new Date(item.active_until || "").toLocaleDateString()}</p>}
             <div className="flex gap-1"><Button size="sm" variant="neon" disabled={busy} onClick={() => activate(item, "day")}>DAY</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => activate(item, "month")}>MONTH</Button></div>
-            <div className="flex justify-between gap-1"><Button variant="ghost" size="sm" onClick={() => open(item, true)}>EDIT TEASER</Button><Button variant="ghost" size="icon" aria-label={`Delete ${item.title}`} title="Delete teaser" onClick={() => onDelete(item.id, item.bucket, item.storage_path)}><X className="h-4 w-4" /></Button></div>
+            <div className="flex justify-between gap-1"><Button variant="ghost" size="sm" onClick={() => open(item, true)}>EDIT FEED POST</Button><Button variant="ghost" size="icon" aria-label={`Delete ${item.title}`} title="Delete feed post" onClick={() => onDelete(item.id, item.bucket, item.storage_path)}><X className="h-4 w-4" /></Button></div>
           </div>
         </article>;
       })}
     </div>}
     <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}>
       <DialogContent className="w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] overflow-y-auto p-4">
-        <DialogTitle>{editing ? "Edit Teaser" : selected?.title}</DialogTitle>
+        <DialogTitle>{editing ? "Edit Feed Post" : selected?.title}</DialogTitle>
         {selected && urls[selected.storage_path] && <div className={editing ? "h-36 sm:h-48 [&>div]:h-full [&>div]:aspect-auto" : ""}><TeaserViewport key={selected.id} url={urls[selected.storage_path]} type={selected.media_type} frame={frame} /></div>}
         {editing && selected && <div className="space-y-3">
-          <input aria-label="Teaser title" value={title} onChange={(event) => setTitle(event.target.value)} className="w-full bg-secondary text-foreground border border-border rounded-md p-2" />
+          <input aria-label="Feed post title" value={title} onChange={(event) => setTitle(event.target.value)} className="w-full bg-secondary text-foreground border border-border rounded-md p-2" />
           <fieldset className="space-y-2">
             <legend className="text-sm text-muted-foreground">Picture frame</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -82,9 +82,9 @@ export default function TeaserCarousel({ items, onRefresh, onDelete }: { items: 
           <Button variant="neon" className="w-full" disabled={busy} onClick={async () => {
             setBusy(true);
             const { error } = await supabase.from("creator_media").update({ title: title.trim() || "Untitled", teaser_frame: frame }).eq("id", selected.id).eq("creator_id", selected.creator_id);
-            if (error) toast.error("Couldn't save teaser"); else { await onRefresh(); setSelected(null); toast.success("Teaser saved", { duration: 4000 }); }
+            if (error) toast.error("Couldn't save feed post"); else { await onRefresh(); setSelected(null); toast.success("Feed post saved", { duration: 4000 }); }
             setBusy(false);
-          }}>SAVE TEASER</Button>
+          }}>SAVE FEED POST</Button>
         </div>}
       </DialogContent>
     </Dialog>

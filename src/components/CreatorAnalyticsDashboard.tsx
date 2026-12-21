@@ -23,7 +23,6 @@ import LegalFooter from "@/components/LegalFooter";
 import CreatorSafetyModal from "@/components/CreatorSafetyModal";
 import { Switch } from "@/components/ui/switch";
 import { uploadMedia, deleteMedia as cleanupMedia, type MediaBucket } from "@/lib/storageUpload";
-import { readVideoDuration, isTeaserTooLong, MAX_TEASER_SECONDS } from "@/lib/teaserGate";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activityLog";
@@ -439,7 +438,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         setUploadMsg(`Upload failed: ${dbResult.error}`);
         toast.error(cleanup.error ? "File saved but listing failed. Contact support before uploading again." : "Upload not completed. Please retry.", { id: uploadToastId, duration: 4000 });
       } else {
-        setUploadMsg(`✓ "${title}" uploaded to ${bucket === "vault" ? "Full Video Vault" : "Teasers"}`);
+        setUploadMsg(`✓ "${title}" uploaded to ${bucket === "vault" ? "Private Vault" : "Twerk Feed Media"}`);
         toast.success(`"${title}" uploaded`, { id: uploadToastId, description: undefined, duration: 4000 });
       }
       setUploadTitle("");
@@ -451,16 +450,6 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   const handleTeaserUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.type.startsWith("video/")) {
-      try {
-        const len = await readVideoDuration(file);
-        if (isTeaserTooLong(len)) {
-          toast.error(`Teasers can be up to ${MAX_TEASER_SECONDS} seconds. This one is ${Math.round(len)} seconds.`);
-          e.target.value = "";
-          return;
-        }
-      } catch { /* length unreadable — continue */ }
-    }
     const title = requireTitle();
     if (!title) { e.target.value = ""; return; }
     if (!authUserId) {
@@ -473,7 +462,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     setUploading("teasers");
     setUploadMsg("");
     const interval = runProgress();
-    const uploadToastId = toast.loading(`Uploading teaser "${title}"…`, {
+    const uploadToastId = toast.loading(`Uploading feed post "${title}"…`, {
       description: "Please wait — don't close this tab.",
       duration: Infinity,
     });
@@ -487,7 +476,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     setUploadProgress(100);
     if ("error" in result) {
       setUploadMsg(`Upload failed: ${result.error}`);
-      toast.error(`Teaser upload failed: ${result.error}`, { id: uploadToastId, description: undefined, duration: 4000 });
+      toast.error(`Feed post upload failed: ${result.error}`, { id: uploadToastId, description: undefined, duration: 4000 });
     } else {
       const dbResult = await insertMedia({
         bucket: "teasers",
@@ -500,8 +489,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         setUploadMsg(`Upload failed: ${dbResult.error}`);
         toast.error(cleanup.error ? "File saved but listing failed. Contact support before uploading again." : "Upload not completed. Please retry.", { id: uploadToastId, duration: 4000 });
       } else {
-        setUploadMsg(`✓ "${title}" teaser uploaded.`);
-        toast.success("Teaser uploaded", { id: uploadToastId, description: undefined, duration: 4000 });
+        setUploadMsg(`✓ "${title}" feed post uploaded.`);
+        toast.success("Feed post uploaded", { id: uploadToastId, description: undefined, duration: 4000 });
       }
       setUploadTitle("");
     }
@@ -722,7 +711,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
             <Lightbulb className="w-4 h-4 text-gold" />
             <h4 className="text-xs font-bold text-foreground">Strategy Tip</h4>
           </div>
-          <p className="text-[10px] text-muted-foreground">Upload a teaser up to 1 minute. Customers watch the first half free, then unlock you with 1 Bit-Token to see the rest.</p>
+          <p className="text-[10px] text-muted-foreground">Post full videos, photos, and updates to your country’s Twerk Feed. Fans can watch the complete post, then unlock your private vault with 1 Bit-Token for 14 days.</p>
         </div>
       </div>}
 
@@ -943,7 +932,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
                 <p className="text-sm text-muted-foreground">
                   {kycStatus === "rejected"
                     ? "Your last submission was declined. Return to verification to correct your submission; new uploads remain unavailable."
-                    : "Prepare your profile photos, teasers and full videos privately. Customers cannot see your page or drafts before DTT approves your identity. Each video also needs participant and content approval before it can go live."}
+                    : "Prepare your profile photos, feed posts and private vault videos privately. Customers cannot see your page or drafts before DTT approves your identity. Each video also needs participant and content approval before it can go live."}
                 </p>
                 <Button variant="outline" onClick={() => setActiveSection("verification")}>
                   EDIT PAGE / VERIFY ID
@@ -971,7 +960,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
               />
             </div>
 
-            {/* Step 2: Teaser */}
+            {/* Step 2: Public feed media; the storage bucket keeps its existing teasers name. */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground tracking-wider">{ct.step_teaser}</label>
               <Button

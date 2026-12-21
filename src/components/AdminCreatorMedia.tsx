@@ -35,7 +35,7 @@ export default function AdminCreatorMedia({ creatorId }: { creatorId: string }) 
 
   return (
     <div className="bg-card border border-border rounded-xl p-4">
-      <h3 className="text-sm font-bold text-foreground mb-3">TEASERS & VAULT MEDIA</h3>
+      <h3 className="text-sm font-bold text-foreground mb-3">FEED POSTS & PRIVATE VAULT MEDIA</h3>
       {loading ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : (
         <>
           {error && <p className="text-xs text-destructive mb-2">{error}</p>}
@@ -47,7 +47,7 @@ export default function AdminCreatorMedia({ creatorId }: { creatorId: string }) 
                     ? <ProtectedVideo src={m.url} controls playsInline preload="metadata" className="w-full rounded-lg bg-secondary aspect-[3/4] object-cover" />
                     : <img src={m.url} alt={m.title} className="w-full rounded-lg aspect-[3/4] object-cover" />)
                     : <div className="aspect-[3/4] rounded-lg bg-secondary flex items-center justify-center text-[10px] text-muted-foreground">Unavailable</div>}
-                  <p className="text-[10px] text-muted-foreground truncate">{m.bucket === "vault" ? "VAULT" : "TEASER"} · {m.title}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{m.bucket === "vault" ? "PRIVATE VAULT" : "FEED POST"} · {m.title}</p>
                 </div>
               ))}
             </div>

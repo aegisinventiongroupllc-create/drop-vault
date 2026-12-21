@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import type { VideoItem } from "@/components/DiscoveryFeed";
-import { teaserGateTime } from "@/lib/teaserGate";
 import { rankByInterest, readBrowsePosition, readInterests, recordInterest, saveBrowsePosition, teaserTapAction } from "@/lib/teaserBrowse";
 import dttCoin from "@/assets/dtt-reward-coin.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,10 +15,9 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
   const video = useRef<HTMLVideoElement>(null);
   const tile = useRef<HTMLDivElement>(null);
   const lastTap = useRef<number | null>(null);
-  const [gate, setGate] = useState(false);
   const [error, setError] = useState(false);
   const [url, setUrl] = useState(item.videoUrl);
-  useEffect(() => { setUrl(item.videoUrl); setGate(false); setError(false); }, [item.id, item.videoUrl]);
+  useEffect(() => { setUrl(item.videoUrl); setError(false); }, [item.id, item.videoUrl]);
   useEffect(() => {
     if (!active || !item.storagePath) return;
     let cancelled = false;
@@ -32,9 +30,9 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
     return () => { cancelled = true; clearInterval(timer); };
   }, [active, item.storagePath]);
   useEffect(() => {
-    if (active && !gate && url) video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); });
+    if (active && url) video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); });
     else video.current?.pause();
-  }, [active, gate, url]);
+  }, [active, url]);
   useEffect(() => {
     const element = tile.current;
     if (!element) return;
@@ -52,7 +50,7 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
       lastTap.current = now;
       setError(false);
       onPlay();
-      if (active && !gate) video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); });
+      if (active) video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); });
     }
   };
   return <article className="w-44 shrink-0 snap-start sm:w-56">
@@ -60,25 +58,20 @@ export function ShelfTeaser({ item, active, onPlay, onCreatorClick, unlocked }: 
       <Button variant="ghost" aria-label={`Play ${item.title} by @${item.creator}`} onClick={tap} className="absolute inset-0 h-full w-full p-0 rounded-none touch-manipulation">
         {item.mediaType === "photo" ? <img loading="lazy" src={url} onError={() => setError(true)} alt={item.title} className="h-full w-full object-cover" /> : <>
           <div className="absolute inset-0 flex items-center justify-center bg-secondary"><ProfileAvatar config={item.creatorAvatar} creatorPhotoPath={item.creatorPhotoPath} label={item.creator} className="h-28 w-28" /></div>
-          <ProtectedVideo ref={video} src={active ? url : undefined} playsInline preload="none" className={`absolute inset-0 h-full w-full object-cover ${active && !error ? "opacity-100" : "opacity-0"}`} onTimeUpdate={() => {
-            const current = video.current;
-            if (!current || unlocked) return;
-            const stop = teaserGateTime(current.duration);
-            if (stop !== null && current.currentTime >= stop) { current.pause(); setGate(true); }
-          }} onEnded={() => { if (!unlocked) setGate(true); }} onError={() => setError(true)} />
+          <ProtectedVideo ref={video} src={active ? url : undefined} playsInline preload="none" className={`absolute inset-0 h-full w-full object-cover ${active && !error ? "opacity-100" : "opacity-0"}`} onError={() => setError(true)} />
         </>}
         <span aria-hidden="true" className={`absolute inset-0 pointer-events-none teaser-viewport teaser-frame-${item.frame || "none"}`}><span className="teaser-decoration absolute inset-0" /></span>
         <img src={dttCoin} alt="" className="absolute top-3 right-3 h-7 w-7 object-contain opacity-60" />
       </Button>
-      {(gate || error) && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90 px-3 text-center">
-        <p className="text-sm font-semibold">{error ? "Teaser unavailable" : "UNLOCK CREATOR LIBRARY"}</p>
-        {error && <><p className="text-xs text-muted-foreground">Try again or use a browser that supports MP4 video.</p><Button variant="outline" size="sm" onClick={() => { setError(false); video.current?.load(); onPlay(); video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); }); }}>TRY AGAIN</Button></>}
-        {!error && <p className="text-xs text-muted-foreground">1 Bit-Token · 14-day access</p>}
+      {error && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90 px-3 text-center">
+        <p className="text-sm font-semibold">Feed post unavailable</p>
+        <p className="text-xs text-muted-foreground">Try again or use a browser that supports MP4 video.</p><Button variant="outline" size="sm" onClick={() => { setError(false); video.current?.load(); onPlay(); video.current?.play().catch(e => { if (!isPlaybackInterruption(e)) setError(true); }); }}>TRY AGAIN</Button>
         <Button variant="neon" size="sm" className="h-auto whitespace-normal py-2" onClick={() => onCreatorClick(item.creator)}>VIEW LIBRARY</Button>
       </div>}
     </div>
     <h3 className="mt-2 truncate text-sm font-semibold" translate="no">{item.title}</h3>
     <Button variant="link" className="h-auto min-h-11 max-w-full justify-start truncate px-0 py-2 text-xs text-muted-foreground" onClick={() => onCreatorClick(item.creator)}><span translate="no" className="truncate">@{item.creator}</span></Button>
+    <p className="text-[10px] font-bold tracking-wider text-muted-foreground">{unlocked ? "PRIVATE VAULT UNLOCKED" : "1 BIT-TOKEN · 14-DAY PRIVATE VAULT ACCESS"}</p>
   </article>;
 }
 

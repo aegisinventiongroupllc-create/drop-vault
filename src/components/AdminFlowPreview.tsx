@@ -89,7 +89,7 @@ const CustomerReturnScreen = () => (
     <div className="aspect-[9/12] w-full rounded-xl border border-border bg-card flex items-end p-3">
       <div className="text-left">
         <p className="text-xs font-semibold text-foreground">@creator</p>
-        <p className="text-[10px] text-primary">Teaser plays here</p>
+        <p className="text-[10px] text-primary">Full creator post plays here</p>
       </div>
     </div>
     <p className="text-[10px] text-muted-foreground">Pass and login remembered. No need to pay again for the year.</p>
@@ -108,7 +108,7 @@ const STEPS: Record<Path, Step[]> = {
     { label: "Who are you?", note: "The first screen asks Creator or Customer.", screen: <RoleScreen picked="customer" /> },
     { label: "Make an account", note: "Email and password, saved so they stay signed in.", screen: <AccountScreen /> },
     { label: "Pay the entry fee", note: `The $${ENTRY_PASS_PRICE_USD} yearly pass uses an approved payment connection. Checkout stays unavailable until provider approval and verification; the feed requires an active pass.`, screen: <PassScreen /> },
-    { label: "Next time they open the app", note: "Straight to the teaser feed. Their pass and login are remembered.", screen: <CustomerReturnScreen /> },
+    { label: "Next time they open the app", note: "Straight to the Twerk Feed. Their pass and login are remembered.", screen: <CustomerReturnScreen /> },
   ],
 };
 

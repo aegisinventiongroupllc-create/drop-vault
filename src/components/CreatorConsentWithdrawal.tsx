@@ -56,7 +56,7 @@ const CreatorConsentWithdrawal = () => {
             <Button variant={kind === "delete_account" ? "destructive" : "outline"} onClick={() => setKind("delete_account")}>REMOVE & DELETE ACCOUNT</Button>
           </div>
           <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
-            <li>All your teasers and videos stop playing for customers right away, including permanent purchases.</li>
+            <li>All your feed posts and private vault videos stop playing for customers right away, including permanent purchases.</li>
             <li>Streaming copies are disabled and archived. Videos customers already bought are kept, but they can no longer be played.</li>
             <li>Identity, consent and § 2257 records are retained as the law requires and cannot be erased.</li>
             <li>This cannot be undone from your dashboard.</li>

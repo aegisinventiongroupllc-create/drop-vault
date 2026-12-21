@@ -22,4 +22,20 @@ describe("teaser tile gestures", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play Teaser by @LoveBug" }));
     expect(onCreatorClick).toHaveBeenCalledWith("LoveBug");
   });
+
+  it("plays past the former halfway gate and ends without a paywall interruption", () => {
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const item = { id: "full-post", creator: "LoveBug", creatorAvatar: {}, title: "Full post", description: "", likes: 0, comments: 0, color: "", vault: "women" as const, country: "US", videoUrl: "https://example.invalid/private.mp4" };
+    const { container } = render(<ShelfTeaser item={item} active onPlay={vi.fn()} onCreatorClick={vi.fn()} unlocked={false} />);
+    const video = container.querySelector("video");
+    expect(video).not.toBeNull();
+    Object.defineProperty(video, "duration", { configurable: true, value: 60 });
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 45 });
+    fireEvent.timeUpdate(video!);
+    fireEvent.ended(video!);
+    expect(pause).not.toHaveBeenCalled();
+    expect(screen.queryByText("UNLOCK CREATOR LIBRARY")).not.toBeInTheDocument();
+  });
 });

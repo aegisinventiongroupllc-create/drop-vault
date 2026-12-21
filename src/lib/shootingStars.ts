@@ -9,7 +9,7 @@ export const STAR_COPY = {
   caught: "You caught a star",
   first: "One of the first stars of DTT",
   profile: "SEE THEIR PROFILE",
-  gate: "18+ only. Sign in and confirm your age to watch their free one-minute teaser and Twerk Feed.",
+  gate: "18+ only. Sign in and confirm your age to visit their profile, watch their latest Twerk Feed posts, and unlock their private vault.",
   none: "The first stars are still being chosen. Check back soon.",
   still: "CATCH A STAR",
 } as const;

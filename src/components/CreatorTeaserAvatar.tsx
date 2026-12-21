@@ -8,7 +8,6 @@ import { Minimize2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { Button } from "@/components/ui/button";
-import { teaserGateTime } from "@/lib/teaserGate";
 import { isPlaybackInterruption } from "@/lib/teaserPlayback";
 import "./creator-portrait.css";
 
@@ -74,23 +73,16 @@ export default function CreatorTeaserAvatar({ creatorId, creatorName, avatarConf
 
   useEffect(() => { if (unlocked && gate && !tossing) { setGate(false); fullRef.current?.play().catch(() => {}); } }, [unlocked, gate, tossing]);
 
-  const onTime = () => {
-    const v = fullRef.current;
-    if (!v || unlocked || gate) return;
-    const stop = teaserGateTime(v.duration);
-    if (stop !== null && v.currentTime >= stop) { v.pause(); setGate(true); }
-  };
-
   return (
     <>
       <div className="relative shrink-0">
-      <Button variant="ghost" type="button" disabled={tossing} onClick={() => url && setFull(true)} aria-label={url ? `Play @${creatorName} teaser` : `@${creatorName}`}
+      <Button variant="ghost" type="button" disabled={tossing} onClick={() => url && setFull(true)} aria-label={url ? `Play @${creatorName} feed post` : `@${creatorName}`}
         className="relative h-40 w-40 sm:h-48 sm:w-48 shrink-0 p-0 rounded-full overflow-hidden border-4 border-background neon-glow">
         <div ref={sceneRef} data-paused={!visible || !pageVisible || full} className="creator-coin-scene absolute inset-0 flex items-center justify-center">
           <div className="creator-coin">
             <div className="creator-coin-face"><ProfileAvatar config={avatarConfig} creatorPhotoPath={photoPath} label={creatorName} className="h-full w-full" /></div>
             <div className="creator-coin-face creator-coin-back bg-secondary">
-              {url ? <ProtectedVideo src={`${url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label="Teaser preview" /> : <ProfileAvatar config={avatarConfig} creatorPhotoPath={photoPath} label={creatorName} className="h-full w-full" />}
+              {url ? <ProtectedVideo src={`${url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label="Creator feed post preview" /> : <ProfileAvatar config={avatarConfig} creatorPhotoPath={photoPath} label={creatorName} className="h-full w-full" />}
             </div>
           </div>
         </div>
@@ -100,19 +92,20 @@ export default function CreatorTeaserAvatar({ creatorId, creatorName, avatarConf
 
       {full && url && createPortal(
         <div className="fixed inset-0 z-[130] bg-background flex items-center justify-center">
-          <ProtectedVideo ref={fullRef} src={url} playsInline controls={unlocked} onLoadedData={() => { const video = fullRef.current; if (!video) return; if (finishing) video.currentTime = resumeTime.current; void video.play().catch(e => { if (!isPlaybackInterruption(e)) setFailed(true); }); }} onEnded={() => { if (finishing) { setFull(false); setFinishing(false); onSequenceComplete?.(); } }} onError={() => setFailed(true)} onTimeUpdate={onTime} className="h-full w-full object-contain" />
+          <ProtectedVideo ref={fullRef} src={url} playsInline controls onLoadedData={() => { const video = fullRef.current; if (!video) return; if (finishing) video.currentTime = resumeTime.current; void video.play().catch(e => { if (!isPlaybackInterruption(e)) setFailed(true); }); }} onEnded={() => { if (finishing) { setFull(false); setFinishing(false); onSequenceComplete?.(); } }} onError={() => setFailed(true)} className="h-full w-full object-contain" />
           <Button variant="ghost" onClick={() => { setFull(false); setGate(false); if (finishing) { setFinishing(false); onSequenceComplete?.(); } }} aria-label="Minimize"
             className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-background/70 backdrop-blur flex items-center justify-center text-foreground">
             <Minimize2 className="w-5 h-5" />
           </Button>
-          {failed && <div role="alert" className="absolute inset-x-0 bottom-10 p-6 bg-background/90 text-center text-muted-foreground">This browser couldn't play the teaser. Try a browser that supports MP4 video.</div>}
+          {failed && <div role="alert" className="absolute inset-x-0 bottom-10 p-6 bg-background/90 text-center text-muted-foreground">This browser couldn't play the feed post. Try a browser that supports MP4 video.</div>}
+          {!unlocked && !gate && !finishing && <Button variant="neon" className="absolute inset-x-6 bottom-20 z-10 h-auto whitespace-normal py-3" onClick={() => setGate(true)}>UNLOCK PRIVATE VAULT · 1 BIT-TOKEN / 14 DAYS</Button>}
           {gate && !unlocked && (
             <div className="absolute inset-0 overflow-y-auto bg-background/75 backdrop-blur-xl"><div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-16 text-center">
               <ProfileAvatar config={avatarConfig} creatorPhotoPath={photoPath} label={creatorName} className="h-20 w-20" />
               <h3 className="font-display text-2xl font-bold tracking-wider text-foreground">
                 UNLOCK {isMen ? "HIS" : "HER"} LIBRARY
               </h3>
-              <p className="text-sm text-muted-foreground">{canUnlock ? `Drop 1 Bit-Token to finish this teaser and open @${creatorName}'s full library for 14 days.` : "Library coming soon. Paid unlocks are not available."}</p>
+              <p className="text-sm text-muted-foreground">{canUnlock ? `Drop 1 Bit-Token to add @${creatorName}'s complete private vault to your library for 14 days of unlimited access.` : "Library coming soon. Paid unlocks are not available."}</p>
               {canUnlock && onAccessAckChange && <div className="w-full max-w-sm text-left"><PurchaseAccessNotice id="teaser-access-ack" checked={!!accessAck} onChange={onAccessAckChange} /></div>}
               <Button variant="neon" size="lg" className="h-auto max-w-full whitespace-normal py-3 text-center" disabled={unlocking || !canUnlock} onClick={onUnlock}>
                 {unlocking ? <Loader2 className="w-4 h-4 animate-spin" /> : "DROP 1 BIT-TOKEN — UNLOCK 14 DAYS"}

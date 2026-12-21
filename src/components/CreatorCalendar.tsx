@@ -10,7 +10,7 @@ import { useCreatorCalendar, type CalendarItem } from '@/hooks/useCreatorCalenda
 import { reminderIsDue, requestCalendarEvent, type CalendarKind } from '@/lib/creatorCalendar';
 import { toast } from 'sonner';
 
-const kinds: Record<CalendarKind, string> = { request_plan: 'Request plan', video: 'Video upload plan', teaser: 'Teaser upload plan', reminder: 'Reminder' };
+const kinds: Record<CalendarKind, string> = { request_plan: 'Request plan', video: 'Vault video upload plan', teaser: 'Feed post upload plan', reminder: 'Reminder' };
 const localInput = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm");
 
 export default function CreatorCalendar({ userId, onRequests, onMedia }: { userId: string; onRequests: () => void; onMedia: () => void }) {

@@ -72,7 +72,7 @@ export default function CreatorDrafts({ userId, approved }: { userId: string; ap
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
       <Input aria-label="Draft title" placeholder="Draft title" maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} />
-      <select aria-label="Draft type" className="rounded-md border border-border bg-secondary p-2" value={kind} onChange={e=>setKind(e.target.value)}><option value="photo">Profile photo</option><option value="teaser">Teaser</option><option value="video">Library video</option></select>
+      <select aria-label="Draft type" className="rounded-md border border-border bg-secondary p-2" value={kind} onChange={e=>setKind(e.target.value)}><option value="photo">Profile photo</option><option value="teaser">Feed post</option><option value="video">Library video</option></select>
       <Button variant="neon" disabled={!eligible || busy} onClick={()=>input.current?.click()}>{busy ? "SAVING…" : "UPLOAD PRIVATE DRAFT"}</Button>
     </div>
     <input ref={input} type="file" aria-label="Private draft file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" className="sr-only" onChange={e=>void upload(e.target.files?.[0])} />
