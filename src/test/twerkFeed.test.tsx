@@ -18,7 +18,7 @@ describe("Twerk Feed", () => {
   beforeEach(() => { rpc.mockReset(); localStorage.clear(); });
   it("offers a customer only the pages they picked and asks the server for that country page", async () => {
     rpc.mockResolvedValue({ data: [], error: null });
-    render(<NewsFeed role="customer" countryFilter="JP" categories={["men"]} />);
+    render(<NewsFeed role="customer" countryFilter="JP" categories={["men", "trans_men"]} />);
     expect(screen.getByRole("heading", { name: /TWERK FEED/ })).toBeTruthy();
     // The page comes from the saved pick; no category buttons show until the member asks to switch.
     expect(screen.getByTestId("feed-page-title").textContent).toContain("MEN");
