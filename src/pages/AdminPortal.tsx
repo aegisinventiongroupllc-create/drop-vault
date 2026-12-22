@@ -511,6 +511,11 @@ const AdminPortal = () => {
                 <div className="text-muted-foreground uppercase text-[10px]">Custom request fees</div>
                 <div className="text-xl font-bold mt-1 text-green-400">${Number(finance?.platform_earnings?.custom_request_fees ?? 0).toFixed(2)}</div>
               </Button>
+              <Button variant="outline" aria-label="View VIP passes breakdown" onClick={() => setFinanceCategory("vip")} className="col-span-2 h-auto min-w-0 items-start flex-col whitespace-normal text-left border border-gold/40 rounded-md p-3">
+                <div className="text-gold uppercase text-[10px]">VIP passes · 100% yours, no creator share</div>
+                <div className="text-xl font-bold mt-1 text-green-400">${Number(finance?.platform_earnings?.vip_passes ?? 0).toFixed(2)}</div>
+                <div className="text-[10px] text-muted-foreground mt-1">Pro sold: {Number(finance?.platform_earnings?.vip_pro_count ?? 0)} · Elite sold: {Number(finance?.platform_earnings?.vip_elite_count ?? 0)}</div>
+              </Button>
             </div>
             <Button variant="outline" aria-label="View total breakdown" onClick={() => setFinanceCategory("total")} className="w-full h-auto whitespace-normal gap-3 text-left border border-primary/40 rounded-md p-3 mt-3 flex items-center justify-between">
               <span className="text-muted-foreground uppercase text-[10px] tracking-wider">Your total (before processor fees)</span>

@@ -40,7 +40,7 @@ const CreatorPayoutMethod = () => {
     <div className="bg-card border border-border rounded-xl p-4 space-y-4">
       <div>
         <h3 className="text-base font-bold text-foreground tracking-wide">{ct.how_paid}</h3>
-        <p className="text-xs text-muted-foreground">Creator payouts are sent manually in Litecoin (LTC) only. Bank transfers are not offered.</p>
+        <p className="text-xs text-muted-foreground">Planned payout options are a crypto processor, including Litecoin (LTC), or your bank account, subject to provider approval and availability. For now, save your Litecoin address below.</p>
       </div>
 
       {saved?.method === "ltc" && (

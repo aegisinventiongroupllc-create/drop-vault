@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { summarizeVipSales } from "../_shared/vipSales.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -170,7 +171,23 @@ Deno.serve(async (req) => {
       const page = body?.page ?? 0;
       if (!Number.isSafeInteger(page) || page < 0 || page > 100000) return json({ error: "Invalid page" }, 400);
       const transactionCategories = ["gross", "payments", "creator", "platform", "tokens"];
-      if (![...transactionCategories, "purchase", "passes", "custom"].includes(category)) return json({ error: "Invalid category" }, 400);
+      if (![...transactionCategories, "purchase", "passes", "custom", "vip"].includes(category)) return json({ error: "Invalid category" }, 400);
+      if (category === "vip") {
+        // VIP passes are DTT's own sales: no creator share. Only granted passes count, matching the overview.
+        const { data, count, error } = await supabase.from("vip_pass_payment_receipts")
+          .select("payment_id, creator_id, pass_type, amount_usd, applied_at", { count: "exact" })
+          .not("applied_at", "is", null)
+          .order("applied_at", { ascending: false }).order("payment_id", { ascending: false })
+          .range(page * 50, page * 50 + 49);
+        if (error) return json({ error: "Couldn't load earnings records" }, 500);
+        const profiles = await loadProfiles([...new Set((data || []).map((row) => row.creator_id))]);
+        return json({ count: count ?? 0, rows: (data || []).map((row) => {
+          const amount = Number(row.amount_usd) || 0;
+          return { id: row.payment_id, created_at: row.applied_at, status: row.pass_type === "PRO_PASS" ? "Pro pass · payment verified" : "Elite pass · payment verified",
+            payment_id: row.payment_id, amount, gross: amount, creator: 0, platform: amount,
+            customer_name: profiles[row.creator_id]?.display_name ?? "Creator", creator_name: null };
+        }) });
+      }
       const isTransaction = transactionCategories.includes(category);
       const table = isTransaction ? "transactions" : category === "purchase" ? "token_purchases" : category === "passes" ? "entry_passes" : "custom_requests";
       const columns = isTransaction
@@ -200,14 +217,17 @@ Deno.serve(async (req) => {
     }
 
     if (action === "overview") {
-      const [{ data: txs }, { data: wallets }, { data: batches }, { data: purchases }, { data: passes }, { data: customs }] = await Promise.all([
+      const [{ data: txs }, { data: wallets }, { data: batches }, { data: purchases }, { data: passes }, { data: customs }, { data: vipReceipts, error: vipError }] = await Promise.all([
         supabase.from("transactions").select("amount_usd, creator_share_usd, platform_share_usd, entry_tax, status"),
         supabase.from("creator_wallets").select("user_id, ltc_address, pending_balance, total_earned, total_paid"),
         supabase.from("payout_batches").select("*").order("created_at", { ascending: false }).limit(10),
         supabase.from("token_purchases").select("platform_fee_collected, status"),
         supabase.from("entry_passes").select("amount_usd, status"),
         supabase.from("custom_requests").select("platform_share_usd, status"),
+        supabase.from("vip_pass_payment_receipts").select("pass_type, amount_usd, applied_at").not("applied_at", "is", null).limit(2000),
       ]);
+      if (vipError) return json({ error: "Couldn't load VIP pass sales" }, 500);
+      const vip = summarizeVipSales(vipReceipts || []);
 
       const done = (txs || []).filter((t: any) => t.status === "completed");
       const sum = (k: string) => done.reduce((s: number, t: any) => s + (Number(t[k]) || 0), 0);
@@ -240,7 +260,10 @@ Deno.serve(async (req) => {
           token_cuts: tokenCuts,
           entry_passes: entryPasses,
           custom_request_fees: customFees,
-          total: purchaseFees + tokenCuts + entryPasses + customFees,
+          vip_passes: vip.total,
+          vip_pro_count: vip.pro_count,
+          vip_elite_count: vip.elite_count,
+          total: purchaseFees + tokenCuts + entryPasses + customFees + vip.total,
         },
         wallets: (wallets || []).map((w: any) => ({
           ...w,
