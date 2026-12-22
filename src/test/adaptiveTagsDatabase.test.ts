@@ -10,10 +10,10 @@ it.skipIf(!db)("saves removable own tags, denies non-creators, and filters categ
   await db.begin(async sql => {
     await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
     await sql.unsafe(`CREATE TEMP TABLE profiles(LIKE public.profiles INCLUDING DEFAULTS INCLUDING CONSTRAINTS); CREATE TEMP TABLE public_profiles(LIKE public.public_profiles); CREATE TEMP TABLE creator_media(LIKE public.creator_media INCLUDING DEFAULTS); CREATE TEMP TABLE creator_heart_totals(creator_id uuid,hearts bigint); CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS $$ SELECT current_setting('test.creator')='true' $$; CREATE FUNCTION pg_temp.get_creator_vip_status(uuid) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{"priority_active":false}'::jsonb $$; CREATE FUNCTION pg_temp.get_active_teasers() RETURNS SETOF pg_temp.creator_media LANGUAGE sql AS $$ SELECT * FROM pg_temp.creator_media $$;`);
-    for (const name of ["save_my_adaptive_tags","search_creator_adaptive","get_teaser_adaptive"]) {
+    for (const name of ["creator_browsing_pages","matches_browsing_categories","save_my_adaptive_tags","search_creator_adaptive","get_teaser_adaptive"]) {
       const [row] = await sql`SELECT pg_get_functiondef(oid) d FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname=${name}`;
       let d = String(row.d).split("auth.uid()").join("current_setting('request.jwt.claim.sub')::uuid");
-      for (const object of [name,"profiles","public_profiles","creator_media","creator_heart_totals","has_role","get_creator_vip_status","get_active_teasers"]) d = d.split(`public.${object}`).join(`pg_temp.${object}`);
+      for (const object of [name,"creator_browsing_pages","matches_browsing_categories","profiles","public_profiles","creator_media","creator_heart_totals","has_role","get_creator_vip_status","get_active_teasers"]) d = d.split(`public.${object}`).join(`pg_temp.${object}`);
       await sql.unsafe(d);
     }
     const user=crypto.randomUUID(), other=crypto.randomUUID();
