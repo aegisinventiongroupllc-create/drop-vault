@@ -58,7 +58,7 @@ function wreckage(): THREE.BufferGeometry {
   return slab;
 }
 type Blast = { t: number; x: number; y: number; z: number; big: number; vx: number; vy: number; vz: number };
-type Seen = { x: number; y: number; z: number; vx: number; vy: number; vz: number; tx: number; ty: number; tz: number; stamp: number; smokeIn: number };
+type Seen = { x: number; y: number; z: number; vx: number; vy: number; vz: number; tx: number; ty: number; tz: number; stamp: number; smokeIn: number; hp: number };
 
 /**
  * What a hit and a kill look like: a white flash, a shock ring, a fireball that cools into drifting smoke, tumbling hull plates,
@@ -80,12 +80,19 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
   const jets = useRef(new Map<number, Seen>()), rocks = useRef(new Map<number, { x: number; y: number; z: number }>());
   const blasts = useMemo<Blast[]>(() => Array.from({ length: BLASTS }, () => ({ t: BLAST_LIFE, x: 0, y: 0, z: 0, big: 1, vx: 0, vy: 0, vz: 0 })), []);
   const seeds = useMemo(() => Float32Array.from({ length: BLASTS * CHUNKS * 7 }, () => Math.random() * 2 - 1), []);
-  const tools = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), tint: new THREE.Color() }), []);
+  const tools = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), tint: new THREE.Color(), pixels: new THREE.Vector2() }), []);
+  const streaks = useMemo(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(BLASTS * CHUNKS * 6), 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(BLASTS * CHUNKS * 6), 3));
+    return geometry;
+  }, []);
+  useEffect(() => () => { streaks.dispose(); fxShake.v = 0; }, [streaks]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05), s = rig.state, m = memo.current, calm = rig.calm, { smoke, fire } = art, { o, v, q, tint } = tools;
     const cam = camera as THREE.PerspectiveCamera;
-    art.uniforms.px.value = gl.getDrawingBufferSize(new THREE.Vector2()).y * 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    art.uniforms.px.value = gl.getDrawingBufferSize(tools.pixels).y * 0.5 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const rand = () => Math.random() * 2 - 1;
 
     const explode = (x: number, y: number, z: number, vx: number, vy: number, vz: number, big: number) => {
@@ -99,12 +106,27 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
     };
 
     // A new flight starts with a clean slate, so jets left behind by the last one do not blow up.
-    if (m.state !== s) { m.state = s; m.phase = s.phase; jets.current.clear(); rocks.current.clear(); m.enginesSet = false; }
+    if (m.state !== s) {
+      m.state = s; m.phase = s.phase; jets.current.clear(); rocks.current.clear(); m.enginesSet = false;
+      for (const blast of blasts) blast.t = BLAST_LIFE;
+      for (const pool of [smoke, fire]) { pool.life.fill(0); pool.tone.fill(0); pool.at.fill(-1e6); }
+      fxShake.v = 0;
+    }
     m.tick += 1;
     for (const enemy of s.enemies) {
       const tx = enemy.pos.x - enemy.dir.x * 7, ty = enemy.pos.y - enemy.dir.y * 7, tz = enemy.pos.z - enemy.dir.z * 7;
       let jet = jets.current.get(enemy.id);
-      if (!jet) { jet = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx, ty, tz, stamp: 0, smokeIn: 0 }; jets.current.set(enemy.id, jet); }
+      if (!jet) { jet = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx, ty, tz, stamp: 0, smokeIn: 0, hp: enemy.hp }; jets.current.set(enemy.id, jet); }
+      // Contact sparks only on an actual hull loss, never just because a gun fires.
+      if (enemy.hp < jet.hp) {
+        for (let k = 0; k < (calm ? 3 : 12); k++) {
+          const push = 18 + Math.random() * 38;
+          puff(fire, enemy.pos.x + rand() * 2, enemy.pos.y + rand() * 2, enemy.pos.z + rand() * 2,
+            enemy.dir.x * enemy.speed * 0.25 + rand() * push, enemy.dir.y * enemy.speed * 0.25 + rand() * push, enemy.dir.z * enemy.speed * 0.25 + rand() * push,
+            1, 0.72 + Math.random() * 0.25, 0.35, calm ? 0.35 : 0.9, 2.5, -1.8, 0.2 + Math.random() * 0.25);
+        }
+      }
+      jet.hp = enemy.hp;
       jet.x = enemy.pos.x; jet.y = enemy.pos.y; jet.z = enemy.pos.z; jet.vx = enemy.dir.x * enemy.speed; jet.vy = enemy.dir.y * enemy.speed; jet.vz = enemy.dir.z * enemy.speed; jet.stamp = m.tick;
       // Engine trail: two puffs a frame along the path flown, so it reads as one streak at any frame rate.
       for (let k = 0; k < 2; k++) { const part = k / 2; puff(fire, tx + (jet.tx - tx) * part, ty + (jet.ty - ty) * part, tz + (jet.tz - tz) * part, 0, 0, 0, 1, 0.42, 0.16, 0.5, 2.8, -2.2, 0.42); }
@@ -143,6 +165,8 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
 
     age(smoke, dt, 1.1); age(fire, dt, 1.6);
 
+    // Hot fragments stretch into fading streaks; one pooled draw call for every blast.
+    const streakAt = streaks.attributes.position as THREE.BufferAttribute, streakTint = streaks.attributes.color as THREE.BufferAttribute;
     // Each blast: the flash, the ring racing outward, and the hull plates tumbling away as they cool.
     let newest: Blast | null = null;
     blasts.forEach((blast, i) => {
@@ -150,7 +174,7 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
       const t = blast.t, flash = flashes.current[i], ring = rings.current[i];
       if (live && (!newest || t < newest.t)) newest = blast;
       if (flash) { const part = t / 0.32; flash.visible = !calm && part < 1; if (flash.visible) { flash.position.set(blast.x, blast.y, blast.z); flash.scale.setScalar((36 + 130 * part * (2 - part)) * blast.big); flash.material.opacity = 0.9 * (1 - part); } }
-      if (ring) { const part = t / 0.9; ring.visible = part < 1; if (ring.visible) { ring.position.set(blast.x, blast.y, blast.z); ring.scale.setScalar((30 + 400 * (1 - (1 - part) ** 3)) * blast.big); ring.material.opacity = 0.7 * (1 - part) ** 1.5; } }
+      if (ring) { const part = t / 0.9; ring.visible = !calm && part < 1; if (ring.visible) { ring.position.set(blast.x, blast.y, blast.z); ring.scale.setScalar((30 + 400 * (1 - (1 - part) ** 3)) * blast.big); ring.material.opacity = 0.7 * (1 - part) ** 1.5; } }
       for (let c = 0; c < CHUNKS; c++) {
         const at = (i * CHUNKS + c) * 7, left = 1 - t / BLAST_LIFE;
         if (live && left > 0) {
@@ -158,19 +182,29 @@ export default function CombatFx({ rig, dot }: { rig: Rig; dot: THREE.Texture })
           o.position.set(blast.x + (blast.vx * 0.5 + seeds[at] * push) * run, blast.y + (blast.vy * 0.5 + seeds[at + 1] * push) * run, blast.z + (blast.vz * 0.5 + seeds[at + 2] * push) * run);
           o.rotation.set(seeds[at + 4] * 6 * t, seeds[at + 5] * 7 * t, seeds[at + 6] * 5 * t); o.scale.setScalar((1.8 + (seeds[at + 3] + 1) * 1.2) * blast.big * Math.min(1, left * 2.5));
         } else { o.position.set(0, -1e6, 0); o.scale.setScalar(0); }
+        const index = (i * CHUNKS + c) * 2, ember = !calm && live ? Math.max(0, 1 - t / 1.4) : 0;
+        const tail = (55 + (seeds[at + 3] + 1) * 38) * Math.min(t, 0.12) * Math.exp(-0.7 * t);
+        streakAt.setXYZ(index, o.position.x, o.position.y, o.position.z);
+        streakAt.setXYZ(index + 1, o.position.x - seeds[at] * tail, o.position.y - seeds[at + 1] * tail, o.position.z - seeds[at + 2] * tail);
+        streakTint.setXYZ(index, ember, ember * 0.8, ember * 0.45);
+        streakTint.setXYZ(index + 1, ember * 0.25, ember * 0.06, 0);
         o.updateMatrix(); plates.current?.setMatrixAt(i * CHUNKS + c, o.matrix);
       }
     });
-    if (plates.current) { plates.current.instanceMatrix.needsUpdate = true; (plates.current.material as THREE.MeshStandardMaterial).emissiveIntensity = newest ? Math.max(0, 0.5 - (newest as Blast).t * 0.6) : 0; }
+    streakAt.needsUpdate = true; streakTint.needsUpdate = true;
+    if (plates.current) { plates.current.instanceMatrix.needsUpdate = true; (plates.current.material as THREE.MeshStandardMaterial).emissiveIntensity = newest && !calm ? Math.max(0, 0.5 - (newest as Blast).t * 0.6) : 0; }
     if (lamp.current) {
       const lit = newest as Blast | null, glow = lit && lit.t < 0.6 ? (1 - lit.t / 0.6) ** 2 : 0;
-      lamp.current.intensity = 2600 * glow * (lit?.big ?? 1); if (lit) lamp.current.position.set(lit.x, lit.y, lit.z);
+      lamp.current.intensity = calm ? 0 : 2600 * glow * (lit?.big ?? 1); if (lit) lamp.current.position.set(lit.x, lit.y, lit.z);
     }
   });
 
   return <>
     <points geometry={art.smoke.geometry} material={art.smokePaint} frustumCulled={false} renderOrder={2} />
-    <points geometry={art.fire.geometry} material={art.firePaint} frustumCulled={false} renderOrder={3} />
+    <points name="combat-impact-fire" geometry={art.fire.geometry} material={art.firePaint} frustumCulled={false} renderOrder={3} />
+    <lineSegments name="combat-ember-streaks" geometry={streaks} frustumCulled={false} renderOrder={3}>
+      <lineBasicMaterial vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </lineSegments>
     <instancedMesh ref={plates} args={[art.plate, undefined, BLASTS * CHUNKS]} frustumCulled={false}>
       <meshStandardMaterial color="#6b707a" roughness={0.38} metalness={0.85} envMapIntensity={1.8} emissive="#ff5a14" emissiveIntensity={0} flatShading />
     </instancedMesh>

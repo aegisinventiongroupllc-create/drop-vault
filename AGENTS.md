@@ -59,3 +59,5 @@
 - Customer entry and staff Customer View share CustomerExperience/CustomerGlobeHub; destination rendering retains existing launch/entry gates and preview menus follow the displayed role. Why: one route map avoids wrong-view navigation without granting access.
 
 - admin-finance requires the administrator role and the server-checked dashboard code on every call; the dashboard opens only with both, and admins cannot lift their own ban. Why: one stolen admin sign-in must not expose finance records or self-clear a lockout.
+
+- The game is built on three.js with the `3d-game` skill. Before any change to the game, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.

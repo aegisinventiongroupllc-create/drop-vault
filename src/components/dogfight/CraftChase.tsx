@@ -13,16 +13,25 @@ const BEHIND: Record<string, string> = { aegis: aegis.url, viper: viper.url, sto
 export const CHASE_SIZE = [48, 32] as const;
 
 /** The cockpit paint with two extras for perks: `fade` thins the craft out while it is invisible, `shine` floods it with the pilot's colour while nothing can hurt it. */
-const PAINT = FRAGMENT.replace("uniform vec3 glow;", "uniform vec3 glow; uniform float fade; uniform float shine;").replace("gl_FragColor = vec4(color, t.a);", "gl_FragColor = vec4(color + glow * shine * (0.35 + top), t.a * fade);");
+const PAINT = FRAGMENT.replace("uniform vec3 glow;", "uniform vec3 glow; uniform float fade; uniform float shine; uniform float bank; uniform float drive; uniform float damage;").replace("gl_FragColor = vec4(color, t.a);", `
+  // Read the original panel relief from the artwork, keeping its silhouette and markings intact.
+  float metalMask = (1.0 - pink) * smoothstep(0.08, 0.28, top);
+  float bevel = clamp(length(vec2(dFdx(top), dFdy(top))) * 22.0, 0.0, 0.3);
+  float reflection = pow(max(0.0, 1.0 - abs(vUv.x - (0.48 + bank * 0.12)) * 2.0), 18.0);
+  color += vec3(0.65, 0.76, 0.9) * metalMask * (reflection * 0.18 + bevel * 0.22);
+  color += glow * pink * drive * 0.35;
+  color *= 1.0 - damage * metalMask * 0.18;
+  gl_FragColor = vec4(color + glow * shine * (0.35 + top), t.a * fade);
+`);
 
 /** The pilot's chosen craft for the view from above. Its lights and engines take the pilot's neon colour; the scene places and banks it. */
 const CraftChase = forwardRef<THREE.Mesh, { craft: string; glow: string }>(({ craft, glow }, ref) => {
   const map = useTexture(BEHIND[craft] ?? BEHIND.aegis) as THREE.Texture;
   useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; }, [map]);
   // One uniforms object for the life of the material; only its values change.
-  const uniforms = useMemo(() => ({ map: { value: null as THREE.Texture | null }, glow: { value: new THREE.Color("#ff8ad0") }, fade: { value: 1 }, shine: { value: 0 } }), []);
+  const uniforms = useMemo(() => ({ map: { value: null as THREE.Texture | null }, glow: { value: new THREE.Color("#ff8ad0") }, fade: { value: 1 }, shine: { value: 0 }, bank: { value: 0 }, drive: { value: 0 }, damage: { value: 0 } }), []);
   uniforms.map.value = map; uniforms.glow.value.set(glow);
-  return <mesh ref={ref} renderOrder={2}>
+  return <mesh name="combat-player-craft" ref={ref} renderOrder={2}>
     <planeGeometry args={[CHASE_SIZE[0], CHASE_SIZE[1]]} />
     <shaderMaterial uniforms={uniforms} vertexShader={VERTEX} fragmentShader={PAINT} transparent depthWrite={false} toneMapped={false} />
   </mesh>;
