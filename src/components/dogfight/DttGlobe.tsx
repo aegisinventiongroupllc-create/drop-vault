@@ -11,10 +11,10 @@ import type { Rig } from "@/lib/dogfightControls";
 import NewYearSky from "@/components/dogfight/NewYearSky";
 
 const AT = LANDMARKS.globe.at, R = 300, REACH = 3000, SPIN = 0.07;
-// Behind the wormhole arrival lane, not between the pilot and the TV.
-// A 2,100-unit diameter gives the globe the giant screen's scale.
-const EXPLORE_AT = { x: WARP.start.x, y: 330, z: WARP.start.z + 2400 };
-const EXPLORE_SIZE = 3.5;
+// Deep space beyond even the widest wormhole ring, with clear air around it.
+// Keep its projected surface behind the gates (drawn at 3,600) and inside camera far.
+const EXPLORE_AT = { x: WARP.start.x, y: 1200, z: WARP.start.z + 18000 };
+const EXPLORE_SIZE = 5, EXPLORE_REACH = 4400;
 const UNITS = ["day", "hour", "minute", "second"] as const;
 const SUN = new THREE.Vector3(0.62, 0.48, 0.62).normalize();
 const SHARED_VERTEX = `varying vec3 vN; varying vec3 vP;
@@ -70,9 +70,10 @@ export default function DttGlobe({ rig, dot, jet, skin }: { rig: Rig; dot: THREE
     const exploring = s.mode === "explore", at = exploring ? EXPLORE_AT : AT;
     const size = exploring ? EXPLORE_SIZE : 1;
     // Past the edge of sight the globe is drawn closer and smaller, so it looks just as far away but never drops out of view.
-    to.set(at.x - s.pos.x, at.y - s.pos.y, at.z - s.pos.z);
-    const k = Math.min(1, REACH / (to.length() || 1));
-    group.position.set(s.pos.x + to.x * k, s.pos.y + to.y * k, s.pos.z + to.z * k); group.scale.setScalar(k * size);
+    const origin = exploring ? camera.position : s.pos;
+    to.set(at.x - origin.x, at.y - origin.y, at.z - origin.z);
+    const k = Math.min(1, (exploring ? EXPLORE_REACH : REACH) / (to.length() || 1));
+    group.position.set(origin.x + to.x * k, origin.y + to.y * k, origin.z + to.z * k); group.scale.setScalar(k * size);
     if (world.current && !rig.calm) world.current.rotation.y += Math.min(rawDelta, 0.05) * SPIN;
     // The letters ride the side of the globe that faces the pilot and fade as the pilot skims the surface.
     if (name.current) {
