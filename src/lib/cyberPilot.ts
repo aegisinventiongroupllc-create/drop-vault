@@ -16,8 +16,8 @@ export function loadSuitImage(): Promise<HTMLImageElement> {
 }
 /** A little larger than the cut-out in the artwork, so the helmet rim always overlaps the face. */
 export const FACE_OPENING = { x: 0.5, y: 0.4, rx: 0.19, ry: 0.225 } as const;
-/** The face's share of the opening's width: wide enough that the helmet's padding rests on the cheeks. */
-export const FACE_FILL = 0.94;
+/** The face's share of the opening's width: snug enough that the leather cheek pads hug the cheeks with no floating side gaps. */
+export const FACE_FILL = 0.86;
 export type FacePlacement = { zoom: number; x: number; y: number };
 /** A selfie shows head and shoulders; this starting zoom fills the helmet with the face itself. */
 export const DEFAULT_FACE: FacePlacement = { zoom: 1.6, x: 0, y: 0 };
@@ -90,7 +90,7 @@ export function facePlacement(width: number, height: number, face: FaceBox, size
   const open = { w: FACE_OPENING.rx * 2 * SIDE, h: FACE_OPENING.ry * 2 * SIDE }, base = Math.max(open.w / width, open.h / height);
   const zoom = boundedFace({ zoom: open.w * FACE_FILL / face.w / base * size, x: 0, y: 0 }).zoom, scale = base * zoom, w = width * scale, h = height * scale;
   const slide = (drawn: number, opening: number, centre: number) => drawn - opening < 1 ? 0 : (drawn / 2 - centre * scale) / ((drawn - opening) / 2);
-  return boundedFace({ zoom, x: slide(w, open.w, face.x + face.w / 2), y: slide(h, open.h, face.y + face.h * 0.5) });
+  return boundedFace({ zoom, x: slide(w, open.w, face.x + face.w / 2), y: slide(h, open.h, face.y + face.h * 0.44) });
 }
 const glowOf = (color: string, alpha: number) => { const hex = neonOf(color); return `rgba(${[1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)).join(",")},${alpha})`; };
 /** Share of the way from `from` to `to`, held between 0 and 1. */
@@ -111,33 +111,55 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const f = FACE_OPENING, cx = f.x * SIDE, cy = f.y * SIDE, rx = f.rx * SIDE, ry = f.ry * SIDE;
   const m = pilotMotion(seconds), left = cx - rx, top = cy - ry, width = rx * 2, height = ry * 2, shut = Math.max(0, Math.min(1, Number.isFinite(visor) ? visor : 0));
+  const level = m.moving ? m.pulse : VEIN_REST;
   paintPinkGalaxy(ctx, SIDE, SIDE, m.moving ? m.phase : null);
   ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
-  ctx.fillStyle = "#07070a"; ctx.fillRect(left, top, width, height);
+  ctx.fillStyle = "#06070a"; ctx.fillRect(left, top, width, height);
   if (face) {
     const [nw, nh] = sourceSize(face), p = boundedFace(placement), scale = Math.max(width / nw, height / nh) * p.zoom;
-    const w = nw * scale, h = nh * scale;
-    // The pilot breathes: the face rises and settles a little inside the padding.
-    ctx.drawImage(face, cx - w / 2 + p.x * (w - width) / 2, cy - h / 2 + p.y * (h - height) / 2 + m.breath * 1.2, w, h);
+    const w = nw * scale, h = nh * scale, dx = cx - w / 2 + p.x * (w - width) / 2, dy = cy - h / 2 + p.y * (h - height) / 2 + m.breath * 1.2;
+    // Relight the face on its own surface to match the dark gunmetal helmet before laying it inside the padding.
+    const gain = exposureFor(faceTone(face, { x: Math.max(0, (left - dx) / scale), y: Math.max(0, (top - dy) / scale), w: Math.min(nw, width / scale), h: Math.min(nh, height / scale) })) * 0.88;
+    const skin = layer("helmetFace", SIDE, SIDE);
+    relit(skin, face, { x: dx, y: dy, w, h }, cx, cy, width * 0.78, height * 0.82, gain, color, level, false);
+    ctx.drawImage(skin.canvas, 0, 0, SIDE, SIDE);
   }
-  // The face sits inside the helmet: darker toward the rim, shaded under the brow, lit at the edges by the suit's neon.
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(rx / ry, 1);
-  const recess = ctx.createRadialGradient(0, 0, ry * 0.5, 0, 0, ry * 1.02);
-  recess.addColorStop(0, "rgba(0,0,0,0)"); recess.addColorStop(0.7, "rgba(0,0,0,0.38)"); recess.addColorStop(1, "rgba(0,0,0,0.9)");
-  ctx.fillStyle = recess; ctx.fillRect(-ry * 1.2, -ry * 1.2, ry * 2.4, ry * 2.4);
-  ctx.globalCompositeOperation = "screen";
-  const rim = ctx.createRadialGradient(0, 0, ry * 0.62, 0, 0, ry);
-  rim.addColorStop(0, glowOf(color, 0)); rim.addColorStop(1, glowOf(color, 0.4));
-  ctx.fillStyle = rim; ctx.fillRect(-ry * 1.2, -ry * 1.2, ry * 2.4, ry * 2.4);
+  // Cast a contoured 3D shadow from the helmet's own leather cheek pads and overhanging brow directly onto the face.
+  ctx.save();
+  ctx.shadowColor = "rgba(2,4,10,0.9)"; ctx.shadowBlur = 26; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 10;
+  ctx.drawImage(helmet, 0, 0, SIDE, SIDE);
+  ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  ctx.drawImage(helmet, 0, 0, SIDE, SIDE);
   ctx.restore();
-  const brow = ctx.createLinearGradient(0, top, 0, top + height * 0.34);
-  brow.addColorStop(0, "rgba(0,0,0,0.62)"); brow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = brow; ctx.fillRect(left, top, width, height * 0.34);
-  // The helmet's own padding (part of the artwork) closes over the edge of the face; its shadow falls on the skin so the face is held, not floating.
+  // Subtle depth roll-off inside the cavity plus directional neon bounce from the lower jaw/cheek vents (never a flat halo ring).
   ctx.save(); ctx.translate(cx, cy); ctx.scale(rx / ry, 1);
-  const press = ctx.createRadialGradient(0, 0, ry * 0.72, 0, 0, ry * 0.98);
-  press.addColorStop(0, "rgba(0,0,0,0)"); press.addColorStop(1, "rgba(0,0,0,0.55)");
-  ctx.fillStyle = press; ctx.fillRect(-ry * 1.2, -ry * 1.2, ry * 2.4, ry * 2.4); ctx.restore();
+  const recess = ctx.createRadialGradient(0, -ry * 0.04, ry * 0.42, 0, 0, ry * 0.92);
+  recess.addColorStop(0, "rgba(0,0,0,0)"); recess.addColorStop(0.64, "rgba(2,4,10,0.34)"); recess.addColorStop(1, "rgba(0,0,0,0.88)");
+  ctx.fillStyle = recess; ctx.fillRect(-ry * 1.2, -ry * 1.2, ry * 2.4, ry * 2.4);
+  ctx.restore();
+  const brow = ctx.createLinearGradient(0, top + height * 0.04, 0, top + height * 0.4);
+  brow.addColorStop(0, "rgba(2,4,10,0.74)"); brow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = brow; ctx.fillRect(left, top, width, height * 0.4);
+  // Chin-guard shadow so the lower neck settles smoothly into the dark collar cavity.
+  const chinShadow = ctx.createLinearGradient(0, top + height * 0.72, 0, top + height);
+  chinShadow.addColorStop(0, "rgba(0,0,0,0)"); chinShadow.addColorStop(1, "rgba(2,4,10,0.82)");
+  ctx.fillStyle = chinShadow; ctx.fillRect(left, top + height * 0.72, width, height * 0.28);
+  // Moody ambient neon spill from the nearby helmet veins onto the skin midtones.
+  ctx.save(); ctx.globalCompositeOperation = "soft-light";
+  const spill = ctx.createRadialGradient(cx, cy + ry * 0.15, width * 0.12, cx, cy + ry * 0.15, width * 0.72);
+  spill.addColorStop(0, glowOf(color, 0.08 + 0.05 * level)); spill.addColorStop(1, glowOf(color, 0.26 + 0.1 * level));
+  ctx.fillStyle = spill; ctx.fillRect(left, top, width, height);
+  ctx.restore();
+  // Directional neon bounce from the cheek and chin vents, breathing with the helmet's veins.
+  ctx.save(); ctx.globalCompositeOperation = "screen";
+  const jawBounce = ctx.createRadialGradient(cx, top + height * 0.94, width * 0.08, cx, top + height * 0.94, width * 0.56);
+  jawBounce.addColorStop(0, glowOf(color, 0.13 + 0.06 * level)); jawBounce.addColorStop(0.5, glowOf(color, 0.03 + 0.03 * level)); jawBounce.addColorStop(1, glowOf(color, 0));
+  ctx.fillStyle = jawBounce; ctx.fillRect(left, top, width, height);
+  // Subtle curved optical glass sheen at the upper visor rim so the face and helmet share one photographic lens.
+  const sheen = ctx.createLinearGradient(left + width * 0.14, top + height * 0.06, left + width * 0.62, top + height * 0.42);
+  sheen.addColorStop(0, "rgba(215,232,255,0.13)"); sheen.addColorStop(0.35, "rgba(215,232,255,0.04)"); sheen.addColorStop(0.7, "rgba(215,232,255,0)");
+  ctx.fillStyle = sheen; ctx.fillRect(left, top, width, height * 0.46);
+  ctx.restore();
   if (shut > 0) {
     // Staged like the reference: a light sweep across the eyes, a brow plate coming down and a jaw plate coming up, a flash where they meet, then the scan rings spin in.
     const neon = neonOf(color), seam = top + height * 0.6, bulge = 18;
@@ -188,7 +210,7 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   }
   ctx.restore();
   ctx.drawImage(helmet, 0, 0, SIDE, SIDE);
-  lightVeins(ctx, helmet, 0, 0, SIDE, SIDE, m.moving ? m.pulse : VEIN_REST);
+  lightVeins(ctx, helmet, 0, 0, SIDE, SIDE, level);
   // The circuits surge as the plates lock, then settle back to their normal glow.
   const surge = bell(shut, 0.6, 1);
   if (surge > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * surge; ctx.drawImage(helmet, 0, 0, SIDE, SIDE); ctx.restore(); }
@@ -253,11 +275,11 @@ const part = (n: number) => n - Math.floor(n);
  * more than `swing`), cooled and given the same hard contrast, shaded away from the light and toward its edges, and edged with the
  * suit's own neon. Nothing is blurred or reshaped, so the face stays sharp and the pilot's own.
  */
-export const RELIGHT = { key: 0.4, swing: 0.4, cool: 0.2, contrast: 0.42, fall: 0.5, edge: 0.55, rim: 0.3, fresh: 1000 } as const;
+export const RELIGHT = { key: 0.39, swing: 0.44, desat: 0.26, cool: 0.22, warmKey: 0.14, contrast: 0.38, fall: 0.48, edge: 0.54, rim: 0.26, fresh: 1000 } as const;
 const tones = new WeakMap<object, { at: number; lum: number }>();
 let probe: HTMLCanvasElement | undefined;
 /** Average brightness of the face in the picture, 0 to 1; read again at most once a second, since a live camera picture keeps changing. */
-export function faceTone(picture: HTMLCanvasElement, face: { x: number; y: number; w: number; h: number }, now = typeof performance === "undefined" ? 0 : performance.now()): number {
+export function faceTone(picture: PilotSource, face: { x: number; y: number; w: number; h: number }, now = typeof performance === "undefined" ? 0 : performance.now()): number {
   const kept = tones.get(picture);
   if (kept && now - kept.at < RELIGHT.fresh) return kept.lum;
   let lum: number = RELIGHT.key;
@@ -280,34 +302,43 @@ export const exposureFor = (lum: number): number => Math.max(1 - RELIGHT.swing, 
  * Draws `picture` (head or hair, already cut out) into `into` (a surface of its own, so no edge of a cut shows) relit for the armor. `box` is where the picture lands, `fx`, `fy`, `fw`, `fh` the
  * face's middle and size on the canvas. Every step only touches the picture's own rectangle and is cut back to the picture's outline at the end.
  */
-function relit(into: CanvasRenderingContext2D, picture: HTMLCanvasElement, box: { x: number; y: number; w: number; h: number }, fx: number, fy: number, fw: number, fh: number, gain: number, rimLight: string | null, level: number): void {
+function relit(into: CanvasRenderingContext2D, picture: PilotSource, box: { x: number; y: number; w: number; h: number }, fx: number, fy: number, fw: number, fh: number, gain: number, rimLight: string | null, level: number, fadeTop = true): void {
   const { x, y, w, h } = box, fill = (style: string | CanvasGradient, mode: GlobalCompositeOperation, alpha = 1) => { into.globalCompositeOperation = mode; into.globalAlpha = alpha; into.fillStyle = style; into.fillRect(x, y, w, h); };
   into.globalCompositeOperation = "source-over"; into.globalAlpha = 1; into.drawImage(picture, x, y, w, h);
-  // Exposure: a bright selfie comes down to the armor's light, a dark one comes up to it.
-  if (gain < 1) { const g = Math.round(255 * gain); fill(`rgb(${g},${g},${g})`, "multiply"); }
+  // Exposure: a bright selfie comes down into the armor's cool moody light, a dark one lifts cleanly.
+  if (gain < 1) { const g = Math.round(255 * gain); fill(`rgb(${Math.max(0, g - 8)},${Math.max(0, g - 3)},${Math.min(255, g + 8)})`, "multiply"); }
   else if (gain > 1) { const g = Math.round(255 * (1 - 1 / gain)); fill(`rgb(${g},${g},${g})`, "screen"); }
-  // The armor's hard contrast (the picture laid over itself), then its cool steel cast.
+  // Pull back warm indoor saturation so skin reads as real film photography beside dark gunmetal armor.
+  fill("rgb(128,128,128)", "saturation", RELIGHT.desat);
+  // Cinematic studio grade: sculpted contrast, cool steel ambient shadows, and a flattering warm key light on eyes and cheekbones.
   into.globalCompositeOperation = "soft-light"; into.globalAlpha = RELIGHT.contrast; into.drawImage(picture, x, y, w, h);
-  fill("#7088b8", "soft-light", RELIGHT.cool);
+  fill("#5d78b0", "soft-light", RELIGHT.cool);
+  if (rimLight) {
+    const keyGlow = into.createRadialGradient(fx, fy - fh * 0.08, fw * 0.06, fx, fy - fh * 0.04, fw * 0.72);
+    keyGlow.addColorStop(0, `rgba(255,214,196,${RELIGHT.warmKey})`); keyGlow.addColorStop(0.65, `rgba(255,198,180,${RELIGHT.warmKey * 0.35})`); keyGlow.addColorStop(1, "rgba(255,198,180,0)");
+    fill(keyGlow, "soft-light", 1);
+  }
   // One light from above: the brow keeps it, the jaw and neck fall away from it.
   const fall = into.createLinearGradient(0, fy - fh * 0.45, 0, fy + fh * 0.7), low = Math.round(255 * (1 - RELIGHT.fall * (rimLight ? 1 : 0.45)));
-  fall.addColorStop(0, "rgb(255,255,255)"); fall.addColorStop(0.55, "rgb(226,226,232)"); fall.addColorStop(1, `rgb(${low},${low},${low + 14})`);
+  fall.addColorStop(0, "rgb(255,255,255)"); fall.addColorStop(0.58, "rgb(228,228,236)"); fall.addColorStop(1, `rgb(${low},${low},${low + 16})`);
   fill(fall, "multiply");
   // The head is round: it darkens toward both sides, where the suit's neon then catches it. Hair lying wide over the armor keeps its own light.
   const side = into.createLinearGradient(fx - fw * 0.72, 0, fx + fw * 0.72, 0), dark = Math.round(255 * (1 - RELIGHT.edge));
-  side.addColorStop(0, `rgb(${dark},${dark},${dark + 12})`); side.addColorStop(0.3, "rgb(255,255,255)"); side.addColorStop(0.7, "rgb(255,255,255)"); side.addColorStop(1, `rgb(${dark},${dark},${dark + 12})`);
+  side.addColorStop(0, `rgb(${dark},${dark},${dark + 14})`); side.addColorStop(0.28, "rgb(255,255,255)"); side.addColorStop(0.72, "rgb(255,255,255)"); side.addColorStop(1, `rgb(${dark},${dark},${dark + 14})`);
   if (rimLight) fill(side, "multiply");
   if (rimLight) {
     // Only the head's own edges catch the neon; long hair lying over the armor keeps its own colour.
     const rim = into.createLinearGradient(fx - fw * 0.66, 0, fx + fw * 0.66, 0), lit = RELIGHT.rim * (0.7 + 0.3 * level);
-    rim.addColorStop(0, glowOf(rimLight, lit)); rim.addColorStop(0.2, glowOf(rimLight, 0)); rim.addColorStop(0.8, glowOf(rimLight, 0)); rim.addColorStop(1, glowOf(rimLight, lit));
+    rim.addColorStop(0, glowOf(rimLight, lit)); rim.addColorStop(0.18, glowOf(rimLight, 0)); rim.addColorStop(0.82, glowOf(rimLight, 0)); rim.addColorStop(1, glowOf(rimLight, lit));
     fill(rim, "screen");
   }
   // Back to the picture's own outline; a picture cut off by its own top edge fades out there instead of ending in a straight line.
   into.globalCompositeOperation = "destination-in"; into.globalAlpha = 1; into.drawImage(picture, x, y, w, h);
-  const top = into.createLinearGradient(0, y, 0, y + h * 0.05);
-  top.addColorStop(0, "rgba(0,0,0,1)"); top.addColorStop(1, "rgba(0,0,0,0)");
-  into.globalCompositeOperation = "destination-out"; into.fillStyle = top; into.fillRect(x, y, w, h * 0.05);
+  if (fadeTop) {
+    const top = into.createLinearGradient(0, y, 0, y + h * 0.05);
+    top.addColorStop(0, "rgba(0,0,0,1)"); top.addColorStop(1, "rgba(0,0,0,0)");
+    into.globalCompositeOperation = "destination-out"; into.fillStyle = top; into.fillRect(x, y, w, h * 0.05);
+  }
   into.globalCompositeOperation = "source-over";
 }
 
@@ -413,10 +444,10 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
     head.globalCompositeOperation = "source-atop";
     // The jaw shades the neck below it, the ring's lip shades it further, and the suit's neon catches the jaw from below.
     const under = head.createLinearGradient(0, chin - fh * 0.04, 0, lip + 2);
-    under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(0,0,0,0.78)");
+    under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(2,4,10,0.84)");
     head.fillStyle = under; head.fillRect(0, chin - fh * 0.04, W, H);
-    const lit = head.createRadialGradient(fx, lip, 0, fx, lip, fw * 0.75);
-    lit.addColorStop(0, glowOf(color, 0.07 + 0.05 * level)); lit.addColorStop(1, glowOf(color, 0));
+    const lit = head.createRadialGradient(fx, lip, 0, fx, lip, fw * 0.78);
+    lit.addColorStop(0, glowOf(color, 0.12 + 0.07 * level)); lit.addColorStop(1, glowOf(color, 0));
     head.fillStyle = lit; head.fillRect(0, 0, W, H);
     head.restore();
     // The head's shadow falls into the ring behind and below it.

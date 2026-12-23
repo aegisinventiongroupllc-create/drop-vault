@@ -107,7 +107,7 @@ export function resizeExplore(s: Dogfight, dt: number): void {
  * `turn` is how fast the seat swings (radians a second, all the way round), `pitch` how far it looks up or down, `speed` the pair's extra pace on two engines,
  * `shield` the share of each hit that gets through the pair's bubble, `gap` the seconds between link and unlink presses.
  */
-export const GUNNER = { turn: 2.6, pitch: 1.35, speed: 1.3, shield: 0.5, gap: 0.6 } as const;
+export const GUNNER = { turn: 2.6, pitch: 1.35, speed: 2.1, shield: 0.5, gap: 0.6 } as const;
 export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
 
 /**
@@ -445,7 +445,7 @@ function wingman(s: Dogfight): DogfightInput {
     const to = toLocal(s.quat, sub(thing.at, s.pos)), side = Math.hypot(to.x, to.y);
     if (to.z < 0 && -to.z < thing.r + 260 && side < thing.r + 45) { yaw = to.x > 0 ? -1 : 1; pitch = to.y > 0 ? -0.7 : 0.7; break; }
   }
-  return { ...IDLE_INPUT, pitch, yaw, throttle: s.throttle < 0.8 ? 1 : 0 };
+  return { ...IDLE_INPUT, pitch, yaw, throttle: 1 };
 }
 
 /** What the craft is running low on, for the display: empty while all is well, on a pad, in explore flight or once the round is over. */
@@ -572,7 +572,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   const ql = Math.hypot(q.x, q.y, q.z, q.w) || 1; q = { x: q.x / ql, y: q.y / ql, z: q.z / ql, w: q.w / ql };
   s.quat = q;
   const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
-  s.boosting = live && fly.boost;
+  s.boosting = live && (gunner ? stick.boost : fly.boost);
   const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) * (gunner ? GUNNER.speed : 1) : 14;
   // The brake overrides throttle and boost: the craft stops quickly, stays still while it is held and flies on when it is let go.
   const braking = live && !!fly.brake;

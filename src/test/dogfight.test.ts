@@ -817,7 +817,10 @@ describe("linked jets: the gunner seat", () => {
   it("the wingman flies the pair faster than one jet and the shared bubble halves each hit", () => {
     const pair = newDogfight(seeded()), solo = newDogfight(seeded());
     press(pair, { link: true }); press(pair, {}, 60 * 6); press(solo, { throttle: 1 }, 60 * 6);
-    expect(pair.phase).toBe("fight"); expect(pair.speed).toBeGreaterThan(solo.speed);
+    expect(pair.phase).toBe("fight"); expect(pair.speed).toBeGreaterThan(solo.speed * 1.8);
+    const boosted = newDogfight(seeded());
+    press(boosted, { link: true }); press(boosted, { boost: true }, 60 * 6);
+    expect(boosted.speed).toBeGreaterThan(pair.speed * 1.3);
     expect(GUNNER.shield).toBe(0.5);
   });
 });

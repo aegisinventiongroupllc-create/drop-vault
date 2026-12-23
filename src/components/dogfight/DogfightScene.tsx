@@ -210,8 +210,9 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (m.zoom < 0.002 && !s.zoomed) m.zoom = 0;
     if (aerial) {
       if (!m.aerial) chase.copy(shipQ);
-      // During a backflip the camera holds its heading so the craft itself is seen going up and over; it swings round behind once the flip ends.
-      if (calm || s.flip <= 0) chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
+      // While linked in aerial view the camera follows the gunner seat's aim so steering and firing stay playable; during a backflip it holds heading.
+      const targetQ = s.linked ? (() => { const eye = aimQuat(s); return tools.sightLook.set(eye.x, eye.y, eye.z, eye.w); })() : shipQ;
+      if (calm || s.flip <= 0) chase.slerp(targetQ, 1 - Math.exp(-(calm ? 30 : s.linked ? 12 : 6) * dt));
       // Hits and nearby blasts rattle the camera; boosting lets the craft pull away from it.
       const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5 + dockPulse * 4.2;
       // The target sight brings the eye forward over the craft's nose and levels it, so the craft is behind the view and the target fills it.
@@ -315,7 +316,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
     }
     m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
-    const fov = (m.baseFov + (calm ? 0 : m.kick * 7 + (rig.warpFov ?? 0))) * (1 - (1 - SIGHT.fov) * m.zoom);
+    const fov = (m.baseFov + (calm ? 0 : m.kick * 7 + (s.linked ? 6 : 0) + (rig.warpFov ?? 0))) * (1 - (1 - SIGHT.fov) * m.zoom);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
     skyBox.current?.position.copy(cam.position);

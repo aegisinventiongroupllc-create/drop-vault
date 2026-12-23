@@ -26,35 +26,40 @@ describe("Cyber Pilot Suit", () => {
     expect(boundedFace({ zoom: Infinity, x: -5, y: 9 })).toEqual({ zoom: DEFAULT_FACE.zoom, x: -1, y: 1 });
     expect(boundedFace({ zoom: 2, x: 0.5, y: -0.5 })).toEqual({ zoom: 2, x: 0.5, y: -0.5 });
   });
-  it("puts the face behind the helmet: face first inside the opening, helmet drawn over it last", () => {
-    const { canvas, draws, ellipses, arcs } = fakeCanvas();
-    const helmet = {} as HTMLCanvasElement, face = { naturalWidth: 640, naturalHeight: 640 } as HTMLImageElement;
-    drawCyberPilot(canvas, helmet, face, "#ff0080", { zoom: 2, x: 0, y: 0 });
-    expect([canvas.width, canvas.height]).toEqual([512 * PILOT_SCALE, 512 * PILOT_SCALE]);
-    expect(draws).toHaveLength(2);
-    expect(draws[0][0]).toBe(face);
-    // The face fills the taller side of the opening, doubled by the zoom, and stays centred in it.
-    expect(draws[0][3]).toBeCloseTo(FACE_OPENING.ry * 2 * 512 * 2);
-    expect(draws[0][1] + draws[0][3] / 2).toBeCloseTo(256);
-    expect(draws[1]).toEqual([helmet,0,0,512,512]);
-    expect(ellipses[0].slice(0,4)).toEqual([256, FACE_OPENING.y * 512, FACE_OPENING.rx * 512, FACE_OPENING.ry * 512]);
-    expect(arcs).toHaveLength(0);
+  it("puts the relit face behind the helmet: face relit first inside the opening, helmet drawn over it last", () => {
+    const made: ReturnType<typeof fakeCanvas>[] = [], create = vi.spyOn(document, "createElement").mockImplementation(() => { const next = fakeCanvas(); made.push(next); return next.canvas; });
+    try {
+      const { canvas, draws, ellipses, arcs } = fakeCanvas();
+      const helmet = {} as HTMLCanvasElement, face = { naturalWidth: 640, naturalHeight: 640 } as HTMLImageElement;
+      drawCyberPilot(canvas, helmet, face, "#ff0080", { zoom: 2, x: 0, y: 0 });
+      expect([canvas.width, canvas.height]).toEqual([512 * PILOT_SCALE, 512 * PILOT_SCALE]);
+      const faceLayer = made.find(item => item.draws.some(d => d[0] === face && d.length === 5));
+      expect(faceLayer).toBeDefined();
+      // The face fills the taller side of the opening, doubled by the zoom, and stays centred in it.
+      expect(faceLayer!.draws[0][3]).toBeCloseTo(FACE_OPENING.ry * 2 * 512 * 2);
+      expect(faceLayer!.draws[0][1] + faceLayer!.draws[0][3] / 2).toBeCloseTo(256);
+      // Relit face is composited inside the opening, and the helmet itself is drawn last on top.
+      expect(draws.some(d => d[0] === faceLayer!.canvas)).toBe(true);
+      expect(draws[draws.length - 1]).toEqual([helmet, 0, 0, 512, 512]);
+      expect(ellipses[0].slice(0, 4)).toEqual([256, FACE_OPENING.y * 512, FACE_OPENING.rx * 512, FACE_OPENING.ry * 512]);
+      expect(arcs).toHaveLength(0);
+    } finally { create.mockRestore(); }
   });
   it("shows the scan ring only when the visor is closed, and still ends with the helmet on top", () => {
     const { canvas, draws, arcs } = fakeCanvas();
     const helmet = {} as HTMLCanvasElement;
     drawCyberPilot(canvas, helmet, null, "#ff0080", DEFAULT_FACE, 1);
     expect(arcs).toHaveLength(3);
-    expect(draws).toEqual([[helmet,0,0,512,512]]);
+    expect(draws[draws.length - 1]).toEqual([helmet, 0, 0, 512, 512]);
   });
   it("closes in stages: the plates meet before the scan rings appear, and the circuits surge only mid-close", () => {
     const helmet = {} as HTMLCanvasElement;
     const early = fakeCanvas(); drawCyberPilot(early.canvas, helmet, null, "#ff0080", DEFAULT_FACE, 0.4);
     expect(early.arcs).toHaveLength(0);
-    expect(early.draws).toEqual([[helmet,0,0,512,512]]);
+    expect(early.draws.filter(d => d[0] === helmet)).toHaveLength(3);
     const late = fakeCanvas(); drawCyberPilot(late.canvas, helmet, null, "#ff0080", DEFAULT_FACE, 0.85);
     expect(late.arcs).toHaveLength(3);
-    expect(late.draws).toEqual([[helmet,0,0,512,512],[helmet,0,0,512,512]]);
+    expect(late.draws.filter(d => d[0] === helmet)).toHaveLength(4);
   });
   it("helmet off: the chin stands just above the ring's front lip and the face is sized to that body, wherever the face is in the photo", () => {
     const { width: W, height: H } = FULL_SUIT;
@@ -77,23 +82,25 @@ describe("Cyber Pilot Suit", () => {
       const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
       const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
       drawFullPilot(canvas, suit, cutout, "#ff0080");
-      // The pink galaxy is painted once and laid down first, behind everything; then the head surface, the brightness probe, and the surfaces the head and the hair are relit on.
-      expect(made).toHaveLength(5);
-      const galaxy = made[0].canvas, headLayer = made[1], skinLayer = made[3], hairLayer = made[4];
-      expect(draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hairLayer.canvas]);
+      const headLayer = made.find(item => item.draws.some(d => made.some(other => other.canvas === d[0] && other.draws.some(inner => inner[0] === person))));
+      const skinLayer = made.find(item => item.draws.some(d => d[0] === person));
+      const hairLayer = made.find(item => item.draws.some(d => d[0] === hair));
+      expect(headLayer && skinLayer && hairLayer).toBeTruthy();
+      expect(draws.slice(-3).map(draw => draw[0])).toEqual([suit, headLayer!.canvas, hairLayer!.canvas]);
+      expect(headLayer!.draws.map(draw => draw[0])).toEqual([skinLayer!.canvas]);
       expect(headLayer.draws.map(draw => draw[0])).toEqual([skinLayer.canvas]);
       // Head and hair are relit from the pilot's own pictures only, and cut back to their own outlines last.
-      expect(new Set(skinLayer.draws.map(draw => draw[0]))).toEqual(new Set([person]));
-      expect(new Set(hairLayer.draws.map(draw => draw[0]))).toEqual(new Set([hair]));
+      expect(new Set(skinLayer!.draws.map(draw => draw[0]))).toEqual(new Set([person]));
+      expect(new Set(hairLayer!.draws.map(draw => draw[0]))).toEqual(new Set([hair]));
       // Head and hair share one position, so the hair stays on the head.
-      expect(hairLayer.draws[0].slice(1)).toEqual(skinLayer.draws[0].slice(1));
+      expect(hairLayer!.draws[0].slice(1)).toEqual(skinLayer!.draws[0].slice(1));
       // The finished head is laid down at layout size, whatever it was drawn at.
-      expect(draws[2].slice(1)).toEqual([0, 0, FULL_SUIT.width, FULL_SUIT.height]);
+      expect(draws[draws.length - 2].slice(1)).toEqual([0, 0, FULL_SUIT.width, FULL_SUIT.height]);
       const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
-      expect(bare.draws.map(draw => draw[0])).toEqual([galaxy, suit]);
+      expect(bare.draws[bare.draws.length - 1][0]).toBe(suit);
       // Alive: sparks rise behind, and the head and hair still come last.
       const alive = fakeCanvas(); drawFullPilot(alive.canvas, suit, cutout, "#ff0080", 1, 3);
-      expect(alive.draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hairLayer.canvas]);
+      expect(alive.draws.slice(-3).map(draw => draw[0])).toEqual([suit, headLayer!.canvas, hairLayer!.canvas]);
       expect(alive.arcs.length).toBeGreaterThan(0);
     } finally { create.mockRestore(); }
   });
@@ -143,7 +150,7 @@ describe("Cyber Pilot Suit", () => {
     expect(face.w * scale).toBeCloseTo(open.w * FACE_FILL);
     const left = side * FACE_OPENING.x - w / 2 + placement.x * (w - open.w) / 2, top = side * FACE_OPENING.y - h / 2 + placement.y * (h - open.h) / 2;
     expect(left + (face.x + face.w / 2) * scale).toBeCloseTo(side * FACE_OPENING.x);
-    expect(top + (face.y + face.h / 2) * scale).toBeCloseTo(side * FACE_OPENING.y);
+    expect(top + (face.y + face.h * 0.44) * scale).toBeCloseTo(side * FACE_OPENING.y);
   });
   it("cut-out edges are fully clear below 30% confidence and fully solid above 70%; a missing face falls back to the middle of the photo", () => {
     expect([maskAlpha(0), maskAlpha(0.3), maskAlpha(0.5), maskAlpha(0.7), maskAlpha(1)]).toEqual([0, 0, 128, 255, 255]);

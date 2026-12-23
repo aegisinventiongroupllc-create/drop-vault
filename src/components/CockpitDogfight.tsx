@@ -155,6 +155,7 @@ export default function CockpitDogfight() {
   /** Explore flight: on while it is flown, whether the craft is over the landing pad, and the view to give back after a light-speed jump. */
   const [explore, setExplore] = useState(false), [land, setLand] = useState(false);
   const viewBefore = useRef<"cockpit" | "aerial" | null>(null);
+  const linkViewBefore = useRef<"cockpit" | "aerial" | null>(null);
   /** Held at the pick-any-country wormhole: the list is open, and the country chosen so far. */
   const [choosing, setChoosing] = useState(false), [pick, setPick] = useState("");
   const fileFlight = (kills: number, won: boolean) => {
@@ -213,6 +214,8 @@ export default function CockpitDogfight() {
     else if (event === "perk" && state.perk) announce(PERK_CODES[state.perk]);
     else if (event === "haloIn") announce(GALAXY_COPY.halo);
     else if (event === "low") announce(GALAXY_COPY.lowSupplies);
+    else if (event === "link") { linkViewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); }
+    else if (event === "unlink") { if (linkViewBefore.current) { game.view = linkViewBefore.current; setView(linkViewBefore.current); linkViewBefore.current = null; } }
     // A wormhole jump is always watched from the pilot's seat, like a film; the view chosen before comes back on the far side.
     else if (event === "warpPick") { if (document.pointerLockElement) document.exitPointerLock(); setThumb(null); setPick(""); setChoosing(true); }
     else if (event === "warpIn") { viewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); announce(GALAXY_COPY.lightSpeed); }
@@ -230,7 +233,7 @@ export default function CockpitDogfight() {
       setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
   };
 
-  const switchView = () => { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
+  const switchView = () => { linkViewBefore.current = null; game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
@@ -533,12 +536,14 @@ export default function CockpitDogfight() {
 
   const goal = gauges.goal;
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
-    {!docked && !comms && !choosing && <button type="button" data-testid="mode-switch" data-mode={explore ? "explore" : "fight"} onPointerDown={event => event.stopPropagation()} onClick={() => (explore ? start(undefined, "tdm") : startExplore())} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>{explore ? GALAXY_COPY.fightMode : GALAXY_COPY.exploreMode}</button>}
+  const perkBar = flying && <div className={`pointer-events-none flex max-w-[15rem] flex-col gap-1 ${tall ? "items-end" : "items-start"}`}>
+    <div className={`flex flex-wrap gap-1.5 ${tall ? "justify-end" : "justify-start"}`}>
+      {!docked && !comms && !choosing && <button type="button" data-testid="mode-switch" data-mode={explore ? "explore" : "fight"} onPointerDown={event => event.stopPropagation()} onClick={() => (explore ? start(undefined, "tdm") : startExplore())} className="hud-panel pointer-events-auto min-h-9 px-2.5 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>{explore ? GALAXY_COPY.fightMode : GALAXY_COPY.exploreMode}</button>}
+      {!explore && !docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-9 px-2.5 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
+    </div>
     {land && !docked && !comms && <Link to={`${stationFeedLink(sectorCode)}&from=explore`} data-testid="land-now" onPointerDown={event => event.stopPropagation()} className="hud-panel pointer-events-auto flex min-h-11 items-center px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.landNow}</Link>}
     {ship && !docked && !comms && <button type="button" data-testid="ship-land" onPointerDown={event => event.stopPropagation()} onClick={landShip} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.landShip}</button>}
     {boostLock && <p data-testid="boost-locked" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.boostLocked}</p>}
-    {!explore && !docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
     {gauges.linked && <p data-testid="gunner-seat" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))" }}>{GALAXY_COPY.gunnerSeat}</p>}
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
     {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
