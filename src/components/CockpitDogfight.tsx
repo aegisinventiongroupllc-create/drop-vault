@@ -20,7 +20,7 @@ import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
 import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
-import { SHIP_SHOWCASE } from "@/lib/shipPictures";
+import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
@@ -43,7 +43,7 @@ const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowR
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
 /** Perk markings, the same in every language like the weapon codes; the start screen explains them in the visitor's language. */
-const PERK_CODES: Record<PerkKind, string> = { armor: "INVINCIBLE", salvo: "2X MISSILES", ghost: "INVISIBLE" };
+const PERK_CODES: Record<PerkKind, string> = { armor: "INVINCIBLE", salvo: "2X TORPEDOES", ghost: "INVISIBLE" };
 /** How long the shot-down pilot watches the winner fly by before the result card opens. */
 const FLYBY_MS = 4500;
 const ALERTS = ["clear", "lock", "launch"] as const;
@@ -591,6 +591,7 @@ export default function CockpitDogfight() {
             <span className="galaxy-bay-rail galaxy-bay-rail-left" aria-hidden="true" />
             <span className="galaxy-bay-rail galaxy-bay-rail-right" aria-hidden="true" />
             <img src={SHIP_SHOWCASE[build.craft].small} srcSet={SHIP_SHOWCASE[build.craft].srcSet} sizes="(min-width: 900px) 620px, (min-width: 600px) 850px, 100vw" width={1280} height={720} decoding="async" fetchPriority="high" alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" />
+            <img src={SHIP_LIGHTS[build.craft]} alt="" aria-hidden="true" decoding="async" className="galaxy-bay-craft craft-lights craft-lights-fill" />
           </div>
           <div className="galaxy-bay-manifest relative z-10">
             <p className="text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.hangar}</p>

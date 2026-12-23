@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type ShipBuild } from "@/lib/shipBuild";
-import { SHIP_SHOWCASE } from "@/lib/shipPictures";
+import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import HexColorWheel from "@/components/HexColorWheel";
 import PilotFace from "@/components/dogfight/PilotFace";
 import PilotSnap from "@/components/dogfight/PilotSnap";
@@ -15,7 +15,10 @@ function ShipPicture({ build }: { build: ShipBuild }) {
   const craft = craftOf(build.craft), glow = buildGlow(build);
   return <div className="relative mx-auto mt-2 flex h-52 w-full items-center justify-center sm:h-64" data-testid="ship-picture" data-craft={craft.id} data-glow={glow}>
     <span aria-hidden="true" className="absolute inset-x-6 inset-y-4 rounded-full blur-2xl" style={{ background: glow, opacity: 0.16 }} />
-    <img src={SHIP_SHOWCASE[craft.id].small} srcSet={SHIP_SHOWCASE[craft.id].srcSet} sizes="(min-width: 900px) 520px, 90vw" width={1280} height={720} loading="lazy" decoding="async" alt={craft.name} className="relative max-h-full max-w-full rounded-lg object-contain" />
+    <div className="relative aspect-video h-full max-w-full">
+      <img src={SHIP_SHOWCASE[craft.id].small} srcSet={SHIP_SHOWCASE[craft.id].srcSet} sizes="(min-width: 900px) 520px, 90vw" width={1280} height={720} loading="lazy" decoding="async" alt={craft.name} className="absolute inset-0 h-full w-full rounded-lg object-contain" />
+      <img src={SHIP_LIGHTS[craft.id]} alt="" aria-hidden="true" loading="lazy" decoding="async" data-testid="craft-lights" className="craft-lights absolute inset-0 h-full w-full rounded-lg object-contain" />
+    </div>
   </div>;
 }
 

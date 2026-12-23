@@ -42,3 +42,12 @@
 
 # Pilot profiles and fun facts (Dec 23)
 - [x] Five gaming fun facts per member, saved to the account; shown on a tap-to-open profile for pilots met in space and on the member's own match card and profile screen. Rules tested; own card checked on phone and desktop sizes with a sample member. The profile of another real pilot in space comms was not checked on screen (needs two 18+ confirmed accounts).
+
+# Realism pass (Dec 23, afternoon)
+- [x] Head attached to the suit by a real neck (full suit) and wrapped by helmet padding (helmet on)
+- [x] Bright, slowly pulsing neon veins on both suits and the helmet
+- [x] Glamour finish on every pilot face (owner: "sexier"), made on the device
+- [x] Craft: no wheels, hover pads underneath, neon veins, using the owner's four craft pictures
+- Next, at the owner's request: Persona, then TryBit
+- [x] Space weapons: bullets become laser bolts, missiles become energy (laser) torpedoes, in looks, names and wording; damage and counts unchanged
+- [ ] Linked jets (owner, Dec 19 and Dec 23): two same-country fighters both tap OK, the second locks underneath facing the same way, the pair is faster with a bubble shield, and the bottom pilot fires rear lasers at jets, missiles and asteroids while the top pilot steers; either can break away. All four craft may link. Not started; until live matches exist the partner would be a computer wingman.

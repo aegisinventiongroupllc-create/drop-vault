@@ -57,8 +57,9 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
       const armor = full ? tintedSuit(suit, light, FULL_SUIT.width, FULL_SUIT.suitHeight) : tintedSuit(suit, light);
       paint.current = still => {
         const target = canvas.current, head = subject.current; if (!target) return;
-        if (full) drawFullPilot(target, armor, head, light, size, still || calm ? undefined : (performance.now() - clock.current) / 1000);
-        else drawCyberPilot(target, armor, head?.source ?? null, light, head ? facePlacement(head.width, head.height, head.face, size) : DEFAULT_FACE, visor.current);
+        const seconds = still || calm ? undefined : (performance.now() - clock.current) / 1000;
+        if (full) drawFullPilot(target, armor, head, light, size, seconds);
+        else drawCyberPilot(target, armor, head?.person ?? null, light, head ? facePlacement(head.width, head.height, head.face, size) : DEFAULT_FACE, visor.current, seconds);
       };
       paint.current(); setReady(true);
     }).catch(() => { if (request === generation.current) setFailed(true); });
@@ -82,9 +83,9 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [closed, ready, full]);
-  // The full-suit pilot is alive: it breathes, shifts and glows on its own. A live camera clip paints its own frames instead.
+  // The pilot is alive in both looks: the suit's veins swell slowly, and the full-suit pilot breathes and shifts. A live camera clip paints its own frames instead.
   useEffect(() => {
-    if (!ready || !full || calm || clipUrl) return;
+    if (!ready || calm || clipUrl) return;
     let frame = 0, last = 0;
     const step = (now: number) => { frame = requestAnimationFrame(step); if (live.current || now - last < 33) return; last = now; paint.current(); };
     frame = requestAnimationFrame(step);

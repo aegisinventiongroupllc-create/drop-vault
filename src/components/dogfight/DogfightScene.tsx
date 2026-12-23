@@ -18,6 +18,8 @@ import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
+/** Hull veins swell once every four seconds. */
+const VEIN_RATE = Math.PI / 2;
 const CHASE_SEAT = { up: 48, back: 145 } as const;
 /** How far the galaxy photo is dimmed: the pink clouds stay rich (the owner's pick) while lit craft, shots and blasts still stand out. */
 const SKY_DIM = "#b6a6b4";
@@ -53,15 +55,14 @@ function asteroid(): THREE.BufferGeometry {
   return geometry;
 }
 
-/** A real-looking rocket: white body, dark nose, coloured band, four fins and a nozzle. Nose is +Z. */
+/** A laser torpedo: a white-hot lance of light inside a pink plasma sheath, ringed by two containment halos. It is drawn as light, so it glows rather than shines. Nose is +Z. */
 function rocket() {
   const pieces = [
-    tinted(new THREE.CylinderGeometry(0.3, 0.3, 3, 12).rotateX(Math.PI / 2), "#e9ecf1"),
-    tinted(new THREE.ConeGeometry(0.3, 1.1, 12).rotateX(Math.PI / 2).translate(0, 0, 2.05), "#2a2f38"),
-    tinted(new THREE.CylinderGeometry(0.315, 0.315, 0.3, 12).rotateX(Math.PI / 2).translate(0, 0, 0.9), "#ff3d8f"),
-    tinted(new THREE.CylinderGeometry(0.2, 0.3, 0.45, 12).rotateX(Math.PI / 2).translate(0, 0, -1.7), "#15181e"),
+    tinted(new THREE.SphereGeometry(0.5, 12, 8).scale(1, 1, 5), "#ff2f8f"),
+    tinted(new THREE.SphereGeometry(0.24, 10, 6).scale(1, 1, 8.5), "#ffffff"),
+    tinted(new THREE.TorusGeometry(0.62, 0.07, 6, 16).translate(0, 0, 0.9), "#ff9ad2"),
+    tinted(new THREE.TorusGeometry(0.5, 0.06, 6, 16).translate(0, 0, -0.9), "#ff9ad2"),
   ];
-  for (let i = 0; i < 4; i++) pieces.push(tinted(new THREE.BoxGeometry(0.05, 0.75, 0.9).translate(0, 0.6, -1.1).rotateZ(i * Math.PI / 2), "#8c939f"));
   return mergeGeometries(pieces.map(piece => { const flat = piece.index ? piece.toNonIndexed() : piece; flat.deleteAttribute("uv"); return flat; }))!.scale(1.5, 1.5, 1.5);
 }
 
@@ -107,7 +108,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       left: texture(paintPanel(512, 256, [{ text: "SHD", x: 34, y: 88, size: 40, color: HOLO }, { text: "HULL", x: 34, y: 176, size: 40, color: PINK_SOFT }], true)),
       power: ["1 WPN", "2 SHD", "3 ENG"].map(label => texture(paintPanel(256, 128, [{ text: label, x: 128, y: 66, size: 38, align: "center" }]))),
       dashCanvas, dash: texture(dashCanvas), flagCanvas, flag: texture(flagCanvas),
-      contact, enemy: fighterJet(), jetSkin: texture(jet.skin), jetRelief: new THREE.CanvasTexture(jet.relief), missile: rocket(), tracer: new THREE.CylinderGeometry(0.34, 0.05, 13, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.13, 0.02, 12, 5).rotateX(Math.PI / 2),
+      contact, enemy: fighterJet(), jetSkin: texture(jet.skin), jetLights: texture(jet.lights), jetRelief: new THREE.CanvasTexture(jet.relief), missile: rocket(), tracer: new THREE.CylinderGeometry(0.26, 0.2, 18, 6).rotateX(Math.PI / 2), core: new THREE.CylinderGeometry(0.1, 0.08, 17.5, 5).rotateX(Math.PI / 2),
       bar: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
     };
   }, []);
@@ -210,6 +211,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         paint.shine.value = s.perk === "armor" ? 0.9 + (calm ? 0 : Math.sin(s.t * 5) * 0.25) : 0;
         paint.bank.value = calm ? 0 : THREE.MathUtils.clamp(s.rates.r + s.rates.y, -1, 1);
         paint.drive.value = s.boosting ? 1 : Math.min(0.6, s.throttle * 0.6);
+        paint.vein.value = calm ? 0.3 : 0.15 + 0.4 * (0.5 - 0.5 * Math.cos(s.t * VEIN_RATE));
         paint.damage.value = Math.max(0, 1 - s.hull / s.ship.hull);
       }
       if (aura.current) { aura.current.visible = s.perk === "armor"; aura.current.scale.setScalar(95 + (calm ? 0 : Math.sin(s.t * 5) * 9)); }
@@ -287,6 +289,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         if (ring) { ring.visible = !!enemy; if (enemy) { ring.position.set(enemy.pos.x, enemy.pos.y, enemy.pos.z); ring.scale.setScalar(Math.max(30, Math.hypot(enemy.pos.x - s.pos.x, enemy.pos.y - s.pos.y, enemy.pos.z - s.pos.z) * 0.09)); } }
       }
       enemies.current.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
+      // Every jet's hull veins swell together, slowly.
+      (enemies.current.material as THREE.MeshStandardMaterial).emissiveIntensity = calm ? 1.1 : 0.7 + 0.9 * (0.5 - 0.5 * Math.cos(s.t * VEIN_RATE));
     }
     if (bolts.current) {
       const look = gunLook(s.ship.craft);
@@ -310,13 +314,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       bolts.current.instanceMatrix.needsUpdate = true; if (cores.current) cores.current.instanceMatrix.needsUpdate = true; if (bolts.current.instanceColor) bolts.current.instanceColor.needsUpdate = true;
     }
     if (missiles.current && burn.current && trail.current) {
-      // Rockets: a spinning body, a white-hot exhaust and a trail of fire that cools into smoke.
+      // Laser torpedoes: a spinning lance of light with a white-hot tail and a wake of glowing plasma that fades out. No smoke in space.
       const fire = burn.current.geometry.attributes.position as THREE.BufferAttribute, place = trail.current.geometry.attributes.position as THREE.BufferAttribute, tint = trail.current.geometry.attributes.color as THREE.BufferAttribute, life = tools.trailLife, seed = tools.trailSeed;
       for (let i = 0; i < TRAIL; i++) {
         if (life[i] <= 0) continue;
         life[i] -= dt * (0.9 + seed[i] * 0.5);
-        const heat = Math.max(0, life[i]), flame = Math.max(0, heat * 3 - 2), smoke = Math.min(1, heat * 1.6) * 0.3;
-        tint.setXYZ(i, smoke + flame * 0.9, smoke + flame * 0.42, smoke + flame * 0.1);
+        const heat = Math.max(0, life[i]), flame = Math.max(0, heat * 3 - 2), wake = heat * heat;
+        tint.setXYZ(i, wake * 0.9 + flame * 0.6, wake * 0.16 + flame * 0.7, wake * 0.5 + flame * 0.6);
         if (life[i] <= 0) place.setXYZ(i, 0, -1e6, 0);
       }
       // The last slots are enemy torpedoes: bigger, so one closing from behind is easy to see in the look-back.
@@ -547,13 +551,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       <pointsMaterial map={art.dot} color="#ffc64a" size={34} sizeAttenuation transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
     <instancedMesh ref={enemies} args={[art.enemy, undefined, MAX_ENEMIES]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors map={art.jetSkin} bumpMap={art.jetRelief} bumpScale={0.65} roughness={0.28} metalness={0.72} envMapIntensity={1.9} emissive="#ffffff" emissiveMap={art.jetSkin} emissiveIntensity={0.12} side={THREE.DoubleSide} />
+      <meshStandardMaterial vertexColors map={art.jetSkin} bumpMap={art.jetRelief} bumpScale={0.65} roughness={0.28} metalness={0.72} envMapIntensity={1.9} emissive="#ffffff" emissiveMap={art.jetLights} emissiveIntensity={1.1} side={THREE.DoubleSide} />
     </instancedMesh>
     <points ref={glows} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_ENEMIES * 3), 3]} /></bufferGeometry>
       <pointsMaterial map={art.dot} color="#ff4a26" size={16} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
-    {/* Tracer rounds: a coloured streak around a white-hot core, thick at the head and thinning behind. */}
+    {/* Laser bolts: an even beam of coloured light around a white-hot core. */}
     <instancedMesh ref={bolts} args={[art.tracer, undefined, MAX_BOLTS]} frustumCulled={false}>
       <meshBasicMaterial blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
@@ -561,11 +565,11 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       <meshBasicMaterial color="#ffffff" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
     <instancedMesh ref={missiles} args={[art.missile, undefined, MAX_MISSILES]} frustumCulled={false}>
-      <meshStandardMaterial vertexColors roughness={0.12} metalness={0.9} envMapIntensity={2} side={THREE.DoubleSide} />
+      <meshBasicMaterial vertexColors blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
     </instancedMesh>
     <points ref={burn} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(MAX_MISSILES * 3).fill(-1e6), 3]} /></bufferGeometry>
-      <pointsMaterial map={art.dot} color="#ffd9a0" size={3.6} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <pointsMaterial map={art.dot} color="#ffd6f0" size={3.6} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
     <points ref={trail} frustumCulled={false}>
       <bufferGeometry>

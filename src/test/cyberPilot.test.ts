@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_FACE, FACE_OPENING, FULL_SUIT, HEAD_SIZE, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, FACE_FILL, FACE_OPENING, FULL_SUIT, HEAD_SIZE, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
 import { guessFace, maskAlpha, type Cutout } from "@/lib/pilotCutout";
 import { CLIP, validClip } from "@/lib/pilotClip";
 
@@ -56,13 +56,14 @@ describe("Cyber Pilot Suit", () => {
     expect(late.arcs).toHaveLength(3);
     expect(late.draws).toEqual([[helmet,0,0,512,512],[helmet,0,0,512,512]]);
   });
-  it("helmet off: the chin rests in the collar and the face is sized to the body, wherever the face is in the photo", () => {
+  it("helmet off: the chin sits a neck above the collar and the face is sized to the body, wherever the face is in the photo", () => {
     const { width: W, height: H, collar } = FULL_SUIT;
     for (const face of [{ x: 185, y: 129, w: 225, h: 225 }, { x: 20, y: 400, w: 90, h: 110 }]) {
       const t = headTransform(face);
       expect(face.w * t.scale).toBeCloseTo(W * FULL_SUIT.faceWidth);
       expect(t.x + (face.x + face.w / 2) * t.scale).toBeCloseTo(W * collar.x);
-      expect(t.y + (face.y + face.h) * t.scale).toBeCloseTo(H * (collar.y - FULL_SUIT.chin));
+      // The chin stays a fixed share of the face's height above the ring, leaving a neck between them.
+      expect(t.y + (face.y + face.h) * t.scale).toBeCloseTo(H * collar.y - face.h * t.scale * FULL_SUIT.neck);
     }
     // Head size is the only adjustment, and it is bounded.
     expect(headTransform({ x: 0, y: 0, w: 100, h: 100 }, 99).scale).toBeCloseTo(W * FULL_SUIT.faceWidth * HEAD_SIZE.max / 100);
@@ -83,19 +84,25 @@ describe("Cyber Pilot Suit", () => {
       expect(draws[2].slice(1)).toEqual(made[0].draws[0].slice(1));
       const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
       expect(bare.draws.map(draw => draw[0])).toEqual([suit]);
-      // Alive: the circuits glow over the armor, and the head and hair still come last.
+      // Alive: sparks rise behind, and the head and hair still come last.
       const alive = fakeCanvas(); drawFullPilot(alive.canvas, suit, cutout, "#ff0080", 1, 3);
-      expect(alive.draws.map(draw => draw[0])).toEqual([suit, suit, made[0].canvas, hair]);
+      expect(alive.draws.map(draw => draw[0])).toEqual([suit, made[0].canvas, hair]);
       expect(alive.arcs.length).toBeGreaterThan(0);
     } finally { create.mockRestore(); }
   });
-  it("helmet off: the chin sits inside the neck ring and the head is in proportion to the shoulders", () => {
+  it("helmet off: a neck joins the head to the ring and the head is in proportion to the shoulders", () => {
     const { collar } = FULL_SUIT;
-    // Right at the ring's middle, never floating above it or sunk past its front edge, so the ring covers the neck and no shirt shows.
-    expect(Math.abs(FULL_SUIT.chin)).toBeLessThan(collar.ry / 2);
+    // Enough neck that the head is never resting on the ring like a ball, never so much that it floats away from it.
+    expect(FULL_SUIT.neck).toBeGreaterThanOrEqual(0.12);
+    expect(FULL_SUIT.neck).toBeLessThanOrEqual(0.3);
     // The face is at least as wide as the ring's opening and well under half the picture.
     expect(FULL_SUIT.faceWidth).toBeGreaterThan(collar.rx * 2);
     expect(FULL_SUIT.faceWidth).toBeLessThan(0.25);
+  });
+  it("the veins swell once per loop: dim at its start, brightest half way", () => {
+    expect(pilotMotion(0).pulse).toBeCloseTo(0);
+    expect(pilotMotion(FULL_SUIT.loop / 2).pulse).toBeCloseTo(1);
+    expect(pilotMotion(FULL_SUIT.loop / 4).pulse).toBeCloseTo(0.5);
   });
   it("the idle movement is still without a time, gentle with one, and ends each loop where it began", () => {
     expect(pilotMotion()).toEqual({ moving: false, breath: 0, sway: 0, tilt: 0, pulse: 0, phase: 0 });
@@ -111,7 +118,7 @@ describe("Cyber Pilot Suit", () => {
     const side = 512, open = { w: FACE_OPENING.rx * 2 * side, h: FACE_OPENING.ry * 2 * side };
     const face = { x: 300, y: 150, w: 160, h: 180 }, placement = facePlacement(640, 800, face);
     const scale = Math.max(open.w / 640, open.h / 800) * placement.zoom, w = 640 * scale, h = 800 * scale;
-    expect(face.w * scale).toBeCloseTo(open.w * 0.8);
+    expect(face.w * scale).toBeCloseTo(open.w * FACE_FILL);
     const left = side * FACE_OPENING.x - w / 2 + placement.x * (w - open.w) / 2, top = side * FACE_OPENING.y - h / 2 + placement.y * (h - open.h) / 2;
     expect(left + (face.x + face.w / 2) * scale).toBeCloseTo(side * FACE_OPENING.x);
     expect(top + (face.y + face.h / 2) * scale).toBeCloseTo(side * FACE_OPENING.y);

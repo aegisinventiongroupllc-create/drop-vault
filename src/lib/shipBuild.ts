@@ -57,12 +57,12 @@ export const STOCK: ShipStats = {
 export const FLIGHT_SPEED = 1.3;
 /**
  * One fair loadout for all four craft (owner's rule): the same speed, turning, armor, gun numbers and missiles.
- * Craft differ only in looks, cockpit and the names painted on their weapons. Bullets never run out.
+ * Craft differ only in looks, cockpit and the names painted on their weapons. Every gun is an energy weapon and never runs out.
  */
 export const LOADOUT = { speed: FLIGHT_SPEED, turn: 1.05, shield: 100, hull: 100 } as const;
 const MAIN = { fireEvery: 0.14, damage: 1, heat: 0.085, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.2, size: 1.5 } as const;
 const SIDE = { fireEvery: 0.08, damage: 0.5, heat: 0.045, speed: BOLT_SPEED, life: 0.75, barrels: 2, offset: 2, size: 1.2 } as const;
-/** A lock-on missile: two hits destroy an interceptor. */
+/** A lock-on laser torpedo (a bolt of light, not a rocket: it is space): two hits destroy an interceptor. */
 const ROCKET: Omit<Heavy, "name" | "code"> = { kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 2.5, blast: 0, speed: 260, turn: 3.6 };
 /** Every hangar gauge sits at this share of its bar, leaving visible room for later advancements. */
 export const GAUGE_START = 0.6;
@@ -71,8 +71,8 @@ export const GAUGE_START = 0.6;
 export const CRAFT = [
   {
     id: "aegis", name: "DTT-04 AEGIS STRIKER", role: "HEAVY ASSAULT FIGHTER", ...LOADOUT,
-    primary: { name: "KINETIC RAILGUNS", code: "RAIL", ...MAIN }, secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", ...SIDE },
-    heavy: { name: "MICRO-MISSILES", code: "MICRO", ...ROCKET },
+    primary: { name: "TWIN LASER CANNONS", code: "LASER", ...MAIN }, secondary: { name: "ROTARY PLASMA TURRET", code: "TURRET", ...SIDE },
+    heavy: { name: "LASER TORPEDOES", code: "TORP", ...ROCKET },
   },
   {
     id: "viper", name: "DTT-07 VIPER-WRAITH", role: "STEALTH INTERCEPTOR", ...LOADOUT,
@@ -81,13 +81,13 @@ export const CRAFT = [
   },
   {
     id: "storm", name: "DTT-11 STORM-BRINGER", role: "HEAVY BEAM GUNSHIP", ...LOADOUT,
-    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", ...MAIN }, secondary: { name: "EMP FLAK CANNONS", code: "FLAK", ...SIDE },
-    heavy: { name: "GUIDED CLUSTER ROCKETS", code: "ROCKETS", ...ROCKET },
+    primary: { name: "CHARGED PARTICLE LANCE", code: "LANCE", ...MAIN }, secondary: { name: "EMP PULSE CANNONS", code: "EMP", ...SIDE },
+    heavy: { name: "GUIDED PLASMA TORPEDOES", code: "PLASMA", ...ROCKET },
   },
   {
     id: "solnova", name: "DTT-09 SOL-NOVA", role: "PLASMA-SIPHON STRIKE FIGHTER", ...LOADOUT,
-    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", ...MAIN }, secondary: { name: "FUSION AUTOCANNONS", code: "FUSION", ...SIDE },
-    heavy: { name: "KINETIC FLECHETTE MISSILES", code: "FLECH", ...ROCKET },
+    primary: { name: "PLASMA SIPHON BLASTERS", code: "SIPHON", ...MAIN }, secondary: { name: "FUSION LASER CANNONS", code: "FUSION", ...SIDE },
+    heavy: { name: "PHOTON LANCE TORPEDOES", code: "PHOTON", ...ROCKET },
   },
 ] as const satisfies readonly ({ id: string; name: string; role: string; speed: number; turn: number; shield: number; hull: number; primary: Gun; secondary: Gun; heavy: Heavy })[];
 export type CraftId = (typeof CRAFT)[number]["id"];

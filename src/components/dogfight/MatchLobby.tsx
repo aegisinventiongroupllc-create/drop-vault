@@ -15,7 +15,7 @@ import { RankBars } from "@/components/dogfight/CareerPanels";
 import { ArrowUpRight, Rocket } from "lucide-react";
 import MiniGlobe from "@/components/MiniGlobe";
 import { ENTRY_GLOBE, GlobeOverrideContext } from "@/lib/userTheme";
-import { SHIP_SHOWCASE } from "@/lib/shipPictures";
+import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import PilotCard from "@/components/dogfight/PilotCard";
 
 /** DTT's pink entry globe, turning in the corner of the match-finding screen; it slows once a match is found. */
@@ -188,6 +188,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
     {/* The match-finding screen takes over the whole view, with the pink globe turning in the bottom-left corner while it searches. */}
     {busy && createPortal(<div role="dialog" aria-modal="true" aria-label={GALAXY_COPY.findMatch} data-testid="lobby-roster" data-stage={stage} className="match-screen">
       <img src={SHIP_SHOWCASE[craft].small} srcSet={SHIP_SHOWCASE[craft].srcSet} sizes="100vw" alt="" aria-hidden="true" decoding="async" className="match-screen-craft" />
+      <img src={SHIP_LIGHTS[craft]} alt="" aria-hidden="true" decoding="async" className="match-screen-craft craft-lights" />
       <div className="match-screen-shade" aria-hidden="true" />
       <header className="match-screen-top">
         <div className="min-w-0">

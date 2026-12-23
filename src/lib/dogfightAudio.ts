@@ -146,7 +146,7 @@ export class DogfightAudio {
     this.texture(energy ? 1800 : 6200, 350, heavy ? 0.26 : 0.12, heavy ? 0.3 : 0.23);
     this.body((energy ? 170 : 110) * variation, 32, heavy ? 0.28 : 0.16, heavy ? 0.22 : 0.14);
     this.texture(460, 80, heavy ? 0.48 : 0.22, 0.15, true, 0.015);
-    this.sample("mechanism", 0.065, heavy ? 0.8 : 1.1);
+    if (!energy) this.sample("mechanism", 0.065, heavy ? 0.8 : 1.1);
   }
   private explosion(strength: number, duration = 0.95) {
     this.texture(3400, 90, duration, strength * 0.48);
@@ -158,10 +158,11 @@ export class DogfightAudio {
     this.sample("metal", strength * 0.075, 0.65);
   }
   private rocket(heavy: boolean, volume = 0.36) {
-    this.texture(5600, 450, 0.12, volume * 0.75); // launch tube ignition
-    this.body(82, 30, 0.42, volume * 0.4);
-    this.texture(1700, 160, heavy ? 2.2 : 1.5, volume, true, 0.025, 0.1);
-    this.texture(3400, 260, heavy ? 1.7 : 1.1, volume * 0.42, false, 0.05, 0.12);
+    // A laser torpedo: the capacitor whines up, discharges with a falling sweep, and the bolt sizzles away. No rocket motor.
+    this.body(260, 1500, 0.14, volume * 0.28);
+    this.body(heavy ? 760 : 980, 120, heavy ? 0.7 : 0.5, volume * 0.4, 0.13);
+    this.body(74, 32, 0.36, volume * 0.38, 0.13);
+    this.texture(3000, 320, heavy ? 1.4 : 0.9, volume * 0.45, false, 0.14, 0.04);
   }
   private cue(urgent = false) {
     // Brief restrained avionics pulse, not a melodic pickup/reward sound.
@@ -180,16 +181,16 @@ export class DogfightAudio {
     if (now - (this.last[event] ?? -1) < gap) return;
     this.last[event] = now;
     switch (event) {
-      case "fire": this.cannon(this.craft === "aegis" || this.craft === "storm", this.craft === "viper" || this.craft === "solnova" || this.craft === "storm"); break;
-      case "alt": this.cannon(this.craft === "storm" || this.craft === "solnova", this.craft === "viper"); break;
-      case "flak": this.cannon(true); this.texture(1200, 90, 0.5, 0.23, true); break;
+      case "fire": this.cannon(this.craft === "aegis" || this.craft === "storm", true); break;
+      case "alt": this.cannon(this.craft === "storm" || this.craft === "solnova", true); break;
+      case "flak": this.cannon(true, true); this.texture(1200, 90, 0.5, 0.23, true); break;
       case "enemyFire": this.texture(1600, 260, 0.15, 0.09); this.body(100, 38, 0.13, 0.045); break;
       case "hit": this.texture(2300, 600, 0.09, 0.12); this.sample("metal", 0.1, 0.85); break;
       case "boom": this.explosion(0.8); break;
       case "rock": this.texture(5400, 200, 0.5, 0.32); this.body(120, 38, 0.25, 0.1); this.sample("metal", 0.13, 0.65); break;
       case "shard": this.texture(4800, 750, 0.28, 0.15); break;
       case "shardHit": this.explosion(0.6, 0.6); break;
-      case "missile": if (this.craft === "solnova") this.cannon(true); else this.rocket(this.craft === "viper"); break;
+      case "missile": this.rocket(this.craft === "viper" || this.craft === "storm"); break;
       case "arm": case "power": this.sample("mechanism", 0.12); this.texture(1400, 320, 0.08, 0.08); break;
       case "incoming": this.cue(true); break;
       case "torpedo": this.cue(true); this.rocket(true, 0.13); break;

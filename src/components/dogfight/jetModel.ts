@@ -118,13 +118,14 @@ export function fighterJet(): THREE.BufferGeometry {
 
 /**
  * The paint and the surface relief for the fighter, both drawn from above with the nose at the top:
- * weathered two-tone grey, panel lines, rivet rows, walkway and warning markings and a small pink DTT roundel on each wing.
+ * weathered two-tone grey, panel lines, rivet rows, walkway and warning markings and a small pink DTT roundel on each wing, neon veins set into the seams and glowing hover pads.
  */
-export function paintJetSkin(size = 1024): { skin: HTMLCanvasElement; relief: HTMLCanvasElement } {
-  const skin = document.createElement("canvas"), relief = document.createElement("canvas");
-  skin.width = skin.height = relief.width = relief.height = size;
+export function paintJetSkin(size = 1024): { skin: HTMLCanvasElement; relief: HTMLCanvasElement; lights: HTMLCanvasElement } {
+  const skin = document.createElement("canvas"), relief = document.createElement("canvas"), lights = document.createElement("canvas");
+  skin.width = skin.height = relief.width = relief.height = lights.width = lights.height = size;
   const c = skin.getContext("2d"), r = relief.getContext("2d");
-  if (!c || !r) return { skin, relief };
+  const l = lights.getContext("2d");
+  if (!c || !r || !l) return { skin, relief, lights };
   // Model units to picture points; the picture is mirrored left to right so both wings match.
   const px = (x: number) => (x / (SKIN.halfX * 2) + 0.5) * size, py = (z: number) => (1 - (z - SKIN.tail) / SKIN.long) * size, unit = size / (SKIN.halfX * 2);
   let seed = 7; const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -174,5 +175,22 @@ export function paintJetSkin(size = 1024): { skin: HTMLCanvasElement; relief: HT
     c.fillStyle = "#d81b78"; c.beginPath(); c.arc(px(3.6 * side), py(-2.9), 0.27 * unit, 0, Math.PI * 2); c.fill();
     c.fillStyle = "#12141a"; c.beginPath(); c.arc(px(3.6 * side), py(-2.9), 0.1 * unit, 0, Math.PI * 2); c.fill();
   }
-  return { skin, relief };
+  // Neon veins set into the seams, and round hover pads (seen through both faces of the thin wing). `lights` holds what glows: the veins and pads at full strength over a faint copy of the paint.
+  l.fillStyle = "#000"; l.fillRect(0, 0, size, size); l.globalAlpha = 0.12; l.drawImage(skin, 0, 0); l.globalAlpha = 1;
+  const vein = (points: [number, number][]) => {
+    for (const side of [-1, 1]) for (const [ctx, strokes] of [[c, [[7, "rgba(255,45,140,0.22)"], [2.4, "#ff4fa6"]]], [l, [[12, "rgba(255,45,140,0.3)"], [3, "#ff6ab8"]]]] as const) for (const [width, ink] of strokes) {
+      ctx.strokeStyle = ink; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.beginPath();
+      points.forEach(([x, z], i) => (i ? ctx.lineTo(px(x * side), py(z)) : ctx.moveTo(px(x * side), py(z)))); ctx.stroke();
+    }
+  };
+  vein([[0.32, 4.4], [0.32, 2.4], [0.72, 2.4], [0.72, -0.9], [1.12, -0.9], [1.12, -5.4]]);
+  vein([[1.2, -0.6], [5.5, -3.5]]); vein([[2.7, -0.76], [2.7, -4.3]]); vein([[4.3, -2.06], [4.3, -4.3]]); vein([[1.3, -3.35], [5.4, -4.05]]);
+  vein([[1.1, -5.0], [3.3, -6.25]]); vein([[0, 1.3], [1.5, 1.3]]); vein([[0, -3.1], [1.05, -3.1]]);
+  for (const [x, z, reach] of [[0.62, 0.6, 0.34], [2.3, -2.4, 0.3], [4.0, -3.4, 0.24], [0.62, -4.2, 0.3]] as const) for (const side of [-1, 1]) for (const ctx of [c, l]) {
+    const pad = ctx.createRadialGradient(px(x * side), py(z), 0, px(x * side), py(z), reach * unit);
+    pad.addColorStop(0, "#fff0f8"); pad.addColorStop(0.35, "#ff4fa6"); pad.addColorStop(0.6, "rgba(255,45,140,0.5)"); pad.addColorStop(1, "rgba(255,45,140,0)");
+    ctx.fillStyle = pad; ctx.beginPath(); ctx.arc(px(x * side), py(z), reach * unit, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(14,16,20,0.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(x * side), py(z), reach * unit * 0.62, 0, Math.PI * 2); ctx.stroke();
+  }
+  return { skin, relief, lights };
 }

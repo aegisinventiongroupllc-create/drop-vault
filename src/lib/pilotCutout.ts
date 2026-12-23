@@ -31,6 +31,24 @@ const sized = (canvas: HTMLCanvasElement, width: number, height: number) => { if
 /** Sharpens a 0..1 confidence into an edge that is soft for only a few pixels. */
 export const maskAlpha = (confidence: number): number => { const t = Math.max(0, Math.min(1, (confidence - 0.3) / 0.4)); return Math.round(t * t * (3 - 2 * t) * 255); };
 
+let softCopy: HTMLCanvasElement | undefined;
+/**
+ * Draws the picture with a studio finish, the same for every pilot: skin evened out by a soft copy laid over it, then that copy's light folded back in
+ * for richer colour and a gentle glow, and a touch of warmth. Nothing is reshaped, so the face stays the pilot's own.
+ */
+export function drawGlamour(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, width: number, height: number): void {
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(source, 0, 0, width, height);
+  const small = softCopy = sized(softCopy ?? blank(1, 1), Math.max(1, Math.ceil(width / 7)), Math.max(1, Math.ceil(height / 7))), soft = small.getContext("2d");
+  if (!soft) return;
+  soft.drawImage(source, 0, 0, small.width, small.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = GLAMOUR.smooth; ctx.drawImage(small, 0, 0, width, height);
+  ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = GLAMOUR.glow; ctx.drawImage(small, 0, 0, width, height);
+  ctx.globalAlpha = GLAMOUR.warmth; ctx.fillStyle = "#ff8f6b"; ctx.fillRect(0, 0, width, height);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+}
+/** Strength of each step of the finish, 0 to 1. */
+export const GLAMOUR = { smooth: 0.3, glow: 0.6, warmth: 0.1 } as const;
 const masks = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 /** Paints `source` into `layer` keeping only what the mask marks; the mask is kept beside the layer so a later frame can reuse it. */
 function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data: Float32Array; width: number; height: number } | null, fadeBottom: boolean): void {
@@ -45,7 +63,7 @@ function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data:
   const ctx = layer.getContext("2d"); if (!ctx) throw new Error("unreadable");
   ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, layer.width, layer.height);
   if (!small) return;
-  ctx.drawImage(source, 0, 0, layer.width, layer.height);
+  drawGlamour(ctx, source, layer.width, layer.height);
   ctx.globalCompositeOperation = "destination-in"; ctx.imageSmoothingEnabled = true;
   ctx.drawImage(small, 0, 0, layer.width, layer.height);
   if (fadeBottom) {
@@ -62,7 +80,7 @@ function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data:
 export function roughCutout(source: HTMLCanvasElement): Cutout {
   const { width, height } = source, face = guessFace(width, height), person = blank(width, height), ctx = person.getContext("2d");
   if (!ctx) throw new Error("unreadable");
-  ctx.drawImage(source, 0, 0);
+  drawGlamour(ctx, source, width, height);
   ctx.globalCompositeOperation = "destination-in";
   ctx.save(); ctx.translate(face.x + face.w / 2, face.y + face.h * 0.45); ctx.scale(face.w * 1.25, face.h * 1.25);
   const soft = ctx.createRadialGradient(0, 0, 0.6, 0, 0, 1);

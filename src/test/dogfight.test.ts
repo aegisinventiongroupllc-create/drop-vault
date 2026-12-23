@@ -404,10 +404,10 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
 
   it("offers exactly the four craft from the owner's sheet, each with its three named weapons", () => {
     expect(CRAFT.map(craft => [craft.name, craft.primary.name, craft.secondary.name, craft.heavy.name])).toEqual([
-      ["DTT-04 AEGIS STRIKER", "KINETIC RAILGUNS", "ROTARY PLASMA TURRET", "MICRO-MISSILES"],
+      ["DTT-04 AEGIS STRIKER", "TWIN LASER CANNONS", "ROTARY PLASMA TURRET", "LASER TORPEDOES"],
       ["DTT-07 VIPER-WRAITH", "ION BEAM REPEATERS", "PULSE LASER AUTOCANNONS", "QUANTUM TORPEDOES"],
-      ["DTT-11 STORM-BRINGER", "CHARGED PARTICLE LANCE", "EMP FLAK CANNONS", "GUIDED CLUSTER ROCKETS"],
-      ["DTT-09 SOL-NOVA", "PLASMA SIPHON BLASTERS", "FUSION AUTOCANNONS", "KINETIC FLECHETTE MISSILES"],
+      ["DTT-11 STORM-BRINGER", "CHARGED PARTICLE LANCE", "EMP PULSE CANNONS", "GUIDED PLASMA TORPEDOES"],
+      ["DTT-09 SOL-NOVA", "PLASMA SIPHON BLASTERS", "FUSION LASER CANNONS", "PHOTON LANCE TORPEDOES"],
     ]);
   });
 

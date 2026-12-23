@@ -13,6 +13,8 @@ export function loadSuitImage(): Promise<HTMLImageElement> {
 }
 /** A little larger than the cut-out in the artwork, so the helmet rim always overlaps the face. */
 export const FACE_OPENING = { x: 0.5, y: 0.4, rx: 0.19, ry: 0.225 } as const;
+/** The face's share of the opening's width: wide enough that the helmet's padding rests on the cheeks. */
+export const FACE_FILL = 0.88;
 export type FacePlacement = { zoom: number; x: number; y: number };
 /** A selfie shows head and shoulders; this starting zoom fills the helmet with the face itself. */
 export const DEFAULT_FACE: FacePlacement = { zoom: 1.6, x: 0, y: 0 };
@@ -35,6 +37,19 @@ export function loadPilotImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => { const image = new Image(); image.crossOrigin = "anonymous"; image.onload = () => resolve(image); image.onerror = () => reject(new Error("unreadable")); image.src = src; });
 }
 const tinted = new Map<HTMLImageElement, { color: string; layer: HTMLCanvasElement }>();
+/** The armor's neon veins alone and their soft bloom, kept beside each tinted armor so the lights can pulse without recolouring anything. */
+const suitLights = new WeakMap<object, { veins: HTMLCanvasElement; bloom: HTMLCanvasElement }>();
+/** How bright the veins are when the pilot stands still. */
+export const VEIN_REST = 0.6;
+/** Lays the veins' light over armor already drawn in the same place. `level` runs from 0 (dim) to 1 (brightest). */
+function lightVeins(ctx: CanvasRenderingContext2D, suit: CanvasImageSource, x: number, y: number, w: number, h: number, level: number): void {
+  const lights = suitLights.get(suit as object); if (!lights) return;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.3 + 0.4 * level; ctx.drawImage(lights.bloom, x, y, w, h);
+  ctx.globalAlpha = 0.25 + 0.75 * level; ctx.drawImage(lights.veins, x, y, w, h);
+  ctx.globalAlpha = 0.35 * level; ctx.drawImage(lights.bloom, x, y, w, h);
+  ctx.restore();
+}
 /** The armor with its circuits in the chosen neon, recoloured once per color so the visor can animate smoothly. */
 export function tintedSuit(suit: HTMLImageElement, color: string, width = SIDE, height = SIDE): HTMLCanvasElement {
   const hex = neonOf(color), kept = tinted.get(suit);
@@ -43,7 +58,21 @@ export function tintedSuit(suit: HTMLImageElement, color: string, width = SIDE, 
   const ctx = layer.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("unreadable");
   ctx.drawImage(suit, 0, 0, width, height);
-  const pixels = ctx.getImageData(0, 0, width, height); tintSuitPixels(pixels.data, hex); ctx.putImageData(pixels, 0, 0);
+  const pixels = ctx.getImageData(0, 0, width, height), data = pixels.data, lit = new Uint8ClampedArray(data.length / 4);
+  for (let i = 0; i < lit.length; i++) lit[i] = Math.max(0, Math.min(1, (Math.min(data[i * 4 + 1], data[i * 4 + 2]) - data[i * 4] - 12) / 65)) * data[i * 4 + 3];
+  tintSuitPixels(data, hex); ctx.putImageData(pixels, 0, 0);
+  // The veins on their own, then blurred by shrinking and growing them, which every phone browser can do.
+  const lights = suitLights.get(layer), veins = lights?.veins ?? document.createElement("canvas"), bloom = lights?.bloom ?? document.createElement("canvas"), small = document.createElement("canvas");
+  veins.width = bloom.width = width; veins.height = bloom.height = height; small.width = Math.ceil(width / 8); small.height = Math.ceil(height / 8);
+  const v = veins.getContext("2d"), b = bloom.getContext("2d"), sm = small.getContext("2d");
+  if (v && b && sm) {
+    for (let i = 0; i < lit.length; i++) data[i * 4 + 3] = lit[i];
+    v.putImageData(pixels, 0, 0);
+    sm.drawImage(veins, 0, 0, small.width, small.height);
+    b.imageSmoothingEnabled = true; b.imageSmoothingQuality = "high";
+    for (let pass = 0; pass < 2; pass++) b.drawImage(small, 0, 0, width, height);
+    suitLights.set(layer, { veins, bloom });
+  }
   tinted.set(suit, { color: hex, layer });
   return layer;
 }
@@ -56,7 +85,7 @@ const sourceSize = (source: PilotSource): [number, number] => "naturalWidth" in 
  */
 export function facePlacement(width: number, height: number, face: FaceBox, size = 1): FacePlacement {
   const open = { w: FACE_OPENING.rx * 2 * SIDE, h: FACE_OPENING.ry * 2 * SIDE }, base = Math.max(open.w / width, open.h / height);
-  const zoom = boundedFace({ zoom: open.w * 0.8 / face.w / base * size, x: 0, y: 0 }).zoom, scale = base * zoom, w = width * scale, h = height * scale;
+  const zoom = boundedFace({ zoom: open.w * FACE_FILL / face.w / base * size, x: 0, y: 0 }).zoom, scale = base * zoom, w = width * scale, h = height * scale;
   const slide = (drawn: number, opening: number, centre: number) => drawn - opening < 1 ? 0 : (drawn / 2 - centre * scale) / ((drawn - opening) / 2);
   return boundedFace({ zoom, x: slide(w, open.w, face.x + face.w / 2), y: slide(h, open.h, face.y + face.h * 0.5) });
 }
@@ -71,20 +100,21 @@ const bell = (value: number, from: number, to: number) => Math.sin(Math.PI * spa
  * Order matters: face first, helmet shadow and neon rim light on the face, the sliding visor, then the helmet over all of it.
  * `visor` runs from 0 (open, face showing) to 1 (closed black faceplate with the scan rings); the stages in between are the closing animation.
  */
-export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSource, face: PilotSource | null, color: string, placement: FacePlacement, visor = 0): void {
+export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSource, face: PilotSource | null, color: string, placement: FacePlacement, visor = 0, seconds?: number): void {
   // Resizing clears and reallocates the canvas, so only do it once; every later frame just repaints.
   if (canvas.width !== SIDE || canvas.height !== SIDE) canvas.width = canvas.height = SIDE;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("unreadable");
   const f = FACE_OPENING, cx = f.x * SIDE, cy = f.y * SIDE, rx = f.rx * SIDE, ry = f.ry * SIDE;
-  const left = cx - rx, top = cy - ry, width = rx * 2, height = ry * 2, shut = Math.max(0, Math.min(1, Number.isFinite(visor) ? visor : 0));
+  const m = pilotMotion(seconds), left = cx - rx, top = cy - ry, width = rx * 2, height = ry * 2, shut = Math.max(0, Math.min(1, Number.isFinite(visor) ? visor : 0));
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SIDE, SIDE);
   ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = "#07070a"; ctx.fillRect(left, top, width, height);
   if (face) {
     const [nw, nh] = sourceSize(face), p = boundedFace(placement), scale = Math.max(width / nw, height / nh) * p.zoom;
     const w = nw * scale, h = nh * scale;
-    ctx.drawImage(face, cx - w / 2 + p.x * (w - width) / 2, cy - h / 2 + p.y * (h - height) / 2, w, h);
+    // The pilot breathes: the face rises and settles a little inside the padding.
+    ctx.drawImage(face, cx - w / 2 + p.x * (w - width) / 2, cy - h / 2 + p.y * (h - height) / 2 + m.breath * 1.2, w, h);
   }
   // The face sits inside the helmet: darker toward the rim, shaded under the brow, lit at the edges by the suit's neon.
   ctx.save(); ctx.translate(cx, cy); ctx.scale(rx / ry, 1);
@@ -99,6 +129,16 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   const brow = ctx.createLinearGradient(0, top, 0, top + height * 0.34);
   brow.addColorStop(0, "rgba(0,0,0,0.62)"); brow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = brow; ctx.fillRect(left, top, width, height * 0.34);
+  // The helmet's padding wraps the head: a cushioned ring resting on the forehead and cheeks, thicker under the chin, so the face is held rather than floating in the opening.
+  const pad = { x: cx, y: cy - ry * 0.05, rx: rx * 0.83, ry: ry * 0.84 };
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2); ctx.ellipse(pad.x, pad.y, pad.rx, pad.ry, 0, 0, Math.PI * 2);
+  const cushion = ctx.createRadialGradient(pad.x, pad.y, pad.ry * 0.8, pad.x, pad.y, ry * 1.1);
+  cushion.addColorStop(0, "#26282e"); cushion.addColorStop(0.35, "#0c0d10"); cushion.addColorStop(1, "#000");
+  ctx.fillStyle = cushion; ctx.fill("evenodd");
+  // Where the padding presses on the skin: a soft shadow on the face, then the suit's light along the padding's lip.
+  for (const [line, ink] of [[14, "rgba(0,0,0,0.22)"], [7, "rgba(0,0,0,0.4)"], [2, glowOf(color, 0.3 + 0.35 * (m.moving ? m.pulse : VEIN_REST))]] as const) {
+    ctx.strokeStyle = ink; ctx.lineWidth = line; ctx.beginPath(); ctx.ellipse(pad.x, pad.y, pad.rx, pad.ry, 0, 0, Math.PI * 2); ctx.stroke();
+  }
   if (shut > 0) {
     // Staged like the reference: a light sweep across the eyes, a brow plate coming down and a jaw plate coming up, a flash where they meet, then the scan rings spin in.
     const neon = neonOf(color), seam = top + height * 0.6, bulge = 18;
@@ -149,6 +189,7 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   }
   ctx.restore();
   ctx.drawImage(helmet, 0, 0, SIDE, SIDE);
+  lightVeins(ctx, helmet, 0, 0, SIDE, SIDE, m.moving ? m.pulse : VEIN_REST);
   // The circuits surge as the plates lock, then settle back to their normal glow.
   const surge = bell(shut, 0.6, 1);
   if (surge > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * surge; ctx.drawImage(helmet, 0, 0, SIDE, SIDE); ctx.restore(); }
@@ -157,11 +198,11 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
 /**
  * Helmet-off look: the whole armored pilot holding the helmet, with the pilot's own head set into the collar.
  * The armor picture is drawn `top` pixels down, leaving room above the collar for the head and hair. Both body shapes share one layout:
- * `collar` is the neck opening, `chin` how far above its middle the chin rests (a hair above, so the jaw stays whole while the collar's front edge
- * covers the neck and no clothes from the photo show), `faceWidth` the face's share of the picture's width, sized against the armor's shoulders.
+ * `collar` is the neck opening, `neck` how much neck shows between the chin and the ring, as a share of the face's height (the neck then runs down
+ * into the ring behind its front edge, so the head is joined to the body rather than resting on it), `faceWidth` the face's share of the picture's width, sized against the armor's shoulders.
  * `loop` is the length in seconds of the idle movement; every movement repeats inside it, so a recording of one loop plays seamlessly.
  */
-export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, collar: { x: 0.4995, y: 0.2215, rx: 0.062, ry: 0.019 }, chin: 0.003, faceWidth: 0.155, loop: 4 } as const;
+export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, collar: { x: 0.4995, y: 0.2215, rx: 0.062, ry: 0.019 }, neck: 0.14, faceWidth: 0.155, loop: 4 } as const;
 export const SUIT_BODIES = ["men", "women"] as const;
 export type SuitBody = (typeof SUIT_BODIES)[number];
 const BODY_ART: Record<SuitBody, string> = { men: fullArt.url, women: womenArt.url };
@@ -178,15 +219,15 @@ export const boundedSize = (size: number) => Number.isFinite(size) ? Math.max(HE
 /** How the photo is scaled and moved so the chin rests in the collar and the head matches the body. */
 export function headTransform(face: FaceBox, size = 1): { scale: number; x: number; y: number } {
   const { width: W, height: H, collar } = FULL_SUIT, scale = W * FULL_SUIT.faceWidth * boundedSize(size) / face.w;
-  return { scale, x: W * collar.x - (face.x + face.w / 2) * scale, y: H * (collar.y - FULL_SUIT.chin) - (face.y + face.h) * scale };
+  return { scale, x: W * collar.x - (face.x + face.w / 2) * scale, y: H * collar.y - face.h * scale * FULL_SUIT.neck - (face.y + face.h) * scale };
 }
-/** Where the idle movement is at a moment: each value swings between -1 and 1 (pulse and phase between 0 and 1). Without a time the pilot stands still. */
+/** Where the idle movement is at a moment: each value swings between -1 and 1 (pulse and phase between 0 and 1; the pulse is one slow swell per loop). Without a time the pilot stands still. */
 export type PilotMotion = { moving: boolean; breath: number; sway: number; tilt: number; pulse: number; phase: number };
 const STILL: PilotMotion = { moving: false, breath: 0, sway: 0, tilt: 0, pulse: 0, phase: 0 };
 export function pilotMotion(seconds?: number): PilotMotion {
   if (seconds === undefined || !Number.isFinite(seconds)) return STILL;
   const phase = ((seconds % FULL_SUIT.loop) + FULL_SUIT.loop) % FULL_SUIT.loop / FULL_SUIT.loop, turn = phase * Math.PI * 2;
-  return { moving: true, breath: Math.sin(turn), sway: Math.sin(turn + 1.1), tilt: Math.sin(turn + 2.3) * 0.8 + Math.sin(turn * 2) * 0.2, pulse: 0.5 + 0.5 * Math.sin(turn * 2), phase };
+  return { moving: true, breath: Math.sin(turn), sway: Math.sin(turn + 1.1), tilt: Math.sin(turn + 2.3) * 0.8 + Math.sin(turn * 2) * 0.2, pulse: 0.5 - 0.5 * Math.cos(turn), phase };
 }
 const layers: Record<string, HTMLCanvasElement> = {};
 /** A cleared off-screen drawing surface, kept between frames so movement does not allocate. */
@@ -219,13 +260,19 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
     const life = part(m.phase + i * 0.37), x = W * (0.1 + 0.8 * part(i * 0.618)) + Math.sin((life + i) * 6.283) * 6;
     ctx.fillStyle = glowOf(color, 0.55 * Math.sin(Math.PI * life)); ctx.beginPath(); ctx.arc(x, H * (0.96 - life * 0.8), 1 + part(i * 0.77) * 1.5, 0, Math.PI * 2); ctx.fill();
   }
+  // The suit's light pools on the floor under the boots.
+  const level = m.moving ? m.pulse : VEIN_REST;
+  ctx.save(); ctx.translate(W / 2, H * 0.965); ctx.scale(W * 0.34, H * 0.03);
+  const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  pool.addColorStop(0, glowOf(color, 0.3 + 0.3 * level)); pool.addColorStop(1, glowOf(color, 0));
+  ctx.fillStyle = pool; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
   ctx.save();
   // The whole pilot leans from the boots and the chest rises with each breath; the head rides on the collar.
   ctx.translate(W / 2, H * 0.97); ctx.rotate(m.sway * 0.006); ctx.scale(1, 1 + m.breath * 0.004); ctx.translate(-W / 2, -H * 0.97);
   ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
+  lightVeins(ctx, suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight, level);
   if (m.moving) {
-    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.06 + 0.16 * m.pulse;
-    ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
+    ctx.globalCompositeOperation = "lighter";
     if (m.phase < 0.5) {
       // A glint crosses the lacquer once per loop, kept to the armor's own shape.
       const glint = layer("glint", W, FULL_SUIT.suitHeight), at = -0.3 * W + m.phase / 0.5 * 1.6 * W, band = glint.createLinearGradient(at - 60, 0, at + 60, 42);
@@ -239,19 +286,36 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
   if (cutout) {
     const t = headTransform(cutout.face, size), cx = W * collar.x, cy = H * collar.y, rx = W * collar.rx, ry = H * collar.ry;
     const w = cutout.width * t.scale, h = cutout.height * t.scale, face = cutout.face;
-    const fx = t.x + (face.x + face.w / 2) * t.scale, fw = face.w * t.scale, fh = face.h * t.scale, chin = t.y + (face.y + face.h) * t.scale, ear = chin - fh * 0.45, neck = Math.min(fw * 0.34, rx * 0.92), floor = cy + ry + 2;
+    const fx = t.x + (face.x + face.w / 2) * t.scale, fw = face.w * t.scale, fh = face.h * t.scale, chin = t.y + (face.y + face.h) * t.scale, ear = chin - fh * 0.45, neck = Math.min(fw * 0.31, rx * 0.86), floor = cy + ry + 2, seal = chin + (cy - chin) * 0.55;
     const head = layer("head", W, H);
     head.save();
     // Hair room above the ears, the jaw narrowing to the chin, then only the neck: shoulders and shirt in the photo are left out.
     head.beginPath(); head.moveTo(fx - fw * 1.6, 0); head.lineTo(fx + fw * 1.6, 0); head.lineTo(fx + fw * 1.6, ear); head.lineTo(fx + fw * 0.68, ear);
-    head.quadraticCurveTo(fx + fw * 0.62, chin - fh * 0.06, fx + neck, chin + fh * 0.03); head.lineTo(fx + neck, floor); head.lineTo(fx - neck, floor); head.lineTo(fx - neck, chin + fh * 0.03);
+    head.quadraticCurveTo(fx + fw * 0.62, chin - fh * 0.06, fx + neck, chin + fh * 0.03); head.lineTo(cx + rx * 0.95, floor); head.lineTo(cx - rx * 0.95, floor); head.lineTo(fx - neck, chin + fh * 0.03);
     head.quadraticCurveTo(fx - fw * 0.62, chin - fh * 0.06, fx - fw * 0.68, ear); head.lineTo(fx - fw * 1.6, ear); head.closePath(); head.clip();
+    // Behind the neck, the suit's black under-layer, so there is never a gap between the jaw and the ring.
+    head.fillStyle = "#08080a"; head.fillRect(fx - neck, chin - fh * 0.12, neck * 2, H);
     head.drawImage(cutout.person, t.x, t.y, w, h);
     head.globalCompositeOperation = "source-atop";
-    // Under the chin the neck falls into shadow, and the jaw catches the suit's neon from below.
-    const under = head.createLinearGradient(0, chin - fh * 0.02, 0, chin + fh * 0.1);
-    under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(0,0,0,0.82)");
+    // The jaw shades the neck below it, and catches the suit's neon from below.
+    const under = head.createLinearGradient(0, chin - fh * 0.02, 0, seal);
+    under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(0,0,0,0.55)");
     head.fillStyle = under; head.fillRect(0, chin - fh * 0.02, W, H);
+    // The suit's neck seal rises out of the ring and closes around the neck: glossy black, ribbed, with a lit lip.
+    head.globalCompositeOperation = "source-over";
+    const gloss = head.createLinearGradient(cx - rx, 0, cx + rx, 0);
+    gloss.addColorStop(0, "#020203"); gloss.addColorStop(0.24, "#3a3e47"); gloss.addColorStop(0.42, "#0a0b0d"); gloss.addColorStop(0.7, "#07080a"); gloss.addColorStop(0.84, "#2b2e35"); gloss.addColorStop(1, "#020203");
+// Seen from the front its rim dips in the middle, like the ring below it.
+    const dip = (floor - seal) * 0.22, rim = (y: number) => { head.beginPath(); head.moveTo(cx - rx, y); head.quadraticCurveTo(cx, y + dip * 2, cx + rx, y); };
+    rim(seal); head.lineTo(cx + rx, H); head.lineTo(cx - rx, H); head.closePath();
+    head.fillStyle = gloss; head.fill();
+    const sink = head.createLinearGradient(0, seal, 0, floor);
+    sink.addColorStop(0, "rgba(0,0,0,0)"); sink.addColorStop(1, "rgba(0,0,0,0.7)");
+    head.fillStyle = sink; head.fill();
+    head.strokeStyle = "rgba(0,0,0,0.55)"; head.lineWidth = 1; for (let rib = 1; rib < 4; rib++) { rim(seal + (floor - seal) * rib / 4); head.stroke(); }
+    head.strokeStyle = glowOf(color, 0.25 + 0.3 * level); head.lineWidth = 5; rim(seal); head.stroke();
+    head.strokeStyle = glowOf(color, 0.75 + 0.25 * level); head.lineWidth = 1.5; rim(seal); head.stroke();
+    head.globalCompositeOperation = "source-atop";
     const lit = head.createRadialGradient(fx, chin + fh * 0.1, 0, fx, chin + fh * 0.1, fw * 0.6);
     lit.addColorStop(0, glowOf(color, 0.12 + 0.06 * m.pulse)); lit.addColorStop(1, glowOf(color, 0));
     head.fillStyle = lit; head.fillRect(0, 0, W, H);
