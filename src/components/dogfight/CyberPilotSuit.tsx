@@ -12,6 +12,8 @@ import { neonOf } from "@/lib/shipBuild";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import catalog from "@/i18n/cyberPilot.json";
+import setupHangar from "@/assets/cockpit/pilot-setup-hangar.png.asset.json";
+import { loadPilotImage } from "@/lib/cyberPilot";
 
 const action = "relative min-h-11 rounded-lg border border-primary/60 bg-primary/15 px-3 py-2 text-xs font-bold tracking-wider text-foreground disabled:opacity-40";
 const chosen = "border-primary bg-primary/30 shadow-[0_0_12px_hsl(var(--primary)/.6)]", unchosen = "border-foreground/30 bg-transparent";
@@ -55,6 +57,12 @@ export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto }: {
   const clock = useRef(0), [saving, setSaving] = useState(false);
   const calm = useRef(typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches).current;
   const light = suitPick ? neonOf(suitPick) : glow;
+  const [backdrop, setBackdrop] = useState<HTMLImageElement | undefined>();
+  useEffect(() => {
+    let active = true;
+    void loadPilotImage(setupHangar.url).then(image => { if (active) setBackdrop(image); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const request = ++generation.current; setReady(false);
     void loadFullSuitImage(body).then(suit => {
@@ -64,7 +72,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto }: {
       paint.current = still => {
         const target = canvas.current, head = subject.current; if (!target) return;
         const seconds = still || calm ? undefined : (performance.now() - clock.current) / 1000;
-        drawFullPilot(target, armor, head, light, size, seconds, body);
+        drawFullPilot(target, armor, head, light, size, seconds, body, backdrop);
         // The saved full suit uses the same current face frame as the preview.
         if (live.current || still) {
           drawFullPilot(variants.current.full!, armor, head, light, size, seconds, body);
@@ -73,7 +81,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto }: {
       paint.current(); setReady(true);
     }).catch(() => { if (request === generation.current) setFailed(true); });
     return () => { generation.current++; };
-  }, [light, full, body, size, version]);
+  }, [light, full, body, size, version, backdrop]);
   // A changed color, body or face size needs a new full-suit clip.
   const look = useRef(""); useEffect(() => { const now = `${light}|${body}|${size}`; if (look.current && look.current !== now) { setClip(null); setClips({}); } look.current = now; }, [light, full, body, size]);
   useEffect(() => { const selected = clips[view] ?? clip; if (!selected) { setClipUrl(null); return; } const url = URL.createObjectURL(selected); setClipUrl(url); return () => URL.revokeObjectURL(url); }, [clip, clips, view]);
@@ -182,7 +190,8 @@ export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto }: {
     finally { setSaving(false); }
   };
   const working = stage !== "off" || saving, shape = full ? { aspectRatio: `${FULL_SUIT.width} / ${FULL_SUIT.height}` } : undefined, frameClass = `w-full rounded-xl border border-primary/30 ${full ? "" : "aspect-square"}`;
-  return <section data-testid="cyber-pilot-builder" translate="no" className="notranslate w-full rounded-xl border border-primary/40 bg-background/70 p-3">
+  return <section data-testid="cyber-pilot-builder" data-backdrop={backdrop ? "pink-galaxy-hangar" : "pink-galaxy"} translate="no" className="notranslate relative isolate w-full overflow-hidden rounded-xl border border-primary/40 bg-background/70 p-3">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-top" style={{ backgroundImage: `linear-gradient(to bottom, hsl(var(--background) / .35), hsl(var(--background) / .92) 65%), url(${setupHangar.url})` }} />
     <h3 className="text-sm font-bold tracking-widest text-primary">CYBER PILOT SUIT</h3>
     {full && <div role="group" aria-label="CYBER PILOT SUIT" className="mt-2 grid grid-cols-2 gap-2">
       {SUIT_BODIES.map(value => <button key={value} type="button" disabled={working} data-testid={`suit-body-${value}`} aria-pressed={body === value} className={`${action} ${body === value ? chosen : unchosen}`} onClick={() => { setBody(value); saveSuitBody(value); }}>{text(BODY_LABEL[value])}</button>)}

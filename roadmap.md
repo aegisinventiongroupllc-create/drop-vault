@@ -1,4 +1,5 @@
 # Current work
+- [x] Suit setup: reference hangar with pink galaxy behind the pilot and readable controls; checked both suits and phone-sized controls.
 - [ ] Live players seeing and fighting each other's jets in the same sky, and linking with a real pilot.
 - [ ] Private chat reveal: per-request consent; blocked on protected two-person media delivery.
 - [ ] Feed screen as live TV: it scrolls the real feed as pictures today; playing live video on it waits for live feeds to be connected.

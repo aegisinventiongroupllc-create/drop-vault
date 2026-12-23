@@ -393,13 +393,14 @@ function paintPinkGalaxy(ctx: CanvasRenderingContext2D, W: number, H: number, ph
  * and kept behind the ring's front lip, so the suit itself closes over the neck, then the hair over everything, so long hair falls in front of the shoulders.
  * With `seconds` the pilot is alive: breathing, shifting weight, turning the head a little, circuits pulsing, a glint crossing the armor and sparks rising.
  */
-export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource, cutout: Cutout | null, color: string, size = 1, seconds?: number, body: SuitBody = "men"): void {
+export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource, cutout: Cutout | null, color: string, size = 1, seconds?: number, body: SuitBody = "men", backdrop?: CanvasImageSource): void {
   const { width: W, height: H } = FULL_SUIT, fit = SUIT_FIT[body], m = pilotMotion(seconds);
   if (canvas.width !== W * K || canvas.height !== H * K) { canvas.width = W * K; canvas.height = H * K; }
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("unreadable");
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  paintPinkGalaxy(ctx, W, H, m.moving ? m.phase : null);
+  if (backdrop) ctx.drawImage(backdrop, 0, 0, W, H);
+  else paintPinkGalaxy(ctx, W, H, m.moving ? m.phase : null);
   if (m.moving) for (let i = 0; i < 16; i++) {
     // Sparks rise behind the pilot; each one's path repeats with the loop.
     const life = part(m.phase + i * 0.37), x = W * (0.1 + 0.8 * part(i * 0.618)) + Math.sin((life + i) * 6.283) * 6;
