@@ -1,8 +1,8 @@
 /**
- * The pilot's badge for DTT Space Galaxy: their own photo unchanged, or the DTT logo in the neon colour they picked.
+ * The pilot's badge for DTT Space Galaxy: their photo, a locally composed Cyber Pilot Suit, or the DTT logo.
  * The photo is made on this device, kept on this device only, and never sent to the game lobby. Nobody has to sign in for either.
  */
-export const PILOT_LOOKS = ["real", "logo"] as const;
+export const PILOT_LOOKS = ["real", "logo", "suit"] as const;
 export type PilotLook = (typeof PILOT_LOOKS)[number];
 /** A visitor's own-photo portrait is kept apart from every account's. */
 export const GUEST_PILOT = "guest";

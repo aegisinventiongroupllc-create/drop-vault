@@ -6,8 +6,8 @@ const PICTURE = "data:image/jpeg;base64,AAAA";
 describe("pilot portrait", () => {
   beforeEach(() => { localStorage.clear(); openPilotPortrait(GUEST_PILOT); });
 
-  it("offers only the pilot's own photo or the DTT logo", () => {
-    expect([...PILOT_LOOKS]).toEqual(["real", "logo"]);
+  it("offers a real photo, DTT logo or optional cyber suit", () => {
+    expect([...PILOT_LOOKS]).toEqual(["real", "logo", "suit"]);
   });
 
   it("accepts only a small embedded picture", () => {

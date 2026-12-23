@@ -18,10 +18,13 @@
 - [x] DTT fighter-bay showcase and mission command deck checked on desktop and phone: mode changes, search, roster, countdown, deploy and return. Existing craft artwork reused; gameplay and access rules unchanged.
 
 # Remaining visual scope
-- The cinematic reference target is not complete: full 3D reference-matched jet models, carrier-scale scenes and pilot-suit concepts are separate larger work, not delivered by this finishing pass. Preserve their original requirements.
+- The cinematic reference target is not complete: full 3D reference-matched jet models, carrier-scale scenes and playable animated pilot characters are separate larger work, not delivered by this finishing pass. Preserve their original requirements.
 - Rendering check still finds first-use shader compilation and 115 draw calls (above the 100-call phone target). Depth precision improved; no new shadow or post-processing pipeline was added because it needs a separate rendering pass and phone validation.
 - Browser check exercised isolated hit/kill effects, aerial view, return, phone layout and reduced-motion entry; 89 focused tests passed. Sound and real-device smoothness need the owner's flight check.
 
 # Waiting on the owner
 - Persona live age verification setup and live payment-provider approval remain deferred as requested.
 - Deep scan warnings left open: 60-second links after a creator withdraws; administrator review-note emails.
+
+# Cyber Pilot Suit
+- [x] Optional shiny-black Cyber Pilot Suit badge: locally attached face with zoom/position controls, circuit-only neon color and optional ship-color sync. Phone/desktop photo, color, save, reload and Spanish controls checked; composition and account-isolation tests pass. This is a 2D badge, not a moving 3D character.
