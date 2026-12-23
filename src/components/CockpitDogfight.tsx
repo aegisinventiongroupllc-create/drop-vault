@@ -575,24 +575,39 @@ export default function CockpitDogfight() {
     </>}
 
     {phase === "ready" && <div className="galaxy-ready absolute inset-0 overflow-y-auto">
-      <div className="flex min-h-full flex-col items-center justify-start px-4 pb-12 pt-6 text-center sm:px-6">
-        <div className="galaxy-hero relative w-full max-w-sm overflow-hidden rounded-2xl px-5 pb-5 pt-4 text-left">
-          <p className="galaxy-hero-caption relative z-10 text-[10px] font-semibold tracking-[.18em]">{GALAXY_COPY.heroKicker}</p>
-          <div className="relative mt-1">
-            <img src={SHIP_PICTURES[build.craft]} alt="" aria-hidden="true" data-testid="galaxy-hero-craft" className="galaxy-hero-craft" style={{ filter: `drop-shadow(0 0 14px ${buildGlow(build)}55)` }} />
-            <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="galaxy-title notranslate relative z-10 font-display font-bold">
-              <span className="galaxy-title-mark">{GALAXY_COPY.title.split(" ")[0]}</span>
-              <span className="galaxy-title-name">{GALAXY_COPY.title.split(" ").slice(1).join(" ")}</span>
+      <div className="galaxy-command-shell min-h-full px-4 pb-12 pt-5 sm:px-6">
+        <div className="galaxy-command-grid">
+        <div className="galaxy-hangar-showcase relative overflow-hidden text-left" data-testid="match-hangar-showcase">
+          <div className="galaxy-bay-header relative z-10">
+            <p className="text-[10px] font-bold tracking-[.22em] text-muted-foreground">{GALAXY_COPY.heroKicker}</p>
+            <h1 data-testid="galaxy-title" translate="no" aria-label={GALAXY_COPY.title} className="notranslate mt-2 font-display text-2xl font-bold tracking-wider sm:text-3xl">
+              <span className="text-foreground">DTT </span><span className="text-primary">SPACE GALAXY</span>
             </h1>
-            <p className="notranslate relative z-10 max-w-[16rem] text-[10px] font-bold leading-relaxed tracking-[.12em] text-foreground/70" translate="no">{craft.name}</p>
           </div>
-          <p className="relative z-10 mt-3 text-sm leading-relaxed text-foreground/80">{GALAXY_COPY.cockpitIntro}</p>
-          <GameGuide className="galaxy-guide-button mt-4 w-full" />
+          <div className="galaxy-bay-stage">
+            <div className="galaxy-bay-door" aria-hidden="true" />
+            <div className="galaxy-bay-floor" aria-hidden="true" />
+            <div className="galaxy-bay-platform" aria-hidden="true" />
+            <span className="galaxy-bay-rail galaxy-bay-rail-left" aria-hidden="true" />
+            <span className="galaxy-bay-rail galaxy-bay-rail-right" aria-hidden="true" />
+            <img src={SHIP_PICTURES[build.craft]} alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" style={{ filter: `drop-shadow(0 18px 20px hsl(var(--background))) drop-shadow(0 0 12px ${buildGlow(build)}55)` }} />
+          </div>
+          <div className="galaxy-bay-manifest relative z-10">
+            <p className="text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.hangar}</p>
+            <p className="notranslate mt-2 font-display text-lg font-bold tracking-wide text-foreground" translate="no">{craft.name}</p>
+            <p className="notranslate mt-1 text-[11px] leading-relaxed text-muted-foreground" translate="no">{craft.role}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" className="galaxy-guide-button min-h-11 rounded-lg border px-3 text-xs font-bold tracking-wider text-primary" onClick={() => document.querySelector('[data-testid="ship-hangar"]')?.scrollIntoView({ block: "start", behavior: game.calm ? "auto" : "smooth" })}>{GALAXY_COPY.hangar}</button>
+              <GameGuide className="galaxy-guide-button w-full" />
+            </div>
+          </div>
         </div>
-        {/* A found match always drops into the first-person cockpit of the chosen station's sector. */}
+        {/* Keep the existing matchmaking rules, roster and countdown; this is a visual command deck. */}
         <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
           stats={<CareerCard career={career} />}
           onDeploy={(station, mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode); }} />
+        </div>
+        <div className="galaxy-command-support">
         <div className="mt-4 grid w-full max-w-sm gap-3">
           <CareerCard career={career} />
           {pilot.id && <p data-testid="pilot-thanks" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.thanksPilot}</p>}
@@ -640,6 +655,7 @@ export default function CockpitDogfight() {
             <h2 className="text-sm font-bold tracking-widest text-primary">{GALAXY_COPY.suggest}</h2>
             <Button variant="outline" asChild className="mt-3 h-auto min-h-11 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
           </div>}
+        </div>
         </div>
         <p data-testid="galaxy-evolving" className="mt-4 max-w-xs text-xs font-semibold leading-snug tracking-wider text-primary">{GALAXY_COPY.evolving}</p>
         <p className="mt-2 max-w-xs text-xs text-foreground">{GALAXY_COPY.note}</p>

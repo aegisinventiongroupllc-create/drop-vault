@@ -113,8 +113,11 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   /** Creators against fans: which team a seat flies for, from this pilot's own badge. */
   const teamOf = (pilot: LobbyPilot) => mode !== "cvf" ? undefined : (pilot.side === 0) === (badge === "creator") ? GALAXY_COPY.teamCreators : GALAXY_COPY.teamFans;
 
-  return <section data-testid="match-lobby" className="lobby-panel lobby-command mt-4 w-full max-w-sm text-left">
-    <div className="px-4 pb-4 pt-4">
+  return <section data-testid="match-lobby" className="lobby-panel lobby-command w-full text-left">
+    <details className="lobby-station-settings px-4 pb-4 pt-4" open={busy}>
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-xs font-bold tracking-wider text-foreground">
+        <span>{GALAXY_COPY.dock}</span><span className="text-primary"><StationName code={station} /></span>
+      </summary>
       <div className="flex items-center gap-3">
         <h2 className="lobby-holo shrink-0 text-[10px] font-bold tracking-[.2em]">{GALAXY_COPY.dock}</h2>
         <span className="lobby-section-line" aria-hidden="true" />
@@ -139,9 +142,9 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           <span className="mt-auto flex items-end justify-between gap-1 pt-3 text-[11px] font-bold leading-tight text-primary">{GALAXY_COPY.openFeed}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" /></span>
         </Link>
       </div>
-    </div>
+    </details>
 
-    <div className="border-t border-foreground/10 px-4 py-4">
+    <div className="lobby-mission-settings px-4 py-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="lobby-holo text-[10px] font-bold tracking-[.2em]">{GALAXY_COPY.mode}</h2>
         <span className="lobby-mode-tag notranslate" translate="no">{chosen.tag}</span>

@@ -10,8 +10,11 @@
 
 - [x] Space-combat sound pass: original laser transients, transition-only lift-off ignition/boost surge and layered explosion tails. Owner chose original matching sounds, not copied video audio. Nine audio tests pass; browser output/mute/return measured. Listening quality and device smoothness need owner check.
 
+# Matchmaking presentation
+- [x] DTT fighter-bay showcase and mission command deck checked on desktop and phone: mode changes, search, roster, countdown, deploy and return. Existing craft artwork reused; gameplay and access rules unchanged.
+
 # Remaining visual scope
-- The cinematic reference target is not complete: full 3D reference-matched jet models, carrier-scale scenes, revised lobby and pilot-suit concepts are separate larger work, not delivered by this finishing pass. Preserve their original requirements.
+- The cinematic reference target is not complete: full 3D reference-matched jet models, carrier-scale scenes and pilot-suit concepts are separate larger work, not delivered by this finishing pass. Preserve their original requirements.
 - Rendering check still finds first-use shader compilation and 115 draw calls (above the 100-call phone target). Depth precision improved; no new shadow or post-processing pipeline was added because it needs a separate rendering pass and phone validation.
 - Browser check exercised isolated hit/kill effects, aerial view, return, phone layout and reduced-motion entry; 89 focused tests passed. Sound and real-device smoothness need the owner's flight check.
 
