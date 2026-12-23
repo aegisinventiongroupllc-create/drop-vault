@@ -8,6 +8,8 @@
 
 - [x] Reference review: reviewed recent game requests, original craft sheet and sample frames from 10 combat/carrier/lobby/pilot videos; original DTT identity retained. This is not a frame-by-frame review of every upload.
 
+- [x] Space-combat sound pass: original laser transients, transition-only lift-off ignition/boost surge and layered explosion tails. Owner chose original matching sounds, not copied video audio. Nine audio tests pass; browser output/mute/return measured. Listening quality and device smoothness need owner check.
+
 # Remaining visual scope
 - The cinematic reference target is not complete: full 3D reference-matched jet models, carrier-scale scenes, revised lobby and pilot-suit concepts are separate larger work, not delivered by this finishing pass. Preserve their original requirements.
 - Rendering check still finds first-use shader compilation and 115 draw calls (above the 100-call phone target). Depth precision improved; no new shadow or post-processing pipeline was added because it needs a separate rendering pass and phone validation.

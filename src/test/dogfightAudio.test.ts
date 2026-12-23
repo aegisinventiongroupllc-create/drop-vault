@@ -47,4 +47,28 @@ describe("cinematic dogfight sound", () => {
     expect((audio as any).engineGain.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 1, 0.18);
     audio.dispose();
   });
+  it("plays lift-off and boost once per transition, not every frame", () => {
+    const audio = new DogfightAudio();
+    audio.engine(0.5, false, true);
+    const launched = audio.levels().voices;
+    expect(launched).toBe(3);
+    for (let i = 0; i < 60; i++) audio.engine(0.5, false, true);
+    expect(audio.levels().voices).toBe(launched);
+    audio.engine(1, true, true);
+    expect(audio.levels().voices).toBe(launched + 2);
+    audio.engine(1, true, true);
+    expect(audio.levels().voices).toBe(launched + 2);
+    audio.engine(0, false, false); audio.engine(0.5, false, true);
+    expect(audio.levels().voices).toBe(launched + 5);
+    audio.dispose();
+  });
+  it("adds a descending laser edge and delayed explosion debris without recordings", () => {
+    const audio = new DogfightAudio(); audio.craft = "viper";
+    const before = nodes.length; audio.play("fire");
+    expect(nodes.slice(before).some(n => n.frequency.setValueAtTime.mock.calls.some((c: number[]) => c[0] > 1600)
+      && n.frequency.exponentialRampToValueAtTime.mock.calls.some((c: number[]) => c[0] === 220))).toBe(true);
+    const blast = nodes.length; audio.play("boom");
+    expect(nodes.slice(blast).filter(n => n.start.mock.calls.some((c: number[]) => c[0] > 1)).length).toBe(2);
+    audio.dispose();
+  });
 });

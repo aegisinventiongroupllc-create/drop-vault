@@ -24,6 +24,8 @@ export class DogfightAudio {
   private abort = new AbortController();
   private disposed = false;
   private last: Partial<Record<DogfightEvent, number>> = {};
+  private flying = false;
+  private boosting = false;
   muted = false;
   craft = "stock";
 
@@ -85,6 +87,17 @@ export class DogfightAudio {
     if (this.disposed) return;
     const now = this.ctx.currentTime, throttle = Math.max(0, Math.min(1, Number.isFinite(level) ? level : 0));
     const active = on && !document.hidden;
+    // Transition-only ignition: never stack a launch on every animation frame.
+    if (active && !this.flying && !this.muted && this.ctx.state === "running") {
+      this.sample("mechanism", 0.1, 0.7);
+      this.body(45, 115, 0.65, 0.12);
+      this.texture(220, 1900, 1.1, 0.19, true, 0, 0.16);
+      this.texture(700, 3400, 0.7, 0.1, false, 0.1, 0.12);
+    } else if (active && boost && !this.boosting && !this.muted && this.ctx.state === "running") {
+      this.body(65, 145, 0.3, 0.08);
+      this.texture(450, 2400, 0.5, 0.14, false, 0, 0.07);
+    }
+    this.flying = active; this.boosting = active && boost;
     this.engineGain.gain.setTargetAtTime(active ? 0.045 + throttle * 0.045 : 0, now, 0.18);
     this.turbineGain.gain.setTargetAtTime(active ? 0.13 + throttle * 0.16 + (boost ? 0.1 : 0) : 0, now, 0.2);
     this.core.frequency.setTargetAtTime(36 + throttle * 22 + (boost ? 12 : 0), now, 0.2);
@@ -128,6 +141,8 @@ export class DogfightAudio {
   }
   private cannon(heavy: boolean, energy = false) {
     const variation = 0.94 + Math.random() * 0.12;
+    // Original energy chirp gives the shot a readable sci-fi leading edge.
+    this.body((energy ? 1800 : 1100) * variation, energy ? 220 : 160, 0.105, energy ? 0.075 : 0.045);
     this.texture(energy ? 1800 : 6200, 350, heavy ? 0.26 : 0.12, heavy ? 0.3 : 0.23);
     this.body((energy ? 170 : 110) * variation, 32, heavy ? 0.28 : 0.16, heavy ? 0.22 : 0.14);
     this.texture(460, 80, heavy ? 0.48 : 0.22, 0.15, true, 0.015);
@@ -138,6 +153,9 @@ export class DogfightAudio {
     this.texture(380, 50, duration * 1.5, strength * 0.5, true);
     this.body(95, 27, duration * 0.75, strength * 0.32);
     this.sample("impact", strength * 0.17, 0.7);
+    this.texture(1800, 110, duration * 1.1, strength * 0.12, false, 0.12, 0.025);
+    this.texture(220, 55, duration * 1.7, strength * 0.15, true, 0.18, 0.08);
+    this.sample("metal", strength * 0.075, 0.65);
   }
   private rocket(heavy: boolean, volume = 0.36) {
     this.texture(5600, 450, 0.12, volume * 0.75); // launch tube ignition
