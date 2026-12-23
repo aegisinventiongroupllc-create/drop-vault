@@ -37,23 +37,26 @@ export default function FoundingCreators() {
       <Button variant="outline" size="sm" onClick={() => void share()}>SHARE INVITATION</Button>
     </header>
     <main>
-      <section className="relative isolate overflow-hidden border-b border-primary/40 px-5 py-10 text-center sm:py-14">
-        <img src={sky.url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-background/40" aria-hidden="true" />
-        <div className="mx-auto max-w-2xl">
-          <p className="mb-4 text-sm font-semibold tracking-widest text-foreground/80">THE FOUNDING ERA · 18+ CREATORS</p>
-          <h1 className="font-display text-3xl font-bold leading-tight sm:text-5xl notranslate" translate="no">Drop That Thing<span className="text-primary">™</span></h1>
-          <h2 className="mx-auto mt-5 max-w-lg text-3xl font-semibold leading-tight">Twerk for an audience.<br /><span className="text-primary">Make the stage yours.</span></h2>
-          <p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed">Fast or slow. Your style. Your spotlight.</p>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed">Build your creator profile before DTT’s global twerking feed opens. Free private setup is open now.</p>
-          <p className="mt-5 text-lg font-semibold text-primary">Founding creators: 91% of eligible vault earnings. For life.</p>
-          <p className="mt-2 text-xs">First 5 qualifying approved creators per category, per country. Eligibility and available places apply.</p>
-          <div className="mt-6 flex flex-col items-center gap-3">
-            <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
-            <p className="text-xs">18+ only · Private ID & content-consent review before publishing · No purchase to begin</p>
-            <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full max-w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+      <section data-testid="founding-hero" className="relative isolate overflow-hidden border-b border-primary/40 px-5 py-10 text-center sm:py-14">
+        <img src={sky.url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-60" />
+        <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 50% 0%, hsl(var(--background) / .55), hsl(var(--background) / .9) 70%, hsl(var(--background)))" }} aria-hidden="true" />
+        <div className="mx-auto max-w-xl">
+          <p className="mx-auto mb-5 inline-block rounded-full border border-primary/50 bg-background/70 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-foreground/90">THE FOUNDING ERA · 18+ CREATORS</p>
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl notranslate" translate="no">Drop That Thing<span className="text-primary">™</span></h1>
+          <h2 className="mx-auto mt-6 max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Twerk for an audience.<br /><span className="text-primary">Make the stage yours.</span></h2>
+          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-foreground/90">Fast or slow. Your style. Your spotlight.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Build your creator profile before DTT’s global twerking feed opens. Free private setup is open now.</p>
+          <div className="mt-7 rounded-2xl border border-primary/40 bg-card/85 p-5 backdrop-blur" style={{ boxShadow: "0 18px 50px hsl(var(--background) / .6), 0 0 22px hsl(var(--primary) / .14)" }}>
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">FOUNDING CREATORS</p>
+            <p className="mt-2 text-xl font-bold leading-snug"><span className="text-primary">91%</span> of eligible vault earnings. For life.</p>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">First 5 qualifying approved creators per category, per country. Eligibility and available places apply.</p>
+            <Button variant="neon" size="lg" asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal rounded-xl font-bold"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">18+ only · Private ID & content-consent review before publishing · No purchase to begin</p>
           </div>
-          <CreatorLaunchCountdown compact />
+          <div className="mt-4 rounded-2xl border border-border bg-card/70 backdrop-blur">
+            <CreatorLaunchCountdown compact />
+          </div>
+          <Button variant="outline" size="lg" asChild className="mt-4 h-auto min-h-12 w-full whitespace-normal rounded-xl border-primary/60 bg-background/60 text-sm font-semibold leading-snug text-foreground"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
         </div>
       </section>
       <section className="border-b border-primary/40 bg-secondary/30 px-5 py-8 text-center" aria-labelledby="customer-invitation">
