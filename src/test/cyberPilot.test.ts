@@ -77,18 +77,20 @@ describe("Cyber Pilot Suit", () => {
       const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
       const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
       drawFullPilot(canvas, suit, cutout, "#ff0080");
-      expect(made).toHaveLength(1);
-      expect(draws.map(draw => draw[0])).toEqual([suit, made[0].canvas, hair]);
-      expect(made[0].draws.map(draw => draw[0])).toEqual([person]);
+      // The pink galaxy is painted once and laid down first, behind everything; the head surface comes second.
+      expect(made).toHaveLength(2);
+      const galaxy = made[0].canvas, headLayer = made[1];
+      expect(draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hair]);
+      expect(headLayer.draws.map(draw => draw[0])).toEqual([person]);
       // Head and hair share one position, so the hair stays on the head.
-      expect(draws[2].slice(1)).toEqual(made[0].draws[0].slice(1));
+      expect(draws[3].slice(1)).toEqual(headLayer.draws[0].slice(1));
       // The finished head is laid down at layout size, whatever it was drawn at.
-      expect(draws[1].slice(1)).toEqual([0, 0, FULL_SUIT.width, FULL_SUIT.height]);
+      expect(draws[2].slice(1)).toEqual([0, 0, FULL_SUIT.width, FULL_SUIT.height]);
       const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
-      expect(bare.draws.map(draw => draw[0])).toEqual([suit]);
+      expect(bare.draws.map(draw => draw[0])).toEqual([galaxy, suit]);
       // Alive: sparks rise behind, and the head and hair still come last.
       const alive = fakeCanvas(); drawFullPilot(alive.canvas, suit, cutout, "#ff0080", 1, 3);
-      expect(alive.draws.map(draw => draw[0])).toEqual([suit, made[0].canvas, hair]);
+      expect(alive.draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hair]);
       expect(alive.arcs.length).toBeGreaterThan(0);
     } finally { create.mockRestore(); }
   });

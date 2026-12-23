@@ -106,3 +106,73 @@ export function myCallsign(): string {
   try { window.localStorage.setItem(KEY, name); } catch { /* lasts for this visit */ }
   return name;
 }
+
+/** Live matchmaking: how long a pilot who is not first in line waits for the pilot ahead to call the match before calling it themselves. */
+export const MATCH = { grace: 4000 } as const;
+/** A real pilot searching right now, with the moment they started. */
+export type Waiting = { pilot: LobbyPilot; at: number };
+/** The line: who started searching first, ties by id, so every device agrees on the order. */
+export const queueOrder = (a: Waiting, b: Waiting) => a.at - b.at || a.pilot.id.localeCompare(b.pilot.id);
+/** The first pilot in line calls the match for everyone behind them. */
+export const isHost = (meId: string, waiting: Waiting[]) => [...waiting].sort(queueOrder)[0]?.pilot.id === meId;
+/** One match called by its host: the same real pilots, home flag and seed for every device in it. */
+export type MatchCall = { id: string; seed: number; home: string; members: LobbyPilot[] };
+
+/**
+ * The real pilots the host takes into one match, in line order, up to the seats of the game. Creators against fans keeps at most
+ * half the seats per kind. Everyone left over stays in line for the next match; empty seats go to computer pilots.
+ */
+export function pickMatch(host: LobbyPilot, waiting: Waiting[], mode: ModeId): LobbyPilot[] {
+  const size = seatsFor(mode), half = size / 2, out = [host], seen = new Set([host.id]);
+  let same = 1, other = 0;
+  for (const { pilot } of [...waiting].sort(queueOrder)) {
+    if (out.length >= size) break;
+    if (pilot.ai || seen.has(pilot.id)) continue;
+    if (mode === "cvf") { const mine = pilot.badge === host.badge; if (mine ? same >= half : other >= half) continue; if (mine) same++; else other++; }
+    seen.add(pilot.id); out.push(pilot);
+  }
+  return out;
+}
+
+/** A match call from another device is outside data: anything malformed is dropped. */
+export function parseMatchCall(raw: unknown, mode: ModeId): MatchCall | null {
+  const r = raw as Record<string, unknown> | null;
+  if (!r || typeof r.id !== "string" || !/^[\w-]{8,64}$/.test(r.id) || !Number.isInteger(r.seed) || !Array.isArray(r.members)) return null;
+  const members = r.members.map(parseLobbyRow).filter((pilot): pilot is LobbyPilot => !!pilot);
+  if (!members.length || members.length !== r.members.length || members.length > seatsFor(mode) || new Set(members.map(pilot => pilot.id)).size !== members.length) return null;
+  return { id: r.id, seed: r.seed as number, home: typeof r.home === "string" && /^[A-Z]{2}$/.test(r.home) ? r.home : "", members };
+}
+/** What a pilot sends about themselves and inside a match call: the same fields a lobby row has. */
+export const lobbyRow = (pilot: LobbyPilot) => ({ session_id: pilot.id, callsign: pilot.callsign, badge: pilot.badge, craft: pilot.craft, pilot_rank: pilot.rank, country: pilot.country });
+
+/** The same numbers on every device from one seed, so every pilot in a match sees the same computer pilots. */
+export function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/**
+ * The roster of a called match as this pilot sees it: the same two teams on every device, with this pilot's own team as Alpha and
+ * themselves first. Real pilots alternate teams in line order (creators against fans: creators on one team, fans on the other);
+ * computer pilots from the match seed fill every empty seat. Null when this pilot has no seat in the call.
+ */
+export function sharedRoster(meId: string, call: MatchCall, mode: ModeId): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } | null {
+  const size = seatsFor(mode), half = size / 2, teams: [LobbyPilot[], LobbyPilot[]] = [[], []], names = new Set<string>();
+  call.members.forEach((pilot, place) => {
+    const want = mode === "cvf" ? (pilot.badge === "creator" ? 0 : 1) : place % 2, team = teams[want].length < half ? want : mode === "cvf" ? -1 : 1 - want;
+    if (team < 0 || teams[team].length >= half || names.has(pilot.callsign)) return;
+    names.add(pilot.callsign); teams[team].push({ ...pilot, ai: false });
+  });
+  const mine: number = teams[0].some(pilot => pilot.id === meId) ? 0 : teams[1].some(pilot => pilot.id === meId) ? 1 : -1;
+  if (mine < 0) return null;
+  for (const pilot of aiPool(seededRandom(call.seed), size, mode, call.home || null)) {
+    if (teams[0].length + teams[1].length >= size) break;
+    if (names.has(pilot.callsign)) continue;
+    names.add(pilot.callsign); teams[teams[1].length < half && teams[1].length <= teams[0].length ? 1 : 0].push(pilot);
+  }
+  const side = (team: LobbyPilot[], at: 0 | 1) => team.map(pilot => ({ ...pilot, side: at }));
+  const own = teams[mine], alpha = side([...own.filter(pilot => pilot.id === meId), ...own.filter(pilot => pilot.id !== meId)], 0), bravo = side(teams[mine === 0 ? 1 : 0], 1);
+  const all: LobbyPilot[] = [];
+  for (let row = 0; row < half; row++) { if (alpha[row]) all.push(alpha[row]); if (bravo[row]) all.push(bravo[row]); }
+  return { all, alpha, bravo };
+}

@@ -7,7 +7,7 @@ import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { countryName } from "@/lib/siteTranslate";
 import { craftOf, type CraftId } from "@/lib/shipBuild";
 import { joinLobby, type LobbySeat } from "@/lib/dogfightSupabase";
-import { GLOBAL_STATION, LOBBY, MODES, aiPool, buildRoster, myCallsign, revealed, rosterByCountry, seatsFor, stationsFor, type LobbyPilot, type ModeId } from "@/lib/matchLobby";
+import { GLOBAL_STATION, LOBBY, MODES, MATCH, aiPool, buildRoster, isHost, myCallsign, pickMatch, queueOrder, revealed, sharedRoster, rosterByCountry, seatsFor, stationsFor, type LobbyPilot, type MatchCall, type ModeId } from "@/lib/matchLobby";
 import { rankName } from "@/lib/galaxyCareer";
 import { stationFeedLink } from "@/lib/stationVisit";
 import StationSelect from "@/components/dogfight/StationSelect";
@@ -99,15 +99,28 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   useEffect(() => {
     if (stage !== "searching") return;
     const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
-    const pool = aiPool(Math.random, seatsFor(mode) - 1, mode, home), real: LobbyPilot[] = [], began = performance.now();
+    const pool = aiPool(Math.random, seatsFor(mode) - 1, mode, home), began = performance.now();
     setMeId(me.id);
-    let seat: LobbySeat | null = null, open = true;
+    let seat: LobbySeat | null = null, open = true, called: MatchCall | null = null, done = false;
     // Creators against fans is searched in one worldwide queue, so pilots from every country meet; the station only picks the sector flown in.
-    void joinLobby(me, mode === "cvf" ? GLOBAL_STATION : station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
+    void joinLobby(me, mode === "cvf" ? GLOBAL_STATION : station, mode, match => { called ??= match; }).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
+    const lock = (all: LobbyPilot[]) => { done = true; setSeats(all); locked.current = all; setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); };
     const tick = () => {
-      const elapsed = performance.now() - began, all = buildRoster(me, real, pool, mode).all;
+      if (done) return;
+      const elapsed = performance.now() - began, waiting = seat?.waiting() ?? [], others = waiting.filter(item => item.pilot.id !== me.id);
+      // A match called by the pilot first in line seats everyone in it on the same two teams.
+      const shared = called && sharedRoster(me.id, called, mode);
+      if (shared) return lock(shared.all);
+      const all = buildRoster(me, [...waiting].sort(queueOrder).map(item => item.pilot), pool, mode).all;
       setSeats(all); locked.current = all; setShown(revealed(elapsed, all.length)); setElapsed(Math.floor(elapsed / 1000));
-      if (elapsed >= LOBBY.fillMs) { setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); }
+      if (elapsed < LOBBY.fillMs) return;
+      // Nobody else is searching: computer pilots take every other seat.
+      if (!seat || !others.length) return lock(all);
+      // The first pilot in line calls the match; a pilot further back waits a moment for that call before calling their own.
+      if (isHost(me.id, [...others, { pilot: me, at: waiting.find(item => item.pilot.id === me.id)?.at ?? 0 }]) || elapsed >= LOBBY.fillMs + MATCH.grace) {
+        const match: MatchCall = { id: globalThis.crypto?.randomUUID?.() ?? `match-${Date.now()}`, seed: Math.floor(Math.random() * 2 ** 31), home: me.country, members: pickMatch(me, others, mode) };
+        seat.call(match); lock(sharedRoster(me.id, match, mode)?.all ?? all);
+      } else setShown(all.length);
     };
     tick(); const timer = window.setInterval(tick, 200);
     return () => { open = false; window.clearInterval(timer); seat?.leave(); };

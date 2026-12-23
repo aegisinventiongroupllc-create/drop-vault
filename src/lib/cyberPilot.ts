@@ -111,7 +111,7 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const f = FACE_OPENING, cx = f.x * SIDE, cy = f.y * SIDE, rx = f.rx * SIDE, ry = f.ry * SIDE;
   const m = pilotMotion(seconds), left = cx - rx, top = cy - ry, width = rx * 2, height = ry * 2, shut = Math.max(0, Math.min(1, Number.isFinite(visor) ? visor : 0));
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SIDE, SIDE);
+  paintPinkGalaxy(ctx, SIDE, SIDE, m.moving ? m.phase : null);
   ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = "#07070a"; ctx.fillRect(left, top, width, height);
   if (face) {
@@ -246,6 +246,53 @@ function layer(name: string, width: number, height: number): CanvasRenderingCont
   return ctx;
 }
 const part = (n: number) => n - Math.floor(n);
+
+const GALAXY_SIDE = 512;
+let galaxyArt: HTMLCanvasElement | null = null;
+/** DTT's pink galaxy, painted once: violet space, pink clouds along a band, a bright core and stars. The same for every pilot, whatever their colours. */
+function pinkGalaxy(): HTMLCanvasElement | null {
+  if (galaxyArt) return galaxyArt;
+  const art = document.createElement("canvas"); art.width = art.height = GALAXY_SIDE;
+  // A device that cannot paint the galaxy keeps plain dark space behind the pilot.
+  let g: CanvasRenderingContext2D | null = null;
+  try { g = art.getContext("2d"); } catch { g = null; }
+  if (!g) return null;
+  const S = GALAXY_SIDE, deep = g.createRadialGradient(S / 2, S * 0.42, 0, S / 2, S / 2, S * 0.75);
+  deep.addColorStop(0, "#3a0a34"); deep.addColorStop(0.55, "#16031c"); deep.addColorStop(1, "#050108");
+  g.fillStyle = deep; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 46; i++) {
+    // Clouds gather along a tilted band, brightest near the middle.
+    const along = part(i * 0.618), across = (part(i * 0.377) - 0.5) * 0.34, x = S * (0.02 + 0.96 * along), y = S * (0.72 - 0.5 * along + across), r = S * (0.08 + 0.14 * part(i * 0.271));
+    const near = 1 - Math.abs(along - 0.5) * 1.5, cloud = g.createRadialGradient(x, y, 0, x, y, r), hue = 318 + 26 * part(i * 0.53);
+    cloud.addColorStop(0, `hsla(${hue}, 100%, ${56 + 14 * part(i * 0.19)}%, ${0.05 + 0.1 * Math.max(0, near)})`); cloud.addColorStop(1, `hsla(${hue}, 100%, 50%, 0)`);
+    g.fillStyle = cloud; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const core = g.createRadialGradient(S / 2, S * 0.47, 0, S / 2, S * 0.47, S * 0.2);
+  core.addColorStop(0, "rgba(255,214,240,0.5)"); core.addColorStop(0.4, "rgba(255,70,170,0.2)"); core.addColorStop(1, "rgba(255,40,150,0)");
+  g.fillStyle = core; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 150; i++) {
+    const x = S * part(i * 0.7548), y = S * part(i * 0.5698), big = part(i * 0.913) > 0.9;
+    g.fillStyle = `rgba(255,${200 + Math.floor(55 * part(i * 0.31))},${235 + Math.floor(20 * part(i * 0.47))},${0.35 + 0.6 * part(i * 0.123)})`;
+    g.beginPath(); g.arc(x, y, big ? 1.5 : 0.75, 0, Math.PI * 2); g.fill();
+  }
+  return (galaxyArt = art);
+}
+/**
+ * The backdrop behind every pilot picture: the pink galaxy, drifting slowly round one small circle per loop so a recorded loop stays seamless,
+ * with a few stars twinkling. `phase` null draws it still (reduced motion and saved stills).
+ */
+function paintPinkGalaxy(ctx: CanvasRenderingContext2D, W: number, H: number, phase: number | null): void {
+  const turn = (phase ?? 0) * Math.PI * 2, side = Math.max(W, H) * 1.16, drift = side * 0.03;
+  ctx.fillStyle = "#050108"; ctx.fillRect(0, 0, W, H);
+  const art = pinkGalaxy(); if (!art) return;
+  ctx.drawImage(art, (W - side) / 2 + Math.cos(turn) * drift, (H - side) / 2 + Math.sin(turn) * drift * 0.7, side, side);
+  if (phase === null) return;
+  for (let i = 0; i < 14; i++) {
+    const glow = 0.5 + 0.5 * Math.sin(turn * (1 + (i % 2)) + i * 1.7);
+    ctx.fillStyle = `rgba(255,225,245,${0.75 * glow})`; ctx.beginPath(); ctx.arc(W * part(i * 0.618 + 0.11), H * part(i * 0.414 + 0.07), 0.8 + glow, 0, Math.PI * 2); ctx.fill();
+  }
+}
 /**
  * Order matters: armor, the head's shadow inside the neck ring, then the head cut to its own outline (no shoulders or clothes from the photo)
  * and kept behind the ring's front lip, so the suit itself closes over the neck, then the hair over everything, so long hair falls in front of the shoulders.
@@ -257,10 +304,7 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("unreadable");
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  const aura = ctx.createRadialGradient(W / 2, H * 0.3, 10, W / 2, H * 0.3, H * 0.55);
-  aura.addColorStop(0, glowOf(color, 0.2 + 0.08 * m.pulse)); aura.addColorStop(1, glowOf(color, 0));
-  ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+  paintPinkGalaxy(ctx, W, H, m.moving ? m.phase : null);
   if (m.moving) for (let i = 0; i < 16; i++) {
     // Sparks rise behind the pilot; each one's path repeats with the loop.
     const life = part(m.phase + i * 0.37), x = W * (0.1 + 0.8 * part(i * 0.618)) + Math.sin((life + i) * 6.283) * 6;
