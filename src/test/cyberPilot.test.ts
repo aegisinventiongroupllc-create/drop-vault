@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_FACE, FACE_FILL, FACE_OPENING, FULL_SUIT, HEAD_SIZE, PILOT_SCALE, SUIT_BODIES, SUIT_FIT, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, FACE_FILL, FACE_OPENING, FULL_SUIT, HEAD_SIZE, PILOT_SCALE, SUIT_BODIES, SUIT_FIT, boundedFace, drawCyberPilot, drawFullPilot, exposureFor, RELIGHT, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
 import { GLAMOUR, guessFace, maskAlpha, type Cutout } from "@/lib/pilotCutout";
 import { CLIP, validClip } from "@/lib/pilotClip";
 
@@ -77,20 +77,23 @@ describe("Cyber Pilot Suit", () => {
       const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
       const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
       drawFullPilot(canvas, suit, cutout, "#ff0080");
-      // The pink galaxy is painted once and laid down first, behind everything; the head surface comes second.
-      expect(made).toHaveLength(2);
-      const galaxy = made[0].canvas, headLayer = made[1];
-      expect(draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hair]);
-      expect(headLayer.draws.map(draw => draw[0])).toEqual([person]);
+      // The pink galaxy is painted once and laid down first, behind everything; then the head surface, the brightness probe, and the surfaces the head and the hair are relit on.
+      expect(made).toHaveLength(5);
+      const galaxy = made[0].canvas, headLayer = made[1], skinLayer = made[3], hairLayer = made[4];
+      expect(draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hairLayer.canvas]);
+      expect(headLayer.draws.map(draw => draw[0])).toEqual([skinLayer.canvas]);
+      // Head and hair are relit from the pilot's own pictures only, and cut back to their own outlines last.
+      expect(new Set(skinLayer.draws.map(draw => draw[0]))).toEqual(new Set([person]));
+      expect(new Set(hairLayer.draws.map(draw => draw[0]))).toEqual(new Set([hair]));
       // Head and hair share one position, so the hair stays on the head.
-      expect(draws[3].slice(1)).toEqual(headLayer.draws[0].slice(1));
+      expect(hairLayer.draws[0].slice(1)).toEqual(skinLayer.draws[0].slice(1));
       // The finished head is laid down at layout size, whatever it was drawn at.
       expect(draws[2].slice(1)).toEqual([0, 0, FULL_SUIT.width, FULL_SUIT.height]);
       const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
       expect(bare.draws.map(draw => draw[0])).toEqual([galaxy, suit]);
       // Alive: sparks rise behind, and the head and hair still come last.
       const alive = fakeCanvas(); drawFullPilot(alive.canvas, suit, cutout, "#ff0080", 1, 3);
-      expect(alive.draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hair]);
+      expect(alive.draws.map(draw => draw[0])).toEqual([galaxy, suit, headLayer.canvas, hairLayer.canvas]);
       expect(alive.arcs.length).toBeGreaterThan(0);
     } finally { create.mockRestore(); }
   });
@@ -106,6 +109,11 @@ describe("Cyber Pilot Suit", () => {
     }
     expect(SUIT_FIT.men.faceWidth).toBeGreaterThanOrEqual(0.15);
     expect(SUIT_FIT.women.faceWidth).toBeGreaterThanOrEqual(0.145);
+  });
+  it("the face is brought to the armor's light: a bright selfie comes down, a dark one comes up, never by more than the limit", () => {
+    expect(exposureFor(RELIGHT.key)).toBe(1);
+    expect(exposureFor(0.8)).toBeLessThan(1); expect(exposureFor(0.2)).toBeGreaterThan(1);
+    expect(exposureFor(1)).toBe(1 - RELIGHT.swing); expect(exposureFor(0)).toBe(1 + RELIGHT.swing);
   });
   it("pilot pictures are drawn at twice the layout size and the face is never blurred", () => {
     expect(PILOT_SCALE).toBeGreaterThanOrEqual(2);

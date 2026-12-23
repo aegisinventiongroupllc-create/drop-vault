@@ -207,8 +207,8 @@ export type SuitBody = (typeof SUIT_BODIES)[number];
  * The head stands behind that lip, so the suit itself covers the join; `faceWidth` sizes the face against that armor's shoulders.
  */
 export const SUIT_FIT: Record<SuitBody, { x: number; top: number; bottom: number; wide: number; narrow: number; faceWidth: number }> = {
-  men: { x: 0.5, top: 0.2196, bottom: 0.2508, wide: 0.086, narrow: 0.032, faceWidth: 0.156 },
-  women: { x: 0.503, top: 0.1866, bottom: 0.2196, wide: 0.088, narrow: 0.048, faceWidth: 0.148 },
+  men: { x: 0.5, top: 0.2196, bottom: 0.2508, wide: 0.086, narrow: 0.032, faceWidth: 0.164 },
+  women: { x: 0.503, top: 0.1866, bottom: 0.2196, wide: 0.088, narrow: 0.048, faceWidth: 0.155 },
 };
 const BODY_ART: Record<SuitBody, string> = { men: fullArt.url, women: womenArt.url };
 const fullImages: Partial<Record<SuitBody, Promise<HTMLImageElement>>> = {};
@@ -246,6 +246,70 @@ function layer(name: string, width: number, height: number): CanvasRenderingCont
   return ctx;
 }
 const part = (n: number) => n - Math.floor(n);
+
+/**
+ * How the pilot's own picture is relit to belong in the armor's picture, so the head reads as photographed with the suit rather than
+ * pasted on it. The armor is shot dark and cool under one light from above: the face is brought to `key` brightness (never changed by
+ * more than `swing`), cooled and given the same hard contrast, shaded away from the light and toward its edges, and edged with the
+ * suit's own neon. Nothing is blurred or reshaped, so the face stays sharp and the pilot's own.
+ */
+export const RELIGHT = { key: 0.4, swing: 0.4, cool: 0.2, contrast: 0.42, fall: 0.5, edge: 0.55, rim: 0.3, fresh: 1000 } as const;
+const tones = new WeakMap<object, { at: number; lum: number }>();
+let probe: HTMLCanvasElement | undefined;
+/** Average brightness of the face in the picture, 0 to 1; read again at most once a second, since a live camera picture keeps changing. */
+export function faceTone(picture: HTMLCanvasElement, face: { x: number; y: number; w: number; h: number }, now = typeof performance === "undefined" ? 0 : performance.now()): number {
+  const kept = tones.get(picture);
+  if (kept && now - kept.at < RELIGHT.fresh) return kept.lum;
+  let lum: number = RELIGHT.key;
+  try {
+    const small = probe ??= document.createElement("canvas"); small.width = small.height = 12;
+    const ctx = small.getContext("2d", { willReadFrequently: true });
+    if (ctx) {
+      ctx.clearRect(0, 0, 12, 12); ctx.drawImage(picture, face.x + face.w * 0.15, face.y + face.h * 0.15, face.w * 0.7, face.h * 0.7, 0, 0, 12, 12);
+      const data = ctx.getImageData(0, 0, 12, 12).data; let sum = 0, seen = 0;
+      for (let i = 0; i < data.length; i += 4) { if (data[i + 3] < 128) continue; sum += (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722) / 255; seen += 1; }
+      if (seen) lum = sum / seen;
+    }
+  } catch { /* a picture that cannot be read keeps its own brightness */ }
+  tones.set(picture, { at: now, lum });
+  return lum;
+}
+/** How much the picture is darkened (below 1) or lifted (above 1) to reach the armor's brightness. */
+export const exposureFor = (lum: number): number => Math.max(1 - RELIGHT.swing, Math.min(1 + RELIGHT.swing, RELIGHT.key / Math.max(0.05, lum)));
+/**
+ * Draws `picture` (head or hair, already cut out) into `into` (a surface of its own, so no edge of a cut shows) relit for the armor. `box` is where the picture lands, `fx`, `fy`, `fw`, `fh` the
+ * face's middle and size on the canvas. Every step only touches the picture's own rectangle and is cut back to the picture's outline at the end.
+ */
+function relit(into: CanvasRenderingContext2D, picture: HTMLCanvasElement, box: { x: number; y: number; w: number; h: number }, fx: number, fy: number, fw: number, fh: number, gain: number, rimLight: string | null, level: number): void {
+  const { x, y, w, h } = box, fill = (style: string | CanvasGradient, mode: GlobalCompositeOperation, alpha = 1) => { into.globalCompositeOperation = mode; into.globalAlpha = alpha; into.fillStyle = style; into.fillRect(x, y, w, h); };
+  into.globalCompositeOperation = "source-over"; into.globalAlpha = 1; into.drawImage(picture, x, y, w, h);
+  // Exposure: a bright selfie comes down to the armor's light, a dark one comes up to it.
+  if (gain < 1) { const g = Math.round(255 * gain); fill(`rgb(${g},${g},${g})`, "multiply"); }
+  else if (gain > 1) { const g = Math.round(255 * (1 - 1 / gain)); fill(`rgb(${g},${g},${g})`, "screen"); }
+  // The armor's hard contrast (the picture laid over itself), then its cool steel cast.
+  into.globalCompositeOperation = "soft-light"; into.globalAlpha = RELIGHT.contrast; into.drawImage(picture, x, y, w, h);
+  fill("#7088b8", "soft-light", RELIGHT.cool);
+  // One light from above: the brow keeps it, the jaw and neck fall away from it.
+  const fall = into.createLinearGradient(0, fy - fh * 0.45, 0, fy + fh * 0.7), low = Math.round(255 * (1 - RELIGHT.fall * (rimLight ? 1 : 0.45)));
+  fall.addColorStop(0, "rgb(255,255,255)"); fall.addColorStop(0.55, "rgb(226,226,232)"); fall.addColorStop(1, `rgb(${low},${low},${low + 14})`);
+  fill(fall, "multiply");
+  // The head is round: it darkens toward both sides, where the suit's neon then catches it. Hair lying wide over the armor keeps its own light.
+  const side = into.createLinearGradient(fx - fw * 0.72, 0, fx + fw * 0.72, 0), dark = Math.round(255 * (1 - RELIGHT.edge));
+  side.addColorStop(0, `rgb(${dark},${dark},${dark + 12})`); side.addColorStop(0.3, "rgb(255,255,255)"); side.addColorStop(0.7, "rgb(255,255,255)"); side.addColorStop(1, `rgb(${dark},${dark},${dark + 12})`);
+  if (rimLight) fill(side, "multiply");
+  if (rimLight) {
+    // Only the head's own edges catch the neon; long hair lying over the armor keeps its own colour.
+    const rim = into.createLinearGradient(fx - fw * 0.66, 0, fx + fw * 0.66, 0), lit = RELIGHT.rim * (0.7 + 0.3 * level);
+    rim.addColorStop(0, glowOf(rimLight, lit)); rim.addColorStop(0.2, glowOf(rimLight, 0)); rim.addColorStop(0.8, glowOf(rimLight, 0)); rim.addColorStop(1, glowOf(rimLight, lit));
+    fill(rim, "screen");
+  }
+  // Back to the picture's own outline; a picture cut off by its own top edge fades out there instead of ending in a straight line.
+  into.globalCompositeOperation = "destination-in"; into.globalAlpha = 1; into.drawImage(picture, x, y, w, h);
+  const top = into.createLinearGradient(0, y, 0, y + h * 0.05);
+  top.addColorStop(0, "rgba(0,0,0,1)"); top.addColorStop(1, "rgba(0,0,0,0)");
+  into.globalCompositeOperation = "destination-out"; into.fillStyle = top; into.fillRect(x, y, w, h * 0.05);
+  into.globalCompositeOperation = "source-over";
+}
 
 const GALAXY_SIDE = 512;
 let galaxyArt: HTMLCanvasElement | null = null;
@@ -343,14 +407,16 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
     head.beginPath(); head.moveTo(fx - fw * 1.6, 0); head.lineTo(fx + fw * 1.6, 0); head.lineTo(fx + fw * 1.6, ear); head.lineTo(fx + fw * 0.68, ear);
     head.quadraticCurveTo(fx + fw * 0.62, chin - fh * 0.06, fx + neck, chin + fh * 0.03); head.lineTo(fx + neck, H); head.lineTo(fx - neck, H); head.lineTo(fx - neck, chin + fh * 0.03);
     head.quadraticCurveTo(fx - fw * 0.62, chin - fh * 0.06, fx - fw * 0.68, ear); head.lineTo(fx - fw * 1.6, ear); head.closePath(); head.clip();
-    head.drawImage(cutout.person, t.x, t.y, w, h);
+    const gain = exposureFor(faceTone(cutout.person, face)), box = { x: t.x, y: t.y, w, h }, fy = chin - fh / 2;
+    const skin = layer("skin", W, H); relit(skin, cutout.person, box, fx, fy, fw, fh, gain, color, level);
+    head.drawImage(skin.canvas, 0, 0, W, H);
     head.globalCompositeOperation = "source-atop";
     // The jaw shades the neck below it, the ring's lip shades it further, and the suit's neon catches the jaw from below.
     const under = head.createLinearGradient(0, chin - fh * 0.04, 0, lip + 2);
     under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(0,0,0,0.78)");
     head.fillStyle = under; head.fillRect(0, chin - fh * 0.04, W, H);
     const lit = head.createRadialGradient(fx, lip, 0, fx, lip, fw * 0.75);
-    lit.addColorStop(0, glowOf(color, 0.2 + 0.1 * level)); lit.addColorStop(1, glowOf(color, 0));
+    lit.addColorStop(0, glowOf(color, 0.07 + 0.05 * level)); lit.addColorStop(1, glowOf(color, 0));
     head.fillStyle = lit; head.fillRect(0, 0, W, H);
     head.restore();
     // The head's shadow falls into the ring behind and below it.
@@ -367,7 +433,8 @@ export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource
     ctx.bezierCurveTo(cx - narrow - (wide - narrow) * 0.5, lip, cx - wide, top + (lip - top) * 0.7, cx - wide, top); ctx.lineTo(-W, top); ctx.closePath(); ctx.clip();
     ctx.drawImage(head.canvas, 0, 0, W, H);
     ctx.restore();
-    if (cutout.hair) ctx.drawImage(cutout.hair, t.x, t.y, w, h);
+    // The hair over the armor is lit the same way as the head it belongs to.
+    if (cutout.hair) { const hair = layer("hair", W, H); relit(hair, cutout.hair, box, fx, fy, fw, fh, gain, null, level); ctx.drawImage(hair.canvas, 0, 0, W, H); }
   }
   ctx.restore();
 }

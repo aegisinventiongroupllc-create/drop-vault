@@ -58,7 +58,7 @@ export type Rig = {
 };
 
 /** Two presses of boost closer together than this are a double tap. */
-export const DOUBLE_TAP = 380;
+export const DOUBLE_TAP = 450;
 /** One press of boost at time `now` (ms). A double tap locks boost on; the next double tap lets it go. Returns whether it is locked. */
 export function tapBoost(c: Pick<Controls, "boostLock" | "boostTap">, now: number): boolean {
   if (now - c.boostTap < DOUBLE_TAP) { c.boostLock = !c.boostLock; c.boostTap = -1e9; } else c.boostTap = now;

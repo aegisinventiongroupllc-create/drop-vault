@@ -28,7 +28,8 @@ export function usePicture(url: string): THREE.Texture {
     let active = true, attempt = 0, timer: ReturnType<typeof setTimeout>, image: HTMLImageElement;
     const load = () => {
       image = new Image(); image.crossOrigin = "anonymous";
-      image.onload = () => { if (active) { map.image = image; map.needsUpdate = true; } };
+      // The blank stand-in may already have been drawn at its own size, so its place on the graphics card is given up before the real picture goes in.
+      image.onload = () => { if (active) { map.dispose(); map.image = image; map.needsUpdate = true; } };
       image.onerror = () => { if (active && attempt < 2) timer = setTimeout(load, [1200, 4000][attempt++]); };
       image.src = url;
     };

@@ -185,7 +185,7 @@ export default function CockpitDogfight() {
   const [watching, setWatching] = useState(false);
   const watchTimer = useRef<number>();
 
-  const dockRef = useRef<() => void>(() => undefined), boostRef = useRef<() => void>(() => undefined), talkRef = useRef<() => void>(() => undefined);
+  const dockRef = useRef<() => void>(() => undefined), boostRef = useRef<(at?: number) => void>(() => undefined), talkRef = useRef<() => void>(() => undefined);
   /** When the craft last stood completely still: comms can be opened for a few seconds after, so a thumb can leave STOP to press it. */
   const stoppedAt = useRef(-1e9);
   const rig = useRef<Rig>();
@@ -326,7 +326,7 @@ export default function CockpitDogfight() {
       if (event.code === "KeyT" && !event.repeat) { event.preventDefault(); talkRef.current(); return; }
       if (event.code === "KeyL" && !event.repeat) { event.preventDefault(); dockRef.current(); return; }
       if (event.code === "KeyH" && !event.repeat) { event.preventDefault(); returnToHangar(); return; }
-      if ((event.code === "ShiftLeft" || event.code === "ShiftRight") && !event.repeat) boostRef.current();
+      if ((event.code === "ShiftLeft" || event.code === "ShiftRight") && !event.repeat) boostRef.current(event.timeStamp);
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
@@ -412,7 +412,8 @@ export default function CockpitDogfight() {
     setThumb(null); setRestock(true);
   };
   const leaveShip = () => { game.state.docked = false; setRestock(false); grabMouse(); };
-  const boostTapped = () => setBoostLock(tapBoost(game.controls, performance.now()));
+  // Timed by when the finger or key actually went down, not when the page got round to it: a busy fight can deliver a press late, which made a real double tap look like two slow ones.
+  const boostTapped = (at: number = performance.now()) => setBoostLock(tapBoost(game.controls, at));
   boostRef.current = boostTapped;
   /** Comms: a pilot who has come to a full stop can write to other stopped pilots; the fight stands still meanwhile. */
   const [comms, setComms] = useState(false);
@@ -675,7 +676,7 @@ export default function CockpitDogfight() {
             <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>
             <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>
             <button type="button" data-testid="zoom-button" data-locked={zoomOn ? "" : undefined} aria-pressed={zoomOn} onPointerDown={zoomTapped} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.zoom}</button>
-            <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
+            <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(event.timeStamp); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
           </div>
           <div className="grid grid-cols-6 gap-x-1.5 gap-y-2 [&>*]:place-self-center">
           <p data-testid="heavy-hint" className="hud-label col-span-2 w-14 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>
