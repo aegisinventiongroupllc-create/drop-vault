@@ -49,6 +49,7 @@ export type Database = {
           email: string
           pilot_age_range: string | null
           pilot_bio: string | null
+          pilot_facts: NonNullable<Json>
           pilot_interests: string[]
           updated_at: string
           user_id: string
@@ -63,6 +64,7 @@ export type Database = {
           email: string
           pilot_age_range?: string | null
           pilot_bio?: string | null
+          pilot_facts?: NonNullable<Json>
           pilot_interests?: string[]
           updated_at?: string
           user_id: string
@@ -76,6 +78,7 @@ export type Database = {
           email?: string
           pilot_age_range?: string | null
           pilot_bio?: string | null
+          pilot_facts?: NonNullable<Json>
           pilot_interests?: string[]
           updated_at?: string
           user_id?: string
@@ -4080,6 +4083,7 @@ export type Database = {
           name: string
         }[]
       }
+      pilot_facts_ok: { Args: { _facts: Json }; Returns: boolean }
       prepare_year_end_awards: { Args: { _year: number }; Returns: Json }
       record_creator_withdrawal: {
         Args: { _creator: string; _kind: string; _reason: string }
@@ -4187,6 +4191,7 @@ export type Database = {
         Args: { _age: string; _bio: string; _interests: string[] }
         Returns: boolean
       }
+      save_my_pilot_facts: { Args: { _facts: Json }; Returns: boolean }
       search_creator_adaptive: {
         Args: {
           _adaptive_tags: string[]
@@ -4313,6 +4318,7 @@ export type Database = {
           email: string
           pilot_age_range: string | null
           pilot_bio: string | null
+          pilot_facts: NonNullable<Json>
           pilot_interests: string[]
           updated_at: string
           user_id: string

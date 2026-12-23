@@ -1219,6 +1219,13 @@
       "when": 1797991075612,
       "tag": "0173_flight_log_service_only",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1798031017336,
+      "tag": "0174_pilot_fun_facts",
+      "breakpoints": true
     }
   ]
 }

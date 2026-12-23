@@ -34,7 +34,24 @@ export function parsePilotCard(value: unknown): PilotCard | null {
   const age = (PILOT_AGES as readonly unknown[]).includes(raw.age) ? raw.age as PilotAge : null;
   return bio || interests.length || age ? { bio, interests, age } : null;
 }
-export type MeetPilot = { handle: string; craft: string; look: MeetLook | null; creator: boolean; me: boolean; busy: boolean; partner: boolean; waiting: boolean; place: number | null; link: string | null; about: PilotCard | null };
+/** Game fun facts a pilot chose to share. Unlike the bio, the server sends them to every fan and creator who meets this pilot. */
+export const PILOT_FACTS = ["game", "since", "snack", "song", "talent"] as const;
+export type PilotFact = typeof PILOT_FACTS[number];
+export const PILOT_FACT_MAX = 40;
+export type PilotFacts = Partial<Record<PilotFact, string>>;
+/** One answer as it may be saved: one line, at most 40 characters, no web links. Empty is allowed; null means it cannot be saved. */
+export function pilotFact(value: string): string | null {
+  // eslint-disable-next-line no-control-regex
+  const text = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  return text.length > PILOT_FACT_MAX || /(https?:\/\/|www\.)/i.test(text) ? null : text;
+}
+/** Only the fixed questions with a usable answer are kept; anything else is dropped. */
+export function parsePilotFacts(value: unknown): PilotFacts {
+  const raw = value && typeof value === "object" ? value as Record<string, unknown> : {}, facts: PilotFacts = {};
+  for (const key of PILOT_FACTS) { const text = typeof raw[key] === "string" ? pilotFact(raw[key] as string) : null; if (text) facts[key] = text; }
+  return facts;
+}
+export type MeetPilot = { handle: string; craft: string; look: MeetLook | null; creator: boolean; me: boolean; busy: boolean; partner: boolean; waiting: boolean; place: number | null; link: string | null; about: PilotCard | null; facts: PilotFacts };
 export type MeetMessage = { id: number; handle: string; look: MeetLook | null; kind: "text" | "emoji" | "link"; body: string; mine: boolean; /** Sent inside a one-to-one talk. */ private: boolean };
 /** signin: no usable account. verify: signed in, but DTT has not yet confirmed this person is an adult (or approved this creator). picks: nothing chosen to look for yet. ok: talking. off: the server could not be reached. */
 export type MeetState = "signin" | "verify" | "picks" | "ok" | "off";
@@ -59,7 +76,7 @@ export function parseMeet(data: unknown): MeetSync {
   const list = (value: unknown) => Array.isArray(value) ? value as Record<string, unknown>[] : [];
   const pilots = list(raw.pilots).filter(p => p && typeof p.handle === "string" && HANDLE.test(p.handle))
     .map(p => ({ handle: p.handle as string, craft: typeof p.craft === "string" ? p.craft : "", look: lookOf(p.look), creator: p.creator === true, me: p.me === true,
-      busy: p.busy === true, partner: p.partner === true, waiting: p.waiting === true, place: p.waiting === true && Number(p.place) >= 1 ? Math.floor(Number(p.place)) : null, link: p.creator === true ? creatorHandle(p.link) : null, about: p.creator === true ? null : parsePilotCard(p.about) }));
+      busy: p.busy === true, partner: p.partner === true, waiting: p.waiting === true, place: p.waiting === true && Number(p.place) >= 1 ? Math.floor(Number(p.place)) : null, link: p.creator === true ? creatorHandle(p.link) : null, about: p.creator === true ? null : parsePilotCard(p.about), facts: parsePilotFacts(p.facts) }));
   const messages = list(raw.messages).flatMap((m): MeetMessage[] => {
     if (!m || typeof m.handle !== "string" || !HANDLE.test(m.handle) || typeof m.body !== "string" || !Number.isFinite(Number(m.id))) return [];
     const base = { id: Number(m.id), handle: m.handle, look: lookOf(m.look), mine: m.mine === true, private: m.private === true };
@@ -155,4 +172,19 @@ export async function loadMyCard(): Promise<PilotCard | null> {
 export async function saveMyCard(card: PilotCard): Promise<boolean> {
   const bio = pilotBio(card.bio); if (bio === null) return false;
   try { const { data, error } = await supabase.rpc("save_my_pilot_card", { _bio: bio, _interests: PILOT_INTERESTS.filter(item => card.interests.includes(item)), _age: card.age ?? "" }); return !error && data === true; } catch { return false; }
+}
+
+/** The signed-in member's own game fun facts; null for a visitor or when they cannot be read. */
+export async function loadMyFacts(): Promise<PilotFacts | null> {
+  try {
+    const { data: auth } = await supabase.auth.getSession(); const id = auth.session?.user.id; if (!id) return null;
+    const { data, error } = await supabase.from("account_preferences").select("pilot_facts").eq("user_id", id).maybeSingle();
+    return error || !data ? null : parsePilotFacts(data.pilot_facts);
+  } catch { return null; }
+}
+/** Saves the answers that can be saved; false when one of them cannot, or the server refuses. */
+export async function saveMyFacts(facts: PilotFacts): Promise<boolean> {
+  const clean: PilotFacts = {};
+  for (const key of PILOT_FACTS) { const text = pilotFact(facts[key] ?? ""); if (text === null) return false; if (text) clean[key] = text; }
+  try { const { data, error } = await supabase.rpc("save_my_pilot_facts", { _facts: clean }); return !error && data === true; } catch { return false; }
 }

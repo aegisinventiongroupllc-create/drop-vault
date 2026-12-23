@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import SeekPicker from "@/components/dogfight/SeekPicker";
 import AboutMe, { AboutLine } from "@/components/dogfight/AboutMe";
+import MyFunFacts, { FactList } from "@/components/dogfight/FunFacts";
 import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, readHidden, reportMeet, saveHidden, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
 
 /** A small fighter seen from above, tinted by the pilot's look. */
@@ -13,15 +14,18 @@ function Plane({ look }: { look: MeetLook | null }) {
   </svg>;
 }
 
-function PilotCard({ pilot, canAsk, busy, onAsk, onBlock }: { pilot: MeetPilot; canAsk: boolean; busy: boolean; onAsk: (handle: string) => void; onBlock: (handle: string) => void }) {
+function PilotCard({ pilot, canAsk, busy, onAsk, onBlock, onOpen }: { pilot: MeetPilot; canAsk: boolean; busy: boolean; onAsk: (handle: string) => void; onBlock: (handle: string) => void; onOpen: () => void }) {
   const other = !pilot.me && pilot.creator;
   /** Blocking takes two taps, so a slip of the thumb never removes someone. */
   const [sure, setSure] = useState(false);
   return <li data-testid="comms-pilot" data-me={pilot.me || undefined} data-busy={pilot.busy || undefined} data-partner={pilot.partner || undefined} data-look={pilot.look ?? "none"} className="comms-pilot flex w-28 shrink-0 flex-col items-center gap-1 px-1.5 py-2 text-center">
     {/* The creator's own library link sits above their plane, so a fan can go straight there instead of waiting. */}
     {other && pilot.link && <Link data-testid="comms-library" to={`/creator/${encodeURIComponent(pilot.link)}`} className="tap-target relative w-full truncate text-[9px] font-bold tracking-wider text-primary underline underline-offset-2">{GALAXY_COPY.viewLibrary}</Link>}
-    <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground">{pilot.handle}</span>
-    <Plane look={pilot.creator ? "girl" : null} />
+    {/* The name and plane open this pilot's profile: who they are and the fun facts they chose to share. */}
+    <button type="button" data-testid="comms-profile-open" aria-label={`${GALAXY_COPY.viewProfile} ${pilot.handle}`} onClick={onOpen} className="flex min-h-11 w-full flex-col items-center gap-1">
+      <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground underline decoration-primary/60 underline-offset-2">{pilot.handle}</span>
+      <Plane look={pilot.creator ? "girl" : null} />
+    </button>
     <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.busy ? GALAXY_COPY.talking : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
     {/* Only a creator receives this, and only for fans: what the fan chose to say about themselves. */}
     {!pilot.me && <AboutLine about={pilot.about} />}
@@ -31,6 +35,29 @@ function PilotCard({ pilot, canAsk, busy, onAsk, onBlock }: { pilot: MeetPilot; 
     {!pilot.me && <button type="button" data-testid="comms-block" data-sure={sure || undefined} disabled={busy} onClick={() => sure ? onBlock(pilot.handle) : setSure(true)} onBlur={() => setSure(false)}
       className="tap-target relative mt-auto w-full text-[9px] font-bold leading-tight tracking-wider text-muted-foreground underline underline-offset-2">{sure ? GALAXY_COPY.blockConfirm : GALAXY_COPY.block}</button>}
   </li>;
+}
+
+/** Marks my own profile, since another pilot may fly under the same handle. */
+const ME = "me";
+
+/**
+ * Who a pilot is: handle, fan or creator, the fun facts they chose to share and, for a creator, the way to their library.
+ * My own profile lets me change my fun facts. A fan's bio, interests and age range reach creators only, so `about` is empty for fans.
+ */
+function Profile({ pilot, onClose }: { pilot: MeetPilot; onClose: () => void }) {
+  return <div data-testid="comms-profile" data-me={pilot.me || undefined} role="group" aria-label={`${GALAXY_COPY.viewProfile} ${pilot.handle}`} className="comms-panel absolute inset-0 z-10 flex flex-col gap-2 overflow-y-auto px-3 py-3">
+    <div className="flex flex-col items-center gap-1 text-center">
+      <Plane look={pilot.creator ? "girl" : null} />
+      <p translate="no" className="notranslate font-display text-base font-bold tracking-wider text-foreground">{pilot.handle}</p>
+      <p className="text-[10px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</p>
+    </div>
+    {pilot.me ? <MyFunFacts /> : <FactList facts={pilot.facts} />}
+    {!pilot.me && <AboutLine full about={pilot.about} />}
+    <div className="mt-auto flex shrink-0 gap-2 pt-1">
+      {!pilot.me && pilot.creator && pilot.link && <Button variant="neon" asChild className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2"><Link data-testid="profile-library" to={`/creator/${encodeURIComponent(pilot.link)}`}>{GALAXY_COPY.viewLibrary}</Link></Button>}
+      <Button variant="outline" data-testid="profile-close" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={onClose}>{GALAXY_COPY.cancel}</Button>
+    </div>
+  </div>;
 }
 
 function Bubble({ message }: { message: MeetMessage }) {
@@ -58,6 +85,8 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   const [messages, setMessages] = useState<MeetMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Whose profile is open: another pilot's handle, or ME for my own (which can be edited). */
+  const [profile, setProfile] = useState<string | null>(null);
   const last = useRef(0), end = useRef<HTMLLIElement>(null);
   const refresh = useRef<() => Promise<void>>(async () => undefined);
 
@@ -102,6 +131,7 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
   const ready = meetText(text);
   const others = pilots.filter(pilot => !pilot.me);
   const waitingFor = pilots.find(pilot => pilot.waiting);
+  const opened = profile === null ? null : pilots.find(pilot => profile === ME ? pilot.me : !pilot.me && pilot.handle === profile) ?? null;
   // Inside a talk only its own messages show; outside, the open thread between fans. A creator writes only inside a talk.
   const shown = messages.filter(message => message.private === !!talk), canWrite = !creator || !!talk;
 
@@ -121,7 +151,9 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
         {!creator && !talk && state !== "verify" && <SeekPicker onChange={() => void refresh.current()} />}
         {/* A fan can say a little about themselves; creators they meet see it beside their plane. */}
         {!creator && !talk && state === "ok" && <AboutMe />}
-        {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} canAsk={!creator && !talk} busy={busy} onAsk={target => void ask(target)} onBlock={target => void block(target)} />)}</ul>}
+        {/* Fans and creators alike can share fun facts; everyone they meet here sees them on their profile. */}
+        {!talk && state === "ok" && <button type="button" data-testid="facts-open" onClick={() => setProfile(ME)} className="comms-look min-h-9 shrink-0 self-start px-3 text-[10px] font-bold tracking-widest">{GALAXY_COPY.funFacts}</button>}
+        {state === "ok" && <ul data-testid="comms-pilots" className="flex shrink-0 gap-2 overflow-x-auto pb-1">{pilots.map(pilot => <PilotCard key={pilot.handle + (pilot.me ? "-me" : "")} pilot={pilot} canAsk={!creator && !talk} busy={busy} onAsk={target => void ask(target)} onBlock={target => void block(target)} onOpen={() => setProfile(pilot.me ? ME : pilot.handle)} />)}</ul>}
         {state === "ok" && (talk || waitingFor) && <p data-testid="comms-status" role="status" className="flex shrink-0 items-center justify-between gap-2 text-[10px] font-bold tracking-wider text-foreground">
           <span className="min-w-0">{talk ? GALAXY_COPY.talking : GALAXY_COPY.waitTurn} <span translate="no" className="notranslate text-primary">{talk ?? `${waitingFor?.handle ?? ""}${waitingFor?.place ? ` #${waitingFor.place}` : ""}`}</span></span>
           <button type="button" data-testid="comms-end" disabled={busy} onClick={() => void endTalk()} className="comms-look min-h-9 shrink-0 px-2.5 text-[10px] font-bold tracking-widest">{talk ? GALAXY_COPY.endTalk : GALAXY_COPY.cancel}</button>
@@ -159,6 +191,7 @@ export default function SpaceComms({ room, place, handle, craft, onClose }: { ro
           <Button variant="outline" data-testid="comms-close" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={onClose}>{GALAXY_COPY.backToFlight}</Button>
         </div>
       </div>
+      {state === "ok" && opened && <Profile key={opened.handle} pilot={opened} onClose={() => setProfile(null)} />}
     </section>
   </div>;
 }

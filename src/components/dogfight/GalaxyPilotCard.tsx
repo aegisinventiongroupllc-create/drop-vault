@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import PilotSnap from "@/components/dogfight/PilotSnap";
 import { buildGlow, readBuild } from "@/lib/shipBuild";
+import MyFunFacts from "@/components/dogfight/FunFacts";
 
 /** Section heading shared by the two halves of a member's identity: the Twerk Feed profile and the game pilot. */
 export function IdentityHeading({ step, title, note }: { step: string; title: string; note: string }) {
@@ -10,11 +11,12 @@ export function IdentityHeading({ step, title, note }: { step: string; title: st
   </header>;
 }
 
-/** The game pilot, kept apart from the Twerk Feed profile: it stays on this device and never changes the public profile. */
+/** The game pilot, kept apart from the Twerk Feed profile: the look stays on this device, the fun facts are saved to the account, and neither changes the public profile. */
 export default function GalaxyPilotCard() {
   return <section data-testid="galaxy-pilot-card" className="mt-4 rounded-xl border border-primary/40 bg-card p-4">
-    <IdentityHeading step="2" title="DTT SPACE GALAXY PILOT" note="Your look in the game only. It stays on this device and never changes your Twerk Feed profile." />
+    <IdentityHeading step="2" title="DTT SPACE GALAXY PILOT" note="Your look in the game only. Your picture stays on this device and never changes your Twerk Feed profile. Fans and creators you meet in the game see your fun facts." />
     <PilotSnap glow={buildGlow(readBuild())} />
+    <div className="mt-3"><MyFunFacts /></div>
     <Link to="/galaxy" className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-foreground/30 px-3 text-xs font-bold tracking-widest text-foreground">OPEN SHIP HANGAR</Link>
   </section>;
 }

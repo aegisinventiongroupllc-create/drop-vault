@@ -20,3 +20,21 @@ describe("a fan's about-me details", () => {
     expect(pilots[1].about).toBeNull();
   });
 });
+
+import { parsePilotFacts, pilotFact } from "@/lib/spaceMeet";
+describe("a pilot's fun facts", () => {
+  it("keeps only the five fixed questions with a short answer", () => {
+    expect(parsePilotFacts({ game: " Halo ", snack: "", song: 7, talent: "Juggling", email: "a@b.c", since: "x".repeat(41) })).toEqual({ game: "Halo", talent: "Juggling" });
+    expect(parsePilotFacts(null)).toEqual({});
+  });
+  it("refuses web links and answers over 40 characters", () => {
+    expect(pilotFact("https://example.com")).toBeNull();
+    expect(pilotFact("x".repeat(41))).toBeNull();
+    expect(pilotFact("x".repeat(40))).toHaveLength(40);
+  });
+  it("reaches fans and creators alike: both a fan's and a creator's facts are attached", () => {
+    const facts = { game: "Halo" };
+    const { pilots } = parseMeet({ state: "ok", pilots: [{ handle: "FAN-11", craft: "raptor", facts }, { handle: "STAR-22", craft: "raptor", creator: true, facts }, { handle: "NEW-33", craft: "raptor" }] });
+    expect(pilots.map(pilot => pilot.facts)).toEqual([{ game: "Halo" }, { game: "Halo" }, {}]);
+  });
+});

@@ -13,6 +13,7 @@ import type { LobbyPilot } from "@/lib/matchLobby";
 import PilotFace from "@/components/dogfight/PilotFace";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
+import MyFunFacts from "@/components/dogfight/FunFacts";
 
 /** This pilot's own look: their saved live clip when they made one, otherwise their badge. Both exist on this device only. */
 function OwnLook({ glow }: { glow: string }) {
@@ -59,6 +60,8 @@ export default function PilotCard({ pilot, mine, team, station, stats, onClose }
         </dl>
         {mine && stats ? <div className="mt-3 w-full text-left" data-testid="pilot-card-stats">{stats}</div>
           : !mine && <p className="mt-3 text-[11px] leading-snug text-foreground/70">{GALAXY_COPY.pilotCardNote}</p>}
+        {/* A signed-in pilot's own fun facts, editable while the match counts down. */}
+        {mine && <div className="mt-3 w-full"><MyFunFacts /></div>}
         <div className="mt-4 grid w-full grid-cols-2 gap-2">
           {/* A new tab, so the match keeps counting down here; the feed applies its own sign-in, 18+ and entry checks. */}
           <Link to={stationFeedLink(pilot.country || station)} target="_blank" rel="noopener" data-testid="pilot-card-library" className="match-screen-button match-screen-go flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.viewLibrary}</Link>

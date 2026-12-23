@@ -39,3 +39,6 @@
 # Pilot suit and match cards (Dec 23)
 - [x] Women's and men's full suit, head set into the collar with hair over the armor, automatic placement (left/right/up/down controls removed), 4-second live clip kept on the device, and a pilot card on every match-screen name. Checked on phone and desktop sizes with sample faces and a simulated camera; real-phone camera speed needs the owner's check.
 - [ ] Other pilots seeing your suit picture or live clip: needs pictures stored and reviewed on DTT's servers; awaiting the owner's decision.
+
+# Pilot profiles and fun facts (Dec 23)
+- [x] Five gaming fun facts per member, saved to the account; shown on a tap-to-open profile for pilots met in space and on the member's own match card and profile screen. Rules tested; own card checked on phone and desktop sizes with a sample member. The profile of another real pilot in space comms was not checked on screen (needs two 18+ confirmed accounts).
