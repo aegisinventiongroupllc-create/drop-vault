@@ -1,7 +1,10 @@
 # Current work
 
-- [ ] Replace one-minute/halfway-pause wording with open Twerk Feed and 14-day vault wording across customer, creator, admin, investor, pricing, and legal views.
-- [ ] Remove the one-minute upload rejection and halfway playback gate while preserving all approval, privacy, and payment protections.
-- [ ] Update saved public and shooting-star translations for every listed language.
-- [ ] Update focused playback/feed tests and run them.
-- [ ] Check the running app, review the latest build result, and commit the finished changes without publishing.
+- [x] Confirm previously ready entrance, VIP money view, and unlimited guest-play updates are published.
+- [x] Add daily Trending ranking with country/category authorization, distinct verified vault demand and hearts, exposing no buyer information.
+- [x] Add a compact pinned Trending section and occasional in-feed reminder in the existing DTT layout.
+- [x] Exercise ranking and privacy rules in focused tests, run the suite, and check the preview. Full suite: 1,140 passed and one new test timing failure; corrected that check, then all 20 focused ranking/filter/privacy tests passed. Desktop/phone cards and full feed exercised with controlled sample responses, not live paid activity.
+- [x] Commit the checked Trending changes; new feed cards await publishing. Shared ranking functions are already applied in Lovable Cloud.
+
+# Waiting on the owner
+- Persona live age verification setup and live payment-provider approval remain deferred as requested.

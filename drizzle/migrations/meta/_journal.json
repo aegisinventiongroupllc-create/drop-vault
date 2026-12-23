@@ -1184,6 +1184,27 @@
       "when": 1797417788030,
       "tag": "0168_seven_country_browsing_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1797987536474,
+      "tag": "0169_country_daily_trending",
+      "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1797987814791,
+      "tag": "0170_trending_posts_follow_daily_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1797987919218,
+      "tag": "0171_trending_creator_role_only",
+      "breakpoints": true
     }
   ]
 }

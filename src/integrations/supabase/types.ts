@@ -3965,6 +3965,14 @@ export type Database = {
           total_spent: number
         }[]
       }
+      get_trending_creators: {
+        Args: { _category: string; _country: string; _limit?: number }
+        Returns: {
+          creator_id: string
+          display_name: string
+          trend_rank: number
+        }[]
+      }
       handle_chargeback: {
         Args: { _payment_id: string; _reason: string }
         Returns: boolean

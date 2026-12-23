@@ -1,5 +1,5 @@
 import GlobePicker from "@/components/GlobePicker";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { signTeaser } from "@/lib/teaserUrls";
 import { FEED_CATEGORIES, FEED_PAGES, FeedCategory, FeedTab, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import DttGlobeIcon from "@/components/DttGlobeIcon";
 import PageTitleCard, { usePageTone } from "@/components/PageTitleCard";
 import { DTT_PUBLIC_ORIGIN } from "@/lib/publicBranding";
+import TrendingCreators from "@/components/TrendingCreators";
 
 type Post = { id: string; creator_id: string; country_code: string; creator_category: string; caption: string; media_path: string | null; media_type: string | null; vault_preview: boolean; created_at: string; display_name: string | null; avatar_config: unknown; profile_photo_path: string | null; likes: number; comments: number; liked: boolean };
 type Comment = { id: string; user_id: string; body: string; created_at: string };
@@ -232,6 +233,7 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
       </div>}
     </PageTitleCard>
     {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
+    {me && <TrendingCreators country={country} category={active} place={place} page={page} tone={tone} viewer={me} onOpen={open} onTrending={() => setTab("trending")} />}
     <section aria-label={`Stars of ${place}`}>
       <h3 className="mb-2 px-1 text-[11px] font-bold tracking-widest text-muted-foreground">STARS OF {place.toUpperCase()}</h3>
       <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-2 sm:-mx-4 sm:px-4" style={{ scrollbarWidth: "none" }}>
@@ -249,11 +251,14 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
     <div className="sticky top-0 z-10 -mx-3 flex gap-1 border-y border-border bg-background/85 px-3 backdrop-blur sm:-mx-4 sm:px-4" role="tablist" aria-label="Feed order">
       {(["trending", "following", "latest"] as FeedTab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 flex-1 border-b-2 py-3 text-[11px] font-bold tracking-widest ${tab === t ? "" : "border-transparent text-muted-foreground hover:text-foreground"}`} style={tab === t ? { color: tone, borderColor: tone } : undefined}>{t === "following" ? (role === "customer" ? "MY GIRLS / FOLLOWING" : "FOLLOWING") : t.toUpperCase()}</button>)}
     </div>
-    {visiblePosts.map(p => <PostCard key={p.id} post={p} me={me} tone={tone} onOpen={open} onTip={open} onUnlock={open} />)}
+    {visiblePosts.map((p, i) => <Fragment key={p.id}>
+      <PostCard post={p} me={me} tone={tone} onOpen={open} onTip={open} onUnlock={open} />
+      {me && (i + 1) % 6 === 0 && tab !== "trending" && <TrendingCreators compact country={country} category={active} place={place} page={page} tone={tone} viewer={me} onOpen={open} onTrending={() => setTab("trending")} />}
+    </Fragment>)}
     {loading && visiblePosts.length === 0 && <div className="h-64 animate-pulse rounded-2xl bg-card/60 motion-reduce:animate-none" aria-label="Loading the feed" />}
     {!loading && visiblePosts.length === 0 && <div data-testid="feed-preview" className="space-y-4">
-      <p className="rounded-xl border px-3 py-2.5 text-center text-xs text-foreground" style={{ borderColor: edge }}><span className="font-bold tracking-widest" style={{ color: tone }}>PREVIEW</span> · {tab === "following" ? "Posts from creators you follow will show here." : `No ${page.toLowerCase()} posts from ${place} yet. This is how the page will look.`}</p>
-      {tab !== "following" && [1, 2].map(n => <PreviewPost key={n} n={n} tone={tone} page={page} place={place} creator={role === "creator"} />)}
+      <p className="rounded-xl border px-3 py-2.5 text-center text-xs text-foreground" style={{ borderColor: edge }}>{tab === "trending" ? "No trending posts here yet. Choose LATEST to discover new creators." : <><span className="font-bold tracking-widest" style={{ color: tone }}>PREVIEW</span> · {tab === "following" ? "Posts from creators you follow will show here." : `No ${page.toLowerCase()} posts from ${place} yet. This is how the page will look.`}</>}</p>
+      {tab === "latest" && [1, 2].map(n => <PreviewPost key={n} n={n} tone={tone} page={page} place={place} creator={role === "creator"} />)}
     </div>}
     <div ref={end} aria-hidden="true" />
     {more && <Button variant="outline" className="w-full" disabled={loading} onClick={() => void load(offset)}>{loading ? "LOADING…" : "LOAD MORE"}</Button>}

@@ -43,8 +43,9 @@ describe.skipIf(!db)("deployed seven-page rules", () => {
     await db!.begin(async sql => {
       await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
       await sql.unsafe(`CREATE TEMP TABLE account_preferences(LIKE public.account_preferences INCLUDING DEFAULTS); CREATE TEMP TABLE public_profiles(LIKE public.public_profiles); CREATE TEMP TABLE feed_posts(LIKE public.feed_posts INCLUDING DEFAULTS); CREATE TEMP TABLE creator_media(LIKE public.creator_media INCLUDING DEFAULTS); CREATE TEMP TABLE feed_post_likes(LIKE public.feed_post_likes); CREATE TEMP TABLE feed_post_comments(LIKE public.feed_post_comments); CREATE TEMP TABLE creator_paid_followers(LIKE public.creator_paid_followers); CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS $$ SELECT current_setting('test.staff')='true' $$; CREATE FUNCTION pg_temp.can_view_feed(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT current_setting('test.entry')='true' $$;`);
-      const objects = ["creator_browsing_pages", "matches_browsing_categories", "get_feed_posts", "account_preferences", "public_profiles", "feed_posts", "creator_media", "feed_post_likes", "feed_post_comments", "creator_paid_followers", "has_role", "can_view_feed"];
-      for (const name of objects.slice(0, 3)) {
+      for (const table of ["transactions", "creator_hearts", "account_bans", "creator_consent_withdrawals"]) await sql.unsafe(`CREATE TEMP TABLE ${table}(LIKE public.${table} INCLUDING DEFAULTS)`);
+      const objects = ["creator_browsing_pages", "matches_browsing_categories", "get_trending_creators", "get_feed_posts", "account_preferences", "public_profiles", "feed_posts", "creator_media", "feed_post_likes", "feed_post_comments", "creator_paid_followers", "transactions", "creator_hearts", "account_bans", "creator_consent_withdrawals", "has_role", "can_view_feed"];
+      for (const name of objects.slice(0, 4)) {
         const [row] = await sql`SELECT pg_get_functiondef(oid) definition FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname=${name}`;
         let body = String(row.definition).split("auth.uid()").join("current_setting('test.caller')::uuid");
         for (const object of objects) body = body.split(`public.${object}`).join(`pg_temp.${object}`);
