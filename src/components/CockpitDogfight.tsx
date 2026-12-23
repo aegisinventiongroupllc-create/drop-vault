@@ -124,7 +124,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null });
+  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -204,7 +204,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setGauges({ dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -295,6 +295,7 @@ export default function CockpitDogfight() {
       if (event.code === "KeyF") c.missileQ = true;
       if (event.code === "KeyX" && !event.repeat) c.spinQ = true;
       if (event.code === "KeyG" && !event.repeat) c.flipQ = true;
+      if (event.code === "KeyJ" && !event.repeat) c.linkQ = true;
       if (event.code === "KeyV" && !event.repeat) { game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); }
     };
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
@@ -450,7 +451,9 @@ export default function CockpitDogfight() {
 
   const goal = gauges.goal;
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && (goal || gauges.perk || gauges.halo || (gauges.dock && !docked) || (gauges.stopped && !comms && !docked)) && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
+  const perkBar = flying && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
+    {!docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
+    {gauges.linked && <p data-testid="gunner-seat" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))" }}>{GALAXY_COPY.gunnerSeat}</p>}
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
     {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
     {goal && <p data-testid="goal-chip" data-mode={goal.mode} role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>
@@ -629,6 +632,7 @@ export default function CockpitDogfight() {
               ["C", GALAXY_COPY.rear],
               ["X", GALAXY_COPY.spin],
               ["G", GALAXY_COPY.flip],
+              ["J", GALAXY_COPY.linkJets],
               ["B", GALAXY_COPY.stop],
               ["H", GALAXY_COPY.hangar],
             ] as const).map(([key, label]) => <div key={key} className="hud-panel flex min-w-0 flex-col items-center gap-1 rounded-lg px-2 py-2">
@@ -643,6 +647,7 @@ export default function CockpitDogfight() {
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           <p data-testid="perk-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.perkHelp}</p>
           <p data-testid="halo-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.haloHelp}</p>
+          <p data-testid="link-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.linkHelp}</p>
           <p data-testid="hub-catch-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.hubCatch}</p>
           <p data-testid="dock-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.dockHelp}</p>
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>

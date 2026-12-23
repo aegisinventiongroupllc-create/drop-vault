@@ -203,7 +203,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Los fans y creadores que encuentras en el juego ven tus datos curiosos.",
     "EDIT FUN FACTS": "EDITAR DATOS CURIOSOS",
     "No fun facts yet.": "Aún no hay datos curiosos.",
-    "VIEW PROFILE": "VER PERFIL"
+    "VIEW PROFILE": "VER PERFIL",
+    "LINK JETS": "ACOPLAR CAZAS",
+    "UNLINK JETS": "DESACOPLAR CAZAS",
+    "GUNNER SEAT · WINGMAN FLYING": "PUESTO DE ARTILLERO · TU COMPAÑERO PILOTA",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "ACOPLAR CAZAS fija la nave de tu compañero bajo la tuya. Las dos vuelan más rápido dentro de un escudo compartido mientras tú ocupas el puesto de artillero en una torreta acristalada, giras 360° y disparas láseres sin límite a todo lo que tengas detrás. Por ahora, tu compañero es un piloto controlado por la IA."
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -409,7 +413,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Os fãs e criadores que você encontra no jogo veem suas curiosidades.",
     "EDIT FUN FACTS": "EDITAR CURIOSIDADES",
     "No fun facts yet.": "Ainda não há curiosidades.",
-    "VIEW PROFILE": "VER PERFIL"
+    "VIEW PROFILE": "VER PERFIL",
+    "LINK JETS": "ACOPLAR CAÇAS",
+    "UNLINK JETS": "DESACOPLAR CAÇAS",
+    "GUNNER SEAT · WINGMAN FLYING": "POSTO DE ARTILHEIRO · SEU ALA PILOTA",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "ACOPLAR CAÇAS prende a nave do seu ala sob a sua. As duas voam mais rápido dentro de um escudo compartilhado enquanto você assume o posto de artilheiro numa torreta envidraçada, gira 360° e dispara lasers sem limite contra tudo que estiver atrás de você. Por enquanto, seu ala é um piloto controlado pela IA."
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -615,7 +623,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Les fans et créateurs que vous croisez dans le jeu voient vos anecdotes.",
     "EDIT FUN FACTS": "MODIFIER LES ANECDOTES",
     "No fun facts yet.": "Pas encore d'anecdotes.",
-    "VIEW PROFILE": "VOIR LE PROFIL"
+    "VIEW PROFILE": "VOIR LE PROFIL",
+    "LINK JETS": "COUPLER LES CHASSEURS",
+    "UNLINK JETS": "DÉCOUPLER LES CHASSEURS",
+    "GUNNER SEAT · WINGMAN FLYING": "POSTE DE TIREUR · VOTRE AILIER PILOTE",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "COUPLER LES CHASSEURS arrime le vaisseau de votre ailier sous le vôtre. Les deux appareils volent plus vite à l'abri d'un bouclier commun pendant que vous prenez place dans la tourelle vitrée, pivotez à 360° et tirez au laser sans limite sur tout ce qui se trouve derrière vous. Pour l'instant, votre ailier est un pilote contrôlé par l'IA."
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -821,7 +833,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fans und Creator, die du im Spiel triffst, sehen deine Fun Facts.",
     "EDIT FUN FACTS": "FUN FACTS BEARBEITEN",
     "No fun facts yet.": "Noch keine Fun Facts.",
-    "VIEW PROFILE": "PROFIL ANSEHEN"
+    "VIEW PROFILE": "PROFIL ANSEHEN",
+    "LINK JETS": "JÄGER KOPPELN",
+    "UNLINK JETS": "JÄGER ENTKOPPELN",
+    "GUNNER SEAT · WINGMAN FLYING": "BORDSCHÜTZENPLATZ · FLÜGELMANN AM STEUER",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Mit JÄGER KOPPELN dockst du den Jäger deines Flügelmanns unter deinem an. Beide fliegen unter einem gemeinsamen Schutzschild schneller, während du im verglasten Geschützturm Platz nimmst, dich um volle 360° drehst und unbegrenzt mit Lasern auf alles hinter dir feuerst. Vorerst wird dein Flügelmann von der KI gesteuert."
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -1027,7 +1043,11 @@
     "Fans and creators you meet in the game see your fun facts.": "I fan e i creator che incontri nel gioco vedono le tue curiosità.",
     "EDIT FUN FACTS": "MODIFICA CURIOSITÀ",
     "No fun facts yet.": "Ancora nessuna curiosità.",
-    "VIEW PROFILE": "VEDI PROFILO"
+    "VIEW PROFILE": "VEDI PROFILO",
+    "LINK JETS": "AGGANCIA I CACCIA",
+    "UNLINK JETS": "SGANCIA I CACCIA",
+    "GUNNER SEAT · WINGMAN FLYING": "POSTO DA ARTIGLIERE · IL GREGARIO PILOTA",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "AGGANCIA I CACCIA fissa la nave del tuo gregario sotto la tua. Le due navi volano più veloci all'interno di uno scudo condiviso, mentre tu prendi posto nella torretta vetrata, ruoti a 360° e spari laser senza limiti a tutto ciò che si trova dietro di te. Per ora, il gregario è un pilota controllato dall'IA."
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1233,7 +1253,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fans en creators die je in de game ontmoet, zien je leuke weetjes.",
     "EDIT FUN FACTS": "WEETJES BEWERKEN",
     "No fun facts yet.": "Nog geen leuke weetjes.",
-    "VIEW PROFILE": "PROFIEL BEKIJKEN"
+    "VIEW PROFILE": "PROFIEL BEKIJKEN",
+    "LINK JETS": "JAGERS KOPPELEN",
+    "UNLINK JETS": "JAGERS ONTKOPPELEN",
+    "GUNNER SEAT · WINGMAN FLYING": "SCHUTTERSPLAATS · WINGMAN AAN HET STUUR",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Met JAGERS KOPPELEN maak je het toestel van je wingman onder het jouwe vast. De twee vliegen sneller binnen een gedeeld schild, terwijl jij plaatsneemt in de glazen geschutskoepel, 360° ronddraait en onbeperkt lasers afvuurt op alles achter je. Voorlopig is je wingman een computergestuurde piloot."
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1439,7 +1463,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Фанаты и авторы, которых вы встречаете в игре, видят ваши интересные факты.",
     "EDIT FUN FACTS": "ИЗМЕНИТЬ ФАКТЫ",
     "No fun facts yet.": "Интересных фактов пока нет.",
-    "VIEW PROFILE": "ОТКРЫТЬ ПРОФИЛЬ"
+    "VIEW PROFILE": "ОТКРЫТЬ ПРОФИЛЬ",
+    "LINK JETS": "СОСТЫКОВАТЬ ИСТРЕБИТЕЛИ",
+    "UNLINK JETS": "РАССТЫКОВАТЬ ИСТРЕБИТЕЛИ",
+    "GUNNER SEAT · WINGMAN FLYING": "МЕСТО СТРЕЛКА · ВЕДОМЫЙ ЗА ШТУРВАЛОМ",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Команда «СОСТЫКОВАТЬ ИСТРЕБИТЕЛИ» закрепляет корабль ведомого под вашим. Вместе корабли летят быстрее под общим щитом, а вы занимаете место стрелка в застеклённой турели, поворачиваетесь на все 360° и без ограничений стреляете из лазеров по всему, что находится позади. Пока что вашим ведомым управляет ИИ."
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1645,7 +1673,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fani i twórcy, których spotykasz w grze, widzą twoje ciekawostki.",
     "EDIT FUN FACTS": "EDYTUJ CIEKAWOSTKI",
     "No fun facts yet.": "Brak ciekawostek.",
-    "VIEW PROFILE": "ZOBACZ PROFIL"
+    "VIEW PROFILE": "ZOBACZ PROFIL",
+    "LINK JETS": "POŁĄCZ MYŚLIWCE",
+    "UNLINK JETS": "ROZŁĄCZ MYŚLIWCE",
+    "GUNNER SEAT · WINGMAN FLYING": "STANOWISKO STRZELCA · SKRZYDŁOWY PILOTUJE",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Opcja „POŁĄCZ MYŚLIWCE” mocuje myśliwiec skrzydłowego pod twoim. Obie maszyny lecą szybciej we wspólnej osłonie, a ty zajmujesz stanowisko strzelca w szklanej wieżyczce, obracasz się o pełne 360 stopni i bez końca ostrzeliwujesz laserami wszystko za tobą. Na razie skrzydłowym steruje komputer."
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -1851,7 +1883,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Фанати й автори, яких ви зустрічаєте у грі, бачать ваші цікаві факти.",
     "EDIT FUN FACTS": "ЗМІНИТИ ФАКТИ",
     "No fun facts yet.": "Цікавих фактів ще немає.",
-    "VIEW PROFILE": "ПЕРЕГЛЯНУТИ ПРОФІЛЬ"
+    "VIEW PROFILE": "ПЕРЕГЛЯНУТИ ПРОФІЛЬ",
+    "LINK JETS": "З'ЄДНАТИ ВИНИЩУВАЧІ",
+    "UNLINK JETS": "РОЗ'ЄДНАТИ ВИНИЩУВАЧІ",
+    "GUNNER SEAT · WINGMAN FLYING": "МІСЦЕ СТРІЛЬЦЯ · ВЕДЕНИЙ ПІЛОТУЄ",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Команда «З'ЄДНАТИ ВИНИЩУВАЧІ» закріплює винищувач веденого під твоїм. Обидві машини летять швидше під спільним щитом, а ти займаєш місце стрільця у скляній турелі, обертаєшся на всі 360 градусів і без кінця обстрілюєш лазерами все позаду тебе. Наразі веденим керує комп'ютер."
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -2057,7 +2093,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Oyunda karşılaştığın hayranlar ve içerik üreticileri eğlenceli bilgilerini görür.",
     "EDIT FUN FACTS": "BİLGİLERİ DÜZENLE",
     "No fun facts yet.": "Henüz eğlenceli bilgi yok.",
-    "VIEW PROFILE": "PROFİLİ GÖR"
+    "VIEW PROFILE": "PROFİLİ GÖR",
+    "LINK JETS": "JETLERİ BİRLEŞTİR",
+    "UNLINK JETS": "JETLERİ AYIR",
+    "GUNNER SEAT · WINGMAN FLYING": "NİŞANCI KOLTUĞU · KANAT ARKADAŞIN UÇURUYOR",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "JETLERİ BİRLEŞTİR, kanat arkadaşının jetini seninkinin altına sabitler. İki jet ortak bir kalkanın içinde daha hızlı uçarken sen cam nişancı kulesindeki yerini alır, 360 derece döner ve arkandaki her şeye sınırsız lazer ateşi açarsın. Şimdilik kanat arkadaşın bilgisayar kontrollü bir pilot."
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2263,7 +2303,11 @@
     "Fans and creators you meet in the game see your fun facts.": "المعجبون وصناع المحتوى الذين تقابلهم في اللعبة يرون حقائقك الممتعة.",
     "EDIT FUN FACTS": "تعديل الحقائق الممتعة",
     "No fun facts yet.": "لا توجد حقائق ممتعة بعد.",
-    "VIEW PROFILE": "عرض الملف الشخصي"
+    "VIEW PROFILE": "عرض الملف الشخصي",
+    "LINK JETS": "ربط المقاتلتين",
+    "UNLINK JETS": "فصل المقاتلتين",
+    "GUNNER SEAT · WINGMAN FLYING": "مقعد الرامي · الطيار المرافق يقود",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "يثبّت خيار «ربط المقاتلتين» مقاتلة الطيار المرافق أسفل مقاتلتك. تطير المقاتلتان بسرعة أكبر داخل درع مشترك، بينما تتولى أنت مقعد الرامي في البرج الزجاجي، وتدور بزاوية 360 درجة وتطلق أشعة ليزر بلا حدود على كل ما خلفك. في الوقت الحالي، يتحكم الكمبيوتر في الطيار المرافق."
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -2469,7 +2513,11 @@
     "Fans and creators you meet in the game see your fun facts.": "מעריצים ויוצרים שפוגשים אותך במשחק רואים את העובדות הכיפיות שלך.",
     "EDIT FUN FACTS": "עריכת עובדות כיפיות",
     "No fun facts yet.": "עדיין אין עובדות כיפיות.",
-    "VIEW PROFILE": "צפייה בפרופיל"
+    "VIEW PROFILE": "צפייה בפרופיל",
+    "LINK JETS": "חיבור מטוסי הקרב",
+    "UNLINK JETS": "ניתוק מטוסי הקרב",
+    "GUNNER SEAT · WINGMAN FLYING": "עמדת תותחן · טייס הליווי מטיס",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "האפשרות ״חיבור מטוסי הקרב״ מקבעת את מטוס הליווי מתחת למטוס שלך. הצמד טס מהר יותר בתוך מגן משותף, בזמן שאתה מתיישב בעמדת התותחן שבצריח הזכוכית, מסתובב ב־360 מעלות ויורה בלי הגבלה בלייזר על כל מה שמאחוריך. בינתיים, טייס הליווי נשלט על ידי המחשב."
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -2675,7 +2723,11 @@
     "Fans and creators you meet in the game see your fun facts.": "गेम में मिलने वाले फ़ैन और क्रिएटर आपकी मज़ेदार बातें देखते हैं।",
     "EDIT FUN FACTS": "मज़ेदार बातें बदलें",
     "No fun facts yet.": "अभी कोई मज़ेदार बात नहीं।",
-    "VIEW PROFILE": "प्रोफ़ाइल देखें"
+    "VIEW PROFILE": "प्रोफ़ाइल देखें",
+    "LINK JETS": "जेट जोड़ें",
+    "UNLINK JETS": "जेट अलग करें",
+    "GUNNER SEAT · WINGMAN FLYING": "गनर सीट · साथी पायलट उड़ा रहा है",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "«जेट जोड़ें» से साथी पायलट का यान आपके यान के नीचे जुड़ जाता है। दोनों एक साझा शील्ड के भीतर ज़्यादा तेज़ उड़ते हैं, जबकि आप काँच के गनर टरेट में बैठकर पूरे 360 डिग्री घूम सकते हैं और अपने पीछे की हर चीज़ पर असीमित लेज़र दाग सकते हैं। फ़िलहाल साथी पायलट को कंप्यूटर नियंत्रित करता है।"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -2881,7 +2933,11 @@
     "Fans and creators you meet in the game see your fun facts.": "你在游戏中遇到的粉丝和创作者可以看到你的趣味档案。",
     "EDIT FUN FACTS": "编辑趣味档案",
     "No fun facts yet.": "还没有趣味档案。",
-    "VIEW PROFILE": "查看资料"
+    "VIEW PROFILE": "查看资料",
+    "LINK JETS": "连接战机",
+    "UNLINK JETS": "分离战机",
+    "GUNNER SEAT · WINGMAN FLYING": "炮手席 · 僚机飞行员驾驶中",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "“连接战机”会将僚机固定在你的战机下方。两架战机会在共享护盾内以更快的速度飞行，而你则坐进玻璃炮塔的炮手席，360度自由旋转，用无限激光扫射身后的一切。目前，僚机飞行员由电脑控制。"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -3087,7 +3143,11 @@
     "Fans and creators you meet in the game see your fun facts.": "게임에서 만나는 팬과 크리에이터가 내 재미있는 정보를 볼 수 있습니다.",
     "EDIT FUN FACTS": "재미있는 정보 수정",
     "No fun facts yet.": "아직 재미있는 정보가 없습니다.",
-    "VIEW PROFILE": "프로필 보기"
+    "VIEW PROFILE": "프로필 보기",
+    "LINK JETS": "전투기 결합",
+    "UNLINK JETS": "전투기 분리",
+    "GUNNER SEAT · WINGMAN FLYING": "사수석 · 편대원이 조종 중",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "전투기 결합을 사용하면 편대원의 기체가 내 기체 아래에 고정됩니다. 두 기체는 하나의 보호막 안에서 더 빠르게 비행하고, 나는 유리 포탑의 사수석에 앉아 360도로 회전하며 뒤쪽의 모든 표적에 레이저를 무제한으로 발사할 수 있습니다. 현재 편대원은 컴퓨터가 조종하는 파일럿입니다."
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -3293,7 +3353,11 @@
     "Fans and creators you meet in the game see your fun facts.": "ゲームで出会うファンとクリエイターにあなたの豆知識が表示されます。",
     "EDIT FUN FACTS": "豆知識を編集",
     "No fun facts yet.": "豆知識はまだありません。",
-    "VIEW PROFILE": "プロフィールを見る"
+    "VIEW PROFILE": "プロフィールを見る",
+    "LINK JETS": "戦闘機を連結",
+    "UNLINK JETS": "戦闘機を分離",
+    "GUNNER SEAT · WINGMAN FLYING": "砲手席 · 僚機パイロットが操縦中",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "「戦闘機を連結」で僚機を自機の下に固定します。2機は共通のシールドに包まれ、より速く飛行できるようになります。その間、あなたはガラス張りの砲塔の砲手席に乗り込み、360度旋回しながら後方のあらゆる目標にレーザーを無制限に撃てます。現在、僚機のパイロットはコンピューターが操作します。"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -3499,7 +3563,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Penggemar dan kreator yang kamu temui di game melihat fakta serumu.",
     "EDIT FUN FACTS": "UBAH FAKTA SERU",
     "No fun facts yet.": "Belum ada fakta seru.",
-    "VIEW PROFILE": "LIHAT PROFIL"
+    "VIEW PROFILE": "LIHAT PROFIL",
+    "LINK JETS": "GABUNGKAN JET",
+    "UNLINK JETS": "PISAHKAN JET",
+    "GUNNER SEAT · WINGMAN FLYING": "KURSI PENEMBAK · REKAN MEMEGANG KENDALI",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "GABUNGKAN JET mengunci pesawat rekan setim di bawah pesawatmu. Kedua pesawat terbang lebih cepat dalam satu perisai bersama, sementara kamu menempati kursi penembak di menara senjata berkaca, berputar 360 derajat, dan menembakkan laser tanpa batas ke apa pun di belakangmu. Untuk saat ini, rekan setimmu adalah pilot yang dikendalikan komputer."
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -3705,7 +3773,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Người hâm mộ và nhà sáng tạo bạn gặp trong game sẽ thấy sự thật thú vị của bạn.",
     "EDIT FUN FACTS": "SỬA SỰ THẬT THÚ VỊ",
     "No fun facts yet.": "Chưa có sự thật thú vị nào.",
-    "VIEW PROFILE": "XEM HỒ SƠ"
+    "VIEW PROFILE": "XEM HỒ SƠ",
+    "LINK JETS": "GHÉP CHIẾN CƠ",
+    "UNLINK JETS": "TÁCH CHIẾN CƠ",
+    "GUNNER SEAT · WINGMAN FLYING": "GHẾ XẠ THỦ · ĐỒNG ĐỘI ĐANG LÁI",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "GHÉP CHIẾN CƠ sẽ gắn chặt chiến cơ của đồng đội bên dưới chiến cơ của bạn. Cả hai bay nhanh hơn trong một lá chắn chung, còn bạn ngồi vào ghế xạ thủ trong tháp súng có vòm kính, xoay 360 độ và bắn laser không giới hạn vào bất cứ thứ gì phía sau. Hiện tại, đồng đội của bạn là phi công do máy tính điều khiển."
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -3911,7 +3983,11 @@
     "Fans and creators you meet in the game see your fun facts.": "你在遊戲中遇到的粉絲和創作者可以看到你的趣味檔案。",
     "EDIT FUN FACTS": "編輯趣味檔案",
     "No fun facts yet.": "還沒有趣味檔案。",
-    "VIEW PROFILE": "查看個人檔案"
+    "VIEW PROFILE": "查看個人檔案",
+    "LINK JETS": "連結戰機",
+    "UNLINK JETS": "分離戰機",
+    "GUNNER SEAT · WINGMAN FLYING": "砲手座 · 僚機飛行員駕駛中",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "使用「連結戰機」可將僚機固定在你的戰機下方。兩架戰機會在共用護盾的保護下加速飛行，而你則坐進玻璃砲塔的砲手座，360 度自由旋轉，朝後方任何目標無限發射雷射。目前僚機飛行員由電腦控制。"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -4117,7 +4193,11 @@
     "Fans and creators you meet in the game see your fun facts.": "แฟนและครีเอเตอร์ที่คุณพบในเกมจะเห็นเรื่องน่ารู้ของคุณ",
     "EDIT FUN FACTS": "แก้ไขเรื่องน่ารู้",
     "No fun facts yet.": "ยังไม่มีเรื่องน่ารู้",
-    "VIEW PROFILE": "ดูโปรไฟล์"
+    "VIEW PROFILE": "ดูโปรไฟล์",
+    "LINK JETS": "เชื่อมยานรบ",
+    "UNLINK JETS": "แยกยานรบ",
+    "GUNNER SEAT · WINGMAN FLYING": "ที่นั่งพลปืน · คู่หูกำลังบังคับยาน",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "เชื่อมยานรบจะยึดยานของคู่หูไว้ใต้ยานของคุณ ยานทั้งสองจะบินเร็วขึ้นภายในโล่ร่วมกัน ส่วนคุณจะประจำที่นั่งพลปืนในป้อมปืนกระจก หมุนได้รอบตัว 360 องศา และยิงเลเซอร์ได้ไม่จำกัดใส่ทุกสิ่งที่อยู่ด้านหลัง ขณะนี้นักบินคู่หูยังควบคุมโดยคอมพิวเตอร์"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -4323,7 +4403,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Peminat dan pencipta yang anda temui dalam permainan melihat fakta menarik anda.",
     "EDIT FUN FACTS": "SUNTING FAKTA MENARIK",
     "No fun facts yet.": "Belum ada fakta menarik.",
-    "VIEW PROFILE": "LIHAT PROFIL"
+    "VIEW PROFILE": "LIHAT PROFIL",
+    "LINK JETS": "GABUNGKAN JET",
+    "UNLINK JETS": "PISAHKAN JET",
+    "GUNNER SEAT · WINGMAN FLYING": "KERUSI PENEMBAK · RAKAN MENERBANGKAN JET",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "GABUNGKAN JET mencantumkan pesawat rakan sepasukan di bawah pesawat anda. Kedua-dua pesawat terbang lebih laju dalam satu perisai bersama, sementara anda duduk di kerusi penembak dalam turet kaca, berputar 360 darjah dan menembakkan laser tanpa had ke arah apa sahaja di belakang anda. Buat masa ini, rakan sepasukan anda ialah juruterbang yang dikawal komputer."
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -4529,7 +4613,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fans och kreatörer du möter i spelet ser dina kul fakta.",
     "EDIT FUN FACTS": "ÄNDRA KUL FAKTA",
     "No fun facts yet.": "Inga kul fakta än.",
-    "VIEW PROFILE": "VISA PROFIL"
+    "VIEW PROFILE": "VISA PROFIL",
+    "LINK JETS": "KOPPLA IHOP JAKTPLAN",
+    "UNLINK JETS": "KOPPLA ISÄR JAKTPLAN",
+    "GUNNER SEAT · WINGMAN FLYING": "SKYTTEPLATS · ROTEKAMRATEN FLYGER",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "KOPPLA IHOP JAKTPLAN låser fast en rotekamrats farkost under din. Tillsammans flyger ni snabbare inuti en gemensam sköld medan du tar plats i glastornet som skytt. Där kan du vrida dig ett helt varv och avfyra obegränsat med laser mot allt bakom dig. Än så länge är rotekamraten en datorstyrd pilot."
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -4735,7 +4823,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fans og skapere du møter i spillet ser dine morsomme fakta.",
     "EDIT FUN FACTS": "ENDRE MORSOMME FAKTA",
     "No fun facts yet.": "Ingen morsomme fakta ennå.",
-    "VIEW PROFILE": "VIS PROFIL"
+    "VIEW PROFILE": "VIS PROFIL",
+    "LINK JETS": "KOBLE SAMMEN JAGERFLY",
+    "UNLINK JETS": "KOBLE FRA JAGERFLY",
+    "GUNNER SEAT · WINGMAN FLYING": "SKYTTERSETE · VINGMANNEN FLYR",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "KOBLE SAMMEN JAGERFLY låser vingmannens fartøy fast under ditt. Sammen flyr dere raskere innenfor et felles skjold mens du tar plass som skytter i glasstårnet. Der kan du dreie deg helt rundt og fyre av ubegrenset med laser mot alt bak deg. Foreløpig er vingmannen en datastyrt pilot."
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -4941,7 +5033,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Nakikita ng mga fan at creator na nakikilala mo sa laro ang iyong mga nakakatuwang detalye.",
     "EDIT FUN FACTS": "I-EDIT ANG MGA DETALYE",
     "No fun facts yet.": "Wala pang nakakatuwang detalye.",
-    "VIEW PROFILE": "TINGNAN ANG PROFILE"
+    "VIEW PROFILE": "TINGNAN ANG PROFILE",
+    "LINK JETS": "IKABIT ANG MGA JET",
+    "UNLINK JETS": "IHIWALAY ANG MGA JET",
+    "GUNNER SEAT · WINGMAN FLYING": "UPUAN NG TAGABARIL · KAKAMPI ANG PILOTO",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Sa IKABIT ANG MGA JET, ikinakabit ang jet ng kakampi sa ilalim ng jet mo. Mas mabilis lumipad ang dalawang jet sa loob ng iisang kalasag habang pumupuwesto ka bilang tagabaril sa turret na salamin. Dito, puwede kang umikot nang buong 360° at magpaputok ng laser nang walang limitasyon sa anumang nasa likuran mo. Sa ngayon, kontrolado ng computer ang kakamping piloto."
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -5147,7 +5243,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fans og skabere, du møder i spillet, ser dine sjove fakta.",
     "EDIT FUN FACTS": "REDIGER SJOVE FAKTA",
     "No fun facts yet.": "Ingen sjove fakta endnu.",
-    "VIEW PROFILE": "SE PROFIL"
+    "VIEW PROFILE": "SE PROFIL",
+    "LINK JETS": "SAMMENKOBL JAGERFLY",
+    "UNLINK JETS": "FRAKOBL JAGERFLY",
+    "GUNNER SEAT · WINGMAN FLYING": "SKYTTESÆDE · MAKKEREN FLYVER",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "SAMMENKOBL JAGERFLY låser din makkers fartøj fast under dit. Sammen flyver I hurtigere inden for et fælles skjold, mens du tager plads som skytte i glastårnet. Her kan du dreje hele vejen rundt og affyre ubegrænset med laser mod alt bag dig. Indtil videre er din makker en computerstyret pilot."
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -5353,7 +5453,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Pelissä tapaamasi fanit ja sisällöntuottajat näkevät hauskat faktasi.",
     "EDIT FUN FACTS": "MUOKKAA HAUSKOJA FAKTOJA",
     "No fun facts yet.": "Ei vielä hauskoja faktoja.",
-    "VIEW PROFILE": "NÄYTÄ PROFIILI"
+    "VIEW PROFILE": "NÄYTÄ PROFIILI",
+    "LINK JETS": "YHDISTÄ HÄVITTÄJÄT",
+    "UNLINK JETS": "IRROTA HÄVITTÄJÄT",
+    "GUNNER SEAT · WINGMAN FLYING": "AMPUJAN PAIKKA · SIIPIMIES LENTÄÄ",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "YHDISTÄ HÄVITTÄJÄT -toiminto lukitsee siipimiehen aluksen omasi alle. Yhdessä lennätte nopeammin yhteisen suojakilven sisällä, kun sinä siirryt ampujan paikalle lasiseen tykkitorniin. Siellä voit kääntyä täyden kierroksen ja ampua rajattomasti laseria kaikkeen takanasi olevaan. Toistaiseksi siipimies on tietokoneen ohjaama lentäjä."
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -5559,7 +5663,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Οι θαυμαστές και οι δημιουργοί που συναντάς στο παιχνίδι βλέπουν τα διασκεδαστικά σου στοιχεία.",
     "EDIT FUN FACTS": "ΕΠΕΞΕΡΓΑΣΙΑ ΣΤΟΙΧΕΙΩΝ",
     "No fun facts yet.": "Δεν υπάρχουν ακόμη διασκεδαστικά στοιχεία.",
-    "VIEW PROFILE": "ΠΡΟΒΟΛΗ ΠΡΟΦΙΛ"
+    "VIEW PROFILE": "ΠΡΟΒΟΛΗ ΠΡΟΦΙΛ",
+    "LINK JETS": "ΣΥΝΔΕΣΗ ΜΑΧΗΤΙΚΩΝ",
+    "UNLINK JETS": "ΑΠΟΣΥΝΔΕΣΗ ΜΑΧΗΤΙΚΩΝ",
+    "GUNNER SEAT · WINGMAN FLYING": "ΘΕΣΗ ΠΥΡΟΒΟΛΗΤΗ · Ο ΣΥΜΜΑΧΟΣ ΠΙΛΟΤΑΡΕΙ",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Με την επιλογή ΣΥΝΔΕΣΗ ΜΑΧΗΤΙΚΩΝ, το σκάφος ενός συμμάχου ασφαλίζει κάτω από το δικό σου. Μαζί πετάτε πιο γρήγορα μέσα σε μια κοινή ασπίδα, ενώ εσύ αναλαμβάνεις τη θέση του πυροβολητή στον γυάλινο πυργίσκο. Εκεί μπορείς να περιστρέφεσαι κατά 360° και να ρίχνεις λέιζερ χωρίς περιορισμό σε οτιδήποτε βρίσκεται πίσω σου. Προς το παρόν, ο σύμμαχος πιλότος ελέγχεται από τον υπολογιστή."
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -5765,7 +5873,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fanoušci a tvůrci, které ve hře potkáte, vidí vaše zajímavosti.",
     "EDIT FUN FACTS": "UPRAVIT ZAJÍMAVOSTI",
     "No fun facts yet.": "Zatím žádné zajímavosti.",
-    "VIEW PROFILE": "ZOBRAZIT PROFIL"
+    "VIEW PROFILE": "ZOBRAZIT PROFIL",
+    "LINK JETS": "SPOJIT STÍHAČKY",
+    "UNLINK JETS": "ODPOJIT STÍHAČKY",
+    "GUNNER SEAT · WINGMAN FLYING": "POZICE STŘELCE · PILOTUJE PARŤÁK",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "SPOJIT STÍHAČKY pevně připojí parťákovu loď pod tu tvoji. Společně letíte rychleji uvnitř sdíleného štítu, zatímco ty zaujmeš místo střelce v prosklené střelecké věži. Můžeš se otáčet o plných 360° a bez omezení pálit lasery po všem za sebou. Parťáka zatím řídí počítač."
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -5971,7 +6083,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fanii și creatorii pe care îi întâlnești în joc văd lucrurile amuzante despre tine.",
     "EDIT FUN FACTS": "EDITEAZĂ LUCRURILE AMUZANTE",
     "No fun facts yet.": "Încă nu există lucruri amuzante.",
-    "VIEW PROFILE": "VEZI PROFILUL"
+    "VIEW PROFILE": "VEZI PROFILUL",
+    "LINK JETS": "CUPLEAZĂ AVIOANELE",
+    "UNLINK JETS": "DECUPLEAZĂ AVIOANELE",
+    "GUNNER SEAT · WINGMAN FLYING": "POST DE TRĂGĂTOR · COECHIPIERUL PILOTEAZĂ",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Cu CUPLEAZĂ AVIOANELE, fixezi avionul unui coechipier sub al tău. Cele două zboară mai repede, protejate de un scut comun, iar tu ocupi postul de trăgător din turela vitrată, te rotești la 360 de grade și tragi fără limită cu laserele în orice se află în spatele tău. Deocamdată, coechipierul este un pilot controlat de computer."
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -6177,7 +6293,11 @@
     "Fans and creators you meet in the game see your fun facts.": "A játékban megismert rajongók és alkotók látják az érdekességeidet.",
     "EDIT FUN FACTS": "ÉRDEKESSÉGEK SZERKESZTÉSE",
     "No fun facts yet.": "Még nincsenek érdekességek.",
-    "VIEW PROFILE": "PROFIL MEGTEKINTÉSE"
+    "VIEW PROFILE": "PROFIL MEGTEKINTÉSE",
+    "LINK JETS": "GÉPEK ÖSSZEKAPCSOLÁSA",
+    "UNLINK JETS": "GÉPEK SZÉTKAPCSOLÁSA",
+    "GUNNER SEAT · WINGMAN FLYING": "LÖVÉSZÜLÉS · A TÁRSAD PILÓTÁZIK",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "A GÉPEK ÖSSZEKAPCSOLÁSA funkció a társad gépét a tiéd alá rögzíti. A két gép közös pajzs védelmében gyorsabban repül, te pedig az üvegezett lövésztoronyba ülsz, ahol 360 fokban körbefordulhatsz, és korlátlanul tüzelhetsz lézerrel mindenre, ami mögötted van. A társad egyelőre egy számítógép vezérelte pilóta."
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -6383,7 +6503,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Феновете и създателите, които срещате в играта, виждат вашите забавни факти.",
     "EDIT FUN FACTS": "РЕДАКТИРАНЕ НА ФАКТИТЕ",
     "No fun facts yet.": "Все още няма забавни факти.",
-    "VIEW PROFILE": "ВИЖ ПРОФИЛА"
+    "VIEW PROFILE": "ВИЖ ПРОФИЛА",
+    "LINK JETS": "СКАЧИ ИЗТРЕБИТЕЛИТЕ",
+    "UNLINK JETS": "РАЗКАЧИ ИЗТРЕБИТЕЛИТЕ",
+    "GUNNER SEAT · WINGMAN FLYING": "МЯСТО ЗА СТРЕЛЕЦА · НАПАРНИКЪТ ПИЛОТИРА",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "СКАЧИ ИЗТРЕБИТЕЛИТЕ закрепва изтребителя на напарника ти под твоя. Двата изтребителя летят по-бързо, защитени от общ щит, а ти заемаш мястото на стрелеца в остъклената оръдейна кула, въртиш се на 360 градуса и стреляш без ограничение с лазерите по всичко зад теб. Засега напарникът ти е пилот, управляван от компютъра."
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -6589,7 +6713,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fanovi i kreatori koje sretneš u igri vide tvoje zanimljivosti.",
     "EDIT FUN FACTS": "IZMENI ZANIMLJIVOSTI",
     "No fun facts yet.": "Još nema zanimljivosti.",
-    "VIEW PROFILE": "POGLEDAJ PROFIL"
+    "VIEW PROFILE": "POGLEDAJ PROFIL",
+    "LINK JETS": "СПОЈИ ЛЕТЕЛИЦЕ",
+    "UNLINK JETS": "РАЗДВОЈИ ЛЕТЕЛИЦЕ",
+    "GUNNER SEAT · WINGMAN FLYING": "МЕСТО СТРЕЛЦА · САБОРАЦ ПИЛОТИРА",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Опција СПОЈИ ЛЕТЕЛИЦЕ причвршћује летелицу твог саборца испод твоје. Спојене летелице лете брже под заједничким штитом, док ти заузимаш место стрелца у стакленој куполи, окрећеш се за пуних 360 степени и неограничено пуцаш ласерима на све иза себе. За сада је твој саборац пилот којим управља рачунар."
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -6795,7 +6923,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Fanovi i kreatori koje sretneš u igri vide tvoje zanimljivosti.",
     "EDIT FUN FACTS": "UREDI ZANIMLJIVOSTI",
     "No fun facts yet.": "Još nema zanimljivosti.",
-    "VIEW PROFILE": "POGLEDAJ PROFIL"
+    "VIEW PROFILE": "POGLEDAJ PROFIL",
+    "LINK JETS": "SPOJI LETJELICE",
+    "UNLINK JETS": "RAZDVOJI LETJELICE",
+    "GUNNER SEAT · WINGMAN FLYING": "MJESTO STRIJELCA · SUBORAC PILOTIRA",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "Opcija SPOJI LETJELICE pričvršćuje letjelicu tvojeg suborca ispod tvoje. Spojene letjelice lete brže pod zajedničkim štitom, dok ti zauzimaš mjesto strijelca u staklenoj kupoli, okrećeš se za punih 360 stupnjeva i neograničeno pucaš laserima na sve iza sebe. Zasad je tvoj suborac pilot kojim upravlja računalo."
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -7001,7 +7133,11 @@
     "Fans and creators you meet in the game see your fun facts.": "Aanhangers en skeppers wat jy in die speletjie ontmoet, sien jou pretfeite.",
     "EDIT FUN FACTS": "WYSIG PRETFEITE",
     "No fun facts yet.": "Nog geen pretfeite nie.",
-    "VIEW PROFILE": "BEKYK PROFIEL"
+    "VIEW PROFILE": "BEKYK PROFIEL",
+    "LINK JETS": "KOPPEL VEGVLIEGTUIE",
+    "UNLINK JETS": "ONTKOPPEL VEGVLIEGTUIE",
+    "GUNNER SEAT · WINGMAN FLYING": "SKUTTERSITPLEK · VLEUELMAN VLIEG",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "KOPPEL VEGVLIEGTUIE maak jou vleuelman se vliegtuig onder joune vas. Die twee vliegtuie vlieg vinniger binne ’n gedeelde skild terwyl jy in die geskutkoepel van glas sit, ’n volle sirkel kan draai en onbeperk lasers op enigiets agter jou kan afvuur. Vir nou is jou vleuelman ’n rekenaarbeheerde vlieënier."
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -7207,6 +7343,10 @@
     "Fans and creators you meet in the game see your fun facts.": "Mashabiki na wabunifu unaokutana nao kwenye mchezo huona mambo yako ya kufurahisha.",
     "EDIT FUN FACTS": "HARIRI MAMBO YA KUFURAHISHA",
     "No fun facts yet.": "Bado hakuna mambo ya kufurahisha.",
-    "VIEW PROFILE": "TAZAMA WASIFU"
+    "VIEW PROFILE": "TAZAMA WASIFU",
+    "LINK JETS": "UNGANISHA NDEGE",
+    "UNLINK JETS": "TENGANISHA NDEGE",
+    "GUNNER SEAT · WINGMAN FLYING": "KITI CHA MPIGA RISASI · MWENZAKO ANARUSHA NDEGE",
+    "LINK JETS locks a wingman's craft under yours. The pair flies faster inside a shared shield while you take the glass gunner seat, turn a full circle and fire endless lasers at anything behind you. For now the wingman is a computer pilot.": "UNGANISHA NDEGE hufunga ndege ya mwenzako chini ya yako. Ndege hizo mbili huruka kwa kasi zaidi ndani ya ngao ya pamoja huku wewe ukikaa kwenye kiti cha mpiga risasi katika mnara wa bunduki wa kioo, ukizunguka nyuzi 360 na kufyatua leza bila kikomo kwa chochote kilicho nyuma yako. Kwa sasa, mwenzako ni rubani anayedhibitiwa na kompyuta."
   }
 }

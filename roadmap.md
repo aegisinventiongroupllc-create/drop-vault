@@ -51,3 +51,11 @@
 - Next, at the owner's request: Persona, then TryBit
 - [x] Space weapons: bullets become laser bolts, missiles become energy (laser) torpedoes, in looks, names and wording; damage and counts unchanged
 - [ ] Linked jets (owner, Dec 19 and Dec 23): two same-country fighters both tap OK, the second locks underneath facing the same way, the pair is faster with a bubble shield, and the bottom pilot fires rear lasers at jets, missiles and asteroids while the top pilot steers; either can break away. All four craft may link. Not started; until live matches exist the partner would be a computer wingman.
+
+## Owner request, Dec 23 2026 (09:42)
+- [x] Pilot head joined to the body in a better way (not floating)
+- [x] Face sharp, not blurry
+- [x] Suits look real, not cartoonish
+- [x] Gunner cockpit: the owner's glass-ball cockpit picture in the DTT world, shown when two jets link; the gunner turns a full 360 and fires endless lasers
+- [x] Laser sound: epic, not a toy
+- [ ] Linked jets, still open: a real second player in the gunner or pilot seat (needs live matches), both pilots tapping OK, same-country rule, and the second jet shown locking on underneath in the view from above

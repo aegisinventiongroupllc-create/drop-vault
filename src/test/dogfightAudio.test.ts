@@ -4,12 +4,12 @@ import { DogfightAudio, DOGFIGHT_AUDIO } from "@/lib/dogfightAudio";
 const nodes: any[] = [];
 const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
 const node = () => {
-  const n: any = { gain: param(), frequency: param(), playbackRate: param(), Q: param(), threshold: param(), ratio: param(), knee: param(), attack: param(), release: param(), connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(), getFloatTimeDomainData: (data: Float32Array) => data.fill(0), fftSize: 1024 };
+  const n: any = { gain: param(), frequency: param(), playbackRate: param(), detune: param(), delayTime: param(), Q: param(), threshold: param(), ratio: param(), knee: param(), attack: param(), release: param(), connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(), getFloatTimeDomainData: (data: Float32Array) => data.fill(0), fftSize: 1024 };
   n.connect.mockImplementation((next: any) => next); nodes.push(n); return n;
 };
 class Context {
   sampleRate = 8000; currentTime = 1; state = "running"; destination = node();
-  createGain = node; createOscillator = node; createBiquadFilter = node; createBufferSource = node; createDynamicsCompressor = node; createAnalyser = node;
+  createGain = node; createOscillator = node; createBiquadFilter = node; createBufferSource = node; createDynamicsCompressor = node; createAnalyser = node; createWaveShaper = node; createDelay = node;
   createBuffer = (_channels: number, frames: number) => ({ getChannelData: () => new Float32Array(frames) });
   resume = vi.fn(async () => {}); close = vi.fn(async () => {});
 }
@@ -17,11 +17,13 @@ class Context {
 describe("cinematic dogfight sound", () => {
   beforeEach(() => { nodes.length = 0; vi.stubGlobal("AudioContext", Context); vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline"))); });
   afterEach(() => vi.unstubAllGlobals());
-  it.each(["aegis", "viper", "storm", "solnova"])("keeps %s weapons audible offline without arcade square waves", craft => {
+  it.each(["aegis", "viper", "storm", "solnova"])("keeps %s weapons audible offline: overdriven sawtooth lasers, never arcade square waves", craft => {
     const audio = new DogfightAudio(); audio.craft = craft;
     for (const event of ["fire", "alt", "missile", "boom", "shield", "incoming", "won"] as const) audio.play(event);
     expect(nodes.filter(n => n.start.mock.calls.length).length).toBeGreaterThan(8);
-    expect(nodes.some(n => n.type === "square" || n.type === "sawtooth" || n.type === "triangle")).toBe(false);
+    expect(nodes.some(n => n.type === "square" || n.type === "triangle")).toBe(false);
+    // The owner asked for a laser with weight: the main gun is two detuned sawtooth tones through the shared overdrive.
+    expect(nodes.filter(n => n.type === "sawtooth").length).toBeGreaterThanOrEqual(2);
     audio.dispose();
   });
   it("mutes and ignores new effects, then restores the same master level", () => {
@@ -66,7 +68,7 @@ describe("cinematic dogfight sound", () => {
     const audio = new DogfightAudio(); audio.craft = "viper";
     const before = nodes.length; audio.play("fire");
     expect(nodes.slice(before).some(n => n.frequency.setValueAtTime.mock.calls.some((c: number[]) => c[0] > 1600)
-      && n.frequency.exponentialRampToValueAtTime.mock.calls.some((c: number[]) => c[0] === 220))).toBe(true);
+      && n.frequency.exponentialRampToValueAtTime.mock.calls.some((c: number[]) => c[0] <= 300))).toBe(true);
     const blast = nodes.length; audio.play("boom");
     expect(nodes.slice(blast).filter(n => n.start.mock.calls.some((c: number[]) => c[0] > 1)).length).toBe(2);
     audio.dispose();

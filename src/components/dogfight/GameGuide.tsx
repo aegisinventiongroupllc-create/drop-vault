@@ -47,6 +47,7 @@ export function GameGuideContent({ onPlay, showPlay = false }: { onPlay?: () => 
 
     <GuideSection title={GALAXY_COPY.halo} icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
       <p>{GALAXY_COPY.haloHelp}</p>
+      <p>{GALAXY_COPY.linkHelp}</p>
       <p>{GALAXY_COPY.hubCatch}</p>
     </GuideSection>
 

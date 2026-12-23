@@ -20,6 +20,8 @@ export class DogfightAudio {
   private turbine: AudioBufferSourceNode;
   private core: OscillatorNode;
   private voices = new Set<AudioScheduledSourceNode>();
+  private drive: WaveShaperNode;
+  private echo: GainNode;
   private recordings: Partial<Record<keyof typeof RECORDINGS, AudioBuffer>> = {};
   private abort = new AbortController();
   private disposed = false;
@@ -38,6 +40,15 @@ export class DogfightAudio {
     this.master = this.ctx.createGain(); this.master.gain.value = DOGFIGHT_AUDIO.master;
     this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 1024;
     this.master.connect(limiter).connect(this.analyser).connect(this.ctx.destination);
+    // Laser shots share one overdrive stage and one echo, so a burst of fire costs few nodes and rings on like a shot across open space.
+    this.drive = this.ctx.createWaveShaper();
+    const curve = new Float32Array(257); for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh((i / 128 - 1) * 2.6);
+    this.drive.curve = curve; this.drive.oversample = "2x";
+    this.echo = this.ctx.createGain(); this.echo.gain.value = 1;
+    const delay = this.ctx.createDelay(0.5), feedback = this.ctx.createGain(), damp = this.ctx.createBiquadFilter(), wet = this.ctx.createGain();
+    delay.delayTime.value = 0.13; feedback.gain.value = 0.42; damp.type = "lowpass"; damp.frequency.value = 1900; wet.gain.value = 0.34;
+    this.echo.connect(delay); delay.connect(damp).connect(feedback).connect(delay); damp.connect(wet).connect(this.master);
+    this.drive.connect(this.master); this.drive.connect(this.echo);
     this.hiss = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
     this.rumble = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
     const white = this.hiss.getChannelData(0), brown = this.rumble.getChannelData(0);
@@ -139,6 +150,26 @@ export class DogfightAudio {
     filter.type = "lowpass"; filter.frequency.value = 2400; gain.gain.value = volume;
     source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]); source.start();
   }
+  /**
+   * A heavy energy cannon, not a toy: a hard crack as the beam leaves, two detuned sawtooth tones screaming downward through a resonant filter and an overdrive,
+   * a deep thump under it, and an echo that rings on. `heavy` is longer, lower and louder; `light` is the faster second gun.
+   */
+  private laser(heavy: boolean, light = false) {
+    const now = this.ctx.currentTime, vary = 0.93 + Math.random() * 0.14, long = heavy ? 0.42 : light ? 0.16 : 0.3, level = heavy ? 0.5 : light ? 0.2 : 0.38;
+    const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    filter.type = "lowpass"; filter.Q.value = 9; filter.frequency.setValueAtTime(7200, now); filter.frequency.exponentialRampToValueAtTime(260, now + long);
+    gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(level, now + 0.004); gain.gain.exponentialRampToValueAtTime(0.0001, now + long);
+    filter.connect(gain).connect(this.drive);
+    const top = (heavy ? 1500 : light ? 2600 : 2100) * vary;
+    for (const detune of light ? [0] : [-14, 17]) {
+      const tone = this.ctx.createOscillator(); tone.type = "sawtooth"; tone.detune.value = detune;
+      tone.frequency.setValueAtTime(top, now); tone.frequency.exponentialRampToValueAtTime(heavy ? 70 : 110, now + long);
+      tone.connect(filter); this.voice(tone, detune <= 0 ? [filter, gain] : []); tone.start(now); tone.stop(now + long + 0.02);
+    }
+    // The crack of the discharge, then the weight under it.
+    this.texture(9000, 2400, 0.045, level * 0.7);
+    if (!light) { this.body((heavy ? 120 : 150) * vary, 30, heavy ? 0.5 : 0.34, level * 0.75); this.texture(520, 70, heavy ? 0.6 : 0.36, level * 0.4, true, 0.01); }
+  }
   private cannon(heavy: boolean, energy = false) {
     const variation = 0.94 + Math.random() * 0.12;
     // Original energy chirp gives the shot a readable sci-fi leading edge.
@@ -181,8 +212,8 @@ export class DogfightAudio {
     if (now - (this.last[event] ?? -1) < gap) return;
     this.last[event] = now;
     switch (event) {
-      case "fire": this.cannon(this.craft === "aegis" || this.craft === "storm", true); break;
-      case "alt": this.cannon(this.craft === "storm" || this.craft === "solnova", true); break;
+      case "fire": this.laser(this.craft === "aegis" || this.craft === "storm"); break;
+      case "alt": this.laser(false, true); break;
       case "flak": this.cannon(true, true); this.texture(1200, 90, 0.5, 0.23, true); break;
       case "enemyFire": this.texture(1600, 260, 0.15, 0.09); this.body(100, 38, 0.13, 0.045); break;
       case "hit": this.texture(2300, 600, 0.09, 0.12); this.sample("metal", 0.1, 0.85); break;
@@ -193,6 +224,9 @@ export class DogfightAudio {
       case "missile": this.rocket(this.craft === "viper" || this.craft === "storm"); break;
       case "arm": case "power": this.sample("mechanism", 0.12); this.texture(1400, 320, 0.08, 0.08); break;
       case "incoming": this.cue(true); break;
+      // Two hulls clamping together, the lock ringing through the frame, then both engines winding up; letting go is the clamps alone.
+      case "link": this.sample("mechanism", 0.2, 0.55); this.sample("metal", 0.16, 0.5); this.body(70, 34, 0.6, 0.22); this.texture(300, 2200, 1.1, 0.16, true, 0.15, 0.2); this.cue(); break;
+      case "unlink": this.sample("mechanism", 0.18, 0.75); this.body(90, 40, 0.3, 0.14); this.texture(2200, 300, 0.5, 0.12); break;
       case "torpedo": this.cue(true); this.rocket(true, 0.13); break;
       case "spin": this.texture(2700, 500, 0.6, 0.26, false, 0, 0.07); this.texture(450, 85, 0.7, 0.22, true); break;
       case "spun": case "evade": case "dodge": this.texture(4200, 250, 0.4, 0.2, false, 0, 0.025); break;

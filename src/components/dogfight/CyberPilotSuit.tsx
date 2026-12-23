@@ -3,7 +3,7 @@ import HexColorWheel from "@/components/HexColorWheel";
 import SelfieCamera from "@/components/SelfieCamera";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import { savePilotPortrait } from "@/lib/pilotPortrait";
-import { DEFAULT_FACE, FULL_SUIT, HEAD_SIZE, SUIT_BODIES, drawCyberPilot, drawFullPilot, facePlacement, fullPilotBadge, loadFullSuitImage, loadSuitImage, saveSuitBody, savedSuitBody, tintedSuit, type SuitBody } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, FULL_SUIT, HEAD_SIZE, PILOT_SCALE, SUIT_BODIES, drawCyberPilot, drawFullPilot, facePlacement, fullPilotBadge, helmetBadge, loadFullSuitImage, loadSuitImage, saveSuitBody, savedSuitBody, tintedSuit, type SuitBody } from "@/lib/cyberPilot";
 import { loadCutter, roughCutout, type Cutout } from "@/lib/pilotCutout";
 import { CLIP, clearPilotClip, clipFormat, savePilotClip, validClip } from "@/lib/pilotClip";
 import { neonOf } from "@/lib/shipBuild";
@@ -24,7 +24,7 @@ function text(key: string): string {
 /** The photo as a drawing surface no larger than the cutter needs, whole rather than cropped so long hair is kept. */
 async function photoCanvas(file: File): Promise<HTMLCanvasElement> {
   if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) throw new Error("unreadable");
-  const bitmap = await createImageBitmap(await normalizeSelfie(file, 720)), canvas = document.createElement("canvas");
+  const bitmap = await createImageBitmap(await normalizeSelfie(file, 1280)), canvas = document.createElement("canvas");
   canvas.width = bitmap.width; canvas.height = bitmap.height;
   const ctx = canvas.getContext("2d");
   if (!ctx || !bitmap.width) throw new Error("unreadable");
@@ -54,11 +54,11 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     const request = ++generation.current; setReady(false);
     void (full ? loadFullSuitImage(body) : loadSuitImage()).then(suit => {
       if (request !== generation.current || !canvas.current) return;
-      const armor = full ? tintedSuit(suit, light, FULL_SUIT.width, FULL_SUIT.suitHeight) : tintedSuit(suit, light);
+      const armor = full ? tintedSuit(suit, light, FULL_SUIT.width * PILOT_SCALE, FULL_SUIT.suitHeight * PILOT_SCALE) : tintedSuit(suit, light);
       paint.current = still => {
         const target = canvas.current, head = subject.current; if (!target) return;
         const seconds = still || calm ? undefined : (performance.now() - clock.current) / 1000;
-        if (full) drawFullPilot(target, armor, head, light, size, seconds);
+        if (full) drawFullPilot(target, armor, head, light, size, seconds, body);
         else drawCyberPilot(target, armor, head?.person ?? null, light, head ? facePlacement(head.width, head.height, head.face, size) : DEFAULT_FACE, visor.current, seconds);
       };
       paint.current(); setReady(true);
@@ -96,7 +96,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
   const movingLoop = (target: HTMLCanvasElement) => new Promise<Blob | null>(resolve => {
     if (!canRecord || calm) { resolve(null); return; }
     try {
-      const parts: Blob[] = [], recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 1_500_000 });
+      const parts: Blob[] = [], recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 2_500_000 });
       recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
       recorder.onstop = () => { const made = new Blob(parts, { type: canRecord.split(";")[0] }); resolve(validClip(made) ? made : null); };
       recorder.onerror = () => resolve(null);
@@ -124,12 +124,12 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     live.current = () => { cancelled = true; end(); };
     setFailed(false); setClip(null); setClosed(false); visor.current = 0; setStage("starting");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } } });
       if (over) { stream.getTracks().forEach(track => track.stop()); return; }
       const video = document.createElement("video"); video.muted = true; video.playsInline = true; video.srcObject = stream; await video.play();
       const cut = await loadCutter().catch(() => null);
       if (over) return;
-      const shrink = Math.min(1, 400 / Math.max(video.videoWidth, video.videoHeight)), shot = document.createElement("canvas");
+      const shrink = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)), shot = document.createElement("canvas");
       shot.width = Math.round(video.videoWidth * shrink); shot.height = Math.round(video.videoHeight * shrink);
       const ctx = shot.getContext("2d"); if (!ctx || !shot.width) throw new Error("unreadable");
       let frames = 0, last = 0;
@@ -147,7 +147,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
       for (let second = 1; second < CLIP.countdown; second++) timers.push(window.setTimeout(() => setCount(CLIP.countdown - second), second * 1000));
       timers.push(window.setTimeout(() => {
         const parts: Blob[] = [];
-        recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 1_500_000 });
+        recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 2_500_000 });
         recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
         recorder.onstop = () => { if (cancelled) return; const made = new Blob(parts, { type: canRecord.split(";")[0] }); if (validClip(made)) setClip(made); else setFailed(true); };
         recorder.start(); setStage("recording");
@@ -164,7 +164,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
       if (canvas.current !== target) return;
       // The badge is taken from the pilot standing still.
       if (full && !clip) paint.current(true);
-      if (!savePilotPortrait(owner, full ? fullPilotBadge(target) : target.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable");
+      if (!savePilotPortrait(owner, full ? fullPilotBadge(target) : helmetBadge(target))) throw new Error("unreadable");
       if (moving) await savePilotClip(owner, moving); else await clearPilotClip(owner);
       onSaved();
     } catch { setFailed(true); }

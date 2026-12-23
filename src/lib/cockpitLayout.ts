@@ -30,7 +30,13 @@ const SPOTS: Record<string, [Spots, Spots]> = {
     { radarY: 0.79, radarScale: 1.15, dashX: 0.24, dashY: 0.795, dashW: 0.11, powerY: 0.9, muzzleX: 0.23, muzzleY: 0.64 },
   ],
 };
-export const COCKPIT_CRAFT = Object.keys(SPOTS);
+/** The glass gunner seat under a linked pair: its own interior, used for any craft while the jets are joined. Its side screen is left out. */
+export const GUNNER_SEAT = "gunner";
+SPOTS[GUNNER_SEAT] = [
+  { radarY: 0.635, radarScale: 0.26, dashX: 0, dashY: 0.635, dashW: 0, powerY: 0.74, muzzleX: 0, muzzleY: 0.5 },
+  { radarY: 0.555, radarScale: 0.5, dashX: 0, dashY: 0.555, dashW: 0, powerY: 0.64, muzzleX: 0, muzzleY: 0.5 },
+];
+export const COCKPIT_CRAFT = Object.keys(SPOTS).filter(craft => craft !== GUNNER_SEAT);
 
 /**
  * Where the pilot's left glove and control sit in each craft's artwork, as fractions from the top-left: centre and half-size, [wide, upright].
@@ -43,7 +49,9 @@ export const HANDS: Record<string, [HandSpot, HandSpot]> = {
   storm: [{ x: 0.16, y: 0.88, rx: 0.11, ry: 0.16 }, { x: 0.14, y: 0.87, rx: 0.16, ry: 0.13 }],
   viper: [{ x: 0.15, y: 0.87, rx: 0.1, ry: 0.16 }, { x: 0.15, y: 0.85, rx: 0.16, ry: 0.13 }],
 };
-export const handSpot = (craft: string, portrait: boolean): HandSpot => (HANDS[craft] ?? HANDS.aegis)[portrait ? 1 : 0];
+/** The gunner seat picture has no gloves to move. */
+const NO_HANDS: HandSpot = { x: -1, y: -1, rx: 0.01, ry: 0.01 };
+export const handSpot = (craft: string, portrait: boolean): HandSpot => craft === GUNNER_SEAT ? NO_HANDS : (HANDS[craft] ?? HANDS.aegis)[portrait ? 1 : 0];
 
 /** What the pilot is doing this instant, as the cockpit needs it. Speeds and turn rates are -1..1 or 0..1. */
 export type PilotAct = { throttle: number; boosting: boolean; braking: boolean; pitch: number; yaw: number; firing: boolean; /** 1 right after a missile leaves, fading to 0. */ launch: number; t: number };

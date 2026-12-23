@@ -70,6 +70,12 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf";
  * every zoneMove seconds held. Creators vs Fans: teamSize a side and nobody comes back; `sky` opposing jets fight the pilot at a time while
  * the rest of the two teams trade one pilot every duelEvery seconds out of sight.
  */
+/**
+ * Linked jets: a wingman's craft locks on underneath and flies the pair while the player takes the glass gunner seat.
+ * `turn` is how fast the seat swings (radians a second, all the way round), `pitch` how far it looks up or down, `speed` the pair's extra pace on two engines,
+ * `shield` the share of each hit that gets through the pair's bubble, `gap` the seconds between link and unlink presses.
+ */
+export const GUNNER = { turn: 2.6, pitch: 1.35, speed: 1.3, shield: 0.5, gap: 0.6 } as const;
 export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
 
 /** The pink halo hubs on the outer edge of the battle: one dead ahead of the start, the others spread evenly round the ring. */
@@ -101,8 +107,8 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
-export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null };
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
 export type Dogfight = {
@@ -153,6 +159,8 @@ export type Dogfight = {
   mode: GameMode; goal: V3 | null; carrying: boolean; score: number; held: number;
   /** Creators vs Fans: teammates still flying, opposing pilots not yet met, and seconds to the next trade between them. */
   team: Pilot[]; reserve: Pilot[]; duelIn: number;
+  /** Linked jets: the wingman flies and the player is in the gunner seat, looking `turret.yaw` round from the nose (any angle) and `turret.pitch` up. */
+  linked: boolean; turret: { yaw: number; pitch: number }; linkIn: number;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -253,6 +261,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     foes, spawned: 0, board: {}, inHalo: false, haloFill: 0, haloAt: -1, haloHold: 0, haloHit: 0,
     mode, goal: null, carrying: false, score: 0, held: 0,
     team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
+    linked: false, turret: { yaw: 0, pitch: 0 }, linkIn: 0,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   if (mode === "ctf") placeGoal(s, random, GAME.beaconFar); else if (mode === "hardpoint") placeGoal(s, random, GAME.zoneFar);
@@ -293,7 +302,7 @@ export function scoreboard(s: Dogfight, me: Pilot): ScoreRow[] {
 
 function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock") {
   if (s.phase !== "fight" || s.perk === "armor" || s.inHalo) return;
-  const taken = s.power === 1 ? damage * DF.shieldArmor : damage;
+  const taken = (s.power === 1 ? damage * DF.shieldArmor : damage) * (s.linked ? GUNNER.shield : 1);
   s.sinceHit = 0; s.jolt = 1;
   if (s.shield > 0) {
     s.shield -= taken; s.joltKind = 0; s.events.push("shield");
@@ -367,7 +376,21 @@ export function gunSight(s: Dogfight): V3 | null {
   const ahead = forward(s.quat), right = rotate(s.quat, v3(1, 0, 0));
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   const lead = leadPoint(s.pos, vel, target, s.ship.primary.speed);
-  return inAssist(s.pos, ahead, lead) ? lead : null;
+  return inAssist(s.pos, forward(aimQuat(s)), lead) ? lead : null;
+}
+/** Where the guns point: the craft's nose, or wherever the gunner seat is turned while the jets are linked. */
+export function aimQuat(s: Pick<Dogfight, "quat" | "linked" | "turret">): Q {
+  return s.linked ? qmul(s.quat, qmul(turn("y", -s.turret.yaw), turn("x", s.turret.pitch))) : s.quat;
+}
+/** The wingman's flying while the jets are linked: a wide, steady weave at good speed that turns away from anything solid ahead. It never fires; the guns are the gunner's. */
+function wingman(s: Dogfight): DogfightInput {
+  let pitch = Math.sin(s.t * 0.23) * 0.16, yaw = Math.sin(s.t * 0.31) * 0.3;
+  const solid = [...Object.values(LANDMARKS).map(mark => ({ at: mark.at, r: mark.r })), ...s.rocks.map(rock => ({ at: rock.pos, r: rock.r }))];
+  for (const thing of solid) {
+    const to = toLocal(s.quat, sub(thing.at, s.pos)), side = Math.hypot(to.x, to.y);
+    if (to.z < 0 && -to.z < thing.r + 260 && side < thing.r + 45) { yaw = to.x > 0 ? -1 : 1; pitch = to.y > 0 ? -0.7 : 0.7; break; }
+  }
+  return { ...IDLE_INPUT, pitch, yaw, throttle: s.throttle < 0.8 ? 1 : 0 };
 }
 
 /** Advance the fight by dt seconds. */
@@ -379,6 +402,16 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.t += dt;
   const live = s.phase === "fight";
   const stick = live ? input : IDLE_INPUT;
+  // --- Linked jets: one press joins the wingman's craft, the next lets go. While joined the wingman flies and the stick turns the gunner seat ---
+  s.linkIn = Math.max(0, s.linkIn - dt);
+  if (!live) s.linked = false;
+  else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = { yaw: s.linked ? Math.PI : 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
+  const gunner = s.linked, fly = gunner ? wingman(s) : stick;
+  if (gunner) {
+    const round = s.turret.yaw + clamp(stick.yaw, -1, 1) * GUNNER.turn * dt;
+    s.turret.yaw = round - Math.PI * 2 * Math.floor((round + Math.PI) / (Math.PI * 2));
+    s.turret.pitch = clamp(s.turret.pitch + clamp(stick.pitch, -1, 1) * GUNNER.turn * dt, -GUNNER.pitch, GUNNER.pitch);
+  }
 
   // --- Fighter ---
   if (live && input.power !== null && input.power !== s.power) { s.power = input.power; s.events.push("power"); }
@@ -391,14 +424,14 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   const ghost = s.perk === "ghost", salvo = s.perk === "salvo";
   /** Where the other pilots believe the fighter is: its true place, or the last glimpse of an invisible one. */
   const seenAt = ghost ? s.ghostSeen : s.pos;
-  s.throttle = clamp(s.throttle + stick.throttle * DF.throttleRate * dt, 0, 1);
+  s.throttle = clamp(s.throttle + fly.throttle * DF.throttleRate * dt, 0, 1);
   const snap = ease(DF.stickSnap, dt);
-  s.rates.p += (clamp(stick.pitch, -1, 1) * DF.pitch * s.ship.turn - s.rates.p) * snap;
-  s.rates.y += (clamp(stick.yaw, -1, 1) * DF.yaw * s.ship.turn - s.rates.y) * snap;
-  s.rates.r += (clamp(stick.roll, -1, 1) * DF.roll * s.ship.turn - s.rates.r) * snap;
+  s.rates.p += (clamp(fly.pitch, -1, 1) * DF.pitch * s.ship.turn - s.rates.p) * snap;
+  s.rates.y += (clamp(fly.yaw, -1, 1) * DF.yaw * s.ship.turn - s.rates.y) * snap;
+  s.rates.r += (clamp(fly.roll, -1, 1) * DF.roll * s.ship.turn - s.rates.r) * snap;
   // --- Backflip: the nose comes up and over, then the craft rolls level, facing the way it came ---
   s.flipIn = Math.max(0, s.flipIn - dt);
-  if (live && input.flip) {
+  if (live && input.flip && !gunner) {
     if (s.flipIn > 0 || s.flip > 0) s.events.push("deny");
     else { s.flip = DF.flipTime; s.flipIn = DF.flipGap; s.events.push("spin"); }
   }
@@ -413,13 +446,13 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   const ql = Math.hypot(q.x, q.y, q.z, q.w) || 1; q = { x: q.x / ql, y: q.y / ql, z: q.z / ql, w: q.w / ql };
   s.quat = q;
   const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
-  s.boosting = live && stick.boost;
-  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) : 14;
+  s.boosting = live && fly.boost;
+  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) * (gunner ? GUNNER.speed : 1) : 14;
   // The brake overrides throttle and boost: the craft stops quickly, stays still while it is held and flies on when it is let go.
-  const braking = live && !!stick.brake;
+  const braking = live && !!fly.brake;
   s.speed += ((braking ? 0 : cruise) - s.speed) * ease(braking ? DF.brakeRate : 2.4, dt);
   if (braking && s.speed < 0.5) s.speed = 0;
-  s.slide += ((braking ? 0 : clamp(stick.strafe, -1, 1) * DF.strafe) - s.slide) * ease(braking ? DF.brakeRate : 5, dt);
+  s.slide += ((braking ? 0 : clamp(fly.strafe, -1, 1) * DF.strafe) - s.slide) * ease(braking ? DF.brakeRate : 5, dt);
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   s.pos = add(s.pos, vel, dt);
   for (const mark of Object.values(LANDMARKS)) {
@@ -450,7 +483,9 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(s.ship.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);
 
   // --- Target lock: the interceptor nearest the crosshair ---
-  const aimAt = (enemy: Enemy) => { const to = sub(enemy.pos, s.pos), gap = length(to); return { gap, angle: Math.acos(clamp(dot(to, ahead) / (gap || 1), -1, 1)) }; };
+  // The guns follow the gunner seat while the jets are linked, and the craft's nose otherwise.
+  const eye = aimQuat(s), sight = gunner ? forward(eye) : ahead, sightRight = gunner ? rotate(eye, v3(1, 0, 0)) : right, sightUp = gunner ? rotate(eye, v3(0, 1, 0)) : up;
+  const aimAt = (enemy: Enemy) => { const to = sub(enemy.pos, s.pos), gap = length(to); return { gap, angle: Math.acos(clamp(dot(to, sight) / (gap || 1), -1, 1)) }; };
   let target = s.enemies.find(enemy => enemy.id === s.lockId);
   if (target) { const held = aimAt(target); if (held.gap > DF.lockRange || held.angle > DF.lockCone * DF.lockHold) target = undefined; }
   if (!target && live) {
@@ -470,9 +505,10 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // Bolts carry the craft's own speed, so the aim point allows for it as well as for the target's flight.
   const leadOn = (enemy: Enemy, speed: number) => leadPoint(s.pos, vel, enemy, speed);
   const shoot = (gun: Gun) => {
-    s.heat += gun.heat * (salvo ? 0.5 : 1);
+    // The gunner seat's lasers draw on both craft's power and never overheat.
+    if (!gunner) s.heat += gun.heat * (salvo ? 0.5 : 1);
     if (s.heat >= 1) { s.heat = 1; s.overheated = true; s.events.push("overheat"); }
-    let aim = add(s.pos, ahead, DF.converge);
+    let aim = add(s.pos, sight, DF.converge);
     if (gun.turret) {
       // The turret swings onto the nearest interceptor in the front half of the sky.
       let prey: Enemy | undefined, near = gun.speed * gun.life;
@@ -480,11 +516,11 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       if (prey) aim = leadOn(prey, gun.speed);
     } else if (target) {
       const lead = leadOn(target, gun.speed);
-      if (inAssist(s.pos, ahead, lead)) aim = lead;
+      if (inAssist(s.pos, sight, lead)) aim = lead;
     }
     for (let i = 0; i < gun.barrels; i++) {
       const side = gun.barrels === 1 ? 0 : (i / (gun.barrels - 1)) * 2 - 1;
-      const muzzle = add(add(add(s.pos, right, side * gun.offset), up, gun.turret ? 0.9 : DF.muzzle.y), ahead, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
+      const muzzle = add(add(add(s.pos, sightRight, side * gun.offset), sightUp, gunner ? -1.1 : gun.turret ? 0.9 : DF.muzzle.y), sight, -DF.muzzle.z), dir = unit(sub(aim, muzzle));
       s.bolts.push({ pos: muzzle, vel: add(vel, dir, gun.speed), life: gun.life, mine: true, alt: gun === s.ship.secondary, dmg: gun.damage * boost(), size: gun.size, pierce: gun.pierce, blast: gun.blast, stun: gun.stun, siphon: gun.siphon });
     }
   };
@@ -514,7 +550,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
           const dir = unit(add(add(ahead, right, fan * 0.07), up, (random() - 0.5) * 0.05));
           s.bolts.push({ pos: add(add(add(s.pos, right, fan * 2.2), up, -0.7), ahead, 3), vel: add(vel, dir, heavy.speed), life: 0.9, mine: true, dmg: heavy.damage * boost(), size: 0.5 });
         } else {
-          s.missilesOut.push({ pos: add(add(add(s.pos, up, -1.2), right, fan * 1.6), ahead, 3), dir: unit(add(ahead, right, fan * 0.25)), target: prey[i % prey.length].id, life: DF.missileLife, dmg: heavy.damage, blast: heavy.blast, speed: heavy.speed, turn: heavy.turn });
+          s.missilesOut.push({ pos: add(add(add(s.pos, sightUp, -1.2), sightRight, fan * 1.6), sight, 3), dir: unit(add(sight, sightRight, fan * 0.25)), target: prey[i % prey.length].id, life: DF.missileLife, dmg: heavy.damage, blast: heavy.blast, speed: heavy.speed, turn: heavy.turn });
         }
       }
     }

@@ -33,8 +33,8 @@ export const maskAlpha = (confidence: number): number => { const t = Math.max(0,
 
 let softCopy: HTMLCanvasElement | undefined;
 /**
- * Draws the picture with a studio finish, the same for every pilot: skin evened out by a soft copy laid over it, then that copy's light folded back in
- * for richer colour and a gentle glow, and a touch of warmth. Nothing is reshaped, so the face stays the pilot's own.
+ * Draws the picture with a studio finish, the same for every pilot: a soft copy's light folded back in for richer colour and a gentle glow, and a touch of warmth.
+ * The picture itself is never blurred (the owner found a smoothed face too soft) and nothing is reshaped, so the face stays sharp and the pilot's own.
  */
 export function drawGlamour(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, width: number, height: number): void {
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(source, 0, 0, width, height);
@@ -42,13 +42,13 @@ export function drawGlamour(ctx: CanvasRenderingContext2D, source: HTMLCanvasEle
   if (!soft) return;
   soft.drawImage(source, 0, 0, small.width, small.height);
   ctx.imageSmoothingEnabled = true;
-  ctx.globalAlpha = GLAMOUR.smooth; ctx.drawImage(small, 0, 0, width, height);
+  if (GLAMOUR.smooth) { ctx.globalAlpha = GLAMOUR.smooth; ctx.drawImage(small, 0, 0, width, height); }
   ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = GLAMOUR.glow; ctx.drawImage(small, 0, 0, width, height);
   ctx.globalAlpha = GLAMOUR.warmth; ctx.fillStyle = "#ff8f6b"; ctx.fillRect(0, 0, width, height);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
 }
 /** Strength of each step of the finish, 0 to 1. */
-export const GLAMOUR = { smooth: 0.3, glow: 0.6, warmth: 0.1 } as const;
+export const GLAMOUR = { smooth: 0, glow: 0.4, warmth: 0.07 } as const;
 const masks = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 /** Paints `source` into `layer` keeping only what the mask marks; the mask is kept beside the layer so a later frame can reuse it. */
 function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data: Float32Array; width: number; height: number } | null, fadeBottom: boolean): void {

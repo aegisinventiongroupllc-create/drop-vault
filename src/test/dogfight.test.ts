@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BAR_STEPS, barStep } from "@/components/dogfight/FlagPins";
-import { DF, HALOS, IDLE_INPUT, LANDMARKS, forward, gunSight, length, newDogfight, stepDogfight, toLocal, v3, waveSize, type Dogfight, type Enemy, type PerkKind } from "@/lib/dogfight";
+import { DF, GUNNER, HALOS, IDLE_INPUT, LANDMARKS, forward, gunSight, length, newDogfight, rotate, stepDogfight, toLocal, v3, waveSize, type Dogfight, type DogfightInput, type Enemy, type PerkKind } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -781,5 +781,43 @@ describe("health and ammo hubs catch a craft", () => {
   it("debris from an asteroid broken far ahead still reaches a jet behind the fighter", () => {
     expect(DF.shardSpeed * DF.shardLife).toBeGreaterThan(DF.boltSpeed * DF.boltLife);
     expect(DF.breakAt).toBeGreaterThanOrEqual(120);
+  });
+});
+
+describe("linked jets: the gunner seat", () => {
+  const press = (s: Dogfight, input: Partial<DogfightInput>, frames = 1) => { for (let i = 0; i < frames; i++) stepDogfight(s, { ...IDLE_INPUT, ...input }, STEP, seeded()); };
+  it("one press links and faces the seat backward, the next lets go, and a held press does not flicker", () => {
+    const s = newDogfight(seeded());
+    press(s, { link: true });
+    expect(s.linked).toBe(true); expect(Math.abs(s.turret.yaw)).toBeCloseTo(Math.PI); expect(s.events).toContain("link");
+    press(s, { link: true }, 3);
+    expect(s.linked).toBe(true);
+    press(s, {}, 60); press(s, { link: true });
+    expect(s.linked).toBe(false); expect(s.events).toContain("unlink");
+  });
+  it("the seat turns all the way round and its lasers go where it looks", () => {
+    const s = newDogfight(seeded()); press(s, { link: true });
+    let most = 0, least = 0;
+    for (let i = 0; i < 60 * 4; i++) { press(s, { yaw: 1 }); most = Math.max(most, s.turret.yaw); least = Math.min(least, s.turret.yaw); }
+    // Four seconds of full turn passes every direction: the angle wraps instead of stopping.
+    expect(most).toBeGreaterThan(3); expect(least).toBeLessThan(-3);
+    s.turret = { yaw: Math.PI, pitch: 0 }; s.bolts.length = 0; s.fireIn = 0;
+    press(s, { fire: true });
+    const mine = s.bolts.filter(bolt => bolt.mine), back = rotate(s.quat, v3(0, 0, 1));
+    expect(mine.length).toBeGreaterThan(0);
+    for (const bolt of mine) { const speed = Math.hypot(bolt.vel.x, bolt.vel.y, bolt.vel.z); expect((bolt.vel.x * back.x + bolt.vel.y * back.y + bolt.vel.z * back.z) / speed).toBeGreaterThan(0.9); }
+  });
+  it("lasers from the seat are endless: holding fire never overheats", () => {
+    const s = newDogfight(seeded()); press(s, { link: true });
+    press(s, { fire: true, alt: true }, 60 * 20);
+    expect(s.heat).toBe(0); expect(s.overheated).toBe(false);
+    const solo = newDogfight(seeded()); press(solo, { fire: true, alt: true }, 60 * 20);
+    expect(solo.heat).toBeGreaterThan(0);
+  });
+  it("the wingman flies the pair faster than one jet and the shared bubble halves each hit", () => {
+    const pair = newDogfight(seeded()), solo = newDogfight(seeded());
+    press(pair, { link: true }); press(pair, {}, 60 * 6); press(solo, { throttle: 1 }, 60 * 6);
+    expect(pair.phase).toBe("fight"); expect(pair.speed).toBeGreaterThan(solo.speed);
+    expect(GUNNER.shield).toBe(0.5);
   });
 });

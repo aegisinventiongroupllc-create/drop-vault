@@ -6,13 +6,13 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { DF, IDLE_INPUT, gunSight, stepDogfight, type DogfightInput } from "@/lib/dogfight";
+import { aimQuat, DF, IDLE_INPUT, gunSight, stepDogfight, type DogfightInput } from "@/lib/dogfight";
 import HealthHubs from "@/components/dogfight/HealthHubs";
 import Objective from "@/components/dogfight/Objective";
 import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
-import { COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
+import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
@@ -77,7 +77,9 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     return () => { if (debug.__three?.scene === scene) delete debug.__three; };
   }, [gl, scene, camera]);
   const craft = rig.state.ship.craft, heavyCode = rig.state.ship.heavy.code, glow = rig.state.ship.plasma;
-  const layout = useMemo(() => cockpitLayout(size.width, size.height, craft), [size.width, size.height, craft]);
+  // While the jets are linked the pilot sits in the glass gunner seat, whatever the craft.
+  const [linked, setLinked] = useState(false);
+  const layout = useMemo(() => cockpitLayout(size.width, size.height, linked ? GUNNER_SEAT : craft), [size.width, size.height, craft, linked]);
   // The same pink galaxy as the rest of DTT: its star photo in DTT pink, wrapped sharply around the whole battle.
   const [photo, setPhoto] = useState<THREE.CanvasTexture | null>(null);
   useEffect(() => {
@@ -123,7 +125,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const hitConfirm = useRef<THREE.Group>(null);
-  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false });
+  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false });
 
   // Pin-sharp stars over the photo, so the sky stays crisp on any screen.
   const stars = useMemo(() => {
@@ -182,7 +184,12 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5;
       cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back + (calm ? 0 : m.kick * 24)).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
-    } else { cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ); }
+    } else {
+      cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ);
+      // Linked jets: the pilot's eyes turn with the gunner seat, all the way round.
+      if (s.linked) { const eye = aimQuat(s); cam.quaternion.set(eye.x, eye.y, eye.z, eye.w); }
+    }
+    if (s.linked !== m.linked) { m.linked = s.linked; setLinked(s.linked); }
     // Shot down: the pilot's eyes stay at the wreck and follow the winner as it comes past and flies on.
     const victor = s.phase === "down" && s.flyby !== null ? s.enemies.find(enemy => enemy.id === s.flyby) : undefined;
     if (victor) {
@@ -238,7 +245,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       // The aiming circle rides on the point the guns will hit for the jet in the target box; with no jet it rests straight ahead.
       const sight = gunSight(s), far = aerial ? 420 : 2;
       if (sight) { aim.current.position.set(sight.x, sight.y, sight.z); aim.current.scale.setScalar(Math.max(aerial ? 30 : 0.13, cam.position.distanceTo(aim.current.position) * (aerial ? 0.06 : 0.065))); }
-      else { aim.current.position.set(s.pos.x + ahead.x * far, s.pos.y + ahead.y * far, s.pos.z + ahead.z * far); aim.current.scale.setScalar(aerial ? 30 : 0.13); }
+      else { const eye = aimQuat(s), sight = v.set(0, 0, -1).applyQuaternion(tools.q.set(eye.x, eye.y, eye.z, eye.w)); aim.current.position.set(s.pos.x + sight.x * far, s.pos.y + sight.y * far, s.pos.z + sight.z * far); aim.current.scale.setScalar(aerial ? 30 : 0.13); }
       aim.current.quaternion.copy(cam.quaternion); (aim.current.material as THREE.MeshBasicMaterial).opacity = sight ? 1 : 0.55;
       if (hitConfirm.current) {
         hitConfirm.current.visible = live && m.contact > 0;
@@ -265,11 +272,11 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       sway.current.scale.set(calm ? 1 : 1.07, calm ? 1 : 1.07, 1);
       if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); }
       else {
-        sway.current.rotation.set(s.rates.p * 0.03, -s.rates.y * 0.035, -s.rates.y * 0.06 - s.rates.r * 0.045);
+        if (s.linked) sway.current.rotation.set(0, 0, 0); else sway.current.rotation.set(s.rates.p * 0.03, -s.rates.y * 0.035, -s.rates.y * 0.06 - s.rates.r * 0.045);
         sway.current.position.set((Math.random() - 0.5) * shake, Math.sin(s.t * 1.7) * 0.004 + (Math.random() - 0.5) * shake, push);
       }
     }
-    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = s.fired > 0 || s.altFired > 0; sprite.material.rotation = s.t * 40 + i; const flare = gunLook(s.ship.craft).flash, core = (i > 1 ? 0.07 : 0.16) * flare.size; if (i < 2) sprite.material.color.copy(tools.flash); sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * flare.rate + i * 0.6) % 1) * 0.5)); } });
+    muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = (s.fired > 0 || s.altFired > 0) && !s.linked; sprite.material.rotation = s.t * 40 + i; const flare = gunLook(s.ship.craft).flash, core = (i > 1 ? 0.07 : 0.16) * flare.size; if (i < 2) sprite.material.color.copy(tools.flash); sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * flare.rate + i * 0.6) % 1) * 0.5)); } });
     if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
     if (cabin.current) cabin.current.intensity = (s.perk === "armor" ? 5 : 0) + 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 

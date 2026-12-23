@@ -9,6 +9,8 @@ import viperTall from "@/assets/cockpit/dtt-cockpit-viper-portrait.webp.asset.js
 import stormWide from "@/assets/cockpit/dtt-cockpit-storm-wide.webp.asset.json";
 import stormTall from "@/assets/cockpit/dtt-cockpit-storm-portrait.webp.asset.json";
 import solnovaWide from "@/assets/cockpit/dtt-cockpit-solnova-wide.webp.asset.json";
+import gunnerWide from "@/assets/cockpit/dtt-gunner-wide.webp.asset.json";
+import gunnerTall from "@/assets/cockpit/dtt-gunner-portrait.webp.asset.json";
 import solnovaTall from "@/assets/cockpit/dtt-cockpit-solnova-portrait.webp.asset.json";
 import { COCKPIT_DISTANCE, cockpitPose, handSpot, type CockpitLayout } from "@/lib/cockpitLayout";
 import { DF } from "@/lib/dogfight";
@@ -17,6 +19,8 @@ import type { Rig } from "@/lib/dogfightControls";
 /** One interior per craft, each in a wide and an upright version. Only the one in use is downloaded. */
 const INTERIORS: Record<string, [string, string]> = {
   aegis: [aegisWide.url, aegisTall.url], viper: [viperWide.url, viperTall.url], storm: [stormWide.url, stormTall.url], solnova: [solnovaWide.url, solnovaTall.url],
+  // The glass gunner seat of a linked pair, from the owner's own cockpit picture restyled for DTT.
+  gunner: [gunnerWide.url, gunnerTall.url],
 };
 
 export const VERTEX = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
