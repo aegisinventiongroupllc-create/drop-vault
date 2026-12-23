@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FACE, DEFAULT_HEAD, FACE_OPENING, FULL_SUIT, boundedFace, drawCyberPilot, headBox, tintSuitPixels } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, FACE_OPENING, FULL_SUIT, HEAD_SIZE, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, tintSuitPixels } from "@/lib/cyberPilot";
+import { guessFace, maskAlpha, type Cutout } from "@/lib/pilotCutout";
+import { CLIP, validClip } from "@/lib/pilotClip";
 
 function fakeCanvas() {
   const draws: any[][] = [], ellipses: any[][] = [], arcs: any[][] = [];
@@ -53,14 +55,51 @@ describe("Cyber Pilot Suit", () => {
     expect(late.arcs).toHaveLength(3);
     expect(late.draws).toEqual([[helmet,0,0,512,512],[helmet,0,0,512,512]]);
   });
-  it("helmet off: the head photo sits centred above the collar, sized to the body, and stays within the picture when moved", () => {
-    const box = headBox(1, DEFAULT_HEAD);
-    expect(box.x + box.w / 2).toBeCloseTo(FULL_SUIT.width / 2);
-    expect(box.y + box.h / 2).toBeCloseTo(FULL_SUIT.height * FULL_SUIT.headY);
-    // The photo is wider than a bare face so long hair shows, but never taller than the upper third of the suit picture.
-    expect(box.h).toBeLessThan(FULL_SUIT.height / 3);
-    const pushed = headBox(1, { zoom: 99, x: 99, y: -99 });
-    expect(pushed.h).toBeCloseTo(FULL_SUIT.height * FULL_SUIT.photoHeight * 3);
-    expect(pushed.x + pushed.w / 2).toBeCloseTo(FULL_SUIT.width * 0.62);
+  it("helmet off: the chin rests in the collar and the face is sized to the body, wherever the face is in the photo", () => {
+    const { width: W, height: H, collar } = FULL_SUIT;
+    for (const face of [{ x: 185, y: 129, w: 225, h: 225 }, { x: 20, y: 400, w: 90, h: 110 }]) {
+      const t = headTransform(face);
+      expect(face.w * t.scale).toBeCloseTo(W * FULL_SUIT.faceWidth);
+      expect(t.x + (face.x + face.w / 2) * t.scale).toBeCloseTo(W * collar.x);
+      expect(t.y + (face.y + face.h) * t.scale).toBeCloseTo(H * (collar.y - FULL_SUIT.chin));
+    }
+    // Head size is the only adjustment, and it is bounded.
+    expect(headTransform({ x: 0, y: 0, w: 100, h: 100 }, 99).scale).toBeCloseTo(W * FULL_SUIT.faceWidth * HEAD_SIZE.max / 100);
+    expect(headTransform({ x: 0, y: 0, w: 100, h: 100 }, NaN).scale).toBeCloseTo(W * FULL_SUIT.faceWidth / 100);
+  });
+  it("helmet off: armor first, then the head, then the hair on top so long hair falls over the suit", () => {
+    const { canvas, draws } = fakeCanvas();
+    const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
+    const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
+    drawFullPilot(canvas, suit, cutout, "#ff0080");
+    expect(draws.map(draw => draw[0])).toEqual([suit, person, hair]);
+    // Head and hair share one position, so the hair stays on the head.
+    expect(draws[2].slice(1)).toEqual(draws[1].slice(1));
+    const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
+    expect(bare.draws.map(draw => draw[0])).toEqual([suit]);
+  });
+  it("helmet on: a found face is centred in the opening without any nudging, even when it is off-centre in the photo", () => {
+    const side = 512, open = { w: FACE_OPENING.rx * 2 * side, h: FACE_OPENING.ry * 2 * side };
+    const face = { x: 300, y: 150, w: 160, h: 180 }, placement = facePlacement(640, 800, face);
+    const scale = Math.max(open.w / 640, open.h / 800) * placement.zoom, w = 640 * scale, h = 800 * scale;
+    expect(face.w * scale).toBeCloseTo(open.w * 0.8);
+    const left = side * FACE_OPENING.x - w / 2 + placement.x * (w - open.w) / 2, top = side * FACE_OPENING.y - h / 2 + placement.y * (h - open.h) / 2;
+    expect(left + (face.x + face.w / 2) * scale).toBeCloseTo(side * FACE_OPENING.x);
+    expect(top + (face.y + face.h / 2) * scale).toBeCloseTo(side * FACE_OPENING.y);
+  });
+  it("cut-out edges are fully clear below 30% confidence and fully solid above 70%; a missing face falls back to the middle of the photo", () => {
+    expect([maskAlpha(0), maskAlpha(0.3), maskAlpha(0.5), maskAlpha(0.7), maskAlpha(1)]).toEqual([0, 0, 128, 255, 255]);
+    const face = guessFace(600, 800);
+    expect(face.x + face.w / 2).toBeCloseTo(300);
+    expect(face.y).toBeGreaterThan(0); expect(face.y + face.h).toBeLessThan(800);
+  });
+  it("a live clip is 3 to 5 seconds and only a small video file is accepted", () => {
+    expect(CLIP.seconds).toBeGreaterThanOrEqual(3); expect(CLIP.seconds).toBeLessThanOrEqual(5);
+    expect(validClip(new Blob(["x"], { type: "video/webm" }))).toBe(true);
+    expect(validClip(new Blob(["x"], { type: "video/mp4" }))).toBe(true);
+    expect(validClip(new Blob(["x"], { type: "text/html" }))).toBe(false);
+    expect(validClip(new Blob([], { type: "video/webm" }))).toBe(false);
+    expect(validClip(new Blob([new Uint8Array(CLIP.maxBytes + 1)], { type: "video/webm" }))).toBe(false);
+    expect(validClip("data:video/webm;base64,AAAA")).toBe(false);
   });
 });

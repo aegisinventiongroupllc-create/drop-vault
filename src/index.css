@@ -778,6 +778,15 @@ body:has(.match-screen) [data-language-pill] { left: auto !important; right: .75
 .match-screen-top::after { content: ""; position: absolute; left: 1rem; bottom: -1px; width: 4.5rem; height: 2px; background: hsl(var(--primary)); }
 .match-screen-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; width: 100%; max-width: 34rem; }
 .match-screen-body .lobby-seat { border-radius: 0 .5rem .5rem 0; background: hsl(var(--background) / .72); backdrop-filter: blur(6px); }
+.lobby-seat-open-card { min-height: 2.75rem; border-radius: inherit; }
+.lobby-seat-open-card:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.pilot-card-veil { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 3.75rem 1rem 1rem; overflow-y: auto; background: hsl(var(--background) / .82); backdrop-filter: blur(6px); }
+.pilot-card { position: relative; width: 100%; max-width: 22rem; overflow: hidden; border: 1px solid hsl(var(--primary) / .6); border-radius: 1rem; background: hsl(var(--background)); box-shadow: 0 0 36px hsl(var(--primary) / .25); }
+.pilot-card-craft { position: absolute; inset: 0 0 auto 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .35; pointer-events: none; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.pilot-card-clip { width: 9rem; aspect-ratio: 512 / 823; object-fit: cover; border: 2px solid; border-radius: .9rem; background: #000; }
+.pilot-card-fact { min-width: 0; padding: .45rem .6rem; border: 1px solid hsl(var(--foreground) / .18); border-radius: .6rem; background: hsl(var(--background) / .7); }
+.pilot-card-fact dt { font-size: 9px; font-weight: 700; letter-spacing: .18em; color: hsl(var(--primary)); }
+.pilot-card-fact dd { margin-top: .15rem; font-size: 12px; font-weight: 700; color: hsl(var(--foreground)); }
 .match-screen-found { margin-bottom: 1rem; padding: .85rem; border: 1px solid hsl(var(--primary) / .55); border-radius: .85rem; background: hsl(var(--background) / .78); box-shadow: 0 0 28px hsl(var(--primary) / .16); }
 .match-screen-button { border: 1px solid hsl(var(--foreground) / .22); border-radius: .6rem; background: hsl(var(--background) / .7); color: hsl(var(--foreground)); backdrop-filter: blur(6px); transition: border-color .15s, background .15s; }
 .match-screen-button:hover, .match-screen-button:focus-visible { border-color: hsl(var(--primary)); outline: none; }

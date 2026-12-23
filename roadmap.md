@@ -35,3 +35,7 @@
 
 - [x] Organize into two clear sections: Twerk Feed profile and DTT Space Galaxy pilot (owner confirmed Dec 23)
 - [ ] Cockpit interiors "more real": tint reduced Dec 23; a true upgrade (new interiors or sharper phone drawing) awaits the owner's choice
+
+# Pilot suit and match cards (Dec 23)
+- [x] Women's and men's full suit, head set into the collar with hair over the armor, automatic placement (left/right/up/down controls removed), 4-second live clip kept on the device, and a pilot card on every match-screen name. Checked on phone and desktop sizes with sample faces and a simulated camera; real-phone camera speed needs the owner's check.
+- [ ] Other pilots seeing your suit picture or live clip: needs pictures stored and reviewed on DTT's servers; awaiting the owner's decision.

@@ -2,42 +2,68 @@ import { useEffect, useRef, useState } from "react";
 import HexColorWheel from "@/components/HexColorWheel";
 import SelfieCamera from "@/components/SelfieCamera";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
-import { savePilotPortrait, shrinkPortrait } from "@/lib/pilotPortrait";
-import { DEFAULT_FACE, DEFAULT_HEAD, FULL_SUIT, drawCyberPilot, drawFullPilot, fullPilotBadge, loadFullSuitImage, loadPilotImage, loadSuitImage, tintedSuit, type FacePlacement } from "@/lib/cyberPilot";
+import { savePilotPortrait } from "@/lib/pilotPortrait";
+import { DEFAULT_FACE, FULL_SUIT, HEAD_SIZE, SUIT_BODIES, drawCyberPilot, drawFullPilot, facePlacement, fullPilotBadge, loadFullSuitImage, loadSuitImage, saveSuitBody, savedSuitBody, tintedSuit, type SuitBody } from "@/lib/cyberPilot";
+import { loadCutter, roughCutout, type Cutout } from "@/lib/pilotCutout";
+import { CLIP, clearPilotClip, clipFormat, savePilotClip, validClip } from "@/lib/pilotClip";
 import { neonOf } from "@/lib/shipBuild";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import catalog from "@/i18n/cyberPilot.json";
 
-const action = "relative min-h-11 rounded-lg border border-primary/60 bg-primary/15 px-3 py-2 text-xs font-bold tracking-wider text-foreground";
+const action = "relative min-h-11 rounded-lg border border-primary/60 bg-primary/15 px-3 py-2 text-xs font-bold tracking-wider text-foreground disabled:opacity-40";
+const chosen = "border-primary bg-primary/30 shadow-[0_0_12px_hsl(var(--primary)/.6)]", unchosen = "border-foreground/30 bg-transparent";
 const PRIVATE = "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.";
-const TIP = "Your hair shows around your head. A plain wall behind you gives the cleanest look.";
+const TIP = "Your head is set into the suit and your hair falls over it. A plain wall behind you gives the cleanest cut.";
+const CLIP_TIP = "Blow a kiss, wink or smile for a few seconds. The clip is made and kept on this device only.";
+const BODY_LABEL: Record<SuitBody, string> = { men: "MEN’S SUIT", women: "WOMEN’S SUIT" };
 function text(key: string): string {
   const language = getAutoLang() || localStorage.getItem("dtt_locale") || "en";
   return (catalog as Record<string, Record<string, string>>)[language]?.[key] ?? key;
 }
+/** The photo as a drawing surface no larger than the cutter needs, whole rather than cropped so long hair is kept. */
+async function photoCanvas(file: File): Promise<HTMLCanvasElement> {
+  if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) throw new Error("unreadable");
+  const bitmap = await createImageBitmap(await normalizeSelfie(file, 720)), canvas = document.createElement("canvas");
+  canvas.width = bitmap.width; canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !bitmap.width) throw new Error("unreadable");
+  ctx.drawImage(bitmap, 0, 0); bitmap.close?.();
+  return canvas;
+}
 export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string; glow: string; onSaved: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), generation = useRef(0), photoGeneration = useRef(0);
-  const [face, setFace] = useState<string | null>(null), [placement, setPlacement] = useState<FacePlacement>(DEFAULT_FACE);
+  /** The pilot's head: a photo, or the newest camera frame while a live clip is made. Kept outside state so it can change every frame. */
+  const subject = useRef<Cutout | null>(null);
+  const [has, setHas] = useState(false), [version, setVersion] = useState(0), [size, setSize] = useState(1);
   const [sync, setSync] = useState(false), [color, setColor] = useState(glow);
   const [camera, setCamera] = useState(false), [ready, setReady] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState(false);
-  /** Helmet on: close-up with the visor. Helmet off: the whole suit holding the helmet, so hair shows. */
-  const [full, setFull] = useState(false);
-  const start = full ? DEFAULT_HEAD : DEFAULT_FACE;
+  /** Helmet on: close-up with the visor. Helmet off: the whole suit holding the helmet, with the head set into the collar. */
+  const [full, setFull] = useState(false), [body, setBody] = useState<SuitBody>(savedSuitBody);
+  const [stage, setStage] = useState<"off" | "starting" | "count" | "recording">("off"), [count, setCount] = useState<number>(CLIP.countdown);
+  const [clip, setClip] = useState<Blob | null>(null), [clipUrl, setClipUrl] = useState<string | null>(null);
+  const live = useRef<(() => void) | null>(null), canRecord = useRef(clipFormat()).current;
   // 0 = helmet open with the face showing, 1 = visor shut. Kept outside state so the slide can run every frame.
   const visor = useRef(0), paint = useRef<() => void>(() => {});
   const light = sync ? glow : neonOf(color);
   useEffect(() => {
     const request = ++generation.current; setReady(false);
-    void Promise.all([full ? loadFullSuitImage() : loadSuitImage(), face ? loadPilotImage(face) : Promise.resolve(null)]).then(([suit, photo]) => {
+    void (full ? loadFullSuitImage(body) : loadSuitImage()).then(suit => {
       if (request !== generation.current || !canvas.current) return;
-      const helmet = full ? tintedSuit(suit, light, FULL_SUIT.width, FULL_SUIT.suitHeight) : tintedSuit(suit, light);
-      paint.current = () => { if (!canvas.current) return; if (full) drawFullPilot(canvas.current, helmet, photo, light, placement); else drawCyberPilot(canvas.current, helmet, photo, light, placement, visor.current); };
+      const armor = full ? tintedSuit(suit, light, FULL_SUIT.width, FULL_SUIT.suitHeight) : tintedSuit(suit, light);
+      paint.current = () => {
+        const target = canvas.current, head = subject.current; if (!target) return;
+        if (full) drawFullPilot(target, armor, head, light, size);
+        else drawCyberPilot(target, armor, head?.source ?? null, light, head ? facePlacement(head.width, head.height, head.face, size) : DEFAULT_FACE, visor.current);
+      };
       paint.current(); setReady(true);
     }).catch(() => { if (request === generation.current) setFailed(true); });
     return () => { generation.current++; };
-  }, [face, light, placement, full]);
+  }, [light, full, body, size, version]);
+  // A recorded clip shows one look; changing the look means recording again.
+  const look = useRef(""); useEffect(() => { const now = `${light}|${full}|${body}|${size}`; if (look.current && look.current !== now) setClip(null); look.current = now; }, [light, full, body, size]);
+  useEffect(() => { if (!clip) { setClipUrl(null); return; } const url = URL.createObjectURL(clip); setClipUrl(url); return () => URL.revokeObjectURL(url); }, [clip]);
   useEffect(() => {
     if (!ready || full) return;
     const target = closed ? 1 : 0, from = visor.current;
@@ -53,41 +79,96 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [closed, ready, full]);
-  useEffect(() => () => { photoGeneration.current++; }, []);
+  useEffect(() => () => { photoGeneration.current++; live.current?.(); }, []);
   const photo = async (file: File) => {
     const request = ++photoGeneration.current; setBusy(true); setFailed(false);
     try {
-      if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) throw new Error("unreadable");
-      const normalized = await normalizeSelfie(file);
-      const url = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(normalized); });
-      const small = await shrinkPortrait(url, 640);
-      if (request === photoGeneration.current) { visor.current = 1; setClosed(false); setFace(small); setPlacement(start); }
+      const picture = await photoCanvas(file);
+      // The cutter runs on this device. Where it cannot, the photo is still used under a soft oval.
+      const cut = await loadCutter().then(run => run(picture)).catch(() => roughCutout(picture));
+      if (request !== photoGeneration.current) return;
+      subject.current = cut; visor.current = 0; setClosed(false); setClip(null); setHas(true); setVersion(value => value + 1);
     } catch { if (request === photoGeneration.current) setFailed(true); }
     finally { if (request === photoGeneration.current) setBusy(false); }
   };
-  const save = () => {
-    try { if (!ready || !(face || (closed && !full)) || !canvas.current || !savePilotPortrait(owner, full ? fullPilotBadge(canvas.current) : canvas.current.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable"); onSaved(); }
-    catch { setFailed(true); }
+  /** Camera frames are cut and drawn into the suit as they arrive; after a short countdown the finished drawing is recorded. */
+  const record = async () => {
+    const target = canvas.current; if (!canRecord || !target || live.current) return;
+    let stream: MediaStream | undefined, frame = 0, recorder: MediaRecorder | undefined, over = false, cancelled = false;
+    const timers: number[] = [];
+    const end = () => { over = true; cancelAnimationFrame(frame); timers.forEach(timer => window.clearTimeout(timer)); stream?.getTracks().forEach(track => track.stop()); if (recorder?.state === "recording") recorder.stop(); live.current = null; setStage("off"); };
+    live.current = () => { cancelled = true; end(); };
+    setFailed(false); setClip(null); setClosed(false); visor.current = 0; setStage("starting");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } } });
+      if (over) { stream.getTracks().forEach(track => track.stop()); return; }
+      const video = document.createElement("video"); video.muted = true; video.playsInline = true; video.srcObject = stream; await video.play();
+      const cut = await loadCutter().catch(() => null);
+      if (over) return;
+      const shrink = Math.min(1, 400 / Math.max(video.videoWidth, video.videoHeight)), shot = document.createElement("canvas");
+      shot.width = Math.round(video.videoWidth * shrink); shot.height = Math.round(video.videoHeight * shrink);
+      const ctx = shot.getContext("2d"); if (!ctx || !shot.width) throw new Error("unreadable");
+      let frames = 0, last = 0;
+      const tick = (now: number) => {
+        if (over) return; frame = requestAnimationFrame(tick);
+        if (now - last < 1000 / CLIP.fps) return; last = now;
+        // Mirrored, the way people see themselves in a selfie camera.
+        ctx.setTransform(-1, 0, 0, 1, shot.width, 0); ctx.drawImage(video, 0, 0, shot.width, shot.height);
+        // Hair is the slowest cut, so it is refreshed every third frame and only for the full suit.
+        try { subject.current = cut ? cut(shot, subject.current, { hair: full && frames % 3 === 0 }) : roughCutout(shot); } catch { /* keep the last good frame */ }
+        frames++; paint.current();
+      };
+      frame = requestAnimationFrame(tick); setHas(true);
+      setCount(CLIP.countdown); setStage("count");
+      for (let second = 1; second < CLIP.countdown; second++) timers.push(window.setTimeout(() => setCount(CLIP.countdown - second), second * 1000));
+      timers.push(window.setTimeout(() => {
+        const parts: Blob[] = [];
+        recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 1_500_000 });
+        recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
+        recorder.onstop = () => { if (cancelled) return; const made = new Blob(parts, { type: canRecord.split(";")[0] }); if (validClip(made)) setClip(made); else setFailed(true); };
+        recorder.start(); setStage("recording");
+        timers.push(window.setTimeout(end, CLIP.seconds * 1000));
+      }, CLIP.countdown * 1000));
+    } catch { cancelled = true; end(); setFailed(true); }
   };
+  const save = async () => {
+    try {
+      if (!ready || !(has || (closed && !full)) || !canvas.current || !savePilotPortrait(owner, full ? fullPilotBadge(canvas.current) : canvas.current.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable");
+      if (clip) await savePilotClip(owner, clip); else await clearPilotClip(owner);
+      onSaved();
+    } catch { setFailed(true); }
+  };
+  const working = stage !== "off", shape = full ? { aspectRatio: `${FULL_SUIT.width} / ${FULL_SUIT.height}` } : undefined, frameClass = `w-full rounded-xl border border-primary/30 ${full ? "" : "aspect-square"}`;
   return <section data-testid="cyber-pilot-builder" translate="no" className="notranslate w-full rounded-xl border border-primary/40 bg-background/70 p-3">
     <h3 className="text-sm font-bold tracking-widest text-primary">CYBER PILOT SUIT</h3>
     <div role="group" aria-label="CYBER PILOT SUIT" className="mt-3 grid grid-cols-2 gap-2">
-      {([[false, "HELMET ON"], [true, "HELMET OFF · FULL SUIT"]] as const).map(([value, label]) => <button key={label} type="button" data-testid={value ? "suit-full" : "suit-helmet"} aria-pressed={full === value}
-        className={`${action} ${full === value ? "border-primary bg-primary/30 shadow-[0_0_12px_hsl(var(--primary)/.6)]" : "border-foreground/30 bg-transparent"}`} onClick={() => { if (full !== value) { setFull(value); setClosed(false); visor.current = 0; setPlacement(value ? DEFAULT_HEAD : DEFAULT_FACE); } }}>{text(label)}</button>)}
+      {([[false, "HELMET ON"], [true, "HELMET OFF · FULL SUIT"]] as const).map(([value, label]) => <button key={label} type="button" disabled={working} data-testid={value ? "suit-full" : "suit-helmet"} aria-pressed={full === value}
+        className={`${action} ${full === value ? chosen : unchosen}`} onClick={() => { if (full !== value) { setFull(value); setClosed(false); visor.current = 0; } }}>{text(label)}</button>)}
     </div>
-    <canvas ref={canvas} width={512} height={512} role="img" aria-label="Cyber Pilot Suit preview" data-ready={ready} data-glow={light} data-style={full ? "full" : "helmet"} data-helmet={closed ? "closed" : "open"} className={`mx-auto my-3 w-full rounded-xl border border-primary/30 ${full ? "max-w-72" : "aspect-square max-w-80"}`} style={full ? { aspectRatio: `${FULL_SUIT.width} / ${FULL_SUIT.height}` } : undefined} />
-    {full && <p className="mb-3 text-xs leading-relaxed text-foreground/70">{text(TIP)}</p>}
-    <button type="button" className={`${action} w-full`} disabled={busy} onClick={() => setCamera(true)}>{busy ? "…" : text("ADD YOUR FACE PHOTO")}</button>
-    {!full && <button type="button" data-testid="helmet-toggle" aria-pressed={closed} className={`${action} mt-2 w-full`} onClick={() => setClosed(value => !value)}>{text(closed ? "OPEN HELMET" : "CLOSE HELMET")}</button>}
-    {face && <div className="mt-3 grid gap-2 text-left">
-      {([["zoom", "Face zoom", 1, 3], ["x", "Face left or right", -1, 1], ["y", "Face up or down", -1, 1]] as const).map(([key, label, min, max]) => <label key={key} className="text-xs font-semibold">{text(label)}<input aria-label={text(label)} type="range" min={min} max={max} step={0.01} value={placement[key]} onChange={e => setPlacement(p => ({ ...p, [key]: Number(e.target.value) }))} className="block h-11 w-full accent-primary" /></label>)}
-      <button type="button" className={action} onClick={() => setPlacement(start)}>{text("RESET FACE POSITION")}</button>
+    {full && <div role="group" aria-label="CYBER PILOT SUIT" className="mt-2 grid grid-cols-2 gap-2">
+      {SUIT_BODIES.map(value => <button key={value} type="button" disabled={working} data-testid={`suit-body-${value}`} aria-pressed={body === value} className={`${action} ${body === value ? chosen : unchosen}`} onClick={() => { setBody(value); saveSuitBody(value); }}>{text(BODY_LABEL[value])}</button>)}
     </div>}
-    <label className="mt-3 flex min-h-11 items-center gap-3 text-left text-xs font-semibold"><input type="checkbox" checked={sync} onChange={e => setSync(e.target.checked)} className="h-5 w-5 accent-primary" />{text("MATCH MY SHIP’S NEON COLOR")}</label>
-    {!sync && <div className="mt-2"><HexColorWheel color={color} onChange={setColor} slider={false} label={text("SUIT NEON COLOR")} /><label className="mt-2 flex min-h-11 items-center justify-center gap-3 text-xs font-semibold">{text("SUIT NEON COLOR")}<input aria-label="Suit neon color value" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-11 w-14 bg-transparent" /></label></div>}
+    <div className={`relative mx-auto my-3 ${full ? "max-w-72" : "max-w-80"}`}>
+      <canvas ref={canvas} width={512} height={512} role="img" aria-label="Cyber Pilot Suit preview" data-ready={ready} data-photo={version} data-glow={light} data-style={full ? "full" : "helmet"} data-body={full ? body : undefined} data-helmet={closed ? "closed" : "open"} className={`${frameClass} ${clipUrl ? "invisible" : ""}`} style={shape} />
+      {clipUrl && <video data-testid="pilot-clip-preview" src={clipUrl} autoPlay loop muted playsInline aria-label={text("RECORD A LIVE CLIP")} className={`absolute inset-0 h-full ${frameClass} object-cover`} />}
+      {stage === "count" && <p role="status" data-testid="clip-count" className="absolute inset-x-0 bottom-3 text-center font-display text-5xl font-bold text-foreground [text-shadow:0_0_16px_hsl(var(--primary))]">{count}</p>}
+      {stage === "recording" && <p role="status" data-testid="clip-recording" className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-[11px] font-bold tracking-widest text-foreground"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-destructive" />{text("RECORDING")}</p>}
+    </div>
+    {full && <p className="mb-3 text-xs leading-relaxed text-foreground/70">{text(TIP)}</p>}
+    <button type="button" className={`${action} w-full`} disabled={busy || working} onClick={() => setCamera(true)}>{busy ? "…" : text("ADD YOUR FACE PHOTO")}</button>
+    {canRecord && <>
+      {working ? <button type="button" data-testid="clip-cancel" className={`${action} mt-2 w-full`} onClick={() => live.current?.()}>{GALAXY_COPY.cancel}</button>
+        : <button type="button" data-testid="clip-record" className={`${action} mt-2 w-full`} disabled={busy || !ready} onClick={() => void record()}>{text(clip ? "RECORD AGAIN" : "RECORD A LIVE CLIP")}</button>}
+      {clip && !working && <button type="button" data-testid="clip-remove" className={`${action} mt-2 w-full border-foreground/30 bg-transparent`} onClick={() => setClip(null)}>{text("REMOVE CLIP")}</button>}
+      <p className="mt-2 text-xs leading-relaxed text-foreground/70">{text(CLIP_TIP)}</p>
+    </>}
+    {!full && <button type="button" data-testid="helmet-toggle" aria-pressed={closed} disabled={working} className={`${action} mt-2 w-full`} onClick={() => setClosed(value => !value)}>{text(closed ? "OPEN HELMET" : "CLOSE HELMET")}</button>}
+    {has && !working && <label className="mt-3 block text-left text-xs font-semibold">{text("Face zoom")}<input aria-label={text("Face zoom")} type="range" min={HEAD_SIZE.min} max={HEAD_SIZE.max} step={0.01} value={size} onChange={e => setSize(Number(e.target.value))} className="block h-11 w-full accent-primary" /></label>}
+    <label className="mt-3 flex min-h-11 items-center gap-3 text-left text-xs font-semibold"><input type="checkbox" checked={sync} disabled={working} onChange={e => setSync(e.target.checked)} className="h-5 w-5 accent-primary" />{text("MATCH MY SHIP’S NEON COLOR")}</label>
+    {!sync && !working && <div className="mt-2"><HexColorWheel color={color} onChange={setColor} slider={false} label={text("SUIT NEON COLOR")} /><label className="mt-2 flex min-h-11 items-center justify-center gap-3 text-xs font-semibold">{text("SUIT NEON COLOR")}<input aria-label="Suit neon color value" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-11 w-14 bg-transparent" /></label></div>}
     <p className="my-3 text-xs leading-relaxed text-foreground/70">{text(PRIVATE)}</p>
     {failed && <p role="alert" className="my-2 text-xs text-destructive">{GALAXY_COPY.pilotFailed}</p>}
-    <button type="button" disabled={!(face || (closed && !full)) || !ready || busy} className={`${action} w-full disabled:opacity-40`} onClick={save}>{text("SAVE CYBER PILOT")}</button>
+    <button type="button" disabled={!(has || (closed && !full)) || !ready || busy || working} className={`${action} w-full`} onClick={() => void save()}>{text("SAVE CYBER PILOT")}</button>
     <SelfieCamera open={camera} onOpenChange={setCamera} onPhoto={file => void photo(file)} title={text("ADD YOUR FACE PHOTO")} description={text(PRIVATE)} />
   </section>;
 }

@@ -5,6 +5,7 @@ import PilotFace from "@/components/dogfight/PilotFace";
 import CyberPilotSuit from "@/components/dogfight/CyberPilotSuit";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
+import { clearPilotClip, openPilotClip } from "@/lib/pilotClip";
 import { GUEST_PILOT, clearPilotPortrait, openPilotPortrait, savePilotPortrait, shrinkPortrait } from "@/lib/pilotPortrait";
 
 const action = "tap-target relative min-h-11 rounded-lg border px-3 py-2 text-xs font-bold leading-snug tracking-widest transition-colors";
@@ -36,14 +37,14 @@ export default function PilotSnap({ glow }: { glow: string }) {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => { if (current) setUserId(session?.user.id ?? null); });
     return () => { current = false; data.subscription.unsubscribe(); };
   }, []);
-  useEffect(() => { setHas(!!openPilotPortrait(owner)); setDraft(null); setKept(false); setSuit(false); }, [owner]);
+  useEffect(() => { void openPilotClip(owner); setHas(!!openPilotPortrait(owner)); setDraft(null); setKept(false); setSuit(false); }, [owner]);
 
   const snapped = async (file: File) => {
     setBusy(true); setFailed(false); setKept(false);
     try { setDraft(await shrinkPortrait(await asDataUrl(await normalizeSelfie(file)))); } catch { setFailed(true); } finally { setBusy(false); }
   };
-  const logo = () => { clearPilotPortrait(owner); setHas(false); setDraft(null); setKept(false); setFailed(false); setSuit(false); };
-  const save = () => { if (draft && savePilotPortrait(owner, draft)) { setHas(true); setDraft(null); setKept(true); } else setFailed(true); };
+  const logo = () => { void clearPilotClip(owner); clearPilotPortrait(owner); setHas(false); setDraft(null); setKept(false); setFailed(false); setSuit(false); };
+  const save = () => { if (draft && savePilotPortrait(owner, draft)) { void clearPilotClip(owner); setHas(true); setDraft(null); setKept(true); } else setFailed(true); };
   const real = has || !!draft;
 
   return <div className="mt-2 flex flex-col items-center gap-2 text-center" data-testid="pilot-snap">

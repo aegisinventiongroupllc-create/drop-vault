@@ -280,6 +280,9 @@ export const GALAXY_COPY = {
   teamCreators: "CREATORS",
   teamFans: "FANS",
   perkHelp: "A few asteroids hide a perk. Shoot one apart and it is yours for one minute: nothing can hurt you, double missiles with both guns firing together, or invisible.",
+  pilotCardNote: "Pictures and live clips stay on each pilot's own device, so only your own shows here.",
+  backToMatch: "BACK TO MATCH",
+  tapPilot: "Tap a pilot to open their card.",
   guide: "GAME GUIDE",
   guideShort: "GAMING",
 } as const;

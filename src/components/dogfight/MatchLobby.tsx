@@ -16,6 +16,7 @@ import { ArrowUpRight, Rocket } from "lucide-react";
 import MiniGlobe from "@/components/MiniGlobe";
 import { ENTRY_GLOBE, GlobeOverrideContext } from "@/lib/userTheme";
 import { SHIP_SHOWCASE } from "@/lib/shipPictures";
+import PilotCard from "@/components/dogfight/PilotCard";
 
 /** DTT's pink entry globe, turning in the corner of the match-finding screen; it slows once a match is found. */
 function SearchGlobe({ calm }: { calm: boolean }) {
@@ -33,9 +34,10 @@ function StationName({ code }: { code: string }) {
   return <><span className="notranslate" translate="no">{countryName(code, code)}</span> <span>{GALAXY_COPY.station}</span></>;
 }
 
-function Seat({ pilot, mine = false, team }: { pilot?: LobbyPilot; mine?: boolean; /** Creators against fans: the team this seat flies for. */ team?: string }) {
+function Seat({ pilot, mine = false, team, onOpen }: { pilot?: LobbyPilot; mine?: boolean; /** Creators against fans: the team this seat flies for. */ team?: string; /** Opens this pilot's card. */ onOpen?: () => void }) {
   if (!pilot) return <li className="lobby-seat lobby-seat-open" aria-hidden="true"><span className="lobby-scan" /></li>;
   return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined} data-rank={pilot.rank} data-mine={mine || undefined} style={mine ? { borderLeftColor: "hsl(var(--primary))" } : undefined}>
+    <button type="button" data-testid="seat-open" aria-haspopup="dialog" onClick={onOpen} className="lobby-seat-open-card block w-full text-left">
     <p className="notranslate flex items-center gap-1.5 font-display text-[11px] font-bold text-foreground" translate="no">
       <RankBars bars={pilot.rank} />
       <span className="min-w-0 truncate">{pilot.callsign}</span>
@@ -46,6 +48,7 @@ function Seat({ pilot, mine = false, team }: { pilot?: LobbyPilot; mine?: boolea
       {team && <span data-testid="seat-team" className="lobby-tag text-gold">{team}</span>}
     </p>
     <p className="lobby-holo notranslate mt-0.5 truncate text-[9px]" translate="no">{craftOf(pilot.craft).name}</p>
+    </button>
   </li>;
 }
 
@@ -71,6 +74,10 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const callsign = useMemo(myCallsign, []);
   const locked = useRef<LobbyPilot[]>([]);
   const [meId, setMeId] = useState("");
+  /** The pilot whose card is open, by seat id, so the card follows the roster as it fills. */
+  const [cardId, setCardId] = useState<string | null>(null);
+  const card = cardId ? seats.find(pilot => pilot.id === cardId) : undefined;
+  useEffect(() => { if (stage === "idle") setCardId(null); }, [stage]);
   const act = useRef({ onPulse, onDeploy }); act.current = { onPulse, onDeploy };
   const deployNow = useRef<() => void>(() => undefined);
 
@@ -210,11 +217,11 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
               <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
               <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
             </p>
-            <ul className="mt-1 grid grid-cols-2 gap-1.5">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} />)}</ul>
+            <ul className="mt-1 grid grid-cols-2 gap-1.5">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} onOpen={() => setCardId(pilot.id)} />)}</ul>
           </div>)}
           {waiting > 0 && <ul className="grid grid-cols-2 gap-1.5">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
         </div>
-        <p className="mt-3 text-[10px] leading-snug text-foreground/70">{GALAXY_COPY.backfill}</p>
+        <p className="mt-3 text-[10px] leading-snug text-foreground/70">{GALAXY_COPY.tapPilot} {GALAXY_COPY.backfill}</p>
       </div>
       <footer className="match-screen-dock">
         <SearchGlobe calm={stage === "locked"} />
@@ -231,6 +238,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
         {stage === "searching" && <button type="button" onClick={() => setStage("idle")} className="match-screen-button min-h-11 shrink-0 px-4 text-[11px] font-bold tracking-widest">{GALAXY_COPY.cancel}</button>}
         {stage === "locked" && <p className="notranslate shrink-0 font-display text-4xl font-bold tabular-nums text-foreground" translate="no" data-testid="match-count">{Math.floor(Math.max(0, count) / 60)}:{String(Math.max(0, count) % 60).padStart(2, "0")}</p>}
       </footer>
+      {card && <PilotCard pilot={card} mine={card.id === meId} team={teamOf(card)} station={station} stats={stats} onClose={() => setCardId(null)} />}
     </div>, document.body)}
   </>;
 }
