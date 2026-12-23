@@ -1,7 +1,6 @@
 import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useReducedMotion } from "framer-motion";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import GalaxyReel from "@/components/GalaxyReel";
@@ -14,30 +13,16 @@ import InsideDttPreview from "@/components/InsideDttPreview";
 import { Link } from "react-router-dom";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 
-const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
+export type EntryIntent = "enter" | "login";
+
+/** One tap records the same three statements the visitor reads above the button. */
+const AgeVerification = ({ onVerified }: { onVerified: (intent: EntryIntent) => void }) => {
   const { t } = useI18n();
-  const [ageChecked, setAgeChecked] = useState(false);
-  const [tosChecked, setTosChecked] = useState(false);
-  const [contractorChecked, setContractorChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const reducedMotion = useReducedMotion();
-  const rippleId = useRef(0);
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
-
-  const checkWithRipple = (value: boolean | "indeterminate", setChecked: (checked: boolean) => void, elementId: string) => {
-    setChecked(value === true);
-    if (value !== true || reducedMotion) return;
-    const box = document.getElementById(elementId)?.getBoundingClientRect();
-    if (!box) return;
-    const ripple = { id: ++rippleId.current, x: box.left + box.width / 2, y: box.top + box.height / 2 };
-    setRipples(current => [...current.slice(-3), ripple]);
-  };
-
-  const allChecked = ageChecked && tosChecked && contractorChecked;
-
-  const handleEnter = async () => {
-    if (!allChecked || busy) return;
+  const handleEnter = async (intent: EntryIntent) => {
+    if (busy) return;
     setBusy(true); setError("");
 
     try {
@@ -60,22 +45,13 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
       if (result.error) throw result.error;
       const receipt=await affirmAgeConsent("entry");
       localStorage.setItem("dtt_age_consent_receipt",receipt);
-      onVerified();
+      onVerified(intent);
     } catch { setError("Your consent could not be saved. Please retry before entering."); }
     finally { setBusy(false); }
   };
 
   return (
     <div className="dtt-consent-screen fixed inset-0 z-50 overflow-y-auto bg-background">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        {ripples.map(ripple => (
-          <div key={ripple.id} className="consent-ripple-origin" style={{ left: ripple.x, top: ripple.y }}>
-            {[0, 1, 2].map(ring => (
-              <span key={ring} className={`consent-ripple consent-ripple-${ring}`} onAnimationEnd={ring === 2 ? () => setRipples(current => current.filter(item => item.id !== ripple.id)) : undefined} />
-            ))}
-          </div>
-        ))}
-      </div>
       <div className="relative flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center">
         <div className="relative isolate -mx-6 flex h-56 w-[calc(100%+3rem)] items-center justify-center overflow-hidden border-y border-primary/20">
@@ -95,40 +71,20 @@ const AgeVerification = ({ onVerified }: { onVerified: () => void }) => {
           <p className="text-sm leading-relaxed text-foreground">Drop That Thing™ is an 18+ adult creator marketplace operated by DTT Media LLC. By entering, you certify that you are at least 18 years of age (or the age of majority in your jurisdiction) and agree to our Terms of Service and Privacy Policy.</p>
         </div>
 
-        <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
-          <Checkbox id="age-check" checked={ageChecked} onCheckedChange={(v) => checkWithRipple(v, setAgeChecked, "age-check")} className="mt-0.5 shrink-0" />
-          <label htmlFor="age-check" className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer select-none">
-            {t.age_consent}
-          </label>
-        </div>
-
-        <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
-          <Checkbox id="tos-check" checked={tosChecked} onCheckedChange={(v) => checkWithRipple(v, setTosChecked, "tos-check")} className="mt-0.5 shrink-0" />
-          <label htmlFor="tos-check" className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer select-none">
-            {t.tos_consent}
-          </label>
-        </div>
-
-        <div className="flex items-start gap-3 text-left bg-secondary/50 border border-border rounded-lg p-3 w-full">
-          <Checkbox id="contractor-check" checked={contractorChecked} onCheckedChange={(v) => checkWithRipple(v, setContractorChecked, "contractor-check")} className="mt-0.5 shrink-0" />
-          <label htmlFor="contractor-check" className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer select-none">
-            {t.contractor_consent}
-          </label>
-        </div>
+        <ul className="w-full divide-y divide-border rounded-lg border border-border bg-secondary/50 text-left" data-testid="entry-statements">
+          {[t.age_consent, t.tos_consent, t.contractor_consent].map((statement) => (
+            <li key={statement} className="p-3 text-xs leading-relaxed text-muted-foreground">{statement}</li>
+          ))}
+        </ul>
 
         <div className="flex flex-col gap-3 w-full">
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="neon" size="lg" className="w-full px-2 text-sm font-semibold" onClick={handleEnter} disabled={!allChecked}>
-              {busy ? "SAVING…" : t.age_enter}
-            </Button>
-            <Button variant="outline" size="lg" className="w-full px-2 text-sm font-bold tracking-wider" onClick={handleEnter} disabled={!allChecked} aria-label="LOG IN">
-              LOG IN
-            </Button>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Already a member? Confirm the three statements above, then tap LOG IN to continue on any device.
-          </p>
+          <Button variant="neon" size="lg" className="h-auto min-h-12 w-full whitespace-normal px-2 text-sm font-semibold" onClick={() => handleEnter("enter")} disabled={busy}>
+            {busy ? "SAVING…" : t.age_enter}
+          </Button>
+          <Button variant="outline" size="lg" className="w-full px-2 text-sm font-bold tracking-wider" onClick={() => handleEnter("login")} disabled={busy} aria-label="LOG IN">
+            LOG IN
+          </Button>
           <Button variant="ghost" size="lg" className="w-full text-muted-foreground" onClick={() => window.location.href = "https://google.com"}>
             {t.age_leave}
           </Button>

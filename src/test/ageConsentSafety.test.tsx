@@ -15,7 +15,6 @@ describe("entry consent persistence",()=>{
   it("does not enter when consent cannot be recorded",async()=>{
     mocks.insert.mockResolvedValue({error:{message:"Unavailable"}});
     const enter=vi.fn();render(<MemoryRouter><AgeVerification onVerified={enter}/></MemoryRouter>);
-    for(const box of screen.getAllByRole("checkbox"))fireEvent.click(box);
     fireEvent.click(screen.getByRole("button",{name:"ENTER"}));
     await waitFor(()=>expect(screen.getByRole("alert")).toBeTruthy());
     expect(enter).not.toHaveBeenCalled();expect(mocks.affirm).not.toHaveBeenCalled();
@@ -23,8 +22,26 @@ describe("entry consent persistence",()=>{
   it("does not enter when server receipt issuance fails",async()=>{
     mocks.insert.mockResolvedValue({error:null});mocks.affirm.mockRejectedValue(new Error("Unavailable"));
     const enter=vi.fn();render(<MemoryRouter><AgeVerification onVerified={enter}/></MemoryRouter>);
-    for(const box of screen.getAllByRole("checkbox"))fireEvent.click(box);
     fireEvent.click(screen.getByRole("button",{name:"ENTER"}));
     await waitFor(()=>expect(screen.getByRole("alert")).toBeTruthy());expect(enter).not.toHaveBeenCalled();
+  });
+  it("records all three statements with one tap and enters", async () => {
+    mocks.insert.mockResolvedValue({ error: null }); mocks.affirm.mockResolvedValue("receipt");
+    const enter = vi.fn(); render(<MemoryRouter><AgeVerification onVerified={enter} /></MemoryRouter>);
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    for (const statement of ["Adult consent", "Terms consent", "Independent consent"]) expect(screen.getByText(statement)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "ENTER" }));
+    await waitFor(() => expect(enter).toHaveBeenCalledWith("enter"));
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
+      consent_type: "age_tos_contractor_gate",
+      consent_text: "[AGE] Adult consent [TOS] Terms consent [CONTRACTOR] Independent consent",
+    }));
+  });
+  it("LOG IN records the same consent and goes straight to sign-in", async () => {
+    mocks.insert.mockResolvedValue({ error: null }); mocks.affirm.mockResolvedValue("receipt");
+    const enter = vi.fn(); render(<MemoryRouter><AgeVerification onVerified={enter} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "LOG IN" }));
+    await waitFor(() => expect(enter).toHaveBeenCalledWith("login"));
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
   });
 });

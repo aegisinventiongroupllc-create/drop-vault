@@ -12,6 +12,7 @@ import { verifyEntryConsent } from "@/lib/ageConsent";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import AgeVerification from "@/components/AgeVerification";
+import EntryFork from "@/components/EntryFork";
 import LanguageToggle from "@/components/LanguageToggle";
 import GlobePicker from "@/components/GlobePicker";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
@@ -97,6 +98,8 @@ const Index = () => {
 
   const isAdminOverride = typeof window !== "undefined" && localStorage.getItem("dtt_admin_override") === "1";
   const [verified, setVerified] = useState(false);
+  // New visitors pick the feed or the game once after the 18+ confirmation; kept for the visit so the game's BACK returns here.
+  const [entryFork, setEntryFork] = useState(() => { try { return sessionStorage.getItem("dtt_entry_fork") === "1"; } catch { return false; } });
   useEffect(()=>{let active=true;void verifyEntryConsent().then(valid=>{if(active)setVerified(valid);});return()=>{active=false;};},[]);
   const [role, setRole] = useState<UserRole | null>(savedPrefs?.role ?? null);
   const [prelaunch, setPrelaunch] = useState(() => customerPrelaunch());
@@ -365,8 +368,11 @@ const Index = () => {
 
   // --- Onboarding screens ---
   if (!verified) {
-    return <AgeVerification onVerified={() => {
+    return <AgeVerification onVerified={(intent) => {
       sessionStorage.setItem("dtt_verified", "1");
+      // Shared links and invitations already name a destination, and LOG IN goes straight to sign-in.
+      const hasDestination = Boolean(sharedHandle) || /[?&](signup|station|page)=/.test(window.location.search);
+      if (intent === "enter" && !hasDestination) { try { sessionStorage.setItem("dtt_entry_fork", "1"); } catch { /* ignore */ } setEntryFork(true); }
       setVerified(true);
     }} />;
   }
@@ -380,7 +386,11 @@ const Index = () => {
     );
   }
 
-  // Not signed in → show auth (unless admin passcode used)
+  // Not signed in → a new visitor first picks the feed or the game, then sign-in.
+  if (!authedUserId && entryFork) {
+    const leaveFork = () => { try { sessionStorage.removeItem("dtt_entry_fork"); } catch { /* ignore */ } setEntryFork(false); };
+    return <EntryFork onFeed={leaveFork} onGalaxy={() => navigate("/galaxy")} />;
+  }
   if (!authedUserId) {
     return <AuthScreen onAdmin={() => navigate("/admin-portal")} />;
   }
