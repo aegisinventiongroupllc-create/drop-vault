@@ -73,7 +73,7 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
  * `glow` away. Flying into one is a `time`-second light-speed jump that pops the craft out at the middle of the next sector, facing the
  * big feed screen, with the landing pad under it.
  */
-export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, screen: { x: 0, y: 280, z: -1700 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
+export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: 0, y: 280, z: -1700 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
 /** Where the wormholes stand: evenly round the outer edge, beyond the station and the globe and clear of both, alternately above and below the flight level. */
 /** The last wormhole leads anywhere: flying in stops the craft at its mouth until the pilot picks a country or backs out. */
 export const ANY_GATE = WARP.gates;
@@ -297,7 +297,7 @@ export const teamsLeft = (s: Dogfight) => ({ mine: (s.phase === "down" ? 0 : 1) 
 
 export function newDogfight(random: () => number = Math.random, ship: ShipStats = STOCK, foes: Pilot[] = [], mode: GameMode = "tdm", team: Pilot[] = []): Dogfight {
   const s: Dogfight = {
-    t: 0, phase: "fight", ship, pos: v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
+    t: 0, phase: "fight", ship, pos: mode === "explore" ? { ...WARP.start } : v3(), quat: { x: 0, y: 0, z: 0, w: 1 }, rates: { p: 0, y: 0, r: 0 }, speed: 45, throttle: 0.55, slide: 0, boosting: false,
     shield: ship.shield, hull: ship.hull, sinceHit: 99, jolt: 0, joltKind: 0,
     heat: 0, overheated: false, power: 0, fireIn: 0, fired: 0, altIn: 0, altFired: 0,
     missiles: DF.missileRack, missileIn: 0, reloadIn: ship.heavy.reload, lockId: 0, lock: 0, armed: false,
@@ -515,7 +515,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     s.warp.t += dt;
     if (s.warp.t >= WARP.time) {
       s.arrived = s.warp.gate; s.warp = null; s.gateNear = 0; s.gateAt = -1;
-      s.pos = v3(); s.quat = { x: 0, y: 0, z: 0, w: 1 }; s.rates = { p: 0, y: 0, r: 0 }; s.speed = DF.minSpeed; s.throttle = 0.2; s.slide = 0; s.boosting = false;
+      s.pos = { ...WARP.start }; s.quat = { x: 0, y: 0, z: 0, w: 1 }; s.rates = { p: 0, y: 0, r: 0 }; s.speed = DF.minSpeed; s.throttle = 0.2; s.slide = 0; s.boosting = false;
       s.bolts = []; s.missilesOut = []; s.spin = 0; s.flip = 0; s.linked = false;
       s.events.push("warpOut");
     }

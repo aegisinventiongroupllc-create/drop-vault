@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import SelfieCamera from "@/components/SelfieCamera";
 import PilotFace, { useHalo } from "@/components/dogfight/PilotFace";
 import CyberPilotSuit from "@/components/dogfight/CyberPilotSuit";
+import VTuberPilot from "@/components/dogfight/VTuberPilot";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import { clearPilotClip, openPilotClip } from "@/lib/pilotClip";
@@ -30,6 +31,7 @@ export default function PilotSnap({ glow, onFace }: { glow: string; /** Tapping 
   const [failed, setFailed] = useState(false);
   const [kept, setKept] = useState(false);
   const [suit, setSuit] = useState(false);
+  const [vtuber, setVtuber] = useState(false);
   const owner = userId ?? GUEST_PILOT;
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function PilotSnap({ glow, onFace }: { glow: string; /** Tapping 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => { if (current) setUserId(session?.user.id ?? null); });
     return () => { current = false; data.subscription.unsubscribe(); };
   }, []);
-  useEffect(() => { void openPilotClip(owner); setHas(!!openPilotPortrait(owner)); setDraft(null); setKept(false); setSuit(false); }, [owner]);
+  useEffect(() => { void openPilotClip(owner); setHas(!!openPilotPortrait(owner)); setDraft(null); setKept(false); setSuit(false); setVtuber(false); }, [owner]);
 
   const snapped = async (file: File) => {
     setBusy(true); setFailed(false); setKept(false);
@@ -46,17 +48,19 @@ export default function PilotSnap({ glow, onFace }: { glow: string; /** Tapping 
   };
   const logo = () => { void clearPilotClip(owner); clearPilotPortrait(owner); setHas(false); setDraft(null); setKept(false); setFailed(false); setSuit(false); };
   const save = () => { if (draft && savePilotPortrait(owner, draft)) { void clearPilotClip(owner); setHas(true); setDraft(null); setKept(true); } else setFailed(true); };
-  const real = has || !!draft;
+  const real = !vtuber && (has || !!draft);
 
   return <div className="mt-2 flex flex-col items-center gap-2 text-center" data-testid="pilot-snap">
     {draft ? <span data-testid="pilot-draft" className="inline-flex h-24 w-24 overflow-hidden rounded-full border-2" style={{ borderColor: halo, boxShadow: `0 0 14px ${halo}` }}><img src={draft} alt="" className="h-full w-full object-cover" /></span>
       : onFace ? <button type="button" data-testid="pilot-face-open" aria-haspopup="dialog" aria-label={GALAXY_COPY.myProfile} onClick={onFace} className="inline-flex rounded-full"><PilotFace glow={glow} className="h-24 w-24" /></button> : <PilotFace glow={glow} className="h-24 w-24" />}
-    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={GALAXY_COPY.pilotStyle}>
+    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label={GALAXY_COPY.pilotStyle} onClickCapture={() => setVtuber(false)}>
       <button type="button" data-testid="pilot-look" data-look="real" aria-pressed={real && !suit} disabled={busy} className={`${action} ${real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={() => { setSuit(false); setCamera(true); }}>{GALAXY_COPY.pilotReal}</button>
-      <button type="button" data-testid="pilot-look" data-look="logo" aria-pressed={!real && !suit} disabled={busy} translate="no" className={`${action} notranslate ${!real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={logo}>{GALAXY_COPY.pilotLogo}</button>
+      <button type="button" data-testid="pilot-look" data-look="logo" aria-pressed={!real && !suit && !vtuber} disabled={busy} translate="no" className={`${action} notranslate ${!real && !suit && !vtuber ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={logo}>{GALAXY_COPY.pilotLogo}</button>
       <button type="button" data-testid="pilot-look" data-look="suit" aria-pressed={suit} className={`${action} ${suit ? lit : "border-foreground/30 text-foreground"}`} onClick={() => { setSuit(true); setDraft(null); setKept(false); }}>CYBER PILOT SUIT</button>
+      <button type="button" aria-pressed={vtuber} className={`${action} ${vtuber ? lit : "border-foreground/30 text-foreground"}`} onClick={() => { setVtuber(true); setSuit(false); setDraft(null); setKept(false); }}>VTUBER AVATAR</button>
     </div>
     {suit && <CyberPilotSuit key={owner} owner={owner} glow={glow} onSaved={() => { setHas(true); setSuit(false); setKept(true); }} />}
+    {vtuber && <VTuberPilot key={owner} owner={owner} glow={glow} onSaved={() => { setHas(true); setVtuber(false); setKept(true); }} />}
     {failed && <p role="alert" className="text-xs font-semibold text-destructive">{GALAXY_COPY.pilotFailed}</p>}
     {kept && <p role="status" data-testid="pilot-saved" className="text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.pilotSaved}</p>}
     {draft && !busy && <button type="button" data-testid="pilot-save" className={`${action} ${lit}`} onClick={save}>{GALAXY_COPY.pilotSave}</button>}

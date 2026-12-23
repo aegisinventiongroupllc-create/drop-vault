@@ -8,6 +8,12 @@ const explore = () => { const s = newDogfight(seeded(), undefined, [], "explore"
 const run = (s: ReturnType<typeof explore>, seconds: number, random = seeded()) => { for (let t = 0; t < seconds; t += 1 / 60) stepDogfight(s, IDLE_INPUT, 1 / 60, random); };
 
 describe("explore flight and wormholes", () => {
+  it("starts farther back from the screen without moving the combat start", () => {
+    const s = explore();
+    expect(s.pos).toEqual(WARP.start);
+    expect(s.pos.z - WARP.screen.z).toBe(3500);
+    expect(newDogfight(seeded()).pos).toEqual({ x: 0, y: 0, z: 0 });
+  });
   it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
     const s = explore(); run(s, 120);
     expect(s.enemies).toHaveLength(0); expect(s.torpedoes).toHaveLength(0); expect(s.debris).toHaveLength(0);
@@ -41,7 +47,7 @@ describe("explore flight and wormholes", () => {
     expect(s.warp).not.toBeNull(); expect(s.pos).toEqual(held);
     run(s, 0.6); events.push(...s.events);
     expect(events).toContain("warpOut"); expect(s.warp).toBeNull(); expect(s.arrived).toBe(1);
-    expect(length(s.pos)).toBeLessThan(DF.maxSpeed);
+    expect(length({ x: s.pos.x - WARP.start.x, y: s.pos.y - WARP.start.y, z: s.pos.z - WARP.start.z })).toBeLessThan(DF.maxSpeed);
     expect(s.quat.w).toBeCloseTo(1, 1);
     // The screen is straight ahead (the craft faces -z) and the landing pad lies between.
     expect(WARP.screen.z).toBeLessThan(WARP.pad.at.z); expect(WARP.pad.at.z).toBeLessThan(0);
@@ -81,7 +87,8 @@ describe("explore flight and wormholes", () => {
   });
 
   it("expands and contracts gradually without moving the pilot, screen or landing pad", () => {
-    const s = explore(), position = { ...s.pos }; s.explorers = 50;
+    const s = explore(); s.pos = { x: 0, y: 0, z: 0 };
+    const position = { ...s.pos }; s.explorers = 50;
     resizeExplore(s, 1); expect(s.gates).toHaveLength(6);
     const grown = Math.hypot(s.gates[0].x, s.gates[0].z);
     expect(grown).toBeCloseTo(WARP.ring + 40); expect(s.pos).toEqual(position);

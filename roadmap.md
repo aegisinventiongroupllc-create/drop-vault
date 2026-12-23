@@ -6,3 +6,10 @@
 - [ ] Giant screen with real posts: built (newest first, video stills, refresh each minute) but only checked as a visitor; needs a signed-in member with access and more than the one post that exists today.
 - [ ] Realism pass, still to look at: the new suits with a real face in them (head fit was lined up by measurement only), smoothness of the film finish on a real phone, and the cartoon-looking pieces left (cockpit glass read-outs, feed post cards). The relit suit face was checked with two sample photos only; the owner's own photo and a real phone still need a look.
 - [x] Linked jets: fix playable controls when linked, make the linked pair fly super fast, and automatically show the glass gunner cockpit view when linked.
+
+- [x] VTuber avatar uploads (picture or short clip) and local live head tracking.
+- [ ] VTuber eye/mouth expression animation: requires a compatible rigged character asset.
+
+- [x] Explore: start farther from the giant feed screen so it does not fill the view immediately.
+
+- [x] Uploaded game avatar: keep whole or use its picture in the Cyber Pilot Suit.
