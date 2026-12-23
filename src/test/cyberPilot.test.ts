@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_FACE, FACE_FILL, FACE_OPENING, FULL_SUIT, HEAD_SIZE, PILOT_SCALE, SUIT_BODIES, SUIT_FIT, boundedFace, drawCyberPilot, drawFullPilot, exposureFor, RELIGHT, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
-import { GLAMOUR, guessFace, maskAlpha, type Cutout } from "@/lib/pilotCutout";
+import { GLAMOUR, guessFace, maskAlpha, protectedFaceAlpha, type Cutout } from "@/lib/pilotCutout";
 import { CLIP, validClip } from "@/lib/pilotClip";
 
 function fakeCanvas() {
@@ -166,5 +166,15 @@ describe("Cyber Pilot Suit", () => {
     expect(validClip(new Blob([], { type: "video/webm" }))).toBe(false);
     expect(validClip(new Blob([new Uint8Array(CLIP.maxBytes + 1)], { type: "video/webm" }))).toBe(false);
     expect(validClip("data:video/webm;base64,AAAA")).toBe(false);
+  });
+  it("keeps eyes, cheeks, mouth and chin solid even when segmentation rejects skin", () => {
+    const face = { x: 100, y: 80, w: 160, h: 200 };
+    for (const [x, y] of [[180, 80], [130, 160], [230, 160], [180, 220], [180, 280]]) {
+      expect(protectedFaceAlpha(0, x, y, face)).toBe(255);
+    }
+    expect(protectedFaceAlpha(0, 20, 20, face)).toBe(0);
+    expect(protectedFaceAlpha(1, 20, 20, face)).toBe(255);
+    const edge = protectedFaceAlpha(0, 280, 176, face);
+    expect(edge).toBeGreaterThan(0); expect(edge).toBeLessThan(255);
   });
 });

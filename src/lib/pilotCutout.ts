@@ -31,6 +31,15 @@ const sized = (canvas: HTMLCanvasElement, width: number, height: number) => { if
 /** Sharpens a 0..1 confidence into an edge that is soft for only a few pixels. */
 export const maskAlpha = (confidence: number): number => { const t = Math.max(0, Math.min(1, (confidence - 0.3) / 0.4)); return Math.round(t * t * (3 - 2 * t) * 255); };
 
+/** Segmentation may mistake skin for background. Keep the detected face solid,
+ * feathering only outside its oval; the model still controls hair and surroundings. */
+export function protectedFaceAlpha(confidence: number, x: number, y: number, face: FaceBox): number {
+  const dx = (x - face.x - face.w / 2) / (face.w * 0.62);
+  const dy = (y - face.y - face.h * 0.48) / (face.h * 0.68);
+  const edge = Math.max(0, Math.min(1, (1.08 - Math.hypot(dx, dy)) / 0.16));
+  return Math.max(maskAlpha(confidence), Math.round(edge * edge * (3 - 2 * edge) * 255));
+}
+
 let softCopy: HTMLCanvasElement | undefined;
 /**
  * Draws the picture with a studio finish, the same for every pilot: a soft copy's light folded back in for richer colour and a gentle glow, and a touch of warmth.
@@ -51,13 +60,17 @@ export function drawGlamour(ctx: CanvasRenderingContext2D, source: HTMLCanvasEle
 export const GLAMOUR = { smooth: 0, glow: 0.4, warmth: 0.07 } as const;
 const masks = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 /** Paints `source` into `layer` keeping only what the mask marks; the mask is kept beside the layer so a later frame can reuse it. */
-function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data: Float32Array; width: number; height: number } | null, fadeBottom: boolean): void {
+function keep(layer: HTMLCanvasElement, source: HTMLCanvasElement, mask: { data: Float32Array; width: number; height: number } | null, fadeBottom: boolean, face?: FaceBox): void {
   let small = masks.get(layer);
   if (mask) {
     small = sized(small ?? blank(mask.width, mask.height), mask.width, mask.height); masks.set(layer, small);
     const ctx = small.getContext("2d"); if (!ctx) throw new Error("unreadable");
     const pixels = ctx.createImageData(mask.width, mask.height);
-    for (let i = 0; i < mask.data.length; i++) pixels.data[i * 4 + 3] = maskAlpha(mask.data[i]);
+    for (let i = 0; i < mask.data.length; i++) {
+      const x = (i % mask.width + 0.5) * source.width / mask.width;
+      const y = (Math.floor(i / mask.width) + 0.5) * source.height / mask.height;
+      pixels.data[i * 4 + 3] = face ? protectedFaceAlpha(mask.data[i], x, y, face) : maskAlpha(mask.data[i]);
+    }
     ctx.putImageData(pixels, 0, 0);
   }
   const ctx = layer.getContext("2d"); if (!ctx) throw new Error("unreadable");
@@ -113,7 +126,7 @@ export function loadCutter(): Promise<Cutter> {
       const box = faces.detect(source).detections[0]?.boundingBox;
       const face = box ? { x: box.originX, y: box.originY, w: box.width, h: box.height } : same?.face ?? guessFace(width, height);
       const person = same?.person ?? blank(width, height), hair = same?.hair ?? blank(width, height);
-      keep(person, source, read(people, source), false);
+      keep(person, source, read(people, source), false, face);
       keep(hair, source, options?.hair === false && same ? null : read(hairs, source), true);
       return { width, height, face, source, person, hair, rough: false };
     };
