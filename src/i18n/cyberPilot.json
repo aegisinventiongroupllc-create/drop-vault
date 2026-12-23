@@ -8,7 +8,9 @@
     "MATCH MY SHIP’S NEON COLOR": "USAR EL COLOR NEÓN DE MI NAVE",
     "SUIT NEON COLOR": "COLOR NEÓN DEL TRAJE",
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Tu foto permanece aquí. Solo la insignia terminada se guarda en este dispositivo, no en tu perfil público. Esto no verifica la identidad."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Tu foto permanece aquí. Solo la insignia terminada se guarda en este dispositivo, no en tu perfil público. Esto no verifica la identidad.",
+    "CLOSE HELMET": "CERRAR CASCO",
+    "OPEN HELMET": "ABRIR CASCO"
   },
   "pt": {
     "ADD YOUR FACE PHOTO": "ADICIONAR FOTO DO ROSTO",
@@ -19,7 +21,9 @@
     "MATCH MY SHIP’S NEON COLOR": "USAR A COR NEON DA MINHA NAVE",
     "SUIT NEON COLOR": "COR NEON DO TRAJE",
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade.",
+    "CLOSE HELMET": "FECHAR CAPACETE",
+    "OPEN HELMET": "ABRIR CAPACETE"
   },
   "fr": {
     "ADD YOUR FACE PHOTO": "AJOUTER UNE PHOTO DU VISAGE",
@@ -30,7 +34,9 @@
     "MATCH MY SHIP’S NEON COLOR": "UTILISER LE NÉON DE MON VAISSEAU",
     "SUIT NEON COLOR": "COULEUR NÉON DE LA COMBINAISON",
     "SAVE CYBER PILOT": "ENREGISTRER LE CYBERPILOTE",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Votre photo reste ici. Seul le badge final est enregistré sur cet appareil, pas sur votre profil public. Cela ne vérifie pas votre identité."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Votre photo reste ici. Seul le badge final est enregistré sur cet appareil, pas sur votre profil public. Cela ne vérifie pas votre identité.",
+    "CLOSE HELMET": "FERMER LE CASQUE",
+    "OPEN HELMET": "OUVRIR LE CASQUE"
   },
   "de": {
     "ADD YOUR FACE PHOTO": "GESICHTSFOTO HINZUFÜGEN",
@@ -41,7 +47,9 @@
     "MATCH MY SHIP’S NEON COLOR": "NEONFARBE MEINES SCHIFFS VERWENDEN",
     "SUIT NEON COLOR": "NEONFARBE DES ANZUGS",
     "SAVE CYBER PILOT": "CYBERPILOT SPEICHERN",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dein Foto bleibt hier. Nur das fertige Abzeichen wird auf diesem Gerät gespeichert, nicht in deinem öffentlichen Profil. Dies ist keine Identitätsprüfung."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dein Foto bleibt hier. Nur das fertige Abzeichen wird auf diesem Gerät gespeichert, nicht in deinem öffentlichen Profil. Dies ist keine Identitätsprüfung.",
+    "CLOSE HELMET": "HELM SCHLIESSEN",
+    "OPEN HELMET": "HELM ÖFFNEN"
   },
   "it": {
     "ADD YOUR FACE PHOTO": "AGGIUNGI FOTO DEL VISO",
@@ -52,7 +60,9 @@
     "MATCH MY SHIP’S NEON COLOR": "USA IL NEON DELLA MIA NAVE",
     "SUIT NEON COLOR": "COLORE NEON DELLA TUTA",
     "SAVE CYBER PILOT": "SALVA CYBER PILOTA",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "La foto resta qui. Solo il distintivo finale viene salvato su questo dispositivo, non sul profilo pubblico. Questo non verifica l’identità."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "La foto resta qui. Solo il distintivo finale viene salvato su questo dispositivo, non sul profilo pubblico. Questo non verifica l’identità.",
+    "CLOSE HELMET": "CHIUDI CASCO",
+    "OPEN HELMET": "APRI CASCO"
   },
   "nl": {
     "ADD YOUR FACE PHOTO": "GEZICHTSFOTO TOEVOEGEN",
@@ -63,7 +73,9 @@
     "MATCH MY SHIP’S NEON COLOR": "NEONKLEUR VAN MIJN SCHIP GEBRUIKEN",
     "SUIT NEON COLOR": "NEONKLEUR VAN HET PAK",
     "SAVE CYBER PILOT": "CYBERPILOOT OPSLAAN",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Je foto blijft hier. Alleen de voltooide badge wordt op dit apparaat opgeslagen, niet op je openbare profiel. Dit verifieert geen identiteit."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Je foto blijft hier. Alleen de voltooide badge wordt op dit apparaat opgeslagen, niet op je openbare profiel. Dit verifieert geen identiteit.",
+    "CLOSE HELMET": "HELM SLUITEN",
+    "OPEN HELMET": "HELM OPENEN"
   },
   "ru": {
     "ADD YOUR FACE PHOTO": "ДОБАВИТЬ ФОТО ЛИЦА",
@@ -74,7 +86,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ИСПОЛЬЗОВАТЬ НЕОН МОЕГО КОРАБЛЯ",
     "SUIT NEON COLOR": "ЦВЕТ НЕОНА КОСТЮМА",
     "SAVE CYBER PILOT": "СОХРАНИТЬ КИБЕРПИЛОТА",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото остаётся здесь. Только готовый значок сохраняется на этом устройстве, не в публичном профиле. Это не проверка личности."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото остаётся здесь. Только готовый значок сохраняется на этом устройстве, не в публичном профиле. Это не проверка личности.",
+    "CLOSE HELMET": "ЗАКРЫТЬ ШЛЕМ",
+    "OPEN HELMET": "ОТКРЫТЬ ШЛЕМ"
   },
   "pl": {
     "ADD YOUR FACE PHOTO": "DODAJ ZDJĘCIE TWARZY",
@@ -85,7 +99,9 @@
     "MATCH MY SHIP’S NEON COLOR": "UŻYJ NEONU MOJEGO STATKU",
     "SUIT NEON COLOR": "KOLOR NEONU KOMBINEZONU",
     "SAVE CYBER PILOT": "ZAPISZ CYBERPILOTA",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Zdjęcie pozostaje tutaj. Tylko gotowa odznaka jest zapisywana na tym urządzeniu, nie na profilu publicznym. To nie weryfikuje tożsamości."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Zdjęcie pozostaje tutaj. Tylko gotowa odznaka jest zapisywana na tym urządzeniu, nie na profilu publicznym. To nie weryfikuje tożsamości.",
+    "CLOSE HELMET": "ZAMKNIJ HEŁM",
+    "OPEN HELMET": "OTWÓRZ HEŁM"
   },
   "uk": {
     "ADD YOUR FACE PHOTO": "ДОДАТИ ФОТО ОБЛИЧЧЯ",
@@ -96,7 +112,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ВИКОРИСТАТИ НЕОН МОГО КОРАБЛЯ",
     "SUIT NEON COLOR": "КОЛІР НЕОНУ КОСТЮМА",
     "SAVE CYBER PILOT": "ЗБЕРЕГТИ КІБЕРПІЛОТА",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото залишається тут. Лише готовий значок зберігається на цьому пристрої, не в публічному профілі. Це не перевіряє особу."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото залишається тут. Лише готовий значок зберігається на цьому пристрої, не в публічному профілі. Це не перевіряє особу.",
+    "CLOSE HELMET": "ЗАКРИТИ ШОЛОМ",
+    "OPEN HELMET": "ВІДКРИТИ ШОЛОМ"
   },
   "tr": {
     "ADD YOUR FACE PHOTO": "YÜZ FOTOĞRAFINI EKLE",
@@ -107,7 +125,9 @@
     "MATCH MY SHIP’S NEON COLOR": "GEMİMİN NEON RENGİNİ KULLAN",
     "SUIT NEON COLOR": "KIYAFETİN NEON RENGİ",
     "SAVE CYBER PILOT": "SİBER PİLOTU KAYDET",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotoğrafın burada kalır. Yalnızca tamamlanan rozet bu cihazda kaydedilir, herkese açık profilinde değil. Bu, kimlik doğrulaması değildir."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotoğrafın burada kalır. Yalnızca tamamlanan rozet bu cihazda kaydedilir, herkese açık profilinde değil. Bu, kimlik doğrulaması değildir.",
+    "CLOSE HELMET": "KASKI KAPAT",
+    "OPEN HELMET": "KASKI AÇ"
   },
   "ar": {
     "ADD YOUR FACE PHOTO": "إضافة صورة وجهك",
@@ -118,7 +138,9 @@
     "MATCH MY SHIP’S NEON COLOR": "استخدام لون نيون مركبتي",
     "SUIT NEON COLOR": "لون نيون البدلة",
     "SAVE CYBER PILOT": "حفظ الطيار السيبراني",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "تبقى صورتك هنا. تُحفظ الشارة النهائية فقط على هذا الجهاز، وليس في ملفك العام. هذا لا يتحقق من الهوية."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "تبقى صورتك هنا. تُحفظ الشارة النهائية فقط على هذا الجهاز، وليس في ملفك العام. هذا لا يتحقق من الهوية.",
+    "CLOSE HELMET": "إغلاق الخوذة",
+    "OPEN HELMET": "فتح الخوذة"
   },
   "he": {
     "ADD YOUR FACE PHOTO": "הוספת תמונת פנים",
@@ -129,7 +151,9 @@
     "MATCH MY SHIP’S NEON COLOR": "שימוש בצבע הניאון של החללית שלי",
     "SUIT NEON COLOR": "צבע הניאון של החליפה",
     "SAVE CYBER PILOT": "שמירת טייס סייבר",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "התמונה נשארת כאן. רק התג המוגמר נשמר במכשיר הזה, לא בפרופיל הציבורי. זה אינו מאמת זהות."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "התמונה נשארת כאן. רק התג המוגמר נשמר במכשיר הזה, לא בפרופיל הציבורי. זה אינו מאמת זהות.",
+    "CLOSE HELMET": "סגור קסדה",
+    "OPEN HELMET": "פתח קסדה"
   },
   "hi": {
     "ADD YOUR FACE PHOTO": "अपने चेहरे की फोटो जोड़ें",
@@ -140,7 +164,9 @@
     "MATCH MY SHIP’S NEON COLOR": "मेरे जहाज़ का नियॉन रंग इस्तेमाल करें",
     "SUIT NEON COLOR": "सूट का नियॉन रंग",
     "SAVE CYBER PILOT": "साइबर पायलट सहेजें",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "आपकी फोटो यहीं रहती है। केवल तैयार बैज इस डिवाइस पर सहेजा जाता है, सार्वजनिक प्रोफ़ाइल पर नहीं। इससे पहचान सत्यापित नहीं होती।"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "आपकी फोटो यहीं रहती है। केवल तैयार बैज इस डिवाइस पर सहेजा जाता है, सार्वजनिक प्रोफ़ाइल पर नहीं। इससे पहचान सत्यापित नहीं होती।",
+    "CLOSE HELMET": "हेलमेट बंद करें",
+    "OPEN HELMET": "हेलमेट खोलें"
   },
   "zh-cn": {
     "ADD YOUR FACE PHOTO": "添加面部照片",
@@ -151,7 +177,9 @@
     "MATCH MY SHIP’S NEON COLOR": "使用飞船的霓虹色",
     "SUIT NEON COLOR": "战衣霓虹色",
     "SAVE CYBER PILOT": "保存赛博飞行员",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。",
+    "CLOSE HELMET": "关闭头盔",
+    "OPEN HELMET": "打开头盔"
   },
   "zh-tw": {
     "ADD YOUR FACE PHOTO": "新增臉部照片",
@@ -162,7 +190,9 @@
     "MATCH MY SHIP’S NEON COLOR": "使用飛船的霓虹色",
     "SUIT NEON COLOR": "戰衣霓虹色",
     "SAVE CYBER PILOT": "儲存賽博飛行員",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此處。只有完成的徽章會儲存在此裝置上，不會放到公開個人資料中。這不作身分驗證。"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此處。只有完成的徽章會儲存在此裝置上，不會放到公開個人資料中。這不作身分驗證。",
+    "CLOSE HELMET": "關閉頭盔",
+    "OPEN HELMET": "打開頭盔"
   },
   "ko": {
     "ADD YOUR FACE PHOTO": "얼굴 사진 추가",
@@ -173,7 +203,9 @@
     "MATCH MY SHIP’S NEON COLOR": "내 우주선의 네온 색상 사용",
     "SUIT NEON COLOR": "슈트 네온 색상",
     "SAVE CYBER PILOT": "사이버 파일럿 저장",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "사진은 여기에만 남습니다. 완성된 배지만 이 기기에 저장되며 공개 프로필에는 표시되지 않습니다. 신원 확인 기능이 아닙니다."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "사진은 여기에만 남습니다. 완성된 배지만 이 기기에 저장되며 공개 프로필에는 표시되지 않습니다. 신원 확인 기능이 아닙니다.",
+    "CLOSE HELMET": "헬멧 닫기",
+    "OPEN HELMET": "헬멧 열기"
   },
   "ja": {
     "ADD YOUR FACE PHOTO": "顔写真を追加",
@@ -184,7 +216,9 @@
     "MATCH MY SHIP’S NEON COLOR": "自分の機体のネオン色を使用",
     "SUIT NEON COLOR": "スーツのネオン色",
     "SAVE CYBER PILOT": "サイバーパイロットを保存",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "写真はここに留まります。完成したバッジだけがこの端末に保存され、公開プロフィールには載りません。本人確認にはなりません。"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "写真はここに留まります。完成したバッジだけがこの端末に保存され、公開プロフィールには載りません。本人確認にはなりません。",
+    "CLOSE HELMET": "ヘルメットを閉じる",
+    "OPEN HELMET": "ヘルメットを開く"
   },
   "id": {
     "ADD YOUR FACE PHOTO": "TAMBAHKAN FOTO WAJAH",
@@ -195,7 +229,9 @@
     "MATCH MY SHIP’S NEON COLOR": "GUNAKAN WARNA NEON KAPALKU",
     "SUIT NEON COLOR": "WARNA NEON SETELAN",
     "SAVE CYBER PILOT": "SIMPAN PILOT SIBER",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto tetap di sini. Hanya lencana jadi yang disimpan di perangkat ini, bukan di profil publik. Ini tidak memverifikasi identitas."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto tetap di sini. Hanya lencana jadi yang disimpan di perangkat ini, bukan di profil publik. Ini tidak memverifikasi identitas.",
+    "CLOSE HELMET": "TUTUP HELM",
+    "OPEN HELMET": "BUKA HELM"
   },
   "vi": {
     "ADD YOUR FACE PHOTO": "THÊM ẢNH KHUÔN MẶT",
@@ -206,7 +242,9 @@
     "MATCH MY SHIP’S NEON COLOR": "DÙNG MÀU NEON CỦA TÀU TÔI",
     "SUIT NEON COLOR": "MÀU NEON BỘ GIÁP",
     "SAVE CYBER PILOT": "LƯU PHI CÔNG CYBER",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ảnh của bạn ở lại đây. Chỉ huy hiệu hoàn chỉnh được lưu trên thiết bị này, không trên hồ sơ công khai. Đây không phải xác minh danh tính."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ảnh của bạn ở lại đây. Chỉ huy hiệu hoàn chỉnh được lưu trên thiết bị này, không trên hồ sơ công khai. Đây không phải xác minh danh tính.",
+    "CLOSE HELMET": "ĐÓNG MŨ",
+    "OPEN HELMET": "MỞ MŨ"
   },
   "th": {
     "ADD YOUR FACE PHOTO": "เพิ่มรูปใบหน้า",
@@ -217,7 +255,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ใช้สีนีออนของยานฉัน",
     "SUIT NEON COLOR": "สีนีออนของชุด",
     "SAVE CYBER PILOT": "บันทึกนักบินไซเบอร์",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "รูปของคุณอยู่ที่นี่ บันทึกเฉพาะตราที่เสร็จแล้วบนอุปกรณ์นี้ ไม่ใช่โปรไฟล์สาธารณะ นี่ไม่ใช่การยืนยันตัวตน"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "รูปของคุณอยู่ที่นี่ บันทึกเฉพาะตราที่เสร็จแล้วบนอุปกรณ์นี้ ไม่ใช่โปรไฟล์สาธารณะ นี่ไม่ใช่การยืนยันตัวตน",
+    "CLOSE HELMET": "ปิดหมวก",
+    "OPEN HELMET": "เปิดหมวก"
   },
   "ms": {
     "ADD YOUR FACE PHOTO": "TAMBAH FOTO WAJAH",
@@ -228,7 +268,9 @@
     "MATCH MY SHIP’S NEON COLOR": "GUNA WARNA NEON KAPAL SAYA",
     "SUIT NEON COLOR": "WARNA NEON SUT",
     "SAVE CYBER PILOT": "SIMPAN JURUTERBANG SIBER",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto kekal di sini. Hanya lencana siap disimpan pada peranti ini, bukan profil awam. Ini bukan pengesahan identiti."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto kekal di sini. Hanya lencana siap disimpan pada peranti ini, bukan profil awam. Ini bukan pengesahan identiti.",
+    "CLOSE HELMET": "TUTUP HELMET",
+    "OPEN HELMET": "BUKA HELMET"
   },
   "sv": {
     "ADD YOUR FACE PHOTO": "LÄGG TILL ANSIKTSFOTO",
@@ -239,7 +281,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ANVÄND MITT SKEPPS NEONFÄRG",
     "SUIT NEON COLOR": "DRÄKTENS NEONFÄRG",
     "SAVE CYBER PILOT": "SPARA CYBERPILOT",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ditt foto stannar här. Endast den färdiga brickan sparas på den här enheten, inte i din offentliga profil. Detta verifierar inte identitet."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ditt foto stannar här. Endast den färdiga brickan sparas på den här enheten, inte i din offentliga profil. Detta verifierar inte identitet.",
+    "CLOSE HELMET": "STÄNG HJÄLMEN",
+    "OPEN HELMET": "ÖPPNA HJÄLMEN"
   },
   "no": {
     "ADD YOUR FACE PHOTO": "LEGG TIL ANSIKTSBILDE",
@@ -250,7 +294,9 @@
     "MATCH MY SHIP’S NEON COLOR": "BRUK NEONFARGEN TIL SKIPET MITT",
     "SUIT NEON COLOR": "DRAKTENS NEONFARGE",
     "SAVE CYBER PILOT": "LAGRE CYBERPILOT",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Bildet ditt blir her. Bare det ferdige merket lagres på denne enheten, ikke på den offentlige profilen. Dette bekrefter ikke identitet."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Bildet ditt blir her. Bare det ferdige merket lagres på denne enheten, ikke på den offentlige profilen. Dette bekrefter ikke identitet.",
+    "CLOSE HELMET": "LUKK HJELMEN",
+    "OPEN HELMET": "ÅPNE HJELMEN"
   },
   "tl": {
     "ADD YOUR FACE PHOTO": "IDAGDAG ANG LARAWAN NG MUKHA",
@@ -261,7 +307,9 @@
     "MATCH MY SHIP’S NEON COLOR": "GAMITIN ANG NEON NG AKING BARKO",
     "SUIT NEON COLOR": "KULAY NEON NG SUIT",
     "SAVE CYBER PILOT": "I-SAVE ANG CYBER PILOT",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dito lang ang larawan mo. Ang tapos na badge lang ang mase-save sa device na ito, hindi sa pampublikong profile. Hindi ito nagpapatunay ng pagkakakilanlan."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dito lang ang larawan mo. Ang tapos na badge lang ang mase-save sa device na ito, hindi sa pampublikong profile. Hindi ito nagpapatunay ng pagkakakilanlan.",
+    "CLOSE HELMET": "ISARA ANG HELMET",
+    "OPEN HELMET": "BUKSAN ANG HELMET"
   },
   "da": {
     "ADD YOUR FACE PHOTO": "TILFØJ ANSIGTSFOTO",
@@ -272,7 +320,9 @@
     "MATCH MY SHIP’S NEON COLOR": "BRUG MIT SKIBS NEONFARVE",
     "SUIT NEON COLOR": "DRAGTENS NEONFARVE",
     "SAVE CYBER PILOT": "GEM CYBERPILOT",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dit foto bliver her. Kun det færdige mærke gemmes på denne enhed, ikke på din offentlige profil. Dette bekræfter ikke identitet."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dit foto bliver her. Kun det færdige mærke gemmes på denne enhed, ikke på din offentlige profil. Dette bekræfter ikke identitet.",
+    "CLOSE HELMET": "LUK HJELMEN",
+    "OPEN HELMET": "ÅBN HJELMEN"
   },
   "fi": {
     "ADD YOUR FACE PHOTO": "LISÄÄ KASVOKUVA",
@@ -283,7 +333,9 @@
     "MATCH MY SHIP’S NEON COLOR": "KÄYTÄ ALUKSENI NEONVÄRIÄ",
     "SUIT NEON COLOR": "PUVUN NEONVÄRI",
     "SAVE CYBER PILOT": "TALLENNA KYBERPILOTTI",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Kuvasi jää tänne. Vain valmis merkki tallennetaan tälle laitteelle, ei julkiseen profiiliisi. Tämä ei vahvista henkilöllisyyttä."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Kuvasi jää tänne. Vain valmis merkki tallennetaan tälle laitteelle, ei julkiseen profiiliisi. Tämä ei vahvista henkilöllisyyttä.",
+    "CLOSE HELMET": "SULJE KYPÄRÄ",
+    "OPEN HELMET": "AVAA KYPÄRÄ"
   },
   "el": {
     "ADD YOUR FACE PHOTO": "ΠΡΟΣΘΗΚΗ ΦΩΤΟΓΡΑΦΙΑΣ ΠΡΟΣΩΠΟΥ",
@@ -294,7 +346,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ΧΡΗΣΗ ΝΕΟΝ ΤΟΥ ΣΚΑΦΟΥΣ ΜΟΥ",
     "SUIT NEON COLOR": "ΧΡΩΜΑ ΝΕΟΝ ΣΤΟΛΗΣ",
     "SAVE CYBER PILOT": "ΑΠΟΘΗΚΕΥΣΗ ΚΥΒΕΡΝΟΠΙΛΟΤΟΥ",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Η φωτογραφία μένει εδώ. Μόνο το τελικό σήμα αποθηκεύεται σε αυτή τη συσκευή, όχι στο δημόσιο προφίλ. Αυτό δεν επαληθεύει ταυτότητα."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Η φωτογραφία μένει εδώ. Μόνο το τελικό σήμα αποθηκεύεται σε αυτή τη συσκευή, όχι στο δημόσιο προφίλ. Αυτό δεν επαληθεύει ταυτότητα.",
+    "CLOSE HELMET": "ΚΛΕΙΣΙΜΟ ΚΡΑΝΟΥΣ",
+    "OPEN HELMET": "ΑΝΟΙΓΜΑ ΚΡΑΝΟΥΣ"
   },
   "cs": {
     "ADD YOUR FACE PHOTO": "PŘIDAT FOTKU OBLIČEJE",
@@ -305,7 +359,9 @@
     "MATCH MY SHIP’S NEON COLOR": "POUŽÍT NEON MÉ LODI",
     "SUIT NEON COLOR": "NEONOVÁ BARVA OBLEKU",
     "SAVE CYBER PILOT": "ULOŽIT KYBERPILOTA",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotka zůstává zde. Jen hotový odznak se uloží do tohoto zařízení, ne na veřejný profil. Toto neověřuje totožnost."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotka zůstává zde. Jen hotový odznak se uloží do tohoto zařízení, ne na veřejný profil. Toto neověřuje totožnost.",
+    "CLOSE HELMET": "ZAVŘÍT HELMU",
+    "OPEN HELMET": "OTEVŘÍT HELMU"
   },
   "ro": {
     "ADD YOUR FACE PHOTO": "ADAUGĂ FOTOGRAFIA FEȚEI",
@@ -316,7 +372,9 @@
     "MATCH MY SHIP’S NEON COLOR": "FOLOSEȘTE NEONUL NAVEI MELE",
     "SUIT NEON COLOR": "CULOAREA NEON A COSTUMULUI",
     "SAVE CYBER PILOT": "SALVEAZĂ PILOTUL CIBERNETIC",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografia rămâne aici. Doar insigna finală se salvează pe acest dispozitiv, nu pe profilul public. Aceasta nu verifică identitatea."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografia rămâne aici. Doar insigna finală se salvează pe acest dispozitiv, nu pe profilul public. Aceasta nu verifică identitatea.",
+    "CLOSE HELMET": "ÎNCHIDE CASCA",
+    "OPEN HELMET": "DESCHIDE CASCA"
   },
   "hu": {
     "ADD YOUR FACE PHOTO": "ARCFOTÓ HOZZÁADÁSA",
@@ -327,7 +385,9 @@
     "MATCH MY SHIP’S NEON COLOR": "A HAJÓM NEONSZÍNÉNEK HASZNÁLATA",
     "SUIT NEON COLOR": "A RUHA NEONSZÍNE",
     "SAVE CYBER PILOT": "KIBERPILÓTA MENTÉSE",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A fotód itt marad. Csak a kész jelvény kerül erre az eszközre, nem a nyilvános profilodra. Ez nem személyazonosság-ellenőrzés."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A fotód itt marad. Csak a kész jelvény kerül erre az eszközre, nem a nyilvános profilodra. Ez nem személyazonosság-ellenőrzés.",
+    "CLOSE HELMET": "SISAK ZÁRÁSA",
+    "OPEN HELMET": "SISAK NYITÁSA"
   },
   "bg": {
     "ADD YOUR FACE PHOTO": "ДОБАВИ СНИМКА НА ЛИЦЕТО",
@@ -338,7 +398,9 @@
     "MATCH MY SHIP’S NEON COLOR": "ИЗПОЛЗВАЙ НЕОНА НА КОРАБА МИ",
     "SUIT NEON COLOR": "НЕОНОВ ЦВЯТ НА КОСТЮМА",
     "SAVE CYBER PILOT": "ЗАПАЗИ КИБЕРПИЛОТА",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Снимката остава тук. Само готовата значка се запазва на това устройство, не в публичния профил. Това не проверява самоличност."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Снимката остава тук. Само готовата значка се запазва на това устройство, не в публичния профил. Това не проверява самоличност.",
+    "CLOSE HELMET": "ЗАТВОРИ ШЛЕМА",
+    "OPEN HELMET": "ОТВОРИ ШЛЕМА"
   },
   "sr": {
     "ADD YOUR FACE PHOTO": "ДОДАЈ ФОТОГРАФИЈУ ЛИЦА",
@@ -349,7 +411,9 @@
     "MATCH MY SHIP’S NEON COLOR": "КОРИСТИ НЕОН МОГ БРОДА",
     "SUIT NEON COLOR": "НЕОНСКА БОЈА ОДЕЛА",
     "SAVE CYBER PILOT": "САЧУВАЈ САЈБЕР ПИЛОТА",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фотографија остаје овде. Само готова значка се чува на овом уређају, не на јавном профилу. Ово не потврђује идентитет."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фотографија остаје овде. Само готова значка се чува на овом уређају, не на јавном профилу. Ово не потврђује идентитет.",
+    "CLOSE HELMET": "ЗАТВОРИ КАЦИГУ",
+    "OPEN HELMET": "ОТВОРИ КАЦИГУ"
   },
   "hr": {
     "ADD YOUR FACE PHOTO": "DODAJ FOTOGRAFIJU LICA",
@@ -360,7 +424,9 @@
     "MATCH MY SHIP’S NEON COLOR": "KORISTI NEON MOG BRODA",
     "SUIT NEON COLOR": "NEONSKA BOJA ODIJELA",
     "SAVE CYBER PILOT": "SPREMI CYBER PILOTA",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografija ostaje ovdje. Samo gotova značka sprema se na ovom uređaju, ne na javnom profilu. Ovo ne potvrđuje identitet."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografija ostaje ovdje. Samo gotova značka sprema se na ovom uređaju, ne na javnom profilu. Ovo ne potvrđuje identitet.",
+    "CLOSE HELMET": "ZATVORI KACIGU",
+    "OPEN HELMET": "OTVORI KACIGU"
   },
   "af": {
     "ADD YOUR FACE PHOTO": "VOEG JOU GESIGFOTO BY",
@@ -371,7 +437,9 @@
     "MATCH MY SHIP’S NEON COLOR": "GEBRUIK MY SKIP SE NEONKLEUR",
     "SUIT NEON COLOR": "PAK SE NEONKLEUR",
     "SAVE CYBER PILOT": "STOOR KUBERLOODS",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Jou foto bly hier. Net die voltooide kenteken word op hierdie toestel gestoor, nie op jou openbare profiel nie. Dit verifieer nie identiteit nie."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Jou foto bly hier. Net die voltooide kenteken word op hierdie toestel gestoor, nie op jou openbare profiel nie. Dit verifieer nie identiteit nie.",
+    "CLOSE HELMET": "MAAK HELM TOE",
+    "OPEN HELMET": "MAAK HELM OOP"
   },
   "sw": {
     "ADD YOUR FACE PHOTO": "ONGEZA PICHA YA USO WAKO",
@@ -382,7 +450,9 @@
     "MATCH MY SHIP’S NEON COLOR": "TUMIA RANGI YA NEON YA MELI YANGU",
     "SUIT NEON COLOR": "RANGI YA NEON YA VAZI",
     "SAVE CYBER PILOT": "HIFADHI RUBANI WA KIMTANDAO",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Picha yako inabaki hapa. Beji iliyokamilika pekee huhifadhiwa kwenye kifaa hiki, si kwenye wasifu wa umma. Hii haithibitishi utambulisho."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Picha yako inabaki hapa. Beji iliyokamilika pekee huhifadhiwa kwenye kifaa hiki, si kwenye wasifu wa umma. Hii haithibitishi utambulisho.",
+    "CLOSE HELMET": "FUNGA KOFIA",
+    "OPEN HELMET": "FUNGUA KOFIA"
   },
   "pt-br": {
     "ADD YOUR FACE PHOTO": "ADICIONAR FOTO DO ROSTO",
@@ -393,7 +463,9 @@
     "MATCH MY SHIP’S NEON COLOR": "USAR A COR NEON DA MINHA NAVE",
     "SUIT NEON COLOR": "COR NEON DO TRAJE",
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade."
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade.",
+    "CLOSE HELMET": "FECHAR CAPACETE",
+    "OPEN HELMET": "ABRIR CAPACETE"
   },
   "zh": {
     "ADD YOUR FACE PHOTO": "添加面部照片",
@@ -404,6 +476,8 @@
     "MATCH MY SHIP’S NEON COLOR": "使用飞船的霓虹色",
     "SUIT NEON COLOR": "战衣霓虹色",
     "SAVE CYBER PILOT": "保存赛博飞行员",
-    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。"
+    "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。",
+    "CLOSE HELMET": "关闭头盔",
+    "OPEN HELMET": "打开头盔"
   }
 }

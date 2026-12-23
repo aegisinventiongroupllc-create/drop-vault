@@ -3,7 +3,7 @@ import HexColorWheel from "@/components/HexColorWheel";
 import SelfieCamera from "@/components/SelfieCamera";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import { savePilotPortrait, shrinkPortrait } from "@/lib/pilotPortrait";
-import { DEFAULT_FACE, drawCyberPilot, loadPilotImage, loadSuitImage, type FacePlacement } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, drawCyberPilot, loadPilotImage, loadSuitImage, tintedSuit, type FacePlacement } from "@/lib/cyberPilot";
 import { neonOf } from "@/lib/shipBuild";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
@@ -20,15 +20,34 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
   const [face, setFace] = useState<string | null>(null), [placement, setPlacement] = useState<FacePlacement>(DEFAULT_FACE);
   const [sync, setSync] = useState(false), [color, setColor] = useState(glow);
   const [camera, setCamera] = useState(false), [ready, setReady] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const [closed, setClosed] = useState(false);
+  // 0 = helmet open with the face showing, 1 = visor shut. Kept outside state so the slide can run every frame.
+  const visor = useRef(0), paint = useRef<() => void>(() => {});
   const light = sync ? glow : neonOf(color);
   useEffect(() => {
     const request = ++generation.current; setReady(false);
     void Promise.all([loadSuitImage(), face ? loadPilotImage(face) : Promise.resolve(null)]).then(([suit, photo]) => {
       if (request !== generation.current || !canvas.current) return;
-      drawCyberPilot(canvas.current, suit, photo, light, placement); setReady(true);
+      const helmet = tintedSuit(suit, light);
+      paint.current = () => { if (canvas.current) drawCyberPilot(canvas.current, helmet, photo, light, placement, visor.current); };
+      paint.current(); setReady(true);
     }).catch(() => { if (request === generation.current) setFailed(true); });
     return () => { generation.current++; };
   }, [face, light, placement]);
+  useEffect(() => {
+    if (!ready) return;
+    const target = closed ? 1 : 0, from = visor.current;
+    if (from === target) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { visor.current = target; paint.current(); return; }
+    let frame = 0; const began = performance.now(), length = 850 * Math.abs(target - from);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - began) / length), eased = t * t * (3 - 2 * t);
+      visor.current = from + (target - from) * eased; paint.current();
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [closed, ready]);
   useEffect(() => () => { photoGeneration.current++; }, []);
   const photo = async (file: File) => {
     const request = ++photoGeneration.current; setBusy(true); setFailed(false);
@@ -37,18 +56,19 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
       const normalized = await normalizeSelfie(file);
       const url = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(normalized); });
       const small = await shrinkPortrait(url, 640);
-      if (request === photoGeneration.current) { setFace(small); setPlacement(DEFAULT_FACE); }
+      if (request === photoGeneration.current) { visor.current = 1; setClosed(false); setFace(small); setPlacement(DEFAULT_FACE); }
     } catch { if (request === photoGeneration.current) setFailed(true); }
     finally { if (request === photoGeneration.current) setBusy(false); }
   };
   const save = () => {
-    try { if (!ready || !face || !canvas.current || !savePilotPortrait(owner, canvas.current.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable"); onSaved(); }
+    try { if (!ready || !(face || closed) || !canvas.current || !savePilotPortrait(owner, canvas.current.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable"); onSaved(); }
     catch { setFailed(true); }
   };
   return <section data-testid="cyber-pilot-builder" translate="no" className="notranslate w-full rounded-xl border border-primary/40 bg-background/70 p-3">
     <h3 className="text-sm font-bold tracking-widest text-primary">CYBER PILOT SUIT</h3>
-    <canvas ref={canvas} width={512} height={512} role="img" aria-label="Cyber Pilot Suit preview" data-ready={ready} data-glow={light} className="mx-auto my-3 aspect-square w-full max-w-80 rounded-xl border border-primary/30" />
+    <canvas ref={canvas} width={512} height={512} role="img" aria-label="Cyber Pilot Suit preview" data-ready={ready} data-glow={light} data-helmet={closed ? "closed" : "open"} className="mx-auto my-3 aspect-square w-full max-w-80 rounded-xl border border-primary/30" />
     <button type="button" className={`${action} w-full`} disabled={busy} onClick={() => setCamera(true)}>{busy ? "…" : text("ADD YOUR FACE PHOTO")}</button>
+    <button type="button" data-testid="helmet-toggle" aria-pressed={closed} className={`${action} mt-2 w-full`} onClick={() => setClosed(value => !value)}>{text(closed ? "OPEN HELMET" : "CLOSE HELMET")}</button>
     {face && <div className="mt-3 grid gap-2 text-left">
       {([["zoom", "Face zoom", 1, 3], ["x", "Face left or right", -1, 1], ["y", "Face up or down", -1, 1]] as const).map(([key, label, min, max]) => <label key={key} className="text-xs font-semibold">{text(label)}<input aria-label={text(label)} type="range" min={min} max={max} step={0.01} value={placement[key]} onChange={e => setPlacement(p => ({ ...p, [key]: Number(e.target.value) }))} className="block h-11 w-full accent-primary" /></label>)}
       <button type="button" className={action} onClick={() => setPlacement(DEFAULT_FACE)}>{text("RESET FACE POSITION")}</button>
@@ -57,7 +77,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     {!sync && <div className="mt-2"><HexColorWheel color={color} onChange={setColor} slider={false} label={text("SUIT NEON COLOR")} /><label className="mt-2 flex min-h-11 items-center justify-center gap-3 text-xs font-semibold">{text("SUIT NEON COLOR")}<input aria-label="Suit neon color value" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-11 w-14 bg-transparent" /></label></div>}
     <p className="my-3 text-xs leading-relaxed text-foreground/70">{text(PRIVATE)}</p>
     {failed && <p role="alert" className="my-2 text-xs text-destructive">{GALAXY_COPY.pilotFailed}</p>}
-    <button type="button" disabled={!face || !ready || busy} className={`${action} w-full disabled:opacity-40`} onClick={save}>{text("SAVE CYBER PILOT")}</button>
+    <button type="button" disabled={!(face || closed) || !ready || busy} className={`${action} w-full disabled:opacity-40`} onClick={save}>{text("SAVE CYBER PILOT")}</button>
     <SelfieCamera open={camera} onOpenChange={setCamera} onPhoto={file => void photo(file)} title={text("ADD YOUR FACE PHOTO")} description={text(PRIVATE)} />
   </section>;
 }
