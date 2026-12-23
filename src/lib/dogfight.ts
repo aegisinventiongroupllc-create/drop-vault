@@ -69,7 +69,7 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
  * `glow` away. Flying into one is a `time`-second light-speed jump that pops the craft out at the middle of the next sector, facing the
  * big feed screen, with the landing pad under it.
  */
-export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, screen: { x: 0, y: 320, z: -1700 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
+export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, screen: { x: 0, y: 280, z: -1700 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
 /** Where the wormholes stand: evenly round the outer edge, beyond the station and the globe and clear of both, alternately above and below the flight level. */
 /** The last wormhole leads anywhere: flying in stops the craft at its mouth until the pilot picks a country or backs out. */
 export const ANY_GATE = WARP.gates;
@@ -433,6 +433,17 @@ function wingman(s: Dogfight): DogfightInput {
 /** Advance the fight by dt seconds. */
 /** A pilot can dock once their craft is close to the station's hull. */
 export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
+
+/**
+ * Explore flight: the big DTT parts ships. Each stands still in the sector; a pilot within `r` of one can land on its deck,
+ * where the latest parts will be shown once the shelves are stocked.
+ */
+export const SUPPLY = { ships: [{ x: -2100, y: 240, z: -900 }, { x: 1900, y: -160, z: 1500 }], r: 460 } as const;
+/** The parts ship the pilot is close enough to land on, or -1. */
+export function shipNear(s: Pick<Dogfight, "mode" | "phase" | "docked" | "warp" | "choosing" | "pos">): number {
+  if (s.mode !== "explore" || s.phase !== "fight" || s.docked || s.warp || s.choosing) return -1;
+  return SUPPLY.ships.findIndex(at => length(sub(s.pos, at)) < SUPPLY.r);
+}
 
 /** Over the landing pad in explore flight, close enough to land and open the sector's feed. */
 export const canLand = (s: Dogfight): boolean => s.mode === "explore" && s.phase === "fight" && !s.docked && !s.warp && length(sub(s.pos, WARP.pad.at)) < WARP.pad.r;

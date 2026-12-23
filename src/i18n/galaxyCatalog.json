@@ -235,7 +235,13 @@
     "EXPLORE MODE": "MODO EXPLORAR",
     "FIGHT MODE": "MODO COMBATE",
     "PICK ANY COUNTRY": "ELIGE CUALQUIER PAÍS",
-    "JUMP": "SALTAR"
+    "JUMP": "SALTAR",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CREADORES: LOS FANS VERÁN TU FEED EN VIVO AQUÍ MIENTRAS EXPLORAN",
+    "PARTS SHIP": "NAVE DE PIEZAS",
+    "LAND ON THE PARTS SHIP": "ATERRIZAR EN LA NAVE DE PIEZAS",
+    "WAITING TO RESTOCK": "ESPERANDO REPOSICIÓN",
+    "The latest parts will be shown here. Check back soon.": "Las piezas más nuevas se mostrarán aquí. Vuelve pronto.",
+    "BOOST LOCKED": "IMPULSO FIJADO"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -473,7 +479,13 @@
     "EXPLORE MODE": "MODO EXPLORAR",
     "FIGHT MODE": "MODO COMBATE",
     "PICK ANY COUNTRY": "ESCOLHA QUALQUER PAÍS",
-    "JUMP": "SALTAR"
+    "JUMP": "SALTAR",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CRIADORES: OS FÃS VERÃO SEU FEED AO VIVO AQUI ENQUANTO EXPLORAM",
+    "PARTS SHIP": "NAVE DE PEÇAS",
+    "LAND ON THE PARTS SHIP": "POUSAR NA NAVE DE PEÇAS",
+    "WAITING TO RESTOCK": "AGUARDANDO REPOSIÇÃO",
+    "The latest parts will be shown here. Check back soon.": "As peças mais recentes serão mostradas aqui. Volte em breve.",
+    "BOOST LOCKED": "IMPULSO TRAVADO"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -711,7 +723,13 @@
     "EXPLORE MODE": "MODE EXPLORATION",
     "FIGHT MODE": "MODE COMBAT",
     "PICK ANY COUNTRY": "CHOISISSEZ UN PAYS",
-    "JUMP": "SAUTER"
+    "JUMP": "SAUTER",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CRÉATEURS : LES FANS VERRONT VOTRE FEED EN DIRECT ICI PENDANT QU'ILS EXPLORENT",
+    "PARTS SHIP": "VAISSEAU DE PIÈCES",
+    "LAND ON THE PARTS SHIP": "ATTERRIR SUR LE VAISSEAU DE PIÈCES",
+    "WAITING TO RESTOCK": "EN ATTENTE DE RÉAPPROVISIONNEMENT",
+    "The latest parts will be shown here. Check back soon.": "Les dernières pièces seront présentées ici. Revenez bientôt.",
+    "BOOST LOCKED": "BOOST VERROUILLÉ"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -949,7 +967,13 @@
     "EXPLORE MODE": "ERKUNDUNGSMODUS",
     "FIGHT MODE": "KAMPFMODUS",
     "PICK ANY COUNTRY": "BELIEBIGES LAND WÄHLEN",
-    "JUMP": "SPRINGEN"
+    "JUMP": "SPRINGEN",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CREATORS: FANS SEHEN DEINEN LIVE-FEED HIER, WÄHREND SIE ERKUNDEN",
+    "PARTS SHIP": "TEILESCHIFF",
+    "LAND ON THE PARTS SHIP": "AUF DEM TEILESCHIFF LANDEN",
+    "WAITING TO RESTOCK": "WARTEN AUF NACHSCHUB",
+    "The latest parts will be shown here. Check back soon.": "Die neuesten Teile werden hier gezeigt. Schau bald wieder vorbei.",
+    "BOOST LOCKED": "BOOST GESPERRT"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -1187,7 +1211,13 @@
     "EXPLORE MODE": "MODALITÀ ESPLORA",
     "FIGHT MODE": "MODALITÀ COMBATTIMENTO",
     "PICK ANY COUNTRY": "SCEGLI QUALSIASI PAESE",
-    "JUMP": "SALTA"
+    "JUMP": "SALTA",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CREATOR: I FAN VEDRANNO IL TUO FEED LIVE QUI MENTRE ESPLORANO",
+    "PARTS SHIP": "NAVE RICAMBI",
+    "LAND ON THE PARTS SHIP": "ATTERRA SULLA NAVE RICAMBI",
+    "WAITING TO RESTOCK": "IN ATTESA DI RIFORNIMENTO",
+    "The latest parts will be shown here. Check back soon.": "Gli ultimi ricambi saranno mostrati qui. Torna presto.",
+    "BOOST LOCKED": "BOOST BLOCCATO"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1425,7 +1455,13 @@
     "EXPLORE MODE": "VERKENMODUS",
     "FIGHT MODE": "GEVECHTSMODUS",
     "PICK ANY COUNTRY": "KIES EEN LAND",
-    "JUMP": "SPRINGEN"
+    "JUMP": "SPRINGEN",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CREATORS: FANS ZIEN JE LIVE FEED HIER TERWIJL ZE VERKENNEN",
+    "PARTS SHIP": "ONDERDELENSCHIP",
+    "LAND ON THE PARTS SHIP": "LAND OP HET ONDERDELENSCHIP",
+    "WAITING TO RESTOCK": "WACHTEN OP NIEUWE VOORRAAD",
+    "The latest parts will be shown here. Check back soon.": "De nieuwste onderdelen worden hier getoond. Kom snel terug.",
+    "BOOST LOCKED": "BOOST VERGRENDELD"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1663,7 +1699,13 @@
     "EXPLORE MODE": "РЕЖИМ ИССЛЕДОВАНИЯ",
     "FIGHT MODE": "РЕЖИМ БОЯ",
     "PICK ANY COUNTRY": "ВЫБЕРИТЕ ЛЮБУЮ СТРАНУ",
-    "JUMP": "ПРЫЖОК"
+    "JUMP": "ПРЫЖОК",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "АВТОРЫ: ФАНАТЫ УВИДЯТ ВАШУ ЖИВУЮ ЛЕНТУ ЗДЕСЬ ВО ВРЕМЯ ПОЛЁТА",
+    "PARTS SHIP": "КОРАБЛЬ ЗАПЧАСТЕЙ",
+    "LAND ON THE PARTS SHIP": "СЕСТЬ НА КОРАБЛЬ ЗАПЧАСТЕЙ",
+    "WAITING TO RESTOCK": "ОЖИДАЕМ ПОПОЛНЕНИЯ",
+    "The latest parts will be shown here. Check back soon.": "Новейшие детали появятся здесь. Загляните позже.",
+    "BOOST LOCKED": "УСКОРЕНИЕ ЗАФИКСИРОВАНО"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1901,7 +1943,13 @@
     "EXPLORE MODE": "TRYB EKSPLORACJI",
     "FIGHT MODE": "TRYB WALKI",
     "PICK ANY COUNTRY": "WYBIERZ DOWOLNY KRAJ",
-    "JUMP": "SKOK"
+    "JUMP": "SKOK",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "TWÓRCY: FANI ZOBACZĄ TU WASZ FEED NA ŻYWO PODCZAS EKSPLORACJI",
+    "PARTS SHIP": "STATEK Z CZĘŚCIAMI",
+    "LAND ON THE PARTS SHIP": "WYLĄDUJ NA STATKU Z CZĘŚCIAMI",
+    "WAITING TO RESTOCK": "CZEKAMY NA DOSTAWĘ",
+    "The latest parts will be shown here. Check back soon.": "Najnowsze części pojawią się tutaj. Zajrzyj wkrótce.",
+    "BOOST LOCKED": "DOPALACZ ZABLOKOWANY"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -2139,7 +2187,13 @@
     "EXPLORE MODE": "РЕЖИМ ДОСЛІДЖЕННЯ",
     "FIGHT MODE": "РЕЖИМ БОЮ",
     "PICK ANY COUNTRY": "ОБЕРІТЬ БУДЬ-ЯКУ КРАЇНУ",
-    "JUMP": "СТРИБОК"
+    "JUMP": "СТРИБОК",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "АВТОРИ: ФАНАТИ ПОБАЧАТЬ ВАШУ ЖИВУ СТРІЧКУ ТУТ ПІД ЧАС ПОЛЬОТУ",
+    "PARTS SHIP": "КОРАБЕЛЬ ЗАПЧАСТИН",
+    "LAND ON THE PARTS SHIP": "СІСТИ НА КОРАБЕЛЬ ЗАПЧАСТИН",
+    "WAITING TO RESTOCK": "ОЧІКУЄМО ПОПОВНЕННЯ",
+    "The latest parts will be shown here. Check back soon.": "Найновіші деталі з'являться тут. Завітайте згодом.",
+    "BOOST LOCKED": "ПРИСКОРЕННЯ ЗАФІКСОВАНО"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -2377,7 +2431,13 @@
     "EXPLORE MODE": "KEŞİF MODU",
     "FIGHT MODE": "SAVAŞ MODU",
     "PICK ANY COUNTRY": "HERHANGİ BİR ÜLKE SEÇ",
-    "JUMP": "ATLA"
+    "JUMP": "ATLA",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "İÇERİK ÜRETİCİLERİ: HAYRANLAR KEŞFEDERKEN CANLI AKIŞINIZI BURADA GÖRECEK",
+    "PARTS SHIP": "PARÇA GEMİSİ",
+    "LAND ON THE PARTS SHIP": "PARÇA GEMİSİNE İN",
+    "WAITING TO RESTOCK": "STOK BEKLENİYOR",
+    "The latest parts will be shown here. Check back soon.": "En yeni parçalar burada gösterilecek. Yakında tekrar bakın.",
+    "BOOST LOCKED": "HIZLANMA KİLİTLENDİ"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2615,7 +2675,13 @@
     "EXPLORE MODE": "وضع الاستكشاف",
     "FIGHT MODE": "وضع القتال",
     "PICK ANY COUNTRY": "اختر أي بلد",
-    "JUMP": "اقفز"
+    "JUMP": "اقفز",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "صنّاع المحتوى: سيشاهد المعجبون بثّكم المباشر هنا أثناء الاستكشاف",
+    "PARTS SHIP": "سفينة القطع",
+    "LAND ON THE PARTS SHIP": "اهبط على سفينة القطع",
+    "WAITING TO RESTOCK": "بانتظار إعادة التخزين",
+    "The latest parts will be shown here. Check back soon.": "ستُعرض أحدث القطع هنا. عُد قريبًا.",
+    "BOOST LOCKED": "التعزيز مقفل"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -2853,7 +2919,13 @@
     "EXPLORE MODE": "מצב חקר",
     "FIGHT MODE": "מצב קרב",
     "PICK ANY COUNTRY": "בחרו כל מדינה",
-    "JUMP": "קפיצה"
+    "JUMP": "קפיצה",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "יוצרים: המעריצים יראו כאן את הפיד החי שלכם בזמן שהם חוקרים",
+    "PARTS SHIP": "ספינת החלקים",
+    "LAND ON THE PARTS SHIP": "נחיתה על ספינת החלקים",
+    "WAITING TO RESTOCK": "ממתינים לחידוש המלאי",
+    "The latest parts will be shown here. Check back soon.": "החלקים החדשים ביותר יוצגו כאן. חזרו בקרוב.",
+    "BOOST LOCKED": "ההאצה נעולה"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -3091,7 +3163,13 @@
     "EXPLORE MODE": "एक्सप्लोर मोड",
     "FIGHT MODE": "फ़ाइट मोड",
     "PICK ANY COUNTRY": "कोई भी देश चुनें",
-    "JUMP": "जंप"
+    "JUMP": "जंप",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "क्रिएटर्स: एक्सप्लोर करते समय फ़ैन्स आपकी लाइव फ़ीड यहाँ देखेंगे",
+    "PARTS SHIP": "पार्ट्स शिप",
+    "LAND ON THE PARTS SHIP": "पार्ट्स शिप पर उतरें",
+    "WAITING TO RESTOCK": "नए स्टॉक का इंतज़ार",
+    "The latest parts will be shown here. Check back soon.": "नवीनतम पार्ट्स यहाँ दिखाए जाएँगे। जल्द वापस आएँ।",
+    "BOOST LOCKED": "बूस्ट लॉक है"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -3329,7 +3407,13 @@
     "EXPLORE MODE": "探索模式",
     "FIGHT MODE": "战斗模式",
     "PICK ANY COUNTRY": "选择任意国家",
-    "JUMP": "跃迁"
+    "JUMP": "跃迁",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "创作者：粉丝在探索时会在这里看到你的直播动态",
+    "PARTS SHIP": "零件飞船",
+    "LAND ON THE PARTS SHIP": "降落到零件飞船",
+    "WAITING TO RESTOCK": "等待补货",
+    "The latest parts will be shown here. Check back soon.": "最新零件将在这里展示。请稍后再来。",
+    "BOOST LOCKED": "加速已锁定"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -3567,7 +3651,13 @@
     "EXPLORE MODE": "탐험 모드",
     "FIGHT MODE": "전투 모드",
     "PICK ANY COUNTRY": "원하는 국가 선택",
-    "JUMP": "점프"
+    "JUMP": "점프",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "크리에이터: 팬들이 탐험하는 동안 여기에서 당신의 라이브 피드를 봅니다",
+    "PARTS SHIP": "부품선",
+    "LAND ON THE PARTS SHIP": "부품선에 착륙",
+    "WAITING TO RESTOCK": "재입고 대기 중",
+    "The latest parts will be shown here. Check back soon.": "최신 부품이 여기에 표시됩니다. 곧 다시 확인하세요.",
+    "BOOST LOCKED": "부스트 고정"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -3805,7 +3895,13 @@
     "EXPLORE MODE": "探検モード",
     "FIGHT MODE": "バトルモード",
     "PICK ANY COUNTRY": "好きな国を選ぶ",
-    "JUMP": "ジャンプ"
+    "JUMP": "ジャンプ",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "クリエイターへ：ファンは探索中にここであなたのライブフィードを見ます",
+    "PARTS SHIP": "パーツ船",
+    "LAND ON THE PARTS SHIP": "パーツ船に着陸",
+    "WAITING TO RESTOCK": "再入荷待ち",
+    "The latest parts will be shown here. Check back soon.": "最新のパーツはここに表示されます。またお越しください。",
+    "BOOST LOCKED": "ブースト固定中"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -4043,7 +4139,13 @@
     "EXPLORE MODE": "MODE JELAJAH",
     "FIGHT MODE": "MODE TEMPUR",
     "PICK ANY COUNTRY": "PILIH NEGARA MANA PUN",
-    "JUMP": "LOMPAT"
+    "JUMP": "LOMPAT",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "KREATOR: PENGGEMAR AKAN MELIHAT FEED LANGSUNG ANDA DI SINI SAAT MENJELAJAH",
+    "PARTS SHIP": "KAPAL SUKU CADANG",
+    "LAND ON THE PARTS SHIP": "MENDARAT DI KAPAL SUKU CADANG",
+    "WAITING TO RESTOCK": "MENUNGGU STOK BARU",
+    "The latest parts will be shown here. Check back soon.": "Suku cadang terbaru akan ditampilkan di sini. Kembali lagi segera.",
+    "BOOST LOCKED": "BOOST TERKUNCI"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -4281,7 +4383,13 @@
     "EXPLORE MODE": "CHẾ ĐỘ KHÁM PHÁ",
     "FIGHT MODE": "CHẾ ĐỘ CHIẾN ĐẤU",
     "PICK ANY COUNTRY": "CHỌN BẤT KỲ QUỐC GIA NÀO",
-    "JUMP": "NHẢY"
+    "JUMP": "NHẢY",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "NHÀ SÁNG TẠO: NGƯỜI HÂM MỘ SẼ XEM FEED TRỰC TIẾP CỦA BẠN TẠI ĐÂY KHI HỌ KHÁM PHÁ",
+    "PARTS SHIP": "TÀU LINH KIỆN",
+    "LAND ON THE PARTS SHIP": "HẠ CÁNH XUỐNG TÀU LINH KIỆN",
+    "WAITING TO RESTOCK": "ĐANG CHỜ NHẬP HÀNG",
+    "The latest parts will be shown here. Check back soon.": "Linh kiện mới nhất sẽ được trưng bày tại đây. Hãy quay lại sớm.",
+    "BOOST LOCKED": "ĐÃ KHÓA TĂNG TỐC"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -4519,7 +4627,13 @@
     "EXPLORE MODE": "探索模式",
     "FIGHT MODE": "戰鬥模式",
     "PICK ANY COUNTRY": "選擇任意國家",
-    "JUMP": "躍遷"
+    "JUMP": "躍遷",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "創作者：粉絲在探索時會在這裡看到你的直播動態",
+    "PARTS SHIP": "零件飛船",
+    "LAND ON THE PARTS SHIP": "降落到零件飛船",
+    "WAITING TO RESTOCK": "等待補貨",
+    "The latest parts will be shown here. Check back soon.": "最新零件將在這裡展示。請稍後再來。",
+    "BOOST LOCKED": "加速已鎖定"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -4757,7 +4871,13 @@
     "EXPLORE MODE": "โหมดสำรวจ",
     "FIGHT MODE": "โหมดต่อสู้",
     "PICK ANY COUNTRY": "เลือกประเทศใดก็ได้",
-    "JUMP": "กระโดด"
+    "JUMP": "กระโดด",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "ครีเอเตอร์: แฟน ๆ จะเห็นฟีดสดของคุณที่นี่ขณะสำรวจ",
+    "PARTS SHIP": "ยานอะไหล่",
+    "LAND ON THE PARTS SHIP": "ลงจอดบนยานอะไหล่",
+    "WAITING TO RESTOCK": "รอเติมสินค้า",
+    "The latest parts will be shown here. Check back soon.": "ชิ้นส่วนล่าสุดจะแสดงที่นี่ กลับมาดูอีกครั้งเร็ว ๆ นี้",
+    "BOOST LOCKED": "ล็อกบูสต์แล้ว"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -4995,7 +5115,13 @@
     "EXPLORE MODE": "MOD TEROKA",
     "FIGHT MODE": "MOD TEMPUR",
     "PICK ANY COUNTRY": "PILIH MANA-MANA NEGARA",
-    "JUMP": "LOMPAT"
+    "JUMP": "LOMPAT",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "PENCIPTA: PEMINAT AKAN MELIHAT SUAPAN LANGSUNG ANDA DI SINI SEMASA MENEROKA",
+    "PARTS SHIP": "KAPAL ALAT GANTI",
+    "LAND ON THE PARTS SHIP": "MENDARAT DI KAPAL ALAT GANTI",
+    "WAITING TO RESTOCK": "MENUNGGU STOK BAHARU",
+    "The latest parts will be shown here. Check back soon.": "Alat ganti terkini akan dipaparkan di sini. Kembali lagi tidak lama lagi.",
+    "BOOST LOCKED": "PECUTAN DIKUNCI"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -5233,7 +5359,13 @@
     "EXPLORE MODE": "UTFORSKARLÄGE",
     "FIGHT MODE": "STRIDSLÄGE",
     "PICK ANY COUNTRY": "VÄLJ VALFRITT LAND",
-    "JUMP": "HOPPA"
+    "JUMP": "HOPPA",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "KREATÖRER: FANS SER DITT LIVEFLÖDE HÄR MEDAN DE UTFORSKAR",
+    "PARTS SHIP": "RESERVDELSSKEPP",
+    "LAND ON THE PARTS SHIP": "LANDA PÅ RESERVDELSSKEPPET",
+    "WAITING TO RESTOCK": "VÄNTAR PÅ PÅFYLLNING",
+    "The latest parts will be shown here. Check back soon.": "De senaste delarna visas här. Titta in snart igen.",
+    "BOOST LOCKED": "BOOST LÅST"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -5471,7 +5603,13 @@
     "EXPLORE MODE": "UTFORSKERMODUS",
     "FIGHT MODE": "KAMPMODUS",
     "PICK ANY COUNTRY": "VELG ET HVILKET SOM HELST LAND",
-    "JUMP": "HOPP"
+    "JUMP": "HOPP",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "SKAPERE: FANS SER LIVEFEEDEN DIN HER MENS DE UTFORSKER",
+    "PARTS SHIP": "DELESKIP",
+    "LAND ON THE PARTS SHIP": "LAND PÅ DELESKIPET",
+    "WAITING TO RESTOCK": "VENTER PÅ PÅFYLL",
+    "The latest parts will be shown here. Check back soon.": "De nyeste delene vises her. Kom tilbake snart.",
+    "BOOST LOCKED": "BOOST LÅST"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -5709,7 +5847,13 @@
     "EXPLORE MODE": "MODE NG PAGGALUGAD",
     "FIGHT MODE": "MODE NG LABANAN",
     "PICK ANY COUNTRY": "PUMILI NG KAHIT ANONG BANSA",
-    "JUMP": "TUMALON"
+    "JUMP": "TUMALON",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "MGA CREATOR: MAKIKITA NG MGA FAN ANG LIVE FEED MO RITO HABANG NAG-E-EXPLORE SILA",
+    "PARTS SHIP": "BARKO NG PIYESA",
+    "LAND ON THE PARTS SHIP": "LUMAPAG SA BARKO NG PIYESA",
+    "WAITING TO RESTOCK": "NAGHIHINTAY NG BAGONG STOCK",
+    "The latest parts will be shown here. Check back soon.": "Dito ipapakita ang pinakabagong mga piyesa. Bumalik ka agad.",
+    "BOOST LOCKED": "NAKA-LOCK ANG BOOST"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -5947,7 +6091,13 @@
     "EXPLORE MODE": "UDFORSKNINGSTILSTAND",
     "FIGHT MODE": "KAMPTILSTAND",
     "PICK ANY COUNTRY": "VÆLG ET HVILKET SOM HELST LAND",
-    "JUMP": "SPRING"
+    "JUMP": "SPRING",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "SKABERE: FANS SER DIT LIVEFEED HER, MENS DE UDFORSKER",
+    "PARTS SHIP": "RESERVEDELSSKIB",
+    "LAND ON THE PARTS SHIP": "LAND PÅ RESERVEDELSSKIBET",
+    "WAITING TO RESTOCK": "VENTER PÅ NYE VARER",
+    "The latest parts will be shown here. Check back soon.": "De nyeste dele vises her. Kig forbi igen snart.",
+    "BOOST LOCKED": "BOOST LÅST"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -6185,7 +6335,13 @@
     "EXPLORE MODE": "TUTKIMUSTILA",
     "FIGHT MODE": "TAISTELUTILA",
     "PICK ANY COUNTRY": "VALITSE MIKÄ TAHANSA MAA",
-    "JUMP": "HYPPÄÄ"
+    "JUMP": "HYPPÄÄ",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "SISÄLLÖNTUOTTAJAT: FANIT NÄKEVÄT LIVE-SYÖTTEESI TÄÄLLÄ TUTKIESSAAN",
+    "PARTS SHIP": "VARAOSA-ALUS",
+    "LAND ON THE PARTS SHIP": "LASKEUDU VARAOSA-ALUKSELLE",
+    "WAITING TO RESTOCK": "ODOTETAAN TÄYDENNYSTÄ",
+    "The latest parts will be shown here. Check back soon.": "Uusimmat osat näytetään täällä. Palaa pian takaisin.",
+    "BOOST LOCKED": "BOOSTI LUKITTU"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -6423,7 +6579,13 @@
     "EXPLORE MODE": "ΛΕΙΤΟΥΡΓΙΑ ΕΞΕΡΕΥΝΗΣΗΣ",
     "FIGHT MODE": "ΛΕΙΤΟΥΡΓΙΑ ΜΑΧΗΣ",
     "PICK ANY COUNTRY": "ΕΠΙΛΕΞΕ ΟΠΟΙΑΔΗΠΟΤΕ ΧΩΡΑ",
-    "JUMP": "ΑΛΜΑ"
+    "JUMP": "ΑΛΜΑ",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "ΔΗΜΙΟΥΡΓΟΙ: ΟΙ ΘΑΥΜΑΣΤΕΣ ΘΑ ΒΛΕΠΟΥΝ ΕΔΩ ΤΗ ΖΩΝΤΑΝΗ ΡΟΗ ΣΑΣ ΕΝΩ ΕΞΕΡΕΥΝΟΥΝ",
+    "PARTS SHIP": "ΣΚΑΦΟΣ ΑΝΤΑΛΛΑΚΤΙΚΩΝ",
+    "LAND ON THE PARTS SHIP": "ΠΡΟΣΓΕΙΩΣΗ ΣΤΟ ΣΚΑΦΟΣ ΑΝΤΑΛΛΑΚΤΙΚΩΝ",
+    "WAITING TO RESTOCK": "ΑΝΑΜΟΝΗ ΑΝΕΦΟΔΙΑΣΜΟΥ",
+    "The latest parts will be shown here. Check back soon.": "Τα πιο πρόσφατα ανταλλακτικά θα εμφανιστούν εδώ. Ελάτε ξανά σύντομα.",
+    "BOOST LOCKED": "ΩΘΗΣΗ ΚΛΕΙΔΩΜΕΝΗ"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -6661,7 +6823,13 @@
     "EXPLORE MODE": "REŽIM PRŮZKUMU",
     "FIGHT MODE": "BOJOVÝ REŽIM",
     "PICK ANY COUNTRY": "VYBER LIBOVOLNOU ZEMI",
-    "JUMP": "SKOK"
+    "JUMP": "SKOK",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "TVŮRCI: FANOUŠCI ZDE BĚHEM PRŮZKUMU UVIDÍ VÁŠ ŽIVÝ FEED",
+    "PARTS SHIP": "LOĎ S DÍLY",
+    "LAND ON THE PARTS SHIP": "PŘISTÁT NA LODI S DÍLY",
+    "WAITING TO RESTOCK": "ČEKÁME NA DOPLNĚNÍ ZÁSOB",
+    "The latest parts will be shown here. Check back soon.": "Nejnovější díly se zobrazí zde. Brzy se vraťte.",
+    "BOOST LOCKED": "BOOST UZAMČEN"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -6899,7 +7067,13 @@
     "EXPLORE MODE": "MOD EXPLORARE",
     "FIGHT MODE": "MOD LUPTĂ",
     "PICK ANY COUNTRY": "ALEGE ORICE ȚARĂ",
-    "JUMP": "SALT"
+    "JUMP": "SALT",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "CREATORI: FANII VOR VEDEA AICI FEEDUL VOSTRU LIVE ÎN TIMP CE EXPLOREAZĂ",
+    "PARTS SHIP": "NAVA DE PIESE",
+    "LAND ON THE PARTS SHIP": "ATERIZEAZĂ PE NAVA DE PIESE",
+    "WAITING TO RESTOCK": "SE AȘTEAPTĂ REAPROVIZIONAREA",
+    "The latest parts will be shown here. Check back soon.": "Cele mai noi piese vor fi afișate aici. Revino în curând.",
+    "BOOST LOCKED": "BOOST BLOCAT"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -7137,7 +7311,13 @@
     "EXPLORE MODE": "FELFEDEZŐ MÓD",
     "FIGHT MODE": "HARC MÓD",
     "PICK ANY COUNTRY": "VÁLASSZ BÁRMELY ORSZÁGOT",
-    "JUMP": "UGRÁS"
+    "JUMP": "UGRÁS",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "ALKOTÓK: A RAJONGÓK ITT LÁTJÁK AZ ÉLŐ FEEDEDET FELFEDEZÉS KÖZBEN",
+    "PARTS SHIP": "ALKATRÉSZHAJÓ",
+    "LAND ON THE PARTS SHIP": "SZÁLLJ LE AZ ALKATRÉSZHAJÓRA",
+    "WAITING TO RESTOCK": "KÉSZLETFELTÖLTÉSRE VÁRUNK",
+    "The latest parts will be shown here. Check back soon.": "A legújabb alkatrészek itt jelennek meg. Nézz vissza hamarosan.",
+    "BOOST LOCKED": "BOOST RÖGZÍTVE"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -7375,7 +7555,13 @@
     "EXPLORE MODE": "РЕЖИМ ИЗСЛЕДВАНЕ",
     "FIGHT MODE": "РЕЖИМ БИТКА",
     "PICK ANY COUNTRY": "ИЗБЕРИ КОЯТО И ДА Е ДЪРЖАВА",
-    "JUMP": "СКОК"
+    "JUMP": "СКОК",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "СЪЗДАТЕЛИ: ФЕНОВЕТЕ ЩЕ ВИЖДАТ ВАШАТА ЕМИСИЯ НА ЖИВО ТУК, ДОКАТО ИЗСЛЕДВАТ",
+    "PARTS SHIP": "КОРАБ ЗА ЧАСТИ",
+    "LAND ON THE PARTS SHIP": "КАЦНИ НА КОРАБА ЗА ЧАСТИ",
+    "WAITING TO RESTOCK": "ОЧАКВАМЕ ЗАРЕЖДАНЕ",
+    "The latest parts will be shown here. Check back soon.": "Най-новите части ще се показват тук. Проверете отново скоро.",
+    "BOOST LOCKED": "УСКОРЕНИЕТО Е ЗАКЛЮЧЕНО"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -7613,7 +7799,13 @@
     "EXPLORE MODE": "РЕЖИМ ИСТРАЖИВАЊА",
     "FIGHT MODE": "РЕЖИМ БОРБЕ",
     "PICK ANY COUNTRY": "ИЗАБЕРИ БИЛО КОЈУ ЗЕМЉУ",
-    "JUMP": "СКОК"
+    "JUMP": "СКОК",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "KREATORI: FANOVI ĆE OVDE VIDETI VAŠ FEED UŽIVO DOK ISTRAŽUJU",
+    "PARTS SHIP": "BROD SA DELOVIMA",
+    "LAND ON THE PARTS SHIP": "SLETI NA BROD SA DELOVIMA",
+    "WAITING TO RESTOCK": "ČEKAMO DOPUNU ZALIHA",
+    "The latest parts will be shown here. Check back soon.": "Najnoviji delovi biće prikazani ovde. Navratite uskoro.",
+    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -7851,7 +8043,13 @@
     "EXPLORE MODE": "NAČIN ISTRAŽIVANJA",
     "FIGHT MODE": "NAČIN BORBE",
     "PICK ANY COUNTRY": "ODABERI BILO KOJU ZEMLJU",
-    "JUMP": "SKOK"
+    "JUMP": "SKOK",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "KREATORI: FANOVI ĆE OVDJE VIDJETI VAŠ FEED UŽIVO DOK ISTRAŽUJU",
+    "PARTS SHIP": "BROD S DIJELOVIMA",
+    "LAND ON THE PARTS SHIP": "SLETI NA BROD S DIJELOVIMA",
+    "WAITING TO RESTOCK": "ČEKAMO NOVE ZALIHE",
+    "The latest parts will be shown here. Check back soon.": "Najnoviji dijelovi bit će prikazani ovdje. Navratite uskoro.",
+    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -8089,7 +8287,13 @@
     "EXPLORE MODE": "VERKENMODUS",
     "FIGHT MODE": "GEVEGSMODUS",
     "PICK ANY COUNTRY": "KIES ENIGE LAND",
-    "JUMP": "SPRING"
+    "JUMP": "SPRING",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "SKEPPERS: AANHANGERS SAL JOU REGSTREEKSE VOER HIER SIEN TERWYL HULLE VERKEN",
+    "PARTS SHIP": "ONDERDELESKIP",
+    "LAND ON THE PARTS SHIP": "LAND OP DIE ONDERDELESKIP",
+    "WAITING TO RESTOCK": "WAG VIR NUWE VOORRAAD",
+    "The latest parts will be shown here. Check back soon.": "Die nuutste onderdele sal hier gewys word. Kom kyk binnekort weer.",
+    "BOOST LOCKED": "BOOST GESLUIT"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -8327,6 +8531,12 @@
     "EXPLORE MODE": "HALI YA UGUNDUZI",
     "FIGHT MODE": "HALI YA MAPAMBANO",
     "PICK ANY COUNTRY": "CHAGUA NCHI YOYOTE",
-    "JUMP": "RUKA"
+    "JUMP": "RUKA",
+    "CREATORS: FANS WILL SEE YOUR LIVE FEED HERE WHILE THEY EXPLORE": "WABUNIFU: MASHABIKI WATAONA MTIRIRIKO WAKO WA MOJA KWA MOJA HAPA WANAPOCHUNGUZA",
+    "PARTS SHIP": "MELI YA VIPURI",
+    "LAND ON THE PARTS SHIP": "TUA KWENYE MELI YA VIPURI",
+    "WAITING TO RESTOCK": "TUNASUBIRI BIDHAA MPYA",
+    "The latest parts will be shown here. Check back soon.": "Vipuri vipya zaidi vitaonyeshwa hapa. Rudi tena hivi karibuni.",
+    "BOOST LOCKED": "KASI IMEFUNGWA"
   }
 }

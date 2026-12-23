@@ -9,6 +9,9 @@ export const BUZZ: Partial<Record<DogfightEvent, number | number[]>> = {
   down: [150, 60, 250],    // the craft is destroyed
   boom: 30,                // an enemy blown up
   shardHit: 30,            // debris took out a chaser
+  // The light-speed jump: a hard rumble that builds for the whole trip (it ends just before the jump does), then the thump of arriving.
+  warpIn: [180, 40, 260, 35, 360, 30, 480, 25, 620, 20, 760, 15, 1100],
+  warpOut: [260, 50, 420],
 };
 /** Light bullet buzzes are spaced out so rapid fire does not become one long hum; heavy hits always come through. */
 const GAP = 70;

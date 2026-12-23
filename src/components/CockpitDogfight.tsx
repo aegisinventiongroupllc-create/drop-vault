@@ -7,7 +7,7 @@ import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, GAME, HALOS, newDogfight, scoreboard, teamsLeft, type Dogfight, type GameMode, type DogfightEvent, type PerkKind, type Pilot, type Power, type ScoreRow } from "@/lib/dogfight";
-import { gravityLean, mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
+import { gravityLean, mouseStick, newControls, screenLean, tapBoost, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio, savedLaserSound } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { beginFlight, loadMyRecord, loadStandings, loadStations, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
@@ -18,7 +18,7 @@ import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import StationDock from "@/components/dogfight/StationDock";
 import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
-import { canDock, canLand, chooseWarp } from "@/lib/dogfight";
+import { canDock, canLand, chooseWarp, shipNear } from "@/lib/dogfight";
 import StationSelect from "@/components/dogfight/StationSelect";
 import { countryFeedTitle } from "@/lib/feed";
 import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
@@ -26,7 +26,7 @@ import { stationFeedLink, stationVisit } from "@/lib/stationVisit";
 import { watchExplorers } from "@/lib/dogfightSupabase";
 import { uiTranslation } from "@/lib/uiTranslation";
 import { getAutoLang } from "@/lib/siteTranslate";
-import { loadSpaceFeed, paintFeedScreen, type ScreenFeed } from "@/lib/spaceFeed";
+import { loadSpaceFeed, paintFeedScreen, paintFeedStrip, type ScreenFeed } from "@/lib/spaceFeed";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
@@ -185,7 +185,7 @@ export default function CockpitDogfight() {
   const [watching, setWatching] = useState(false);
   const watchTimer = useRef<number>();
 
-  const dockRef = useRef<() => void>(() => undefined), talkRef = useRef<() => void>(() => undefined);
+  const dockRef = useRef<() => void>(() => undefined), boostRef = useRef<() => void>(() => undefined), talkRef = useRef<() => void>(() => undefined);
   /** When the craft last stood completely still: comms can be opened for a few seconds after, so a thumb can leave STOP to press it. */
   const stoppedAt = useRef(-1e9);
   const rig = useRef<Rig>();
@@ -193,7 +193,7 @@ export default function CockpitDogfight() {
   const game = rig.current;
 
   /** Reset this sector's destination choices and preserve the shared feed screen. */
-  const openGates = () => { game.explore = { codes: [], version: (game.explore?.version ?? 0) + 1, screen: game.explore?.screen ?? null, screenVersion: game.explore?.screenVersion ?? 0 }; };
+  const openGates = () => { game.explore = { codes: [], version: (game.explore?.version ?? 0) + 1, screen: game.explore?.screen ?? null, strip: game.explore?.strip ?? null, screenVersion: game.explore?.screenVersion ?? 0 }; };
   useEffect(() => {
     if (!explore || phase !== "flying") return;
     return watchExplorers(sectorCode, count => { game.state.explorers = count; });
@@ -233,7 +233,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -319,6 +319,7 @@ export default function CockpitDogfight() {
       if (event.code === "KeyT" && !event.repeat) { event.preventDefault(); talkRef.current(); return; }
       if (event.code === "KeyL" && !event.repeat) { event.preventDefault(); dockRef.current(); return; }
       if (event.code === "KeyH" && !event.repeat) { event.preventDefault(); returnToHangar(); return; }
+      if ((event.code === "ShiftLeft" || event.code === "ShiftRight") && !event.repeat) boostRef.current();
       if (GAME_KEYS.has(event.code)) { c.keys.add(event.code); event.preventDefault(); }
       if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") c.powerQ = (Number(event.code.slice(5)) - 1) as Power;
       if (event.code === "KeyF") c.missileQ = true;
@@ -392,6 +393,18 @@ export default function CockpitDogfight() {
     setThumb(null); setDocked(true);
   };
   dockRef.current = dock;
+  /** Landing on a parts ship stands the flight still and opens its counter; the shelves are empty until the owner stocks them. */
+  const [ship, setShip] = useState(false), [restock, setRestock] = useState(false), [boostLock, setBoostLock] = useState(false);
+  const landShip = () => {
+    if (shipNear(game.state) < 0) return;
+    game.state.docked = true;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    setThumb(null); setRestock(true);
+  };
+  const leaveShip = () => { game.state.docked = false; setRestock(false); grabMouse(); };
+  const boostTapped = () => setBoostLock(tapBoost(game.controls, performance.now()));
+  boostRef.current = boostTapped;
   /** Comms: a pilot who has come to a full stop can write to other stopped pilots; the fight stands still meanwhile. */
   const [comms, setComms] = useState(false);
   const talk = () => {
@@ -406,7 +419,7 @@ export default function CockpitDogfight() {
   const hangUp = () => { game.state.docked = false; setComms(false); grabMouse(); };
   const deploy = (code: string) => { setSector(code); game.state.docked = false; setDocked(false); grabMouse(); };
   const returnToHangar = () => {
-    setDocked(false); setComms(false);
+    setDocked(false); setComms(false); setRestock(false); game.controls.boostLock = false; setBoostLock(false);
     // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
     game.state = parked();
     Object.assign(game.controls, newControls(touch));
@@ -454,8 +467,9 @@ export default function CockpitDogfight() {
   useEffect(() => {
     if (!explore) return;
     let current = true, feed: ScreenFeed = { state: "guest", posts: [] }, flag: HTMLImageElement | null = null;
-    const canvas = document.createElement("canvas"), global = sectorCode === GLOBAL_STATION;
-    const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), feed, { land: uiTranslation(GALAXY_COPY.landPad, getAutoLang() || "en"), open: uiTranslation(GALAXY_COPY.screenOpen, getAutoLang() || "en") }, flag); if (game.explore) { game.explore.screen = canvas; game.explore.screenVersion += 1; } };
+    const canvas = document.createElement("canvas"), strip = document.createElement("canvas"), global = sectorCode === GLOBAL_STATION;
+    const say = (text: string) => uiTranslation(text, getAutoLang() || "en");
+    const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), say(GALAXY_COPY.screenNote), flag); paintFeedStrip(strip, feed, { land: say(GALAXY_COPY.landPad), open: say(GALAXY_COPY.screenOpen), note: say(GALAXY_COPY.screenNote) }); if (game.explore) { game.explore.screen = canvas; game.explore.strip = strip; game.explore.screenVersion += 1; } };
     show();
     if (!global) void loadScreenFlag(sectorCode).then(url => { if (!url || !current) return; const picture = new Image(); picture.onload = () => { flag = picture; show(); }; picture.src = url; });
     void loadSpaceFeed(global ? null : sectorCode).then(found => { feed = found; show(); });
@@ -509,6 +523,8 @@ export default function CockpitDogfight() {
   const perkBar = flying && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
     {!docked && !comms && !choosing && <button type="button" data-testid="mode-switch" data-mode={explore ? "explore" : "fight"} onPointerDown={event => event.stopPropagation()} onClick={() => (explore ? start(undefined, "tdm") : startExplore())} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>{explore ? GALAXY_COPY.fightMode : GALAXY_COPY.exploreMode}</button>}
     {land && !docked && !comms && <Link to={`${stationFeedLink(sectorCode)}&from=explore`} data-testid="land-now" onPointerDown={event => event.stopPropagation()} className="hud-panel pointer-events-auto flex min-h-11 items-center px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.landNow}</Link>}
+    {ship && !docked && !comms && <button type="button" data-testid="ship-land" onPointerDown={event => event.stopPropagation()} onClick={landShip} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.landShip}</button>}
+    {boostLock && <p data-testid="boost-locked" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.boostLocked}</p>}
     {!explore && !docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
     {gauges.linked && <p data-testid="gunner-seat" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))" }}>{GALAXY_COPY.gunnerSeat}</p>}
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
@@ -535,6 +551,14 @@ export default function CockpitDogfight() {
         <StationSelect value={pick} onPick={setPick} testId="wormhole-country" preferred={home} />
         <Button variant="neon" data-testid="wormhole-jump" disabled={!pick} className="mt-3 h-auto min-h-12 w-full whitespace-normal" onClick={() => jumpTo(pick)}>{GALAXY_COPY.jump}</Button>
         <Button variant="outline" data-testid="wormhole-cancel" className="mt-2 h-auto min-h-11 w-full whitespace-normal" onClick={() => jumpTo(null)}>{GALAXY_COPY.cancel}</Button>
+      </section>
+    </div>}
+    {flying && restock && <div data-testid="ship-restock" role="dialog" aria-modal="true" aria-label={GALAXY_COPY.restock} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-background/70 p-3" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <section className="lobby-panel w-full max-w-sm px-4 py-5 text-center">
+        <p className="lobby-holo text-[11px] font-bold tracking-[.22em]"><span className="notranslate" translate="no">DTT</span> {GALAXY_COPY.partsShip}</p>
+        <h2 className="mt-2 font-display text-xl font-bold tracking-wider text-primary">{GALAXY_COPY.restock}</h2>
+        <p className="mt-2 text-sm leading-snug text-foreground">{GALAXY_COPY.restockHelp}</p>
+        <Button variant="neon" data-testid="ship-deploy" className="mt-4 h-auto min-h-12 w-full whitespace-normal" onClick={leaveShip}>{GALAXY_COPY.deploy}</Button>
       </section>
     </div>}
     {flying && docked && <StationDock code={sectorCode} members={stations.find(row => row.country === sectorCode)?.members ?? 0} onDeploy={deploy} />}
@@ -629,7 +653,7 @@ export default function CockpitDogfight() {
             <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
             <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>
             <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight ${tall ? "col-start-2" : ""}`}>{GALAXY_COPY.stop}</button>
-            <button type="button" data-testid="boost-button" {...hold("boostBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
+            <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
           </div>
           <div className="grid grid-cols-6 gap-x-1.5 gap-y-2 [&>*]:place-self-center">
           <p data-testid="heavy-hint" className="hud-label col-span-2 w-14 text-center text-[8px] leading-tight" style={lockColor ? { color: lockColor } : undefined}>{lockState === "none" ? GALAXY_COPY.tapLaunch : lockState === "off" ? GALAXY_COPY.tapArm : lockState === "locked" ? GALAXY_COPY.locked : GALAXY_COPY.locking}</p>

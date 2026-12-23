@@ -2,6 +2,7 @@ import { buzz } from "@/lib/dogfightHaptics";
 import "@/lib/threeSourceTags";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import PartsShips from "@/components/dogfight/PartsShips";
 import Wormholes from "@/components/dogfight/Wormholes";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -594,6 +595,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     <Objective rig={rig} dot={art.dot} />
     {/* Explore flight: country wormholes on the outer edge with their billboards, the feed screen and landing pad, and the light-speed jump. */}
     <Suspense fallback={null}><Wormholes rig={rig} dot={art.dot} /></Suspense>
+    {/* Explore flight: the big DTT parts ships with their landing decks and the jets coming and going. */}
+    <PartsShips rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} />
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>

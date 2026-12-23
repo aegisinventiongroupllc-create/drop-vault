@@ -10,7 +10,7 @@ import { uiTranslation } from "@/lib/uiTranslation";
 import { SCREEN as FEED_SCREEN } from "@/lib/spaceFeed";
 
 // The owner wants all of this huge: a wormhole fills the sky up close, and the billboards and screen read from far away.
-const SWIRL = WARP.r * 4.4, BOARD = [1180, 553] as const, SCREEN = [2200, 1238] as const, TUNNEL = { r: 70, length: 2200 } as const;
+const SWIRL = WARP.r * 4.4, BOARD = [1180, 553] as const, TV = 1200 / FEED_SCREEN.width, SCREEN = [1200, (FEED_SCREEN.head + FEED_SCREEN.view) * TV] as const, HEAD = FEED_SCREEN.head * TV, ROLL = 46, TUNNEL = { r: 70, length: 2200 } as const, RINGS = 7;
 const GATES = WARP.gates + 1;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -34,14 +34,34 @@ function paintStreaks(seed: number): HTMLCanvasElement {
   const ctx = canvas.getContext("2d"); if (!ctx) return canvas;
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 512, 1024);
   ctx.globalCompositeOperation = "lighter";
-  const part = (n: number) => n - Math.floor(n), hues = [322, 300, 275, 200, 45, 340];
-  for (let i = 0; i < 90; i++) {
+  const part = (n: number) => n - Math.floor(n), hues = [322, 300, 275, 235, 200, 175, 140, 60, 38, 12, 340];
+  for (let i = 0; i < 150; i++) {
     const x = 512 * part(i * 0.618 + seed), y = 1024 * part(i * 0.377 + seed * 3), long = 180 + 620 * part(i * 0.271), wide = 1.5 + 5 * part(i * 0.53), white = part(i * 0.91) > 0.82;
     for (const shift of [0, -1024]) {
       const line = ctx.createLinearGradient(0, y + shift, 0, y + shift + long);
-      const color = white ? "255,255,255" : new THREE.Color().setHSL(hues[i % hues.length] / 360, 1, 0.62).toArray().map(v => Math.round(v * 255)).join(",");
-      line.addColorStop(0, `rgba(${color},0)`); line.addColorStop(0.5, `rgba(${color},${0.5 + 0.4 * part(i * 0.13)})`); line.addColorStop(1, `rgba(${color},0)`);
+      const color = white ? "255,255,255" : new THREE.Color().setHSL(hues[i % hues.length] / 360, 1, 0.64).toArray().map(v => Math.round(v * 255)).join(",");
+      line.addColorStop(0, `rgba(${color},0)`); line.addColorStop(0.5, `rgba(${color},${0.62 + 0.38 * part(i * 0.13)})`); line.addColorStop(1, `rgba(${color},0)`);
       ctx.fillStyle = line; ctx.fillRect(x, y + shift, wide, long);
+    }
+  }
+  return canvas;
+}
+
+/** The wall of the wormhole: soft clouds of every colour that join up edge to edge, so the wall can turn and rush past for ever. */
+function paintClouds(): HTMLCanvasElement {
+  const size = 512, canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d"); if (!ctx) return canvas;
+  ctx.fillStyle = "#04000a"; ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = "lighter";
+  const part = (n: number) => n - Math.floor(n);
+  for (let i = 0; i < 46; i++) {
+    const x = size * part(i * 0.618 + 0.11), y = size * part(i * 0.377 + 0.29), r = 50 + 120 * part(i * 0.731), hue = Math.round(360 * part(i * 0.137 + 0.8)), bright = 0.2 + 0.26 * part(i * 0.419);
+    // Each cloud is drawn again one tile over wherever it crosses an edge.
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+      if (x + dx + r < 0 || x + dx - r > size || y + dy + r < 0 || y + dy - r > size) continue;
+      const cloud = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+      cloud.addColorStop(0, `hsla(${hue},100%,62%,${bright})`); cloud.addColorStop(0.55, `hsla(${(hue + 30) % 360},100%,50%,${bright * 0.45})`); cloud.addColorStop(1, "hsla(0,0%,0%,0)");
+      ctx.fillStyle = cloud; ctx.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
     }
   }
   return canvas;
@@ -71,16 +91,21 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     const board = () => { const canvas = document.createElement("canvas"); paintBoard(canvas, "", "", ""); const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return { canvas, map }; };
     const streaks = [0.13, 0.57].map(seed => { const map = new THREE.CanvasTexture(paintStreaks(seed)); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2); return map; });
     // The screen keeps one size for its whole life, so the picture can be swapped without rebuilding it.
-    const blank = document.createElement("canvas"); blank.width = FEED_SCREEN.width; blank.height = FEED_SCREEN.height;
+    const blank = document.createElement("canvas"); blank.width = FEED_SCREEN.width; blank.height = FEED_SCREEN.head;
     const screen = new THREE.CanvasTexture(blank); screen.colorSpace = THREE.SRGBColorSpace; screen.anisotropy = 8;
+    // The long feed under the title: the plane shows a window onto it, and the window rolls down the strip for ever.
+    const long = document.createElement("canvas"); long.width = FEED_SCREEN.width; long.height = FEED_SCREEN.card * FEED_SCREEN.cards;
+    const strip = new THREE.CanvasTexture(long); strip.colorSpace = THREE.SRGBColorSpace; strip.anisotropy = 8; strip.wrapT = THREE.RepeatWrapping;
+    strip.repeat.set(1, FEED_SCREEN.view / long.height); strip.offset.y = 1 - strip.repeat.y;
     const promo = board(); paintBoard(promo.canvas, "DTT", "SPACE GALAXY", "FLY FREE"); promo.map.needsUpdate = true;
     // The owner's open invitation to brands; no brand is named until one has agreed.
     const advert = board(); paintBoard(advert.canvas, "ADVERTISE HERE", "YOUR BRAND", "ADMIN@DTTMEDIALLC.COM"); advert.map.needsUpdate = true;
-    return { advert, boards: Array.from({ length: GATES }, board), promo, streaks, screen, tube: new THREE.CylinderGeometry(TUNNEL.r, TUNNEL.r * 0.35, TUNNEL.length, 40, 1, true).rotateX(Math.PI / 2) };
+    const clouds = new THREE.CanvasTexture(paintClouds()); clouds.colorSpace = THREE.SRGBColorSpace; clouds.wrapS = clouds.wrapT = THREE.RepeatWrapping; clouds.repeat.set(3, 2);
+    return { advert, boards: Array.from({ length: GATES }, board), promo, streaks, screen, strip, clouds, tube: new THREE.CylinderGeometry(TUNNEL.r, TUNNEL.r * 0.35, TUNNEL.length, 40, 1, true).rotateX(Math.PI / 2) };
   }, []);
-  useEffect(() => () => { art.boards.forEach(board => board.map.dispose()); art.promo.map.dispose(); art.advert.map.dispose(); art.streaks.forEach(map => map.dispose()); art.screen.dispose(); art.tube.dispose(); }, [art]);
+  useEffect(() => () => { art.boards.forEach(board => board.map.dispose()); art.promo.map.dispose(); art.advert.map.dispose(); art.streaks.forEach(map => map.dispose()); art.clouds.dispose(); art.screen.dispose(); art.strip.dispose(); art.tube.dispose(); }, [art]);
 
-  const root = useRef<THREE.Group>(null), gates = useRef<(THREE.Group | null)[]>([]), place = useRef<THREE.Group>(null), tunnel = useRef<THREE.Group>(null), flash = useRef<THREE.Sprite>(null), lamps = useRef<(THREE.Sprite | null)[]>([]);
+  const root = useRef<THREE.Group>(null), gates = useRef<(THREE.Group | null)[]>([]), place = useRef<THREE.Group>(null), tv = useRef<THREE.Group>(null), tunnel = useRef<THREE.Group>(null), flash = useRef<THREE.Sprite>(null), wall = useRef<THREE.Mesh>(null), core = useRef<THREE.Sprite>(null), dark = useRef<THREE.Mesh>(null), lines = useRef<(THREE.Mesh | null)[]>([]), rings = useRef<(THREE.Mesh | null)[]>([]), lamps = useRef<(THREE.Sprite | null)[]>([]);
   const memo = useRef({ version: -1, screenVersion: -1, flash: 0, drawn: 0, paint: 0 });
   useFrame(({ camera, clock }, delta) => {
     const s = rig.state, m = memo.current, on = s.gates.length > 0, t = rig.calm ? 0 : clock.elapsedTime, dt = Math.min(delta, 0.05);
@@ -96,7 +121,17 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
         paintBoard(board.canvas, words(GALAXY_COPY.title), words(GALAXY_COPY.pickGate), "DTT"); board.map.needsUpdate = true;
       });
     }
-    if (on && look?.screen && look.screenVersion !== m.screenVersion) { m.screenVersion = look.screenVersion; art.screen.image = look.screen; art.screen.needsUpdate = true; }
+    if (on && look?.screen && look.screenVersion !== m.screenVersion) {
+      m.screenVersion = look.screenVersion; art.screen.image = look.screen; art.screen.needsUpdate = true;
+      if (look.strip) { art.strip.image = look.strip; art.strip.offset.y = 1 - art.strip.repeat.y; art.strip.needsUpdate = true; }
+    }
+    // The feed rolls upward like a feed being read; it stands still for visitors who asked for less motion.
+    if (on && !rig.calm) art.strip.offset.y = (art.strip.offset.y - dt * ROLL / (FEED_SCREEN.card * FEED_SCREEN.cards) + 1) % 1;
+    // From far away the TV is drawn closer and smaller, so it looks just as far and just as big but never drops out of sight.
+    if (on && tv.current) {
+      const dx = WARP.screen.x - camera.position.x, dy = WARP.screen.y - camera.position.y, dz = WARP.screen.z - camera.position.z, scale = Math.min(1, 3600 / Math.max(1, Math.hypot(dx, dy, dz)));
+      tv.current.position.set(camera.position.x + dx * scale, camera.position.y + dy * scale, camera.position.z + dz * scale); tv.current.scale.setScalar(scale);
+    }
     // --- Each wormhole faces the pilot, turns slowly, and the nearest one pulses white as the craft closes in ---
     if (on) gates.current.forEach((group, i) => {
       const at = s.gates[i]; if (!group) return;
@@ -108,7 +143,8 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
       const near = i === s.gateAt ? s.gateNear : 0, beat = rig.calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 4.2);
       const [outer, inner, pulse, left, right] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Mesh, THREE.Mesh];
       outer.rotation.z = t * 0.22 + i; inner.rotation.z = -t * 0.5 - i * 2;
-      (outer.material as THREE.MeshBasicMaterial).color.setScalar(0.85 + 0.5 * near); (inner.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * near;
+      (outer.material as THREE.MeshBasicMaterial).color.setScalar(0.85 + 0.5 * near); (inner.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.4 * near;
+      if (!rig.calm) (inner.material as THREE.MeshBasicMaterial).color.setHSL((t * 0.07 + i * 0.19) % 1, 0.85, 0.66);
       pulse.material.opacity = near * (0.3 + 0.5 * beat); pulse.scale.setScalar(SWIRL * (0.5 + 0.55 * near + 0.12 * beat));
       left.position.y = 90 + Math.sin(t * 0.5 + i) * 40; right.position.y = -110 + Math.cos(t * 0.45 + i * 1.7) * 40;
     });
@@ -122,14 +158,29 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
       const warm = on && m.drawn < 3; if (on) m.drawn += 1; else m.drawn = 0;
       tunnel.current.visible = show > 0.001 || m.flash > 0.001 || warm;
       tunnel.current.position.copy(camera.position); tunnel.current.quaternion.copy(camera.quaternion);
-      const swell = rig.calm ? 0.7 : 0.72 + 0.28 * Math.sin(clock.elapsedTime * 7.5);
+      // The colours swell and ease quickly, and the whole wall travels round the colour wheel as the craft goes deeper.
+      const now = clock.elapsedTime, swell = rig.calm ? 0.7 : 0.7 + 0.3 * Math.sin(now * 7.5), hue = rig.calm ? 0.88 : (now * 0.22) % 1;
       // Space itself goes dark behind the colours, so nothing of the old sector shows through the jump.
-      ((tunnel.current.children[3] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = warm ? 0 : Math.min(1, show * 1.4);
-      tunnel.current.children.slice(0, 2).forEach((child, i) => {
-        const material = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-        material.opacity = warm ? 0.01 : show * swell * (i ? 0.7 : 1);
+      if (dark.current) (dark.current.material as THREE.MeshBasicMaterial).opacity = warm ? 0 : Math.min(1, show * 1.4);
+      if (wall.current) {
+        const material = wall.current.material as THREE.MeshBasicMaterial;
+        material.opacity = warm ? 0.01 : show * (0.75 + 0.25 * swell); material.color.setHSL(hue, 0.55, 0.78);
+        if (!rig.calm && material.map) { material.map.offset.y -= dt * 0.9; material.map.offset.x += dt * 0.16; }
+      }
+      lines.current.forEach((mesh, i) => {
+        if (!mesh) return;
+        const material = mesh.material as THREE.MeshBasicMaterial;
+        material.opacity = warm ? 0.01 : show * swell * (i ? 0.8 : 1);
         if (!rig.calm && material.map) { material.map.offset.y -= dt * (i ? 1.7 : 2.6); material.map.offset.x += dt * (i ? -0.05 : 0.04); }
       });
+      // Rings of light fly up out of the far end and past the canopy, each a different colour.
+      rings.current.forEach((ring, i) => {
+        if (!ring) return;
+        const along = rig.calm ? i / RINGS : (now * 0.55 + i / RINGS) % 1, material = ring.material as THREE.MeshBasicMaterial;
+        ring.position.z = -900 + along * 900; ring.scale.setScalar(26 + along * 40); ring.rotation.z = now * (i % 2 ? 0.8 : -0.6) + i;
+        material.color.setHSL((hue + i / RINGS) % 1, 1, 0.62); material.opacity = warm ? 0.01 : show * Math.sin(along * Math.PI) * 0.85;
+      });
+      if (core.current) { core.current.material.opacity = warm ? 0.01 : show * (0.55 + 0.35 * swell); core.current.material.color.setHSL((hue + 0.5) % 1, 0.7, 0.8); core.current.scale.setScalar(150 + 60 * swell); }
       if (flash.current) flash.current.material.opacity = (rig.calm ? 0.5 : 0.95) * m.flash;
     }
   });
@@ -146,9 +197,12 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     </group>
     {/* Where a jump ends: the sector's feed on a giant screen, and the landing pad under it. */}
     <group ref={place} visible={false}>
-      <mesh position={[WARP.screen.x, WARP.screen.y, WARP.screen.z - 6]}><planeGeometry args={[SCREEN[0] + 60, SCREEN[1] + 60]} /><meshBasicMaterial color="#14060f" toneMapped={false} /></mesh>
-      <mesh position={[WARP.screen.x, WARP.screen.y, WARP.screen.z]}><planeGeometry args={[SCREEN[0], SCREEN[1]]} /><meshBasicMaterial map={art.screen} toneMapped={false} /></mesh>
-      <sprite position={[WARP.screen.x, WARP.screen.y, WARP.screen.z - 40]} scale={[SCREEN[0] * 2, SCREEN[1] * 2.2, 1]} renderOrder={-6}><spriteMaterial map={dot} color="#ff2d95" opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+      <group ref={tv} position={[WARP.screen.x, WARP.screen.y, WARP.screen.z]}>
+      <mesh position={[0, 0, -6]}><planeGeometry args={[SCREEN[0] + 70, SCREEN[1] + 70]} /><meshBasicMaterial color="#ff2d95" toneMapped={false} /></mesh>
+      <mesh position={[0, (SCREEN[1] - HEAD) / 2, 0]}><planeGeometry args={[SCREEN[0], HEAD]} /><meshBasicMaterial map={art.screen} toneMapped={false} /></mesh>
+      <mesh position={[0, -HEAD / 2, 0]}><planeGeometry args={[SCREEN[0], SCREEN[1] - HEAD]} /><meshBasicMaterial map={art.strip} toneMapped={false} /></mesh>
+      <sprite position={[0, 0, -40]} scale={[SCREEN[0] * 2, SCREEN[1] * 2.2, 1]} renderOrder={-6}><spriteMaterial map={dot} color="#ff2d95" opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+      </group>
       <group position={[WARP.pad.at.x, WARP.pad.at.y - 30, WARP.pad.at.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh><circleGeometry args={[WARP.pad.r, 48]} /><meshBasicMaterial color="#1a0a18" side={THREE.DoubleSide} toneMapped={false} /></mesh>
         <mesh position={[0, 0, 1]}><ringGeometry args={[WARP.pad.r * 0.86, WARP.pad.r, 64]} /><meshBasicMaterial color="#ff2d95" side={THREE.DoubleSide} toneMapped={false} /></mesh>
@@ -159,11 +213,18 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     </group>
     {/* Drawn over the whole sector but under the cockpit (4 and up), so the jump is watched through the canopy. */}
     <group ref={tunnel} visible={false}>
-      {art.streaks.map((map, i) => <mesh key={i} geometry={art.tube} scale={i ? 0.6 : 1} renderOrder={3.6 + i * 0.1} frustumCulled={false}>
+      <mesh ref={dark} renderOrder={3.5} frustumCulled={false}><sphereGeometry args={[40, 16, 8]} /><meshBasicMaterial color="#05010a" side={THREE.BackSide} transparent opacity={0} depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
+      <mesh ref={wall} geometry={art.tube} scale={1.25} renderOrder={3.55} frustumCulled={false}>
+        <meshBasicMaterial map={art.clouds} side={THREE.BackSide} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+      </mesh>
+      {art.streaks.map((map, i) => <mesh key={i} ref={node => { lines.current[i] = node; }} geometry={art.tube} scale={i ? 0.6 : 1} renderOrder={3.6 + i * 0.1} frustumCulled={false}>
         <meshBasicMaterial map={map} side={THREE.BackSide} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
       </mesh>)}
+      {Array.from({ length: RINGS }, (_, i) => <mesh key={i} ref={node => { rings.current[i] = node; }} renderOrder={3.75} frustumCulled={false}>
+        <ringGeometry args={[0.93, 1, 72]} /><meshBasicMaterial transparent opacity={0} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthTest={false} depthWrite={false} toneMapped={false} />
+      </mesh>)}
+      <sprite ref={core} position={[0, 0, -950]} renderOrder={3.78}><spriteMaterial map={dot} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>
       <sprite ref={flash} position={[0, 0, -8]} scale={[60, 60, 1]} renderOrder={3.8}><spriteMaterial map={dot} color="#ffffff" transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>
-      <mesh renderOrder={3.5} frustumCulled={false}><sphereGeometry args={[40, 16, 8]} /><meshBasicMaterial color="#05010a" side={THREE.BackSide} transparent opacity={0} depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
     </group>
   </>;
 }

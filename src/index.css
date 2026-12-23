@@ -392,6 +392,8 @@
 /* Thumb controls are thin tactical glass: the fight shows through them and only the weapon keys carry colour. */
 .hud-key { position: relative; border: 1px solid hsl(var(--hud) / .3); background: hsl(var(--background) / .16); color: hsl(var(--foreground) / .82); text-shadow: 0 0 3px hsl(var(--background)); }
 .hud-key[data-fire] { border-color: hsl(var(--primary) / .7); background: hsl(var(--primary) / .1); }
+/* Boost locked on by a double tap: a solid ring that stays lit until the next double tap. */
+.hud-key[data-locked] { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .28); color: hsl(var(--foreground)); box-shadow: 0 0 0 3px hsl(var(--primary)), 0 0 18px 4px hsl(var(--primary) / .8), inset 0 0 10px hsl(var(--primary) / .5); }
 .hud-key:active { background: hsl(var(--primary) / .32); border-color: hsl(var(--primary)); }
 .torpedo-meter { padding: .35rem .6rem .45rem; border: 1px solid hsl(var(--hud) / .6); background: hsl(var(--background) / .6); backdrop-filter: blur(6px); color: hsl(var(--hud)); text-shadow: 0 0 3px hsl(var(--background)); }
 .torpedo-meter[data-state="clear"] { display: none; }
