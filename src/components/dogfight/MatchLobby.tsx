@@ -22,8 +22,7 @@ function SearchGlobe({ calm }: { calm: boolean }) {
   const still = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   return <div className="match-globe" data-testid="match-globe" data-calm={calm || undefined}>
     <span className="match-globe-ring" aria-hidden="true" />
-    <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={84} speed={still ? 0 : calm ? 0.35 : 1.1} lights backdrop={false} lowPower /></GlobeOverrideContext.Provider>
-    <span className="match-globe-mark notranslate font-display" translate="no" aria-hidden="true">DTT</span>
+    <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={112} speed={still ? 0 : calm ? 0.35 : 1.1} lights backdrop={false} sharp /></GlobeOverrideContext.Provider>
   </div>;
 }
 

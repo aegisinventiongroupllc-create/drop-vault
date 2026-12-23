@@ -9,6 +9,7 @@ import GlobalSearch from "@/components/GlobalSearch";
 import CreatorProfile from "@/components/CreatorProfile";
 import MemberDashboard from "@/components/MemberDashboard";
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
+import GalaxyPilotCard, { IdentityHeading } from "@/components/dogfight/GalaxyPilotCard";
 import DashboardColorPicker from "@/components/DashboardColorPicker";
 import LegalFooter from "@/components/LegalFooter";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
       <Button variant={requestSection === "messages" ? "default" : "ghost"} onClick={() => setRequestSection("messages")}>MESSAGES</Button>
     </div>{dashboard(requestSection)}
   </>;
-  if (id === "profile") return <div className="px-4"><ProfileIdentityEditor /><LegalFooter /></div>;
+  if (id === "profile") return <div className="px-4"><IdentityHeading step="1" title="TWERK FEED PROFILE" note="Your name and picture that creators and fans see on DTT." /><ProfileIdentityEditor /><GalaxyPilotCard /><LegalFooter /></div>;
   return <div className="space-y-5 px-4">
     <DashboardColorPicker />
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"><h2 className="text-base font-semibold text-foreground">Language Preferences</h2><LanguageToggle /></div>

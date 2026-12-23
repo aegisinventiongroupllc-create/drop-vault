@@ -30,6 +30,7 @@ import CreatorIdVerification from "@/components/CreatorIdVerification";
 import CreatorDrafts from "@/components/CreatorDrafts";
 import CreatorParticipants from "@/components/CreatorParticipants";
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
+import GalaxyPilotCard from "@/components/dogfight/GalaxyPilotCard";
 import ProfileAvatar, { DEFAULT_AVATAR, parseAvatarConfig, type AvatarConfig } from "@/components/ProfileAvatar";
 import CreatorProfilePhotoGallery from "@/components/CreatorProfilePhotoGallery";
 import CreatorBackdropPicker from "@/components/CreatorBackdropPicker";
@@ -823,11 +824,12 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
           <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
               <Users className="w-5 h-5 text-primary" />
-              <h3 className="text-base font-semibold text-foreground">Profile Info</h3>
+              <h3 className="text-base font-semibold text-foreground">1 · Twerk Feed Profile</h3>
             </div>
             <p className="text-xs text-muted-foreground mb-3">Build the private identity fans see throughout DTT. Your email and legal name are never shown.</p>
               <ProfileIdentityEditor compact creator onSaved={(handle, avatar) => { setProfileUsername(handle); setProfileAvatar(avatar); }} />
           </div>
+          <GalaxyPilotCard />
 
           {authUserId && (
             <div className="bg-card border border-border rounded-xl p-4">

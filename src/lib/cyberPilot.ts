@@ -1,4 +1,5 @@
 import suitArt from "@/assets/cockpit/dtt-cyber-helmet.webp.asset.json";
+import fullArt from "@/assets/cockpit/dtt-cyber-suit-full.webp.asset.json";
 import { neonOf } from "@/lib/shipBuild";
 
 /** Close-up shiny-black helmet whose face opening is transparent, so the pilot's face sits behind the rim. */
@@ -31,17 +32,17 @@ export function tintSuitPixels(pixels: Uint8ClampedArray, color: string): void {
 export function loadPilotImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => { const image = new Image(); image.crossOrigin = "anonymous"; image.onload = () => resolve(image); image.onerror = () => reject(new Error("unreadable")); image.src = src; });
 }
-let tinted: { suit: HTMLImageElement; color: string; layer: HTMLCanvasElement } | undefined;
-/** The helmet with its circuits in the chosen neon, recoloured once per color so the visor can animate smoothly. */
-export function tintedSuit(suit: HTMLImageElement, color: string): HTMLCanvasElement {
-  const hex = neonOf(color);
-  if (tinted?.suit === suit && tinted.color === hex) return tinted.layer;
-  const layer = document.createElement("canvas"); layer.width = layer.height = SIDE;
+const tinted = new Map<HTMLImageElement, { color: string; layer: HTMLCanvasElement }>();
+/** The armor with its circuits in the chosen neon, recoloured once per color so the visor can animate smoothly. */
+export function tintedSuit(suit: HTMLImageElement, color: string, width = SIDE, height = SIDE): HTMLCanvasElement {
+  const hex = neonOf(color), kept = tinted.get(suit);
+  if (kept?.color === hex) return kept.layer;
+  const layer = kept?.layer ?? document.createElement("canvas"); layer.width = width; layer.height = height;
   const ctx = layer.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("unreadable");
-  ctx.drawImage(suit, 0, 0, SIDE, SIDE);
-  const pixels = ctx.getImageData(0, 0, SIDE, SIDE); tintSuitPixels(pixels.data, hex); ctx.putImageData(pixels, 0, 0);
-  tinted = { suit, color: hex, layer };
+  ctx.drawImage(suit, 0, 0, width, height);
+  const pixels = ctx.getImageData(0, 0, width, height); tintSuitPixels(pixels.data, hex); ctx.putImageData(pixels, 0, 0);
+  tinted.set(suit, { color: hex, layer });
   return layer;
 }
 const glowOf = (color: string, alpha: number) => { const hex = neonOf(color); return `rgba(${[1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)).join(",")},${alpha})`; };
@@ -136,4 +137,57 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   // The circuits surge as the plates lock, then settle back to their normal glow.
   const surge = bell(shut, 0.6, 1);
   if (surge > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * surge; ctx.drawImage(helmet, 0, 0, SIDE, SIDE); ctx.restore(); }
+}
+
+/** Helmet-off look: the whole armored pilot holding the helmet, with the pilot's own head and hair above the collar. */
+/** The armor picture is drawn `top` pixels down, leaving room above the collar for the head and hair. */
+export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, headY: 0.139, photoHeight: 0.185 } as const;
+export const DEFAULT_HEAD: FacePlacement = { zoom: 1.6, x: 0, y: 0 };
+let fullImage: Promise<HTMLImageElement> | undefined;
+export function loadFullSuitImage(): Promise<HTMLImageElement> {
+  return fullImage ??= loadPilotImage(fullArt.url).catch(error => { fullImage = undefined; throw error; });
+}
+/** Where the photo is drawn: sized to the armor so the head matches the body, and wide enough that long hair shows around it. */
+export function headBox(aspect: number, placement: FacePlacement) {
+  const p = boundedFace(placement), { width: W, height: H } = FULL_SUIT;
+  const h = H * FULL_SUIT.photoHeight * p.zoom, w = h * aspect;
+  return { x: W / 2 + p.x * W * 0.12 - w / 2, y: H * FULL_SUIT.headY + p.y * H * 0.08 - h / 2, w, h };
+}
+let headLayer: HTMLCanvasElement | undefined;
+/** Order matters: glow, then the soft-edged photo, then the armor, so the collar and shoulders overlap the neck and hair falls behind them. */
+export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource, face: HTMLImageElement | null, color: string, placement: FacePlacement): void {
+  const { width: W, height: H } = FULL_SUIT;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("unreadable");
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  const aura = ctx.createRadialGradient(W / 2, H * 0.3, 10, W / 2, H * 0.3, H * 0.55);
+  aura.addColorStop(0, glowOf(color, 0.2)); aura.addColorStop(1, glowOf(color, 0));
+  ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+  if (face) {
+    const box = headBox(face.naturalWidth / face.naturalHeight, placement);
+    const layer = headLayer ??= document.createElement("canvas");
+    if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; }
+    const head = layer.getContext("2d");
+    if (!head) throw new Error("unreadable");
+    head.globalCompositeOperation = "source-over"; head.clearRect(0, 0, W, H);
+    head.drawImage(face, box.x, box.y, box.w, box.h);
+    // A soft oval keeps head and hair and fades the room behind them, with no face detector.
+    head.globalCompositeOperation = "destination-in";
+    head.save(); head.translate(box.x + box.w / 2, box.y + box.h / 2); head.scale(box.w / 2, box.h / 2);
+    const soft = head.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+    soft.addColorStop(0, "rgba(0,0,0,1)"); soft.addColorStop(1, "rgba(0,0,0,0)");
+    head.fillStyle = soft; head.fillRect(-1, -1, 2, 2); head.restore();
+    ctx.drawImage(layer, 0, 0);
+  }
+  ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
+}
+/** The round badge shows head and shoulders of the full-suit picture, so the face stays readable at badge size. */
+export function fullPilotBadge(canvas: HTMLCanvasElement): string {
+  const badge = document.createElement("canvas"); badge.width = badge.height = SIDE;
+  const ctx = badge.getContext("2d");
+  if (!ctx) throw new Error("unreadable");
+  const side = FULL_SUIT.width * 0.62;
+  ctx.drawImage(canvas, (FULL_SUIT.width - side) / 2, 0, side, side, 0, 0, SIDE, SIDE);
+  return badge.toDataURL("image/jpeg", 0.88);
 }

@@ -48,10 +48,10 @@ export default function PilotSnap({ glow }: { glow: string }) {
 
   return <div className="mt-2 flex flex-col items-center gap-2 text-center" data-testid="pilot-snap">
     {draft ? <span data-testid="pilot-draft" className="inline-flex h-24 w-24 overflow-hidden rounded-full border-2" style={{ borderColor: glow, boxShadow: `0 0 14px ${glow}` }}><img src={draft} alt="" className="h-full w-full object-cover" /></span> : <PilotFace glow={glow} className="h-24 w-24" />}
-    <div className="grid w-full grid-cols-2 gap-2" role="group" aria-label={GALAXY_COPY.pilotStyle}>
+    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={GALAXY_COPY.pilotStyle}>
       <button type="button" data-testid="pilot-look" data-look="real" aria-pressed={real && !suit} disabled={busy} className={`${action} ${real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={() => { setSuit(false); setCamera(true); }}>{GALAXY_COPY.pilotReal}</button>
       <button type="button" data-testid="pilot-look" data-look="logo" aria-pressed={!real && !suit} disabled={busy} translate="no" className={`${action} notranslate ${!real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={logo}>{GALAXY_COPY.pilotLogo}</button>
-      <button type="button" data-testid="pilot-look" data-look="suit" aria-pressed={suit} className={`${action} col-span-2 ${suit ? lit : "border-foreground/30 text-foreground"}`} onClick={() => { setSuit(true); setDraft(null); setKept(false); }}>CYBER PILOT SUIT</button>
+      <button type="button" data-testid="pilot-look" data-look="suit" aria-pressed={suit} className={`${action} ${suit ? lit : "border-foreground/30 text-foreground"}`} onClick={() => { setSuit(true); setDraft(null); setKept(false); }}>CYBER PILOT SUIT</button>
     </div>
     {suit && <CyberPilotSuit key={owner} owner={owner} glow={glow} onSaved={() => { setHas(true); setSuit(false); setKept(true); }} />}
     {failed && <p role="alert" className="text-xs font-semibold text-destructive">{GALAXY_COPY.pilotFailed}</p>}

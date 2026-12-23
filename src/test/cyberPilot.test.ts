@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FACE, FACE_OPENING, boundedFace, drawCyberPilot, tintSuitPixels } from "@/lib/cyberPilot";
+import { DEFAULT_FACE, DEFAULT_HEAD, FACE_OPENING, FULL_SUIT, boundedFace, drawCyberPilot, headBox, tintSuitPixels } from "@/lib/cyberPilot";
 
 function fakeCanvas() {
   const draws: any[][] = [], ellipses: any[][] = [], arcs: any[][] = [];
@@ -52,5 +52,15 @@ describe("Cyber Pilot Suit", () => {
     const late = fakeCanvas(); drawCyberPilot(late.canvas, helmet, null, "#ff0080", DEFAULT_FACE, 0.85);
     expect(late.arcs).toHaveLength(3);
     expect(late.draws).toEqual([[helmet,0,0,512,512],[helmet,0,0,512,512]]);
+  });
+  it("helmet off: the head photo sits centred above the collar, sized to the body, and stays within the picture when moved", () => {
+    const box = headBox(1, DEFAULT_HEAD);
+    expect(box.x + box.w / 2).toBeCloseTo(FULL_SUIT.width / 2);
+    expect(box.y + box.h / 2).toBeCloseTo(FULL_SUIT.height * FULL_SUIT.headY);
+    // The photo is wider than a bare face so long hair shows, but never taller than the upper third of the suit picture.
+    expect(box.h).toBeLessThan(FULL_SUIT.height / 3);
+    const pushed = headBox(1, { zoom: 99, x: 99, y: -99 });
+    expect(pushed.h).toBeCloseTo(FULL_SUIT.height * FULL_SUIT.photoHeight * 3);
+    expect(pushed.x + pushed.w / 2).toBeCloseTo(FULL_SUIT.width * 0.62);
   });
 });

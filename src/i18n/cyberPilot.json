@@ -10,7 +10,10 @@
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Tu foto permanece aquí. Solo la insignia terminada se guarda en este dispositivo, no en tu perfil público. Esto no verifica la identidad.",
     "CLOSE HELMET": "CERRAR CASCO",
-    "OPEN HELMET": "ABRIR CASCO"
+    "OPEN HELMET": "ABRIR CASCO",
+    "HELMET ON": "CASCO PUESTO",
+    "HELMET OFF · FULL SUIT": "SIN CASCO · TRAJE COMPLETO",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Tu cabello se ve alrededor de tu cabeza. Una pared lisa detrás de ti da el mejor resultado."
   },
   "pt": {
     "ADD YOUR FACE PHOTO": "ADICIONAR FOTO DO ROSTO",
@@ -23,7 +26,10 @@
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade.",
     "CLOSE HELMET": "FECHAR CAPACETE",
-    "OPEN HELMET": "ABRIR CAPACETE"
+    "OPEN HELMET": "ABRIR CAPACETE",
+    "HELMET ON": "COM CAPACETE",
+    "HELMET OFF · FULL SUIT": "SEM CAPACETE · FATO COMPLETO",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "O teu cabelo aparece à volta da cabeça. Uma parede lisa atrás de ti dá o melhor resultado."
   },
   "fr": {
     "ADD YOUR FACE PHOTO": "AJOUTER UNE PHOTO DU VISAGE",
@@ -36,7 +42,10 @@
     "SAVE CYBER PILOT": "ENREGISTRER LE CYBERPILOTE",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Votre photo reste ici. Seul le badge final est enregistré sur cet appareil, pas sur votre profil public. Cela ne vérifie pas votre identité.",
     "CLOSE HELMET": "FERMER LE CASQUE",
-    "OPEN HELMET": "OUVRIR LE CASQUE"
+    "OPEN HELMET": "OUVRIR LE CASQUE",
+    "HELMET ON": "CASQUE MIS",
+    "HELMET OFF · FULL SUIT": "SANS CASQUE · COMBINAISON COMPLÈTE",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Vos cheveux apparaissent autour de votre tête. Un mur uni derrière vous donne le meilleur résultat."
   },
   "de": {
     "ADD YOUR FACE PHOTO": "GESICHTSFOTO HINZUFÜGEN",
@@ -49,7 +58,10 @@
     "SAVE CYBER PILOT": "CYBERPILOT SPEICHERN",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dein Foto bleibt hier. Nur das fertige Abzeichen wird auf diesem Gerät gespeichert, nicht in deinem öffentlichen Profil. Dies ist keine Identitätsprüfung.",
     "CLOSE HELMET": "HELM SCHLIESSEN",
-    "OPEN HELMET": "HELM ÖFFNEN"
+    "OPEN HELMET": "HELM ÖFFNEN",
+    "HELMET ON": "HELM AUF",
+    "HELMET OFF · FULL SUIT": "HELM AB · GANZER ANZUG",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Deine Haare sind rund um deinen Kopf zu sehen. Eine einfarbige Wand hinter dir sieht am saubersten aus."
   },
   "it": {
     "ADD YOUR FACE PHOTO": "AGGIUNGI FOTO DEL VISO",
@@ -62,7 +74,10 @@
     "SAVE CYBER PILOT": "SALVA CYBER PILOTA",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "La foto resta qui. Solo il distintivo finale viene salvato su questo dispositivo, non sul profilo pubblico. Questo non verifica l’identità.",
     "CLOSE HELMET": "CHIUDI CASCO",
-    "OPEN HELMET": "APRI CASCO"
+    "OPEN HELMET": "APRI CASCO",
+    "HELMET ON": "CASCO INDOSSATO",
+    "HELMET OFF · FULL SUIT": "SENZA CASCO · TUTA COMPLETA",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "I tuoi capelli si vedono intorno alla testa. Una parete liscia dietro di te dà il risultato migliore."
   },
   "nl": {
     "ADD YOUR FACE PHOTO": "GEZICHTSFOTO TOEVOEGEN",
@@ -75,7 +90,10 @@
     "SAVE CYBER PILOT": "CYBERPILOOT OPSLAAN",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Je foto blijft hier. Alleen de voltooide badge wordt op dit apparaat opgeslagen, niet op je openbare profiel. Dit verifieert geen identiteit.",
     "CLOSE HELMET": "HELM SLUITEN",
-    "OPEN HELMET": "HELM OPENEN"
+    "OPEN HELMET": "HELM OPENEN",
+    "HELMET ON": "HELM OP",
+    "HELMET OFF · FULL SUIT": "HELM AF · VOLLEDIG PAK",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Je haar is rond je hoofd te zien. Een effen muur achter je geeft het mooiste resultaat."
   },
   "ru": {
     "ADD YOUR FACE PHOTO": "ДОБАВИТЬ ФОТО ЛИЦА",
@@ -88,7 +106,10 @@
     "SAVE CYBER PILOT": "СОХРАНИТЬ КИБЕРПИЛОТА",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото остаётся здесь. Только готовый значок сохраняется на этом устройстве, не в публичном профиле. Это не проверка личности.",
     "CLOSE HELMET": "ЗАКРЫТЬ ШЛЕМ",
-    "OPEN HELMET": "ОТКРЫТЬ ШЛЕМ"
+    "OPEN HELMET": "ОТКРЫТЬ ШЛЕМ",
+    "HELMET ON": "В ШЛЕМЕ",
+    "HELMET OFF · FULL SUIT": "БЕЗ ШЛЕМА · ПОЛНЫЙ КОСТЮМ",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Ваши волосы видны вокруг головы. Лучше всего снимать на фоне однотонной стены."
   },
   "pl": {
     "ADD YOUR FACE PHOTO": "DODAJ ZDJĘCIE TWARZY",
@@ -101,7 +122,10 @@
     "SAVE CYBER PILOT": "ZAPISZ CYBERPILOTA",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Zdjęcie pozostaje tutaj. Tylko gotowa odznaka jest zapisywana na tym urządzeniu, nie na profilu publicznym. To nie weryfikuje tożsamości.",
     "CLOSE HELMET": "ZAMKNIJ HEŁM",
-    "OPEN HELMET": "OTWÓRZ HEŁM"
+    "OPEN HELMET": "OTWÓRZ HEŁM",
+    "HELMET ON": "W HEŁMIE",
+    "HELMET OFF · FULL SUIT": "BEZ HEŁMU · CAŁY KOMBINEZON",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Twoje włosy są widoczne wokół głowy. Najlepiej wygląda zdjęcie na tle gładkiej ściany."
   },
   "uk": {
     "ADD YOUR FACE PHOTO": "ДОДАТИ ФОТО ОБЛИЧЧЯ",
@@ -114,7 +138,10 @@
     "SAVE CYBER PILOT": "ЗБЕРЕГТИ КІБЕРПІЛОТА",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фото залишається тут. Лише готовий значок зберігається на цьому пристрої, не в публічному профілі. Це не перевіряє особу.",
     "CLOSE HELMET": "ЗАКРИТИ ШОЛОМ",
-    "OPEN HELMET": "ВІДКРИТИ ШОЛОМ"
+    "OPEN HELMET": "ВІДКРИТИ ШОЛОМ",
+    "HELMET ON": "У ШОЛОМІ",
+    "HELMET OFF · FULL SUIT": "БЕЗ ШОЛОМА · ПОВНИЙ КОСТЮМ",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Ваше волосся видно навколо голови. Найкраще знімати на тлі однотонної стіни."
   },
   "tr": {
     "ADD YOUR FACE PHOTO": "YÜZ FOTOĞRAFINI EKLE",
@@ -127,7 +154,10 @@
     "SAVE CYBER PILOT": "SİBER PİLOTU KAYDET",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotoğrafın burada kalır. Yalnızca tamamlanan rozet bu cihazda kaydedilir, herkese açık profilinde değil. Bu, kimlik doğrulaması değildir.",
     "CLOSE HELMET": "KASKI KAPAT",
-    "OPEN HELMET": "KASKI AÇ"
+    "OPEN HELMET": "KASKI AÇ",
+    "HELMET ON": "KASK TAKILI",
+    "HELMET OFF · FULL SUIT": "KASKSIZ · TAM KOSTÜM",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Saçların başının çevresinde görünür. Arkanda düz bir duvar olması en temiz sonucu verir."
   },
   "ar": {
     "ADD YOUR FACE PHOTO": "إضافة صورة وجهك",
@@ -140,7 +170,10 @@
     "SAVE CYBER PILOT": "حفظ الطيار السيبراني",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "تبقى صورتك هنا. تُحفظ الشارة النهائية فقط على هذا الجهاز، وليس في ملفك العام. هذا لا يتحقق من الهوية.",
     "CLOSE HELMET": "إغلاق الخوذة",
-    "OPEN HELMET": "فتح الخوذة"
+    "OPEN HELMET": "فتح الخوذة",
+    "HELMET ON": "مع الخوذة",
+    "HELMET OFF · FULL SUIT": "بدون خوذة · البدلة الكاملة",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "يظهر شعرك حول رأسك. جدار سادة خلفك يعطي أنظف نتيجة."
   },
   "he": {
     "ADD YOUR FACE PHOTO": "הוספת תמונת פנים",
@@ -153,7 +186,10 @@
     "SAVE CYBER PILOT": "שמירת טייס סייבר",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "התמונה נשארת כאן. רק התג המוגמר נשמר במכשיר הזה, לא בפרופיל הציבורי. זה אינו מאמת זהות.",
     "CLOSE HELMET": "סגור קסדה",
-    "OPEN HELMET": "פתח קסדה"
+    "OPEN HELMET": "פתח קסדה",
+    "HELMET ON": "עם קסדה",
+    "HELMET OFF · FULL SUIT": "בלי קסדה · חליפה מלאה",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "השיער שלך נראה סביב הראש. קיר חלק מאחוריך נותן את התוצאה הנקייה ביותר."
   },
   "hi": {
     "ADD YOUR FACE PHOTO": "अपने चेहरे की फोटो जोड़ें",
@@ -166,7 +202,10 @@
     "SAVE CYBER PILOT": "साइबर पायलट सहेजें",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "आपकी फोटो यहीं रहती है। केवल तैयार बैज इस डिवाइस पर सहेजा जाता है, सार्वजनिक प्रोफ़ाइल पर नहीं। इससे पहचान सत्यापित नहीं होती।",
     "CLOSE HELMET": "हेलमेट बंद करें",
-    "OPEN HELMET": "हेलमेट खोलें"
+    "OPEN HELMET": "हेलमेट खोलें",
+    "HELMET ON": "हेलमेट पहने",
+    "HELMET OFF · FULL SUIT": "बिना हेलमेट · पूरा सूट",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "आपके बाल आपके सिर के चारों ओर दिखते हैं। पीछे सादी दीवार होने पर सबसे साफ़ नतीजा मिलता है।"
   },
   "zh-cn": {
     "ADD YOUR FACE PHOTO": "添加面部照片",
@@ -179,7 +218,10 @@
     "SAVE CYBER PILOT": "保存赛博飞行员",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。",
     "CLOSE HELMET": "关闭头盔",
-    "OPEN HELMET": "打开头盔"
+    "OPEN HELMET": "打开头盔",
+    "HELMET ON": "戴头盔",
+    "HELMET OFF · FULL SUIT": "不戴头盔 · 全身战衣",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "你的头发会显示在头部周围。背后是纯色墙面时效果最干净。"
   },
   "zh-tw": {
     "ADD YOUR FACE PHOTO": "新增臉部照片",
@@ -192,7 +234,10 @@
     "SAVE CYBER PILOT": "儲存賽博飛行員",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此處。只有完成的徽章會儲存在此裝置上，不會放到公開個人資料中。這不作身分驗證。",
     "CLOSE HELMET": "關閉頭盔",
-    "OPEN HELMET": "打開頭盔"
+    "OPEN HELMET": "打開頭盔",
+    "HELMET ON": "戴頭盔",
+    "HELMET OFF · FULL SUIT": "不戴頭盔 · 全身戰衣",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "你的頭髮會顯示在頭部周圍。背後是素色牆面時效果最乾淨。"
   },
   "ko": {
     "ADD YOUR FACE PHOTO": "얼굴 사진 추가",
@@ -205,7 +250,10 @@
     "SAVE CYBER PILOT": "사이버 파일럿 저장",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "사진은 여기에만 남습니다. 완성된 배지만 이 기기에 저장되며 공개 프로필에는 표시되지 않습니다. 신원 확인 기능이 아닙니다.",
     "CLOSE HELMET": "헬멧 닫기",
-    "OPEN HELMET": "헬멧 열기"
+    "OPEN HELMET": "헬멧 열기",
+    "HELMET ON": "헬멧 착용",
+    "HELMET OFF · FULL SUIT": "헬멧 벗기 · 전신 슈트",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "머리카락이 머리 주변에 보입니다. 뒤에 단색 벽이 있으면 가장 깔끔합니다."
   },
   "ja": {
     "ADD YOUR FACE PHOTO": "顔写真を追加",
@@ -218,7 +266,10 @@
     "SAVE CYBER PILOT": "サイバーパイロットを保存",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "写真はここに留まります。完成したバッジだけがこの端末に保存され、公開プロフィールには載りません。本人確認にはなりません。",
     "CLOSE HELMET": "ヘルメットを閉じる",
-    "OPEN HELMET": "ヘルメットを開く"
+    "OPEN HELMET": "ヘルメットを開く",
+    "HELMET ON": "ヘルメットあり",
+    "HELMET OFF · FULL SUIT": "ヘルメットなし · 全身スーツ",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "髪が頭のまわりに表示されます。無地の壁を背にすると最もきれいに仕上がります。"
   },
   "id": {
     "ADD YOUR FACE PHOTO": "TAMBAHKAN FOTO WAJAH",
@@ -231,7 +282,10 @@
     "SAVE CYBER PILOT": "SIMPAN PILOT SIBER",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto tetap di sini. Hanya lencana jadi yang disimpan di perangkat ini, bukan di profil publik. Ini tidak memverifikasi identitas.",
     "CLOSE HELMET": "TUTUP HELM",
-    "OPEN HELMET": "BUKA HELM"
+    "OPEN HELMET": "BUKA HELM",
+    "HELMET ON": "PAKAI HELM",
+    "HELMET OFF · FULL SUIT": "TANPA HELM · SETELAN PENUH",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Rambutmu terlihat di sekitar kepala. Dinding polos di belakangmu memberi hasil paling rapi."
   },
   "vi": {
     "ADD YOUR FACE PHOTO": "THÊM ẢNH KHUÔN MẶT",
@@ -244,7 +298,10 @@
     "SAVE CYBER PILOT": "LƯU PHI CÔNG CYBER",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ảnh của bạn ở lại đây. Chỉ huy hiệu hoàn chỉnh được lưu trên thiết bị này, không trên hồ sơ công khai. Đây không phải xác minh danh tính.",
     "CLOSE HELMET": "ĐÓNG MŨ",
-    "OPEN HELMET": "MỞ MŨ"
+    "OPEN HELMET": "MỞ MŨ",
+    "HELMET ON": "ĐỘI MŨ",
+    "HELMET OFF · FULL SUIT": "KHÔNG MŨ · BỘ GIÁP TOÀN THÂN",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Tóc của bạn hiện quanh đầu. Chụp trước một bức tường trơn sẽ cho kết quả đẹp nhất."
   },
   "th": {
     "ADD YOUR FACE PHOTO": "เพิ่มรูปใบหน้า",
@@ -257,7 +314,10 @@
     "SAVE CYBER PILOT": "บันทึกนักบินไซเบอร์",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "รูปของคุณอยู่ที่นี่ บันทึกเฉพาะตราที่เสร็จแล้วบนอุปกรณ์นี้ ไม่ใช่โปรไฟล์สาธารณะ นี่ไม่ใช่การยืนยันตัวตน",
     "CLOSE HELMET": "ปิดหมวก",
-    "OPEN HELMET": "เปิดหมวก"
+    "OPEN HELMET": "เปิดหมวก",
+    "HELMET ON": "สวมหมวก",
+    "HELMET OFF · FULL SUIT": "ถอดหมวก · ชุดเต็มตัว",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "ผมของคุณจะแสดงรอบศีรษะ ผนังเรียบด้านหลังคุณให้ผลลัพธ์ที่สะอาดที่สุด"
   },
   "ms": {
     "ADD YOUR FACE PHOTO": "TAMBAH FOTO WAJAH",
@@ -270,7 +330,10 @@
     "SAVE CYBER PILOT": "SIMPAN JURUTERBANG SIBER",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Foto kekal di sini. Hanya lencana siap disimpan pada peranti ini, bukan profil awam. Ini bukan pengesahan identiti.",
     "CLOSE HELMET": "TUTUP HELMET",
-    "OPEN HELMET": "BUKA HELMET"
+    "OPEN HELMET": "BUKA HELMET",
+    "HELMET ON": "PAKAI HELMET",
+    "HELMET OFF · FULL SUIT": "TANPA HELMET · SUT PENUH",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Rambut anda kelihatan di sekeliling kepala. Dinding kosong di belakang anda memberi hasil paling kemas."
   },
   "sv": {
     "ADD YOUR FACE PHOTO": "LÄGG TILL ANSIKTSFOTO",
@@ -283,7 +346,10 @@
     "SAVE CYBER PILOT": "SPARA CYBERPILOT",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Ditt foto stannar här. Endast den färdiga brickan sparas på den här enheten, inte i din offentliga profil. Detta verifierar inte identitet.",
     "CLOSE HELMET": "STÄNG HJÄLMEN",
-    "OPEN HELMET": "ÖPPNA HJÄLMEN"
+    "OPEN HELMET": "ÖPPNA HJÄLMEN",
+    "HELMET ON": "HJÄLM PÅ",
+    "HELMET OFF · FULL SUIT": "HJÄLM AV · HEL DRÄKT",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Ditt hår syns runt huvudet. En enfärgad vägg bakom dig ger det renaste resultatet."
   },
   "no": {
     "ADD YOUR FACE PHOTO": "LEGG TIL ANSIKTSBILDE",
@@ -296,7 +362,10 @@
     "SAVE CYBER PILOT": "LAGRE CYBERPILOT",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Bildet ditt blir her. Bare det ferdige merket lagres på denne enheten, ikke på den offentlige profilen. Dette bekrefter ikke identitet.",
     "CLOSE HELMET": "LUKK HJELMEN",
-    "OPEN HELMET": "ÅPNE HJELMEN"
+    "OPEN HELMET": "ÅPNE HJELMEN",
+    "HELMET ON": "HJELM PÅ",
+    "HELMET OFF · FULL SUIT": "HJELM AV · HEL DRAKT",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Håret ditt vises rundt hodet. En ensfarget vegg bak deg gir det reneste resultatet."
   },
   "tl": {
     "ADD YOUR FACE PHOTO": "IDAGDAG ANG LARAWAN NG MUKHA",
@@ -309,7 +378,10 @@
     "SAVE CYBER PILOT": "I-SAVE ANG CYBER PILOT",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dito lang ang larawan mo. Ang tapos na badge lang ang mase-save sa device na ito, hindi sa pampublikong profile. Hindi ito nagpapatunay ng pagkakakilanlan.",
     "CLOSE HELMET": "ISARA ANG HELMET",
-    "OPEN HELMET": "BUKSAN ANG HELMET"
+    "OPEN HELMET": "BUKSAN ANG HELMET",
+    "HELMET ON": "MAY HELMET",
+    "HELMET OFF · FULL SUIT": "WALANG HELMET · BUONG SUIT",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Makikita ang buhok mo sa paligid ng ulo mo. Pinakamalinis ang kuha kapag payak na pader ang nasa likod mo."
   },
   "da": {
     "ADD YOUR FACE PHOTO": "TILFØJ ANSIGTSFOTO",
@@ -322,7 +394,10 @@
     "SAVE CYBER PILOT": "GEM CYBERPILOT",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Dit foto bliver her. Kun det færdige mærke gemmes på denne enhed, ikke på din offentlige profil. Dette bekræfter ikke identitet.",
     "CLOSE HELMET": "LUK HJELMEN",
-    "OPEN HELMET": "ÅBN HJELMEN"
+    "OPEN HELMET": "ÅBN HJELMEN",
+    "HELMET ON": "HJELM PÅ",
+    "HELMET OFF · FULL SUIT": "HJELM AF · HEL DRAGT",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Dit hår ses omkring dit hoved. En ensfarvet væg bag dig giver det pæneste resultat."
   },
   "fi": {
     "ADD YOUR FACE PHOTO": "LISÄÄ KASVOKUVA",
@@ -335,7 +410,10 @@
     "SAVE CYBER PILOT": "TALLENNA KYBERPILOTTI",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Kuvasi jää tänne. Vain valmis merkki tallennetaan tälle laitteelle, ei julkiseen profiiliisi. Tämä ei vahvista henkilöllisyyttä.",
     "CLOSE HELMET": "SULJE KYPÄRÄ",
-    "OPEN HELMET": "AVAA KYPÄRÄ"
+    "OPEN HELMET": "AVAA KYPÄRÄ",
+    "HELMET ON": "KYPÄRÄ PÄÄSSÄ",
+    "HELMET OFF · FULL SUIT": "ILMAN KYPÄRÄÄ · KOKO PUKU",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Hiuksesi näkyvät pään ympärillä. Yksivärinen seinä takanasi antaa siisteimmän tuloksen."
   },
   "el": {
     "ADD YOUR FACE PHOTO": "ΠΡΟΣΘΗΚΗ ΦΩΤΟΓΡΑΦΙΑΣ ΠΡΟΣΩΠΟΥ",
@@ -348,7 +426,10 @@
     "SAVE CYBER PILOT": "ΑΠΟΘΗΚΕΥΣΗ ΚΥΒΕΡΝΟΠΙΛΟΤΟΥ",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Η φωτογραφία μένει εδώ. Μόνο το τελικό σήμα αποθηκεύεται σε αυτή τη συσκευή, όχι στο δημόσιο προφίλ. Αυτό δεν επαληθεύει ταυτότητα.",
     "CLOSE HELMET": "ΚΛΕΙΣΙΜΟ ΚΡΑΝΟΥΣ",
-    "OPEN HELMET": "ΑΝΟΙΓΜΑ ΚΡΑΝΟΥΣ"
+    "OPEN HELMET": "ΑΝΟΙΓΜΑ ΚΡΑΝΟΥΣ",
+    "HELMET ON": "ΜΕ ΚΡΑΝΟΣ",
+    "HELMET OFF · FULL SUIT": "ΧΩΡΙΣ ΚΡΑΝΟΣ · ΟΛΟΣΩΜΗ ΣΤΟΛΗ",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Τα μαλλιά σου φαίνονται γύρω από το κεφάλι σου. Ένας μονόχρωμος τοίχος πίσω σου δίνει το πιο καθαρό αποτέλεσμα."
   },
   "cs": {
     "ADD YOUR FACE PHOTO": "PŘIDAT FOTKU OBLIČEJE",
@@ -361,7 +442,10 @@
     "SAVE CYBER PILOT": "ULOŽIT KYBERPILOTA",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotka zůstává zde. Jen hotový odznak se uloží do tohoto zařízení, ne na veřejný profil. Toto neověřuje totožnost.",
     "CLOSE HELMET": "ZAVŘÍT HELMU",
-    "OPEN HELMET": "OTEVŘÍT HELMU"
+    "OPEN HELMET": "OTEVŘÍT HELMU",
+    "HELMET ON": "S HELMOU",
+    "HELMET OFF · FULL SUIT": "BEZ HELMY · CELÝ OBLEK",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Tvé vlasy jsou vidět kolem hlavy. Nejčistší výsledek dá jednobarevná zeď za tebou."
   },
   "ro": {
     "ADD YOUR FACE PHOTO": "ADAUGĂ FOTOGRAFIA FEȚEI",
@@ -374,7 +458,10 @@
     "SAVE CYBER PILOT": "SALVEAZĂ PILOTUL CIBERNETIC",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografia rămâne aici. Doar insigna finală se salvează pe acest dispozitiv, nu pe profilul public. Aceasta nu verifică identitatea.",
     "CLOSE HELMET": "ÎNCHIDE CASCA",
-    "OPEN HELMET": "DESCHIDE CASCA"
+    "OPEN HELMET": "DESCHIDE CASCA",
+    "HELMET ON": "CU CASCĂ",
+    "HELMET OFF · FULL SUIT": "FĂRĂ CASCĂ · COSTUM COMPLET",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Părul tău se vede în jurul capului. Un perete simplu în spatele tău dă cel mai curat rezultat."
   },
   "hu": {
     "ADD YOUR FACE PHOTO": "ARCFOTÓ HOZZÁADÁSA",
@@ -387,7 +474,10 @@
     "SAVE CYBER PILOT": "KIBERPILÓTA MENTÉSE",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A fotód itt marad. Csak a kész jelvény kerül erre az eszközre, nem a nyilvános profilodra. Ez nem személyazonosság-ellenőrzés.",
     "CLOSE HELMET": "SISAK ZÁRÁSA",
-    "OPEN HELMET": "SISAK NYITÁSA"
+    "OPEN HELMET": "SISAK NYITÁSA",
+    "HELMET ON": "SISAKBAN",
+    "HELMET OFF · FULL SUIT": "SISAK NÉLKÜL · TELJES RUHA",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "A hajad látszik a fejed körül. Egyszínű fal előtt lesz a legtisztább az eredmény."
   },
   "bg": {
     "ADD YOUR FACE PHOTO": "ДОБАВИ СНИМКА НА ЛИЦЕТО",
@@ -400,7 +490,10 @@
     "SAVE CYBER PILOT": "ЗАПАЗИ КИБЕРПИЛОТА",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Снимката остава тук. Само готовата значка се запазва на това устройство, не в публичния профил. Това не проверява самоличност.",
     "CLOSE HELMET": "ЗАТВОРИ ШЛЕМА",
-    "OPEN HELMET": "ОТВОРИ ШЛЕМА"
+    "OPEN HELMET": "ОТВОРИ ШЛЕМА",
+    "HELMET ON": "С ШЛЕМ",
+    "HELMET OFF · FULL SUIT": "БЕЗ ШЛЕМ · ЦЯЛ КОСТЮМ",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Косата ви се вижда около главата. Едноцветна стена зад вас дава най-чист резултат."
   },
   "sr": {
     "ADD YOUR FACE PHOTO": "ДОДАЈ ФОТОГРАФИЈУ ЛИЦА",
@@ -413,7 +506,10 @@
     "SAVE CYBER PILOT": "САЧУВАЈ САЈБЕР ПИЛОТА",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Фотографија остаје овде. Само готова значка се чува на овом уређају, не на јавном профилу. Ово не потврђује идентитет.",
     "CLOSE HELMET": "ЗАТВОРИ КАЦИГУ",
-    "OPEN HELMET": "ОТВОРИ КАЦИГУ"
+    "OPEN HELMET": "ОТВОРИ КАЦИГУ",
+    "HELMET ON": "СА КАЦИГОМ",
+    "HELMET OFF · FULL SUIT": "БЕЗ КАЦИГЕ · ЦЕЛО ОДЕЛО",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Ваша коса се види око главе. Једнобојан зид иза вас даје најчистији резултат."
   },
   "hr": {
     "ADD YOUR FACE PHOTO": "DODAJ FOTOGRAFIJU LICA",
@@ -426,7 +522,10 @@
     "SAVE CYBER PILOT": "SPREMI CYBER PILOTA",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Fotografija ostaje ovdje. Samo gotova značka sprema se na ovom uređaju, ne na javnom profilu. Ovo ne potvrđuje identitet.",
     "CLOSE HELMET": "ZATVORI KACIGU",
-    "OPEN HELMET": "OTVORI KACIGU"
+    "OPEN HELMET": "OTVORI KACIGU",
+    "HELMET ON": "S KACIGOM",
+    "HELMET OFF · FULL SUIT": "BEZ KACIGE · CIJELO ODIJELO",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Tvoja kosa vidi se oko glave. Jednobojni zid iza tebe daje najčišći rezultat."
   },
   "af": {
     "ADD YOUR FACE PHOTO": "VOEG JOU GESIGFOTO BY",
@@ -439,7 +538,10 @@
     "SAVE CYBER PILOT": "STOOR KUBERLOODS",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Jou foto bly hier. Net die voltooide kenteken word op hierdie toestel gestoor, nie op jou openbare profiel nie. Dit verifieer nie identiteit nie.",
     "CLOSE HELMET": "MAAK HELM TOE",
-    "OPEN HELMET": "MAAK HELM OOP"
+    "OPEN HELMET": "MAAK HELM OOP",
+    "HELMET ON": "HELM OP",
+    "HELMET OFF · FULL SUIT": "HELM AF · VOLLE PAK",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Jou hare wys rondom jou kop. ’n Effe muur agter jou gee die skoonste resultaat."
   },
   "sw": {
     "ADD YOUR FACE PHOTO": "ONGEZA PICHA YA USO WAKO",
@@ -452,7 +554,10 @@
     "SAVE CYBER PILOT": "HIFADHI RUBANI WA KIMTANDAO",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "Picha yako inabaki hapa. Beji iliyokamilika pekee huhifadhiwa kwenye kifaa hiki, si kwenye wasifu wa umma. Hii haithibitishi utambulisho.",
     "CLOSE HELMET": "FUNGA KOFIA",
-    "OPEN HELMET": "FUNGUA KOFIA"
+    "OPEN HELMET": "FUNGUA KOFIA",
+    "HELMET ON": "KOFIA IMEVALIWA",
+    "HELMET OFF · FULL SUIT": "BILA KOFIA · SUTI KAMILI",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Nywele zako zinaonekana kuzunguka kichwa chako. Ukuta mtupu nyuma yako hutoa matokeo safi zaidi."
   },
   "pt-br": {
     "ADD YOUR FACE PHOTO": "ADICIONAR FOTO DO ROSTO",
@@ -465,7 +570,10 @@
     "SAVE CYBER PILOT": "GUARDAR PILOTO CIBERNÉTICO",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "A tua foto fica aqui. Só o emblema final é guardado neste dispositivo, não no perfil público. Isto não verifica a identidade.",
     "CLOSE HELMET": "FECHAR CAPACETE",
-    "OPEN HELMET": "ABRIR CAPACETE"
+    "OPEN HELMET": "ABRIR CAPACETE",
+    "HELMET ON": "COM CAPACETE",
+    "HELMET OFF · FULL SUIT": "SEM CAPACETE · TRAJE COMPLETO",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "Seu cabelo aparece ao redor da cabeça. Uma parede lisa atrás de você dá o melhor resultado."
   },
   "zh": {
     "ADD YOUR FACE PHOTO": "添加面部照片",
@@ -478,6 +586,9 @@
     "SAVE CYBER PILOT": "保存赛博飞行员",
     "Your photo stays here. Only the finished badge is saved on this device, not on your public profile. This does not verify identity.": "照片保留在此处。只有完成的徽章会保存在此设备上，不会放到公开个人资料中。这不用于身份验证。",
     "CLOSE HELMET": "关闭头盔",
-    "OPEN HELMET": "打开头盔"
+    "OPEN HELMET": "打开头盔",
+    "HELMET ON": "戴头盔",
+    "HELMET OFF · FULL SUIT": "不戴头盔 · 全身战衣",
+    "Your hair shows around your head. A plain wall behind you gives the cleanest look.": "你的头发会显示在头部周围。背后是纯色墙面时效果最干净。"
   }
 }

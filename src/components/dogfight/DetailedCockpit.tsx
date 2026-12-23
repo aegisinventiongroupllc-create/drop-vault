@@ -56,7 +56,9 @@ void main() {
   float live = 1.0 + drive * (0.3 + 0.35 * pulse) + scan * 0.45;
   vec3 lit = mix(glow * top * 1.15 * live, vec3(top), smoothstep(0.75, 1.0, low));
   float metal = dot(t.rgb, vec3(0.3, 0.5, 0.2));
-  vec3 color = mix(t.rgb, lit, pink) + glow * metal * (0.22 + drive * 0.12);
+  // A light tint only, so the metal reads as real metal; contrast is lifted a little because phones draw the cabin slightly soft.
+  vec3 base = clamp((t.rgb - 0.5) * 1.12 + 0.5, 0.0, 1.0);
+  vec3 color = mix(base, lit, pink) + glow * metal * (0.08 + drive * 0.1);
   // Gun light thrown back from the nose onto the frame, strongest high in the cabin; red wash on a hit.
   color += (glow * 0.7 + vec3(0.5, 0.42, 0.3)) * metal * gun * smoothstep(0.15, 0.7, vUv.y);
   color = mix(color, vec3(metal * 1.6, metal * 0.25, metal * 0.2), hurt * 0.45);

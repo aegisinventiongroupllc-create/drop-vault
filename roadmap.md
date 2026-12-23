@@ -32,3 +32,6 @@
 # Match and helmet refinements
 - [x] Full-screen DTT match-finding presentation with selected craft backdrop, scrolling roster, bottom-left pink globe, persistent status/countdown, Cancel and Deploy; keep the one-minute wait and existing matching rules.
 - [x] Staged faceplate motion: eye-light sweep, opposing plates, lock flash, neon surge and scan-ring settle; repaint the fixed-size canvas without resizing it each frame. Phone/desktop and reduced-motion checks pass; actual-device smoothness remains an owner check.
+
+- [x] Organize into two clear sections: Twerk Feed profile and DTT Space Galaxy pilot (owner confirmed Dec 23)
+- [ ] Cockpit interiors "more real": tint reduced Dec 23; a true upgrade (new interiors or sharper phone drawing) awaits the owner's choice
