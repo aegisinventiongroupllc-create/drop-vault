@@ -22,7 +22,7 @@ const EntryFork = ({ onFeed, onGalaxy }: { onFeed: () => void; onGalaxy: () => v
         <h1 className="font-display text-xl font-bold tracking-wider text-foreground">CHOOSE WHERE TO GO</h1>
         <div className="flex w-full flex-col gap-3">
           <Button variant="neon" size="lg" className="h-auto min-h-16 w-full flex-col gap-1 whitespace-normal py-3" onClick={onFeed}>
-            <span translate="no" className="notranslate text-base font-bold tracking-wider">GLOBAL TWERK FEED</span>
+            <span translate="no" className="notranslate text-base font-bold tracking-wider">GLOBAL TEASER FEED</span>
             <span translate="no" className="notranslate text-[11px] font-semibold tracking-widest opacity-90">18+</span>
           </Button>
           <Button variant="outline" size="lg" className="h-auto min-h-16 w-full flex-col gap-1 whitespace-normal border-primary/60 py-3" onClick={onGalaxy}>

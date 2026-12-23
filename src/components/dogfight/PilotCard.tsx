@@ -8,7 +8,8 @@ import { rankName } from "@/lib/galaxyCareer";
 import { stationFeedLink } from "@/lib/stationVisit";
 import { SHIP_SHOWCASE } from "@/lib/shipPictures";
 import { GUEST_PILOT, openPilotPortrait } from "@/lib/pilotPortrait";
-import { openPilotClip, shownClip, subscribeClip } from "@/lib/pilotClip";
+import { choosePilotView, openPilotClip, pilotLookUrl, shownClip, shownPilotLooks, subscribeClip } from "@/lib/pilotClip";
+import { helmetText, helmetView, type PilotView } from "@/lib/pilotHelmet";
 import type { LobbyPilot } from "@/lib/matchLobby";
 import PilotFace, { useHalo } from "@/components/dogfight/PilotFace";
 import AboutMe from "@/components/dogfight/AboutMe";
@@ -20,6 +21,7 @@ import MyFunFacts from "@/components/dogfight/FunFacts";
 export function OwnLook({ glow: jet }: { glow: string }) {
   const glow = useHalo(jet);
   const clip = useSyncExternalStore(subscribeClip, shownClip, () => null);
+  const looks = useSyncExternalStore(subscribeClip, shownPilotLooks, () => null);
   const still = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
     let current = true;
@@ -27,7 +29,18 @@ export function OwnLook({ glow: jet }: { glow: string }) {
     void supabase.auth.getSession().then(({ data }) => { if (!current) return; const owner = data.session?.user.id ?? GUEST_PILOT; openPilotPortrait(owner); void openPilotClip(owner); }).catch(() => undefined);
     return () => { current = false; };
   }, []);
-  if (clip && !still) return <video data-testid="pilot-card-clip" src={clip} autoPlay loop muted playsInline className="pilot-card-clip" style={{ borderColor: glow, boxShadow: `0 0 18px ${glow}` }} />;
+  if (looks) {
+    const view = helmetView(looks.view, looks.alwaysHelmet), url = pilotLookUrl(view), badge = looks.badges[view];
+    return <div className="flex w-full flex-col items-center gap-2" data-testid="pilot-helmet-look" data-view={view}>
+      {url && !still ? <video key={view} data-testid="pilot-card-clip" src={url} autoPlay loop muted playsInline data-view={view} className="pilot-card-clip motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300" style={{ borderColor: glow, boxShadow: `0 0 18px ${glow}`, aspectRatio: view === "full" ? "512 / 823" : "1" }} />
+        : badge ? <img src={badge} alt="Your Cyber Pilot Suit" className="h-28 w-28 rounded-full border-2 object-cover" style={{ borderColor: glow }} /> : <PilotFace glow={jet} className="h-28 w-28" />}
+      <div role="group" aria-label="Your helmet" className="flex flex-wrap justify-center gap-2">
+        {(["full", "open", "closed"] as PilotView[]).filter(key => (!looks.alwaysHelmet || key !== "full") && (looks.clips[key] || looks.badges[key])).map(key => <button key={key} type="button" data-testid={`profile-helmet-${key}`} aria-pressed={view === key} onClick={() => void choosePilotView(key)} className="match-screen-button min-h-11 px-3 text-[10px] font-bold tracking-wider">{helmetText(key === "full" ? "HELMET OFF · FULL SUIT" : key === "open" ? "OPEN HELMET" : "CLOSE HELMET")}</button>)}
+      </div>
+      <label className="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={looks.alwaysHelmet} onChange={e => void choosePilotView(view, e.target.checked)} />{helmetText("Always wear my helmet")}</label>
+    </div>;
+  }
+  if (clip && !still) return <video data-testid="pilot-card-clip" src={clip} autoPlay loop muted playsInline className="pilot-card-clip motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300" style={{ borderColor: glow, boxShadow: `0 0 18px ${glow}` }} />;
   return <PilotFace glow={jet} className="h-28 w-28" />;
 }
 

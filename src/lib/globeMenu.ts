@@ -6,7 +6,7 @@ export const GLOBE_OPEN_EVENT = "dtt-brb-preview";
 
 export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
   creator: [
-    { id: "feed", label: "TWERK FEED", icon: "feed" },
+    { id: "feed", label: "TEASER FEED", icon: "feed" },
     { id: "media", label: "MEDIA", icon: "flame" },
     { id: "requests", label: "CUSTOM REQUESTS", icon: "requests" },
     { id: "calendar", label: "CALENDAR", icon: "calendar" },
@@ -18,7 +18,7 @@ export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
     { id: "settings", label: "SETTINGS", icon: "settings" },
   ],
   customer: [
-    { id: "feed", label: "TWERK FEED", icon: "feed" },
+    { id: "feed", label: "TEASER FEED", icon: "feed" },
     { id: "trending", label: "TRENDING", icon: "flame" },
     { id: "countries", label: "EXPLORE COUNTRIES", icon: "globe" },
     { id: "library", label: "MY VAULT", icon: "gem" },

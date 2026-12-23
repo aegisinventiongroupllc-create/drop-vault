@@ -5,6 +5,7 @@ import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import SeekPicker from "@/components/dogfight/SeekPicker";
 import AboutMe, { AboutLine } from "@/components/dogfight/AboutMe";
 import MyFunFacts, { FactList } from "@/components/dogfight/FunFacts";
+import { OwnLook } from "@/components/dogfight/PilotCard";
 import { MEET_EMOJIS, MEET_TEXT_MAX, askMeet, endMeet, leaveMeet, meetText, readHidden, reportMeet, saveHidden, sendMeet, syncMeet, type MeetLook, type MeetMessage, type MeetPilot, type MeetState } from "@/lib/spaceMeet";
 
 /** A small fighter seen from above, tinted by the pilot's look. */
@@ -24,7 +25,7 @@ function PilotCard({ pilot, canAsk, busy, onAsk, onBlock, onOpen }: { pilot: Mee
     {/* The name and plane open this pilot's profile: who they are and the fun facts they chose to share. */}
     <button type="button" data-testid="comms-profile-open" aria-label={`${GALAXY_COPY.viewProfile} ${pilot.handle}`} onClick={onOpen} className="flex min-h-11 w-full flex-col items-center gap-1">
       <span translate="no" className="notranslate w-full truncate font-display text-[9px] font-bold text-foreground underline decoration-primary/60 underline-offset-2">{pilot.handle}</span>
-      <Plane look={pilot.creator ? "girl" : null} />
+      {pilot.me ? <OwnLook glow="hsl(var(--primary))" /> : <Plane look={pilot.creator ? "girl" : null} />}
     </button>
     <span className="text-[9px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.busy ? GALAXY_COPY.talking : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
     {/* Only a creator receives this, and only for fans: what the fan chose to say about themselves. */}
@@ -47,7 +48,7 @@ const ME = "me";
 function Profile({ pilot, onClose }: { pilot: MeetPilot; onClose: () => void }) {
   return <div data-testid="comms-profile" data-me={pilot.me || undefined} role="group" aria-label={`${GALAXY_COPY.viewProfile} ${pilot.handle}`} className="comms-panel absolute inset-0 z-10 flex flex-col gap-2 overflow-y-auto px-3 py-3">
     <div className="flex flex-col items-center gap-1 text-center">
-      <Plane look={pilot.creator ? "girl" : null} />
+      {pilot.me ? <OwnLook glow="hsl(var(--primary))" /> : <Plane look={pilot.creator ? "girl" : null} />}
       <p translate="no" className="notranslate font-display text-base font-bold tracking-wider text-foreground">{pilot.handle}</p>
       <p className="text-[10px] font-bold tracking-widest text-primary">{pilot.me ? GALAXY_COPY.you : pilot.creator ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</p>
     </div>

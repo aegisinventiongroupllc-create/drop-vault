@@ -1,3 +1,4 @@
+import { countryFeedTitle } from "@/lib/feed";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -162,7 +163,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
         </Link>
         <Link to={stationFeedLink(station)} data-testid="station-feed" className="lobby-board lobby-action flex min-h-[4.5rem] flex-col justify-between rounded-xl px-3 py-2.5">
           <span className="lobby-holo text-[9px] font-bold tracking-widest"><StationName code={station} /></span>
-          <span className="mt-auto flex items-end justify-between gap-1 pt-3 text-[11px] font-bold leading-tight text-primary">{GALAXY_COPY.openFeed}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" /></span>
+          <span className="mt-auto flex items-end justify-between gap-1 pt-3 text-[11px] font-bold leading-tight text-primary">{countryFeedTitle(station)}<ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" /></span>
         </Link>
       </div>
     </details>
@@ -206,7 +207,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
           {stats && <div className="mt-2 text-left" data-testid="wait-stats">{stats}</div>}
           <div className="mt-2 grid grid-cols-2 gap-2">
             {/* A new tab, so the found match keeps counting down here. */}
-            <Link to={stationFeedLink(station)} target="_blank" rel="noopener" data-testid="wait-feed" className="match-screen-button flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider text-primary">{GALAXY_COPY.openFeed}</Link>
+            <Link to={stationFeedLink(station)} target="_blank" rel="noopener" data-testid="wait-feed" className="match-screen-button flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider text-primary">{countryFeedTitle(station)}</Link>
             <button type="button" data-testid="deploy-now" onClick={() => deployNow.current()} className="match-screen-button match-screen-go min-h-11 px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.deployNow}</button>
           </div>
         </div>}

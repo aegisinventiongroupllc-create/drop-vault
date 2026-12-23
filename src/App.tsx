@@ -61,7 +61,7 @@ const App = () => (
             <BeRightBack />
             <LaunchIntro />
             <NewYearFinale />
-            {/* Every page shares the Twerk Feed card look. */}
+            {/* Every page shares the teaser feed card look. */}
             <div className="dtt-page"><GeoGate>
               <Routes>
                 <Route path="/" element={<Index />} />

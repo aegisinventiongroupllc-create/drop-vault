@@ -1,3 +1,5 @@
+import { countryName, getAutoLang } from "@/lib/siteTranslate";
+import { uiTranslation } from "@/lib/uiTranslation";
 import { BROWSING_CATEGORIES, BROWSING_LABELS } from "./creatorCategories";
 export const FEED_CATEGORIES = BROWSING_CATEGORIES.map(id => ({ id, label: BROWSING_LABELS[id].toUpperCase() }));
 export type FeedCategory = typeof FEED_CATEGORIES[number]["id"];
@@ -26,7 +28,7 @@ export function postLink(origin: string, postId: string): string {
 export function flagOf(code: string): string {
   return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌐";
 }
-/** The seven browsing pages every country's Twerk Feed is organized into. */
+/** The seven browsing pages every country's teaser feed is organized into. */
 export const FEED_PAGES = BROWSING_CATEGORIES;
 /** The category page named in a shared address (`?page=men`), or null. A member's picks still decide whether it opens. */
 export function feedPage(search: string): FeedCategory | null {
@@ -46,4 +48,10 @@ export function postAge(iso: string, now = Date.now()): string {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 604800) return `${Math.floor(s / 86400)}d`;
   return `${Math.floor(s / 604800)}w`;
+}
+
+/** Country-specific invitation; this changes wording only, never feed eligibility. */
+export function countryFeedTitle(country: string): string {
+  const place = country === "GLOBAL" || country === "WW" ? "Worldwide" : countryName(country, country);
+  return `${place.toUpperCase()} ${uiTranslation("TEASER FEEDS. ENJOY!", getAutoLang() || "en")}`;
 }

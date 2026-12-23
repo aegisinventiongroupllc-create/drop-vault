@@ -16,7 +16,7 @@ import NewsFeed from "@/components/NewsFeed";
 
 const post = (id: string, creator: string, name: string) => ({ id, creator_id: creator, country_code: "JP", creator_category: "women", caption: "hi", media_path: null, media_type: null, vault_preview: false, created_at: new Date().toISOString(), display_name: name, avatar_config: null, profile_photo_path: null, likes: 0, comments: 0, liked: false });
 
-describe("Twerk Feed", () => {
+describe("teaser feed", () => {
   beforeEach(() => { rpc.mockReset(); getUser.mockResolvedValue({ data: { user: null } }); localStorage.clear(); });
   it("shares one scoped ranking across the pinned card and six-post reminder, and opens the Trending order", async () => {
     getUser.mockResolvedValue({ data: { user: { id: "viewer" } } });
@@ -34,7 +34,7 @@ describe("Twerk Feed", () => {
   it("offers a customer only the pages they picked and asks the server for that country page", async () => {
     rpc.mockResolvedValue({ data: [], error: null });
     render(<NewsFeed role="customer" countryFilter="JP" categories={["men", "trans_men"]} />);
-    expect(screen.getByRole("heading", { name: /TWERK FEED/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /TEASER FEED/ })).toBeTruthy();
     // The page comes from the saved pick; no category buttons show until the member asks to switch.
     expect(screen.getByTestId("feed-page-title").textContent).toContain("MEN");
     expect(screen.queryByRole("tablist", { name: "Category page" })).toBeNull();

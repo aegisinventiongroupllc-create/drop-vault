@@ -92,7 +92,7 @@ const AgeVerification = ({ onVerified }: { onVerified: (intent: EntryIntent) => 
 
       </div>
       <InsideDttPreview />
-      {/* The game invitation sits under the Twerk Feed preview, above the payment information. */}
+      {/* The game invitation sits under the teaser feed preview, above the payment information. */}
       <div className="mx-auto mb-8 w-full max-w-sm px-6">
         <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
         <div className="mt-3"><StationGrowthNote /></div>

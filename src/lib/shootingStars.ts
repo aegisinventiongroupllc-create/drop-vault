@@ -5,11 +5,11 @@ import { creatorHandle } from "@/lib/creatorSharing";
 export type ShootingStar = { handle: string; country: string | null; photo: string };
 
 export const STAR_COPY = {
-  hint: "Catch a shooting star to meet the first stars of DTT in your country, then jump on their Twerk Feed to show support.",
+  hint: "Catch a shooting star to meet the first stars of DTT in your country, then jump on their teaser feed to show support.",
   caught: "You caught a star",
   first: "One of the first stars of DTT",
   profile: "SEE THEIR PROFILE",
-  gate: "18+ only. Sign in and confirm your age to visit their profile, watch their latest Twerk Feed posts, and unlock their private vault.",
+  gate: "18+ only. Sign in and confirm your age to visit their profile, watch their latest teaser feed posts, and unlock their private vault.",
   none: "The first stars are still being chosen. Check back soon.",
   still: "CATCH A STAR",
 } as const;

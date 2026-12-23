@@ -1,3 +1,4 @@
+import { countryFeedTitle } from "@/lib/feed";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export default function StationDock({ code, members, onDeploy }: { code: string;
       {!global && <p className="mt-1 text-[11px] font-bold tracking-wider text-primary">{GALAXY_COPY.activeMembers}: <span className="notranslate text-foreground" translate="no">{members.toLocaleString()} · {size.name}</span></p>}
       {/* The feed opens sorted by these picks, so nobody lands on a category they did not choose. */}
       <SeekPicker className="mt-3 [@media(max-height:480px)]:mt-1" />
-      <Button variant="neon" asChild className="mt-3 h-auto min-h-12 w-full whitespace-normal [@media(max-height:480px)]:mt-1.5 [@media(max-height:480px)]:min-h-11"><Link data-testid="dock-feed" to={stationFeedLink(code)}>{GALAXY_COPY.openFeed}</Link></Button>
+      <Button variant="neon" asChild className="mt-3 h-auto min-h-12 w-full whitespace-normal [@media(max-height:480px)]:mt-1.5 [@media(max-height:480px)]:min-h-11"><Link data-testid="dock-feed" to={stationFeedLink(code)}>{countryFeedTitle(code)}</Link></Button>
       {/* On a phone held sideways the panel must fit without scrolling; the same line is on the hangar screen. */}
       <p className="mt-2 text-[11px] leading-snug text-foreground [@media(max-height:480px)]:hidden">{GALAXY_COPY.dockHelp}</p>
       <StationSelect value={next} onPick={setNext} testId="dock-next" />

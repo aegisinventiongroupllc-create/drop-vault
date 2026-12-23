@@ -72,7 +72,7 @@ const VAULT_CONTENT: { id: string; type: "video" | "photo"; title: string; views
 const FOLLOWERS_LIST: string[] = [];
 
 type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts" | "profile" | "settings" | "mypage";
-const SECTION_TITLES: Record<Section, string> = { feed: "TWERK FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
+const SECTION_TITLES: Record<Section, string> = { feed: "TEASER FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
 
 const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSignInPreview }: { onBack: () => void; adminPreview?: boolean; onFeed?: () => void; onSignInPreview?: () => void }) => {
   const [showMyPage, setShowMyPage] = useState(false);
@@ -439,7 +439,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         setUploadMsg(`Upload failed: ${dbResult.error}`);
         toast.error(cleanup.error ? "File saved but listing failed. Contact support before uploading again." : "Upload not completed. Please retry.", { id: uploadToastId, duration: 4000 });
       } else {
-        setUploadMsg(`✓ "${title}" uploaded to ${bucket === "vault" ? "Private Vault" : "Twerk Feed Media"}`);
+        setUploadMsg(`✓ "${title}" uploaded to ${bucket === "vault" ? "Private Vault" : "teaser feed Media"}`);
         toast.success(`"${title}" uploaded`, { id: uploadToastId, description: undefined, duration: 4000 });
       }
       setUploadTitle("");
@@ -574,7 +574,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         {sectionHistory.length > 0 && <Button variant="outline" size="sm" aria-label="Go back" onClick={() => { const prev = sectionHistory[sectionHistory.length - 1]; setSectionHistory((h) => h.slice(0, -1)); setActiveSection(prev); window.scrollTo({ top: 0 }); }}>PREVIOUS</Button>}
         <div className="ml-auto"><LanguageToggle /></div>
       </div>
-      {/* The same title card as the Twerk Feed, which carries its own. */}
+      {/* The same title card as the teaser feed, which carries its own. */}
       {activeSection !== "feed" && <div className="mx-auto mb-4 w-full max-w-xl px-3 sm:px-4"><PageTitleCard title={SECTION_TITLES[activeSection]} /></div>}
       {activeSection === "feed" && <div data-creator-feed className={adminPreview ? "scroll-mt-9" : undefined}><NewsFeed role="creator" countryFilter={stationVisit(window.location.search) ?? undefined} />
         {/* Passive announcement: billboards are planned, nothing is booked or sold here. */}
@@ -616,10 +616,10 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
           <button
             onClick={() => { setActiveSection("feed"); window.scrollTo({ top: 0 }); }}
             className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"
-            aria-label="Browse the Twerk Feed"
+            aria-label="Browse the teaser feed"
           >
             <Play className="w-3.5 h-3.5" />
-            TWERK FEED
+            TEASER FEED
           </button>
             <Button
               variant="ghost"
@@ -712,7 +712,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
             <Lightbulb className="w-4 h-4 text-gold" />
             <h4 className="text-xs font-bold text-foreground">Strategy Tip</h4>
           </div>
-          <p className="text-[10px] text-muted-foreground">Post full videos, photos, and updates to your country’s Twerk Feed. Fans can watch the complete post, then unlock your private vault with 1 Bit-Token for 14 days.</p>
+          <p className="text-[10px] text-muted-foreground">Post full videos, photos, and updates to your country’s teaser feed. Fans can watch the complete post, then unlock your private vault with 1 Bit-Token for 14 days.</p>
         </div>
       </div>}
 
@@ -824,7 +824,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
           <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
               <Users className="w-5 h-5 text-primary" />
-              <h3 className="text-base font-semibold text-foreground">1 · Twerk Feed Profile</h3>
+              <h3 className="text-base font-semibold text-foreground">1 · teaser feed Profile</h3>
             </div>
             <p className="text-xs text-muted-foreground mb-3">Build the private identity fans see throughout DTT. Your email and legal name are never shown.</p>
               <ProfileIdentityEditor compact creator onSaved={(handle, avatar) => { setProfileUsername(handle); setProfileAvatar(avatar); }} />

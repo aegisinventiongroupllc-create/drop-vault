@@ -2,7 +2,7 @@ import GlobePicker from "@/components/GlobePicker";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { signTeaser } from "@/lib/teaserUrls";
-import { FEED_CATEGORIES, FEED_PAGES, FeedCategory, FeedTab, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
+import { FEED_CATEGORIES, FEED_PAGES, FeedCategory, FeedTab, countryFeedTitle, feedActive, feedCountry, feedPage, feedPageLink, feedTabs, flagOf, plainCaption, postAge, postLink } from "@/lib/feed";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { countryName } from "@/lib/siteTranslate";
 import { Button } from "@/components/ui/button";
@@ -216,12 +216,12 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   const edge = `color-mix(in srgb, ${tone} 45%, transparent)`;
   const open = (n: string) => onOpenCreator?.(n);
   if (!tabs.length) return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10" data-testid="news-feed">
-    <PageTitleCard as="h2" title="TWERK FEED"><p className="mt-3 text-sm text-foreground">No browsing categories selected. Your feed stays empty until you choose who you are looking for.</p>
+    <PageTitleCard as="h2" title={countryFeedTitle(country)}><p className="mt-3 text-sm text-foreground">No browsing categories selected. Your feed stays empty until you choose who you are looking for.</p>
       {onPreferences && <button type="button" onClick={onPreferences} className="mt-3 min-h-11 text-xs font-bold text-primary">CHANGE WHO I'M LOOKING FOR</button>}
     </PageTitleCard>
   </div>;
   return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
-    <PageTitleCard as="h2" title="TWERK FEED" top={<div className="flex flex-wrap items-center justify-between gap-2">
+    <PageTitleCard as="h2" title={countryFeedTitle(country)} top={<div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><DttGlobeIcon />{country !== "WW" && <span aria-hidden="true">{flagOf(country)}</span>}<span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
         <select aria-label="Quick country switch" value={country} onChange={event => chooseCountry(event.target.value)} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground sm:w-44">
           <option value="WW">Worldwide</option>
