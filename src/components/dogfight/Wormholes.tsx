@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import picture from "@/assets/cockpit/dtt-wormhole.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
@@ -54,8 +53,20 @@ function paintStreaks(seed: number): HTMLCanvasElement {
  * rules' state (gates, gateNear, warp): this component decides nothing.
  */
 export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }) {
-  const swirl = useTexture(picture.url) as THREE.Texture;
-  useEffect(() => { swirl.colorSpace = THREE.SRGBColorSpace; swirl.anisotropy = 8; swirl.needsUpdate = true; }, [swirl]);
+  // Keep a visible glow while loading. Unlike useTexture, a failed image never throws through the whole Canvas.
+  const swirl = useMemo(() => { const texture = new THREE.Texture(dot.image); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; return texture; }, [dot]);
+  useEffect(() => {
+    let active = true, attempt = 0, timer: ReturnType<typeof setTimeout>;
+    let image: HTMLImageElement;
+    const load = () => {
+      image = new Image(); image.crossOrigin = "anonymous";
+      image.onload = () => { if (active) { swirl.image = image; swirl.needsUpdate = true; } };
+      image.onerror = () => { if (active && attempt < 2) timer = setTimeout(load, [1200, 4000][attempt++]); };
+      image.src = picture.url;
+    };
+    load();
+    return () => { active = false; clearTimeout(timer); image.onload = image.onerror = null; swirl.dispose(); };
+  }, [swirl]);
   const art = useMemo(() => {
     const board = () => { const canvas = document.createElement("canvas"); paintBoard(canvas, "", "", ""); const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return { canvas, map }; };
     const streaks = [0.13, 0.57].map(seed => { const map = new THREE.CanvasTexture(paintStreaks(seed)); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2); return map; });
