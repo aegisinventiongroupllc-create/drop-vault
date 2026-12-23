@@ -14,7 +14,7 @@ export const MODES = [
   { id: "hardpoint", name: "ORBITAL HARDPOINT", tag: "HP", help: "howHardpoint" },
   { id: "cvf", name: "CREATORS VS FANS", tag: "10v10", help: "howCvf" },
 ] as const satisfies readonly { id: GameMode; name: string; tag: string; help: string }[];
-export type ModeId = GameMode;
+export type ModeId = Exclude<GameMode, "explore">;
 /** Seats in a match: ten a side for creators against fans, four a side otherwise. */
 export const seatsFor = (mode: ModeId): number => (mode === "cvf" ? GAME.teamSize * 2 : LOBBY.size);
 export const GLOBAL_STATION = "GLOBAL";

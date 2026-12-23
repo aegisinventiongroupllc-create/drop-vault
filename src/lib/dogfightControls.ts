@@ -44,6 +44,10 @@ export type Rig = {
   rearFrame: HTMLElement | null;
   /** On-screen readings that step aside while the rear view is open. */
   gaugeBox?: HTMLElement | null;
+  /** Explore flight: the country each wormhole leads to (in the order of state.gates) and the painted feed screen. The versions rise when either changes. Looks only. */
+  explore?: { codes: string[]; version: number; screen: HTMLCanvasElement | null; screenVersion: number };
+  /** Extra view angle during a light-speed jump, set by the wormhole effect. Looks only. */
+  warpFov?: number;
   onEvent: (event: DogfightEvent, state: Dogfight) => void;
 };
 

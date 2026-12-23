@@ -2,6 +2,7 @@ import { buzz } from "@/lib/dogfightHaptics";
 import "@/lib/threeSourceTags";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import Wormholes from "@/components/dogfight/Wormholes";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -304,7 +305,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
     }
     m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
-    const fov = m.baseFov + (calm ? 0 : m.kick * 7);
+    const fov = m.baseFov + (calm ? 0 : m.kick * 7 + (rig.warpFov ?? 0));
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
     skyBox.current?.position.copy(cam.position);
@@ -591,6 +592,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     {/* Health and ammo hubs on the outer edge: they catch a craft, shield it, repair and rearm it. */}
     <HealthHubs rig={rig} dot={art.dot} />
     <Objective rig={rig} dot={art.dot} />
+    {/* Explore flight: country wormholes on the outer edge with their billboards, the feed screen and landing pad, and the light-speed jump. */}
+    <Suspense fallback={null}><Wormholes rig={rig} dot={art.dot} /></Suspense>
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>

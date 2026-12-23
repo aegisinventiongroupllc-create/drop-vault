@@ -63,7 +63,19 @@ export const DF = {
 } as const;
 
 /** tdm: clear every wave. ctf: carry beacons to a hub. hardpoint: hold the marked zone. cvf: creators against fans, one life each. */
-export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf";
+export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
+/**
+ * Explore flight: no fighting. Country wormholes stand on a ring at the outer edge (`ring` out, `r` wide); they start to glow white from
+ * `glow` away. Flying into one is a `time`-second light-speed jump that pops the craft out at the middle of the next sector, facing the
+ * big feed screen, with the landing pad under it.
+ */
+export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, screen: { x: 0, y: 320, z: -1700 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
+/** Where the wormholes stand: evenly round the outer edge, beyond the station and the globe and clear of both, alternately above and below the flight level. */
+/** The last wormhole leads anywhere: flying in stops the craft at its mouth until the pilot picks a country or backs out. */
+export const ANY_GATE = WARP.gates;
+export function warpGates(count: number = WARP.gates + 1): V3[] {
+  return Array.from({ length: count }, (_, i) => { const a = Math.PI / 3 + (i / count) * Math.PI * 2; return { x: Math.sin(a) * WARP.ring, y: i % 2 ? -220 : 260, z: -Math.cos(a) * WARP.ring }; });
+}
 /**
  * What each game asks for. Capture the Beacon: fly within beaconGrab of the beacon (placed beaconFar away) and carry it into any halo hub,
  * `beacons` times. Orbital Hardpoint: stay inside the zone (zoneR wide, placed zoneFar away) for zoneHold seconds in all; it moves after
@@ -107,7 +119,7 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
@@ -161,6 +173,10 @@ export type Dogfight = {
   team: Pilot[]; reserve: Pilot[]; duelIn: number;
   /** Linked jets: the wingman flies and the player is in the gunner seat, looking `turret.yaw` round from the nose (any angle) and `turret.pitch` up. */
   linked: boolean; turret: { yaw: number; pitch: number }; linkIn: number;
+  /** Explore flight: the wormholes of this sector, the jump in progress (which wormhole, seconds flown), how close the nearest wormhole is (0 far, 1 at its mouth) and which one, and the wormhole last flown through. */
+  gates: V3[]; warp: { gate: number; t: number } | null; gateNear: number; gateAt: number; arrived: number;
+  /** Held at the mouth of the pick-any-country wormhole while the pilot chooses where to go. */
+  choosing: boolean;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -262,6 +278,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     mode, goal: null, carrying: false, score: 0, held: 0,
     team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
     linked: false, turret: { yaw: 0, pitch: 0 }, linkIn: 0,
+    gates: mode === "explore" ? warpGates() : [], warp: null, gateNear: 0, gateAt: -1, arrived: -1, choosing: false,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   if (mode === "ctf") placeGoal(s, random, GAME.beaconFar); else if (mode === "hardpoint") placeGoal(s, random, GAME.zoneFar);
@@ -301,6 +318,8 @@ export function scoreboard(s: Dogfight, me: Pilot): ScoreRow[] {
 }
 
 function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock") {
+  // Explore flight is peaceful: nothing damages the craft.
+  if (s.mode === "explore") return;
   if (s.phase !== "fight" || s.perk === "armor" || s.inHalo) return;
   const taken = (s.power === 1 ? damage * DF.shieldArmor : damage) * (s.linked ? GUNNER.shield : 1);
   s.sinceHit = 0; s.jolt = 1;
@@ -397,9 +416,35 @@ function wingman(s: Dogfight): DogfightInput {
 /** A pilot can dock once their craft is close to the station's hull. */
 export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
 
+/** Over the landing pad in explore flight, close enough to land and open the sector's feed. */
+export const canLand = (s: Dogfight): boolean => s.mode === "explore" && s.phase === "fight" && !s.docked && !s.warp && length(sub(s.pos, WARP.pad.at)) < WARP.pad.r;
+
+/**
+ * The pilot's answer at the pick-any-country wormhole: go starts the jump; otherwise the craft is turned round and set down clear of
+ * the mouth, so it does not drift straight back in.
+ */
+export function chooseWarp(s: Dogfight, go: boolean): void {
+  if (!s.choosing) return;
+  s.choosing = false;
+  if (go) { s.warp = { gate: ANY_GATE, t: 0 }; s.events.push("warpIn"); return; }
+  s.quat = qmul(s.quat, turn("y", Math.PI)); s.rates = { p: 0, y: 0, r: 0 }; s.speed = 0; s.throttle = 0; s.slide = 0;
+  s.pos = add(s.gates[ANY_GATE], forward(s.quat), WARP.r + 160);
+}
+
 export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, random: () => number = Math.random): void {
-  if (s.docked) return;
+  if (s.docked || s.choosing) return;
   s.t += dt;
+  // --- Light-speed jump: the craft is out of the pilot's hands until it pops out at the middle of the next sector, facing the feed screen ---
+  if (s.warp) {
+    s.warp.t += dt;
+    if (s.warp.t >= WARP.time) {
+      s.arrived = s.warp.gate; s.warp = null; s.gateNear = 0; s.gateAt = -1;
+      s.pos = v3(); s.quat = { x: 0, y: 0, z: 0, w: 1 }; s.rates = { p: 0, y: 0, r: 0 }; s.speed = DF.minSpeed; s.throttle = 0.2; s.slide = 0; s.boosting = false;
+      s.bolts = []; s.missilesOut = []; s.spin = 0; s.flip = 0; s.linked = false;
+      s.events.push("warpOut");
+    }
+    return;
+  }
   const live = s.phase === "fight";
   const stick = live ? input : IDLE_INPUT;
   // --- Linked jets: one press joins the wingman's craft, the next lets go. While joined the wingman flies and the stick turns the gunner seat ---
@@ -458,6 +503,17 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const mark of Object.values(LANDMARKS)) {
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+  }
+  // --- Wormholes: the nearest one glows as the craft closes in, and flying into its mouth starts the jump ---
+  if (live && s.gates.length) {
+    let near = Infinity, at = -1;
+    s.gates.forEach((gate, i) => { const gap = length(sub(s.pos, gate)); if (gap < near) { near = gap; at = i; } });
+    s.gateAt = at; s.gateNear = clamp(1 - (near - WARP.r) / (WARP.glow - WARP.r), 0, 1);
+    if (near < WARP.r) {
+      s.linked = false;
+      if (at === ANY_GATE) { s.choosing = true; s.speed = 0; s.events.push("warpPick"); } else { s.warp = { gate: at, t: 0 }; s.events.push("warpIn"); }
+      return;
+    }
   }
   // --- Halo hubs: a shield and a recharge. Nothing hurts the craft inside, and it refills from empty to full in haloCharge seconds ---
   const hub = live ? HALOS.findIndex(at => length(sub(s.pos, at)) < DF.haloR) : -1, sheltered = hub >= 0;
@@ -798,6 +854,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (Math.floor(s.held / GAME.zoneMove) > before) { placeGoal(s, random, GAME.zoneFar); s.events.push("zone"); }
   }
 
+  // Explore flight has no opponents and never ends by itself.
+  if (s.mode === "explore") return;
   // --- Creators vs Fans: nobody comes back. A few opposing jets fight the pilot at a time; the rest trade pilots with the pilot's team ---
   if (live && s.mode === "cvf") {
     if (!s.enemies.length && !s.reserve.length) { s.phase = "won"; s.events.push("won"); return; }

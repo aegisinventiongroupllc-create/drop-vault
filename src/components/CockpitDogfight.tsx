@@ -18,7 +18,14 @@ import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import StationDock from "@/components/dogfight/StationDock";
 import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
-import { canDock } from "@/lib/dogfight";
+import { ANY_GATE, WARP, canDock, canLand, chooseWarp } from "@/lib/dogfight";
+import StationSelect from "@/components/dogfight/StationSelect";
+import { countryFeedTitle } from "@/lib/feed";
+import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
+import { gateCountries, stationFeedLink, stationVisit } from "@/lib/stationVisit";
+import { uiTranslation } from "@/lib/uiTranslation";
+import { getAutoLang } from "@/lib/siteTranslate";
+import { loadSpaceFeed, paintFeedScreen, type ScreenFeed } from "@/lib/spaceFeed";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
@@ -86,7 +93,7 @@ function canRender3d() {
 }
 /** A scene parked in the quiet drift used behind the start and end cards. */
 function goalRead(s: Dogfight): GoalRead | null {
-  if (s.mode === "tdm" || s.phase !== "fight") return null;
+  if (s.mode === "tdm" || s.mode === "explore" || s.phase !== "fight") return null;
   const gap = (at: { x: number; y: number; z: number }) => Math.hypot(at.x - s.pos.x, at.y - s.pos.y, at.z - s.pos.z);
   return { mode: s.mode, carrying: s.carrying, score: s.score, held: Math.floor(s.held), dist: Math.round(s.goal ? gap(s.goal) : Math.min(...HALOS.map(gap))), ...teamsLeft(s) };
 }
@@ -97,6 +104,8 @@ function parked(): Dogfight { const state = newDogfight(); state.phase = "won"; 
  * The view never leaves the pilot's seat. Phones without 3D support get the simple flight instead.
  */
 /** Filming view: with ?clean in the address the controls work but are not drawn. It changes nothing about the fight. */
+/** `/galaxy?explore=CA` (the feed page's way back) opens straight into explore flight in that country's sector; `?explore` alone uses the pilot's own. */
+const exploreLink = () => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("explore") ? { code: stationVisit(`?station=${new URLSearchParams(window.location.search).get("explore") ?? ""}`) } : null);
 const CLEAN_VIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("clean");
 
 export default function CockpitDogfight() {
@@ -142,6 +151,11 @@ export default function CockpitDogfight() {
   /** The last match flown, so FLY AGAIN plays the same game, and whether this pilot flies for the creators' team. */
   const lastMatch = useRef<{ roster?: LobbyPilot[]; mode: GameMode }>({ mode: "tdm" });
   const [creatorSide, setCreatorSide] = useState(false);
+  /** Explore flight: on while it is flown, whether the craft is over the landing pad, and the view to give back after a light-speed jump. */
+  const [explore, setExplore] = useState(false), [land, setLand] = useState(false);
+  const viewBefore = useRef<"cockpit" | "aerial" | null>(null);
+  /** Held at the pick-any-country wormhole: the list is open, and the country chosen so far. */
+  const [choosing, setChoosing] = useState(false), [pick, setPick] = useState("");
   const fileFlight = (kills: number, won: boolean) => {
     void saveFlight(homeRef.current, kills, won).then(result => { setGuest(result === "guest"); return loadStandings(); }).then(setRecords).catch(() => undefined);
   };
@@ -177,6 +191,8 @@ export default function CockpitDogfight() {
   if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, clean: CLEAN_VIEW, view: "cockpit", rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
 
+  /** Names the countries this sector's wormholes lead to, for the billboards. */
+  const openGates = (current: string) => { game.explore = { codes: gateCountries(current, homeRef.current, WARP.gates), version: (game.explore?.version ?? 0) + 1, screen: game.explore?.screen ?? null, screenVersion: game.explore?.screenVersion ?? 0 }; };
   const announce = (text: string, pilot: Pilot | null = null) => { setBanner(text); setBannerPilot(pilot); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
   game.onEvent = (event: DogfightEvent, state: Dogfight) => {
     if (event === "wave") announce(`${GALAXY_COPY.wave} ${state.wave}`);
@@ -191,6 +207,14 @@ export default function CockpitDogfight() {
     else if (event === "spun") announce(GALAXY_COPY.dodged);
     else if (event === "perk" && state.perk) announce(PERK_CODES[state.perk]);
     else if (event === "haloIn") announce(GALAXY_COPY.halo);
+    // A wormhole jump is always watched from the pilot's seat, like a film; the view chosen before comes back on the far side.
+    else if (event === "warpPick") { if (document.pointerLockElement) document.exitPointerLock(); setThumb(null); setPick(""); setChoosing(true); }
+    else if (event === "warpIn") { viewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); announce(GALAXY_COPY.lightSpeed); }
+    else if (event === "warpOut") {
+      const code = game.explore?.codes[state.arrived];
+      if (code) { setSector(code); openGates(code); announce(countryFeedTitle(code)); }
+      if (viewBefore.current) { game.view = viewBefore.current; setView(viewBefore.current); viewBefore.current = null; }
+    }
     else if (event === "grab") announce(GALAXY_COPY.objCarry);
     else if (event === "capture") announce(`${GALAXY_COPY.objBeacon} ${state.score}/${GAME.beacons}`);
     else if (event === "zone") announce(GALAXY_COPY.objZone);
@@ -204,7 +228,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -399,13 +423,39 @@ export default function CockpitDogfight() {
     const cvf = mode === "cvf", seats = roster ?? [], flown = (seat: LobbyPilot) => ({ name: seat.callsign, country: seat.country });
     const foes = seats.filter(seat => seat.ai && (!cvf || seat.side === 1)).map(flown), mates = cvf ? seats.filter(seat => seat.ai && seat.side === 0).map(flown) : [];
     setCreatorSide(seats[0]?.badge === "creator");
-    void beginFlight();
+    // Explore flight is not a scored flight: nothing is recorded for it.
+    setExplore(mode === "explore"); setLand(false); setChoosing(false);
+    if (mode !== "explore") void beginFlight();
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
-    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
+  /** Peaceful flight among the country wormholes, in the given country's sector or the pilot's own. */
+  const startExplore = (code?: string | null) => {
+    const here = code ?? (sectorCode === GLOBAL_STATION ? homeRef.current ?? "US" : sectorCode);
+    setSector(here); openGates(here); game.view = "cockpit"; setView("cockpit"); start(undefined, "explore");
+  };
+  /** The pick-any-country wormhole: jump to the chosen country, or back out of its mouth. */
+  const jumpTo = (code: string | null) => {
+    if (code && game.explore) { game.explore.codes[ANY_GATE] = code; game.explore.version += 1; }
+    chooseWarp(game.state, !!code); setChoosing(false); grabMouse();
+  };
+  // Coming back from a feed page lands straight in explore flight, once the scene has drawn.
+  const arrival = useRef(exploreLink());
+  useEffect(() => { const link = arrival.current; if (link && ready && phase === "ready") { arrival.current = null; startExplore(link.code); } }, [ready, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The big screen shows this sector's real feed for a member; a visitor sees the title and the invitation to land.
+  useEffect(() => {
+    if (!explore) return;
+    let current = true, feed: ScreenFeed = { state: "guest", posts: [] }, flag: HTMLImageElement | null = null;
+    const canvas = document.createElement("canvas"), global = sectorCode === GLOBAL_STATION;
+    const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), feed, { land: uiTranslation(GALAXY_COPY.landPad, getAutoLang() || "en"), open: uiTranslation(GALAXY_COPY.screenOpen, getAutoLang() || "en") }, flag); if (game.explore) { game.explore.screen = canvas; game.explore.screenVersion += 1; } };
+    show();
+    if (!global) void loadScreenFlag(sectorCode).then(url => { if (!url || !current) return; const picture = new Image(); picture.onload = () => { flag = picture; show(); }; picture.src = url; });
+    void loadSpaceFeed(global ? null : sectorCode).then(found => { feed = found; show(); });
+    return () => { current = false; };
+  }, [explore, sectorCode, game]);
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
 
   const sceneDown = (event: ReactPointerEvent) => {
@@ -452,7 +502,9 @@ export default function CockpitDogfight() {
   const goal = gauges.goal;
   /** The perk in use, with its seconds left, in a row of its own. */
   const perkBar = flying && <div className="pointer-events-none flex max-w-[14rem] flex-col items-start gap-1">
-    {!docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
+    {!docked && !comms && !choosing && <button type="button" data-testid="mode-switch" data-mode={explore ? "explore" : "fight"} onPointerDown={event => event.stopPropagation()} onClick={() => (explore ? start(undefined, "tdm") : startExplore())} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>{explore ? GALAXY_COPY.fightMode : GALAXY_COPY.exploreMode}</button>}
+    {land && !docked && !comms && <Link to={`${stationFeedLink(sectorCode)}&from=explore`} data-testid="land-now" onPointerDown={event => event.stopPropagation()} className="hud-panel pointer-events-auto flex min-h-11 items-center px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.landNow}</Link>}
+    {!explore && !docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
     {gauges.linked && <p data-testid="gunner-seat" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))" }}>{GALAXY_COPY.gunnerSeat}</p>}
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
     {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
@@ -472,6 +524,14 @@ export default function CockpitDogfight() {
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={aura} aria-hidden="true" data-testid="perk-aura" data-perk="none" className="perk-aura" style={{ "--perk-glow": buildGlow(build) } as CSSProperties} />}
     {flying && comms && <SpaceComms room={sectorCode} place={sectorName} handle={callsign} craft={build.craft} onClose={hangUp} />}
+    {flying && choosing && <div data-testid="wormhole-pick" role="dialog" aria-modal="true" aria-label={GALAXY_COPY.pickGate} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-background/70 p-3" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <section className="lobby-panel w-full max-w-sm px-4 py-4 text-left">
+        <h2 className="font-display text-base font-bold tracking-wider text-foreground">{GALAXY_COPY.pickGate}</h2>
+        <StationSelect value={pick} onPick={setPick} testId="wormhole-country" />
+        <Button variant="neon" data-testid="wormhole-jump" disabled={!pick} className="mt-3 h-auto min-h-12 w-full whitespace-normal" onClick={() => jumpTo(pick)}>{GALAXY_COPY.jump}</Button>
+        <Button variant="outline" data-testid="wormhole-cancel" className="mt-2 h-auto min-h-11 w-full whitespace-normal" onClick={() => jumpTo(null)}>{GALAXY_COPY.cancel}</Button>
+      </section>
+    </div>}
     {flying && docked && <StationDock code={sectorCode} members={stations.find(row => row.country === sectorCode)?.members ?? 0} onDeploy={deploy} />}
     {flying && <div ref={alarm} aria-hidden="true" data-testid="missile-alert" data-state="clear" className="missile-alert" />}
     {watching && phase === "down" && killer && killer !== "rock" && <div data-testid="flyby" role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4 text-center">
@@ -547,7 +607,7 @@ export default function CockpitDogfight() {
         <TargetCard target={gauges.target} color={lockColor} cpu={GALAXY_COPY.cpu} />
       </div>}
 
-      {!touch && perkBar && <div className="pointer-events-none absolute bottom-6 right-6">{perkBar}</div>}
+      {!touch && perkBar && <div className="pointer-events-none absolute bottom-6 right-6 z-10">{perkBar}</div>}
       {touch && <>
         <div data-testid="thumb-zone" className="absolute bottom-0 left-0 h-[62%] w-1/2 touch-none" onPointerDown={thumbDown} onPointerMove={thumbMove} onPointerUp={thumbUp} onPointerCancel={thumbUp}>
           <div aria-hidden="true" className="hud-key pointer-events-none h-28 w-28 rounded-full"
@@ -604,6 +664,8 @@ export default function CockpitDogfight() {
               <button type="button" className="galaxy-guide-button min-h-11 rounded-lg border px-3 text-xs font-bold tracking-wider text-primary" onClick={() => document.querySelector('[data-testid="ship-hangar"]')?.scrollIntoView({ block: "start", behavior: game.calm ? "auto" : "smooth" })}>{GALAXY_COPY.hangar}</button>
               <GameGuide className="galaxy-guide-button w-full" />
             </div>
+            <button type="button" data-testid="explore-start" onClick={() => startExplore()} className="galaxy-guide-button mt-2 min-h-12 w-full rounded-lg border px-3 text-xs font-bold tracking-wider text-primary">{GALAXY_COPY.explore}</button>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{GALAXY_COPY.exploreHelp}</p>
           </div>
         </div>
         {/* Keep the existing matchmaking rules, roster and countdown; this is a visual command deck. */}

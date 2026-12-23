@@ -1,3 +1,4 @@
+import ExploreReturn from "@/components/ExploreReturn";
 import AutoTranslator from "@/components/AutoTranslator";
 import AccountLanguageSync from "@/components/AccountLanguageSync";
 import LanguageTransition from "@/components/LanguageTransition";
@@ -61,6 +62,7 @@ const App = () => (
             <BeRightBack />
             <LaunchIntro />
             <NewYearFinale />
+            <ExploreReturn />
             {/* Every page shares the teaser feed card look. */}
             <div className="dtt-page"><GeoGate>
               <Routes>
