@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANY_GATE, DF, IDLE_INPUT, WARP, canLand, chooseWarp, length, newDogfight, stepDogfight, warpGates } from "@/lib/dogfight";
+import { DF, exploreLayout, resizeExplore, IDLE_INPUT, WARP, canLand, chooseWarp, length, newDogfight, stepDogfight, warpGates } from "@/lib/dogfight";
 import { gateCountries } from "@/lib/stationVisit";
 import { screenState } from "@/lib/spaceFeed";
 
@@ -18,7 +18,7 @@ describe("explore flight and wormholes", () => {
     const gates = warpGates();
     expect(gates).toHaveLength(WARP.gates + 1);
     for (const gate of gates) expect(Math.hypot(gate.x, gate.z)).toBeCloseTo(WARP.ring);
-    expect(explore().gates).toHaveLength(WARP.gates + 1);
+    expect(explore().gates).toHaveLength(3);
     expect(newDogfight(seeded(), undefined, [], "tdm").gates).toHaveLength(0);
   });
 
@@ -31,15 +31,16 @@ describe("explore flight and wormholes", () => {
   });
 
   it("flying in starts a light-speed jump that pops out facing the feed screen in the next sector", () => {
-    const s = explore(), gate = s.gates[4], events: string[] = [];
+    const s = explore(), gate = s.gates[1], events: string[] = [];
     s.pos = { x: gate.x, y: gate.y, z: gate.z + 10 };
     stepDogfight(s, IDLE_INPUT, 1 / 60, seeded()); events.push(...s.events); s.events.length = 0;
-    expect(events).toContain("warpIn"); expect(s.warp?.gate).toBe(4);
+    expect(events).toContain("warpPick"); expect(s.choosing).toBe(true);
+    chooseWarp(s, true); expect(s.warp?.gate).toBe(1);
     // The craft is out of the pilot's hands for the whole jump.
     const held = { ...s.pos }; run(s, WARP.time - 0.5);
     expect(s.warp).not.toBeNull(); expect(s.pos).toEqual(held);
     run(s, 0.6); events.push(...s.events);
-    expect(events).toContain("warpOut"); expect(s.warp).toBeNull(); expect(s.arrived).toBe(4);
+    expect(events).toContain("warpOut"); expect(s.warp).toBeNull(); expect(s.arrived).toBe(1);
     expect(length(s.pos)).toBeLessThan(DF.maxSpeed);
     expect(s.quat.w).toBeCloseTo(1, 1);
     // The screen is straight ahead (the craft faces -z) and the landing pad lies between.
@@ -47,7 +48,7 @@ describe("explore flight and wormholes", () => {
   });
 
   it("the pick-any-country wormhole holds the craft until the pilot chooses, and backing out sets it down clear of the mouth", () => {
-    const s = explore(), gate = s.gates[ANY_GATE];
+    const s = explore(), gate = s.gates[2];
     s.pos = { x: gate.x, y: gate.y, z: gate.z + 10 };
     stepDogfight(s, IDLE_INPUT, 1 / 60, seeded());
     expect(s.choosing).toBe(true); expect(s.warp).toBeNull(); expect(s.events).toContain("warpPick");
@@ -57,8 +58,46 @@ describe("explore flight and wormholes", () => {
     run(s, 2); expect(s.warp).toBeNull(); expect(s.choosing).toBe(false);
     // Choosing a country starts the same jump as any other wormhole.
     s.pos = { x: gate.x, y: gate.y, z: gate.z + 10 }; stepDogfight(s, IDLE_INPUT, 1 / 60, seeded());
-    chooseWarp(s, true); expect(s.warp?.gate).toBe(ANY_GATE);
-    run(s, WARP.time + 0.1); expect(s.arrived).toBe(ANY_GATE);
+    chooseWarp(s, true); expect(s.warp?.gate).toBe(2);
+    run(s, WARP.time + 0.1); expect(s.arrived).toBe(2);
+  });
+
+  it("every wormhole opens the same country picker, never jumps to a favoured country", () => {
+    for (let i = 0; i < 3; i++) {
+      const s = explore(), gate = s.gates[i]; s.pos = { ...gate };
+      stepDogfight(s, IDLE_INPUT, 1 / 60, seeded());
+      expect(s.choosing).toBe(true); expect(s.selectedGate).toBe(i); expect(s.warp).toBeNull();
+      chooseWarp(s, true); expect(s.warp?.gate).toBe(i);
+    }
+  });
+
+  it("grows with the active audience and stays bounded even for enormous or invalid counts", () => {
+    expect(exploreLayout(1)).toEqual({ count: 3, radius: WARP.ring });
+    expect(exploreLayout(50).count).toBe(6);
+    expect(exploreLayout(50).radius).toBeGreaterThan(exploreLayout(5).radius);
+    expect(exploreLayout(1000000)).toEqual({ count: 7, radius: 7200 });
+    expect(exploreLayout(NaN)).toEqual(exploreLayout(1));
+    expect(exploreLayout(-3)).toEqual(exploreLayout(1));
+  });
+
+  it("expands and contracts gradually without moving the pilot, screen or landing pad", () => {
+    const s = explore(), position = { ...s.pos }; s.explorers = 50;
+    resizeExplore(s, 1); expect(s.gates).toHaveLength(6);
+    const grown = Math.hypot(s.gates[0].x, s.gates[0].z);
+    expect(grown).toBeCloseTo(WARP.ring + 40); expect(s.pos).toEqual(position);
+    s.explorers = 1; resizeExplore(s, 0.5);
+    expect(s.gates).toHaveLength(3); expect(Math.hypot(s.gates[0].x, s.gates[0].z)).toBeCloseTo(grown - 20);
+    s.pos = { ...WARP.pad.at }; expect(canLand(s)).toBe(true);
+  });
+
+  it("never moves wormholes near the pilot or during a jump or destination choice", () => {
+    const s = explore(); s.explorers = 100;
+    s.pos = { ...s.gates[0] }; const gates = s.gates.map(g => ({ ...g }));
+    resizeExplore(s, 10); expect(s.gates).toEqual(gates);
+    s.pos = { x: 0, y: 0, z: 0 }; s.choosing = true;
+    resizeExplore(s, 10); expect(s.gates).toEqual(gates);
+    s.choosing = false; s.warp = { gate: 0, t: 1 };
+    resizeExplore(s, 10); expect(s.gates).toEqual(gates);
   });
 
   it("offers landing only over the pad, only in explore flight", () => {

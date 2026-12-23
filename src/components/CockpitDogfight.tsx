@@ -18,11 +18,12 @@ import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import StationDock from "@/components/dogfight/StationDock";
 import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
-import { ANY_GATE, WARP, canDock, canLand, chooseWarp } from "@/lib/dogfight";
+import { canDock, canLand, chooseWarp } from "@/lib/dogfight";
 import StationSelect from "@/components/dogfight/StationSelect";
 import { countryFeedTitle } from "@/lib/feed";
 import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
-import { gateCountries, stationFeedLink, stationVisit } from "@/lib/stationVisit";
+import { stationFeedLink, stationVisit } from "@/lib/stationVisit";
+import { watchExplorers } from "@/lib/dogfightSupabase";
 import { uiTranslation } from "@/lib/uiTranslation";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { loadSpaceFeed, paintFeedScreen, type ScreenFeed } from "@/lib/spaceFeed";
@@ -191,8 +192,12 @@ export default function CockpitDogfight() {
   if (!rig.current) rig.current = { state: parked(), controls: newControls(touch), calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, audio: null, flag: null, flagVersion: 0, clean: CLEAN_VIEW, view: "cockpit", rearFrame: null, onEvent: () => undefined };
   const game = rig.current;
 
-  /** Names the countries this sector's wormholes lead to, for the billboards. */
-  const openGates = (current: string) => { game.explore = { codes: gateCountries(current, homeRef.current, WARP.gates), version: (game.explore?.version ?? 0) + 1, screen: game.explore?.screen ?? null, screenVersion: game.explore?.screenVersion ?? 0 }; };
+  /** Reset this sector's destination choices and preserve the shared feed screen. */
+  const openGates = () => { game.explore = { codes: [], version: (game.explore?.version ?? 0) + 1, screen: game.explore?.screen ?? null, screenVersion: game.explore?.screenVersion ?? 0 }; };
+  useEffect(() => {
+    if (!explore || phase !== "flying") return;
+    return watchExplorers(sectorCode, count => { game.state.explorers = count; });
+  }, [explore, phase, sectorCode, game]);
   const announce = (text: string, pilot: Pilot | null = null) => { setBanner(text); setBannerPilot(pilot); window.clearTimeout(bannerTimer.current); bannerTimer.current = window.setTimeout(() => setBanner(""), 2200); };
   game.onEvent = (event: DogfightEvent, state: Dogfight) => {
     if (event === "wave") announce(`${GALAXY_COPY.wave} ${state.wave}`);
@@ -212,7 +217,7 @@ export default function CockpitDogfight() {
     else if (event === "warpIn") { viewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); announce(GALAXY_COPY.lightSpeed); }
     else if (event === "warpOut") {
       const code = game.explore?.codes[state.arrived];
-      if (code) { setSector(code); openGates(code); announce(countryFeedTitle(code)); }
+      if (code) { setSector(code); openGates(); announce(countryFeedTitle(code)); }
       if (viewBefore.current) { game.view = viewBefore.current; setView(viewBefore.current); viewBefore.current = null; }
     }
     else if (event === "grab") announce(GALAXY_COPY.objCarry);
@@ -435,11 +440,11 @@ export default function CockpitDogfight() {
   /** Peaceful flight among the country wormholes, in the given country's sector or the pilot's own. */
   const startExplore = (code?: string | null) => {
     const here = code ?? (sectorCode === GLOBAL_STATION ? homeRef.current ?? "US" : sectorCode);
-    setSector(here); openGates(here); game.view = "cockpit"; setView("cockpit"); start(undefined, "explore");
+    setSector(here); openGates(); game.view = "cockpit"; setView("cockpit"); start(undefined, "explore");
   };
   /** The pick-any-country wormhole: jump to the chosen country, or back out of its mouth. */
   const jumpTo = (code: string | null) => {
-    if (code && game.explore) { game.explore.codes[ANY_GATE] = code; game.explore.version += 1; }
+    if (code && game.explore) { game.explore.codes[game.state.selectedGate] = code; game.explore.version += 1; }
     chooseWarp(game.state, !!code); setChoosing(false); grabMouse();
   };
   // Coming back from a feed page lands straight in explore flight, once the scene has drawn.
@@ -527,7 +532,7 @@ export default function CockpitDogfight() {
     {flying && choosing && <div data-testid="wormhole-pick" role="dialog" aria-modal="true" aria-label={GALAXY_COPY.pickGate} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-background/70 p-3" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
       <section className="lobby-panel w-full max-w-sm px-4 py-4 text-left">
         <h2 className="font-display text-base font-bold tracking-wider text-foreground">{GALAXY_COPY.pickGate}</h2>
-        <StationSelect value={pick} onPick={setPick} testId="wormhole-country" />
+        <StationSelect value={pick} onPick={setPick} testId="wormhole-country" preferred={home} />
         <Button variant="neon" data-testid="wormhole-jump" disabled={!pick} className="mt-3 h-auto min-h-12 w-full whitespace-normal" onClick={() => jumpTo(pick)}>{GALAXY_COPY.jump}</Button>
         <Button variant="outline" data-testid="wormhole-cancel" className="mt-2 h-auto min-h-11 w-full whitespace-normal" onClick={() => jumpTo(null)}>{GALAXY_COPY.cancel}</Button>
       </section>
@@ -653,7 +658,7 @@ export default function CockpitDogfight() {
             <div className="galaxy-bay-platform" aria-hidden="true" />
             <span className="galaxy-bay-rail galaxy-bay-rail-left" aria-hidden="true" />
             <span className="galaxy-bay-rail galaxy-bay-rail-right" aria-hidden="true" />
-            <img src={SHIP_SHOWCASE[build.craft].small} srcSet={SHIP_SHOWCASE[build.craft].srcSet} sizes="(min-width: 900px) 620px, (min-width: 600px) 850px, 100vw" width={1280} height={720} decoding="async" fetchPriority="high" alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" />
+            <img src={SHIP_SHOWCASE[build.craft].small} srcSet={SHIP_SHOWCASE[build.craft].srcSet} sizes="(min-width: 900px) 620px, (min-width: 600px) 850px, 100vw" width={1280} height={720} decoding="async" alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" />
             <img src={SHIP_LIGHTS[build.craft]} alt="" aria-hidden="true" decoding="async" className="galaxy-bay-craft craft-lights craft-lights-fill" />
           </div>
           <div className="galaxy-bay-manifest relative z-10">

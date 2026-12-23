@@ -76,6 +76,22 @@ export const ANY_GATE = WARP.gates;
 export function warpGates(count: number = WARP.gates + 1): V3[] {
   return Array.from({ length: count }, (_, i) => { const a = Math.PI / 3 + (i / count) * Math.PI * 2; return { x: Math.sin(a) * WARP.ring, y: i % 2 ? -220 : 260, z: -Math.cos(a) * WARP.ring }; });
 }
+/** Active explorers in this sector, not accounts or bots. Bounded space, never an MMO capacity claim. */
+export function exploreLayout(pilots: number): { count: number; radius: number } {
+  const n = Number.isFinite(pilots) ? Math.max(1, Math.floor(pilots)) : 1;
+  return { count: n < 8 ? 3 : n < 20 ? 4 : n < 40 ? 5 : n < 80 ? 6 : 7,
+    radius: WARP.ring + Math.min(3600, Math.max(0, Math.log2(n / 4)) * 600) };
+}
+/** Layout eases between sizes; never move a gate under a nearby pilot or during a destination choice/jump. */
+export function resizeExplore(s: Dogfight, dt: number): void {
+  if (s.mode !== "explore" || s.warp || s.choosing || s.docked || s.gates.some(g => length(sub(s.pos, g)) < WARP.glow + 400)) return;
+  const target = exploreLayout(s.explorers), radius = Math.hypot(s.gates[0]?.x ?? WARP.ring, s.gates[0]?.z ?? 0);
+  const next = radius + clamp(target.radius - radius, -40 * dt, 40 * dt);
+  // Rebalance entrances only while the pilot is clear of them; the ring's radius eases at 40 units a second.
+  const wanted = warpGates(target.count).map(g => ({ x: g.x * next / WARP.ring, y: g.y, z: g.z * next / WARP.ring }));
+  if (s.gates.length !== target.count) s.gates = warpGates(target.count).map(g => ({ x: g.x * radius / WARP.ring, y: g.y, z: g.z * radius / WARP.ring }));
+  s.gates.forEach((g, i) => { g.x = wanted[i].x; g.y = wanted[i].y; g.z = wanted[i].z; });
+}
 /**
  * What each game asks for. Capture the Beacon: fly within beaconGrab of the beacon (placed beaconFar away) and carry it into any halo hub,
  * `beacons` times. Orbital Hardpoint: stay inside the zone (zoneR wide, placed zoneFar away) for zoneHold seconds in all; it moves after
@@ -177,6 +193,8 @@ export type Dogfight = {
   gates: V3[]; warp: { gate: number; t: number } | null; gateNear: number; gateAt: number; arrived: number;
   /** Held at the mouth of the pick-any-country wormhole while the pilot chooses where to go. */
   choosing: boolean;
+  /** Live, ephemeral presence count for this sector. No connection means one local explorer. */
+  explorers: number; selectedGate: number;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -278,7 +296,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     mode, goal: null, carrying: false, score: 0, held: 0,
     team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
     linked: false, turret: { yaw: 0, pitch: 0 }, linkIn: 0,
-    gates: mode === "explore" ? warpGates() : [], warp: null, gateNear: 0, gateAt: -1, arrived: -1, choosing: false,
+    gates: mode === "explore" ? warpGates(exploreLayout(1).count) : [], warp: null, gateNear: 0, gateAt: -1, arrived: -1, choosing: false, explorers: 1, selectedGate: -1,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   if (mode === "ctf") placeGoal(s, random, GAME.beaconFar); else if (mode === "hardpoint") placeGoal(s, random, GAME.zoneFar);
@@ -426,14 +444,15 @@ export const canLand = (s: Dogfight): boolean => s.mode === "explore" && s.phase
 export function chooseWarp(s: Dogfight, go: boolean): void {
   if (!s.choosing) return;
   s.choosing = false;
-  if (go) { s.warp = { gate: ANY_GATE, t: 0 }; s.events.push("warpIn"); return; }
+  if (go) { s.warp = { gate: s.selectedGate, t: 0 }; s.events.push("warpIn"); return; }
   s.quat = qmul(s.quat, turn("y", Math.PI)); s.rates = { p: 0, y: 0, r: 0 }; s.speed = 0; s.throttle = 0; s.slide = 0;
-  s.pos = add(s.gates[ANY_GATE], forward(s.quat), WARP.r + 160);
+  s.pos = add(s.gates[s.selectedGate], forward(s.quat), WARP.r + 160);
 }
 
 export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, random: () => number = Math.random): void {
   if (s.docked || s.choosing) return;
   s.t += dt;
+  resizeExplore(s, dt);
   // --- Light-speed jump: the craft is out of the pilot's hands until it pops out at the middle of the next sector, facing the feed screen ---
   if (s.warp) {
     s.warp.t += dt;
@@ -511,7 +530,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     s.gateAt = at; s.gateNear = clamp(1 - (near - WARP.r) / (WARP.glow - WARP.r), 0, 1);
     if (near < WARP.r) {
       s.linked = false;
-      if (at === ANY_GATE) { s.choosing = true; s.speed = 0; s.events.push("warpPick"); } else { s.warp = { gate: at, t: 0 }; s.events.push("warpIn"); }
+      s.selectedGate = at; s.choosing = true; s.speed = 0; s.events.push("warpPick");
       return;
     }
   }

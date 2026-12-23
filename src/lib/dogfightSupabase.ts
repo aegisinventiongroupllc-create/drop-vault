@@ -17,6 +17,22 @@ export type LobbySeat = { ping: number | null; /** Every real pilot searching th
 const LOCAL: LobbySeat = { ping: null, waiting: () => [], call: () => undefined, leave: () => undefined };
 const JOIN_MS = 6000;
 
+/** Anonymous sector occupancy only: no messages, names, country of origin, pictures or account ids. */
+export function watchExplorers(sector: string, onCount: (count: number) => void): () => void {
+  const db = dogfightSupabase;
+  onCount(1);
+  if (!db || !/^[A-Z]{2}$/.test(sector)) return () => undefined;
+  let open = true;
+  const channel = db.channel(`explore:${sector}`, { config: { presence: { key: crypto.randomUUID() } } });
+  const count = () => { if (open) onCount(Math.max(1, Object.keys(channel.presenceState()).length)); };
+  channel.on("presence", { event: "sync" }, count).subscribe(status => {
+    if (!open) return;
+    if (status === "SUBSCRIBED") void channel.track({ exploring: true }).then(result => { if (open && result !== "ok") onCount(1); });
+    else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") onCount(1);
+  });
+  return () => { open = false; void db.removeChannel(channel); };
+}
+
 /**
  * Join a station queue: every pilot searching the same game at the same station shares one live room, sees who else is waiting
  * and hears when the pilot first in line calls a match. Nothing is stored: a pilot is listed only while their search is open.

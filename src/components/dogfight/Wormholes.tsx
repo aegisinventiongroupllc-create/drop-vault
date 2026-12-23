@@ -4,13 +4,10 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import picture from "@/assets/cockpit/dtt-wormhole.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
-import { ANY_GATE, WARP } from "@/lib/dogfight";
+import { WARP } from "@/lib/dogfight";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { uiTranslation } from "@/lib/uiTranslation";
-import { countryFeedTitle } from "@/lib/feed";
-import { loadFlagArt } from "@/lib/flagArt";
-import { countryName } from "@/lib/siteTranslate";
 import { SCREEN as FEED_SCREEN } from "@/lib/spaceFeed";
 
 // The owner wants all of this huge: a wormhole fills the sky up close, and the billboards and screen read from far away.
@@ -81,24 +78,22 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     // --- Billboards name the country each wormhole leads to; they are repainted when the sector changes ---
     const look = rig.explore;
     if (on && look && look.version !== m.version) {
-      m.version = look.version; const paint = ++m.paint;
-      // The last wormhole leads wherever the pilot picks.
+      m.version = look.version;
+      // Every wormhole is equal: every one opens the full available destination list.
       const words = (text: string) => uiTranslation(text, getAutoLang() || "en").toUpperCase();
-      paintBoard(art.boards[ANY_GATE].canvas, "WORMHOLE", words(GALAXY_COPY.pickGate), words(GALAXY_COPY.title)); art.boards[ANY_GATE].map.needsUpdate = true;
-      look.codes.slice(0, ANY_GATE).forEach((code, i) => {
-        const board = art.boards[i]; if (!board) return;
-        // "CANADA TEASER FEEDS. ENJOY!" in the pilot's language: the country on top, then the two halves of the invitation.
-        const name = countryName(code, code).toUpperCase(), title = countryFeedTitle(code), rest = title.startsWith(name) ? title.slice(name.length).trim() : title, cut = rest.search(/[.。!！]\s/);
-        const draw = (flag: CanvasImageSource | null) => { paintBoard(board.canvas, name, cut > 0 ? rest.slice(0, cut + 1) : rest, cut > 0 ? rest.slice(cut + 1).trim() : "", flag); board.map.needsUpdate = true; };
-        draw(null);
-        void loadFlagArt(code).then(url => { if (!url) return; const flag = new Image(); flag.onload = () => { if (memo.current.paint === paint) draw(flag); }; flag.src = url; });
+      art.boards.forEach(board => {
+        paintBoard(board.canvas, words(GALAXY_COPY.title), words(GALAXY_COPY.pickGate), "DTT"); board.map.needsUpdate = true;
       });
     }
     if (on && look?.screen && look.screenVersion !== m.screenVersion) { m.screenVersion = look.screenVersion; art.screen.image = look.screen; art.screen.needsUpdate = true; }
     // --- Each wormhole faces the pilot, turns slowly, and the nearest one pulses white as the craft closes in ---
     if (on) gates.current.forEach((group, i) => {
-      const at = s.gates[i]; if (!group || !at) return;
-      group.position.set(at.x, at.y, at.z); group.up.set(0, 1, 0); group.lookAt(camera.position);
+      const at = s.gates[i]; if (!group) return;
+      group.visible = !!at; if (!at) return;
+      // Far gates are projected inside the existing camera range, at the same apparent size; entry uses their real position.
+      const distance = Math.hypot(at.x - camera.position.x, at.y - camera.position.y, at.z - camera.position.z), scale = Math.min(1, 3600 / Math.max(1, distance));
+      group.position.set(camera.position.x + (at.x - camera.position.x) * scale, camera.position.y + (at.y - camera.position.y) * scale, camera.position.z + (at.z - camera.position.z) * scale);
+      group.scale.setScalar(scale); group.up.set(0, 1, 0); group.lookAt(camera.position);
       const near = i === s.gateAt ? s.gateNear : 0, beat = rig.calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 4.2);
       const [outer, inner, pulse, left, right] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Mesh, THREE.Mesh];
       outer.rotation.z = t * 0.22 + i; inner.rotation.z = -t * 0.5 - i * 2;
@@ -146,7 +141,7 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
       <group position={[WARP.pad.at.x, WARP.pad.at.y - 30, WARP.pad.at.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh><circleGeometry args={[WARP.pad.r, 48]} /><meshBasicMaterial color="#1a0a18" side={THREE.DoubleSide} toneMapped={false} /></mesh>
         <mesh position={[0, 0, 1]}><ringGeometry args={[WARP.pad.r * 0.86, WARP.pad.r, 64]} /><meshBasicMaterial color="#ff2d95" side={THREE.DoubleSide} toneMapped={false} /></mesh>
-        <mesh position={[0, 0, 1]}><ringGeometry args={[WARP.pad.r * 0.3, WARP.pad.r * 0.36, 48]} /><meshBasicMaterial color="#ffd6ee" side={THREE.DoubleSide} toneMapped={false} /></mesh>
+        <mesh position={[0, 0, 2]}><ringGeometry args={[WARP.pad.r * 0.3, WARP.pad.r * 0.36, 48]} /><meshBasicMaterial color="#ffd6ee" side={THREE.DoubleSide} toneMapped={false} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>
         {Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return <sprite key={i} ref={node => { lamps.current[i] = node; }} position={[Math.cos(a) * WARP.pad.r * 0.93, Math.sin(a) * WARP.pad.r * 0.93, 6]} scale={[76, 76, 1]}>
           <spriteMaterial map={dot} color="#ffffff" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>; })}
       </group>

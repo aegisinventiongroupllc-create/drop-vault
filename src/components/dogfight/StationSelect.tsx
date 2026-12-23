@@ -4,8 +4,8 @@ import { selectableCountries } from "@/lib/countryOptions";
 import { countryName } from "@/lib/siteTranslate";
 
 /** Every open country's station in one list, so a pilot can deploy to any of them. */
-export default function StationSelect({ value, onPick, disabled, testId = "station-any" }: { value: string; onPick: (code: string) => void; disabled?: boolean; testId?: string }) {
-  const countries = useMemo(() => selectableCountries(), []);
+export default function StationSelect({ value, onPick, disabled, testId = "station-any", preferred }: { value: string; onPick: (code: string) => void; disabled?: boolean; testId?: string; preferred?: string | null }) {
+  const countries = useMemo(() => selectableCountries().sort((a, b) => Number(b.code === preferred) - Number(a.code === preferred)), [preferred]);
   return <label className="mt-2 block text-[10px] font-bold tracking-widest text-foreground">
     <span className="lobby-holo">{GALAXY_COPY.anyCountry}</span>
     <select data-testid={testId} disabled={disabled} value={countries.some(country => country.code === value) ? value : ""} onChange={event => { if (event.target.value) onPick(event.target.value); }}
