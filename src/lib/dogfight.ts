@@ -23,7 +23,7 @@ export const DF = {
   missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
   lockRange: 850, lockCone: 0.2, lockHold: 1.6, lockTime: 3,
   // Defences
-  shield: 100, hull: 100, regenDelay: 3, regen: 7, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
+  shield: 100, hull: 100, regenDelay: 3, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
   // Interceptors
   waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
   enemyAim: 0.09, enemyRange: 460, breakAt: 125, radar: 800,
@@ -60,6 +60,10 @@ export const DF = {
   haloCatch: 2.5, haloShake: 1.2,
   // How close to the station's hull a craft must be to dock.
   dockReach: 260,
+  // The target sight: while it is held the craft turns at zoomTurn of its usual rate for fine aim, and a torpedo lock builds zoomLock times faster.
+  zoomTurn: 0.45, zoomLock: 1.6,
+  // How long the mark showing where a hit came from stays up.
+  hitShow: 1.4,
 } as const;
 
 /** tdm: clear every wave. ctf: carry beacons to a hub. hardpoint: hold the marked zone. cvf: creators against fans, one life each. */
@@ -106,6 +110,13 @@ export function resizeExplore(s: Dogfight, dt: number): void {
 export const GUNNER = { turn: 2.6, pitch: 1.35, speed: 1.3, shield: 0.5, gap: 0.6 } as const;
 export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
 
+/**
+ * Supplies only a recharge pad gives back: the hull at or under `hull` of full, or `torpedoes` or fewer left in the rack, is running low.
+ * The shield is not one of them: it comes back by itself once the craft stops taking hits.
+ */
+export const LOW = { hull: 0.4, torpedoes: 1 } as const;
+export type Supply = "hull" | "torpedoes";
+
 /** The pink halo hubs on the outer edge of the battle: one dead ahead of the start, the others spread evenly round the ring. */
 export const HALOS: readonly V3[] = [0, 1, 2].map(i => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 3; return { x: Math.cos(a) * DF.haloRing, y: [60, -50, 20][i], z: Math.sin(a) * DF.haloRing }; });
 
@@ -135,8 +146,8 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
-export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean };
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean; /** Held: the target sight. */ zoom?: boolean };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
 export type Dogfight = {
@@ -181,6 +192,10 @@ export type Dogfight = {
   inHalo: boolean; haloFill: number;
   /** Which hub the craft is in (-1 for none), the seconds left of the hub's catch, and the seconds left of its shake after a missile exploded on it. */
   haloAt: number; haloHold: number; haloHit: number;
+  /** The target sight is up; the shield is refilling by itself; supplies only a pad gives back (hull, torpedoes) are running low. */
+  zoomed: boolean; recharging: boolean; low: boolean;
+  /** Which way the last hit came from (a direction in space, from the craft toward its source) and the seconds since it landed. */
+  hitFrom: V3 | null; hitAge: number;
   /** Docked at the station: the whole fight stands still until the pilot deploys again. */
   docked?: boolean;
   /** The game being played. `goal` is the beacon or the zone to reach (null while a beacon is carried), `score` the beacons delivered, `held` the seconds spent in the zone. */
@@ -293,6 +308,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
     foes, spawned: 0, board: {}, inHalo: false, haloFill: 0, haloAt: -1, haloHold: 0, haloHit: 0,
+    zoomed: false, recharging: false, low: false, hitFrom: null, hitAge: 99,
     mode, goal: null, carrying: false, score: 0, held: 0,
     team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
     linked: false, turret: { yaw: 0, pitch: 0 }, linkIn: 0,
@@ -335,10 +351,12 @@ export function scoreboard(s: Dogfight, me: Pilot): ScoreRow[] {
   return rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths || Number(b.you) - Number(a.you) || a.pilot.name.localeCompare(b.pilot.name));
 }
 
-function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock") {
+function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock", from?: V3) {
   // Explore flight is peaceful: nothing damages the craft.
   if (s.mode === "explore") return;
   if (s.phase !== "fight" || s.perk === "armor" || s.inHalo) return;
+  // Where the hit came from is kept for the display, so the pilot knows which way to break.
+  if (from) { const way = sub(from, s.pos); if (length(way) > 1e-6) { s.hitFrom = unit(way); s.hitAge = 0; } }
   const taken = (s.power === 1 ? damage * DF.shieldArmor : damage) * (s.linked ? GUNNER.shield : 1);
   s.sinceHit = 0; s.jolt = 1;
   if (s.shield > 0) {
@@ -430,6 +448,34 @@ function wingman(s: Dogfight): DogfightInput {
   return { ...IDLE_INPUT, pitch, yaw, throttle: s.throttle < 0.8 ? 1 : 0 };
 }
 
+/** What the craft is running low on, for the display: empty while all is well, on a pad, in explore flight or once the round is over. */
+export function lowSupplies(s: Pick<Dogfight, "mode" | "phase" | "inHalo" | "hull" | "missiles" | "ship">): Supply[] {
+  if (s.mode === "explore" || s.phase !== "fight" || s.inHalo) return [];
+  const short: Supply[] = [];
+  if (s.hull <= s.ship.hull * LOW.hull) short.push("hull");
+  if (s.missiles <= LOW.torpedoes) short.push("torpedoes");
+  return short;
+}
+/**
+ * Where a direction in space sits round the pilot, as a clock angle in radians: 0 dead ahead (or straight above), a quarter turn to the
+ * right, half a turn behind (or straight below). The display turns its marks by it.
+ */
+export function bearing(s: Pick<Dogfight, "quat" | "linked" | "turret">, way: V3): number {
+  const local = toLocal(aimQuat(s), way);
+  if (Math.abs(local.y) > Math.hypot(local.x, local.z)) return local.y > 0 ? 0 : Math.PI;
+  return Math.atan2(local.x, -local.z);
+}
+/** Where the last hit came from, while its mark is still up; null otherwise. */
+export function hitBearing(s: Dogfight): number | null {
+  return s.phase === "fight" && s.hitFrom && s.hitAge < DF.hitShow ? bearing(s, s.hitFrom) : null;
+}
+/** The nearest recharge pad: which one, how far, and which way to turn for it. */
+export function padGuide(s: Pick<Dogfight, "pos" | "quat" | "linked" | "turret">): { pad: number; dist: number; bearing: number } {
+  let pad = 0, dist = Infinity;
+  HALOS.forEach((at, i) => { const gap = length(sub(at, s.pos)); if (gap < dist) { dist = gap; pad = i; } });
+  return { pad, dist, bearing: bearing(s, sub(HALOS[pad], s.pos)) };
+}
+
 /** Advance the fight by dt seconds. */
 /** A pilot can dock once their craft is close to the station's hull. */
 export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
@@ -483,9 +529,10 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = { yaw: s.linked ? Math.PI : 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
   const gunner = s.linked, fly = gunner ? wingman(s) : stick;
   if (gunner) {
-    const round = s.turret.yaw + clamp(stick.yaw, -1, 1) * GUNNER.turn * dt;
+    const slow = input.zoom ? DF.zoomTurn : 1;
+    const round = s.turret.yaw + clamp(stick.yaw, -1, 1) * GUNNER.turn * slow * dt;
     s.turret.yaw = round - Math.PI * 2 * Math.floor((round + Math.PI) / (Math.PI * 2));
-    s.turret.pitch = clamp(s.turret.pitch + clamp(stick.pitch, -1, 1) * GUNNER.turn * dt, -GUNNER.pitch, GUNNER.pitch);
+    s.turret.pitch = clamp(s.turret.pitch + clamp(stick.pitch, -1, 1) * GUNNER.turn * slow * dt, -GUNNER.pitch, GUNNER.pitch);
   }
 
   // --- Fighter ---
@@ -500,10 +547,14 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   /** Where the other pilots believe the fighter is: its true place, or the last glimpse of an invisible one. */
   const seenAt = ghost ? s.ghostSeen : s.pos;
   s.throttle = clamp(s.throttle + fly.throttle * DF.throttleRate * dt, 0, 1);
+  // --- Target sight: held, the view pulls in on the target (the scene's job) and the craft turns slowly for fine aim ---
+  const sighted = live && !!input.zoom;
+  if (sighted !== s.zoomed) { s.zoomed = sighted; if (live) s.events.push(sighted ? "zoomIn" : "zoomOut"); }
+  const fine = s.zoomed ? DF.zoomTurn : 1;
   const snap = ease(DF.stickSnap, dt);
-  s.rates.p += (clamp(fly.pitch, -1, 1) * DF.pitch * s.ship.turn - s.rates.p) * snap;
-  s.rates.y += (clamp(fly.yaw, -1, 1) * DF.yaw * s.ship.turn - s.rates.y) * snap;
-  s.rates.r += (clamp(fly.roll, -1, 1) * DF.roll * s.ship.turn - s.rates.r) * snap;
+  s.rates.p += (clamp(fly.pitch, -1, 1) * DF.pitch * s.ship.turn * (gunner ? 1 : fine) - s.rates.p) * snap;
+  s.rates.y += (clamp(fly.yaw, -1, 1) * DF.yaw * s.ship.turn * (gunner ? 1 : fine) - s.rates.y) * snap;
+  s.rates.r += (clamp(fly.roll, -1, 1) * DF.roll * s.ship.turn * (gunner ? 1 : fine) - s.rates.r) * snap;
   // --- Backflip: the nose comes up and over, then the craft rolls level, facing the way it came ---
   s.flipIn = Math.max(0, s.flipIn - dt);
   if (live && input.flip && !gunner) {
@@ -545,16 +596,24 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       return;
     }
   }
-  // --- Halo hubs: a shield and a recharge. Nothing hurts the craft inside, and it refills from empty to full in haloCharge seconds ---
+  // --- Recharge pads: a shield and a full recharge. Nothing hurts the craft on one, and everything refills from empty to full in haloCharge seconds ---
   const hub = live ? HALOS.findIndex(at => length(sub(s.pos, at)) < DF.haloR) : -1, sheltered = hub >= 0;
   if (sheltered !== s.inHalo) { s.inHalo = sheltered; s.haloFill = 0; s.haloHold = sheltered ? DF.haloCatch : 0; if (live) s.events.push(sheltered ? "haloIn" : "haloOut"); }
   s.haloAt = hub; s.haloHit = Math.max(0, s.haloHit - dt);
   if (sheltered) {
     // The hub catches a craft at any speed: it is stopped and drawn to the middle, then handed back to the pilot.
-    if (s.haloHold > 0) { s.haloHold = Math.max(0, s.haloHold - dt); s.speed = 0; s.slide = 0; s.pos = add(s.pos, sub(HALOS[hub], s.pos), ease(3, dt)); }
+    // It is also set down level on the deck, keeping the way it was heading.
+    if (s.haloHold > 0) {
+      s.haloHold = Math.max(0, s.haloHold - dt); s.speed = 0; s.slide = 0; s.pos = add(s.pos, sub(HALOS[hub], s.pos), ease(3, dt));
+      const nose = forward(s.quat), flat = turn("y", Math.atan2(-nose.x, -nose.z)), side = s.quat.x * flat.x + s.quat.y * flat.y + s.quat.z * flat.z + s.quat.w * flat.w < 0 ? -1 : 1, k = ease(4, dt);
+      const set = { x: s.quat.x + (flat.x * side - s.quat.x) * k, y: s.quat.y + (flat.y * side - s.quat.y) * k, z: s.quat.z + (flat.z * side - s.quat.z) * k, w: s.quat.w + (flat.w * side - s.quat.w) * k }, size = Math.hypot(set.x, set.y, set.z, set.w) || 1;
+      s.quat = { x: set.x / size, y: set.y / size, z: set.z / size, w: set.w / size }; s.rates = { p: 0, y: 0, r: 0 };
+    }
     const share = dt / DF.haloCharge;
     s.shield = Math.min(s.ship.shield, s.shield + s.ship.shield * share); s.hull = Math.min(s.ship.hull, s.hull + s.ship.hull * share);
     if (s.missiles < DF.missileRack) { s.haloFill += share * DF.missileRack; while (s.haloFill >= 1 && s.missiles < DF.missileRack) { s.missiles += 1; s.haloFill -= 1; } }
+    // The guns cool down too, so a craft leaves the pad with everything full.
+    s.heat = Math.max(0, s.heat - share);
     // A fully repaired craft has shaken off its earlier missile hits.
     if (s.hull >= s.ship.hull && s.shield >= s.ship.shield) s.torpHits = 0;
   }
@@ -566,7 +625,16 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
   s.jolt = Math.max(0, s.jolt - dt * 2.4);
   s.sinceHit += dt;
-  if (live && s.sinceHit > DF.regenDelay) s.shield = Math.min(s.ship.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt);
+  s.hitAge += dt;
+  // The shield comes back by itself once the craft has gone regenDelay without a hit: the pilot hears it start and hears it finish.
+  const refill = live && s.sinceHit > DF.regenDelay && s.shield < s.ship.shield;
+  if (refill && !s.recharging && !sheltered) s.events.push("regen");
+  if (refill) { s.shield = Math.min(s.ship.shield, s.shield + DF.regen * (s.power === 1 ? DF.shieldBoost : 1) * dt); if (s.shield >= s.ship.shield && !sheltered) s.events.push("shieldFull"); }
+  s.recharging = refill && s.shield < s.ship.shield;
+  // Running low is called out once, when it starts.
+  const short = lowSupplies(s).length > 0;
+  if (short && !s.low) s.events.push("low");
+  s.low = short;
 
   // --- Target lock: the interceptor nearest the crosshair ---
   // The guns follow the gunner seat while the jets are linked, and the craft's nose otherwise.
@@ -581,7 +649,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
   s.lockId = target ? target.id : 0;
   // The lock only builds once the third weapon is switched on, and starts over when the target leaves the box.
-  if (target && s.armed && live) { const before = s.lock; s.lock = Math.min(1, s.lock + dt / DF.lockTime); if (before < 1 && s.lock >= 1) s.events.push("lock"); } else s.lock = 0;
+  if (target && s.armed && live) { const before = s.lock; s.lock = Math.min(1, s.lock + dt / DF.lockTime * (s.zoomed ? DF.zoomLock : 1)); if (before < 1 && s.lock >= 1) s.events.push("lock"); } else s.lock = 0;
 
   // --- Two guns on one heat gauge ---
   s.heat = Math.max(0, s.heat - (s.power === 0 ? DF.coolFast : DF.cool) * dt);
@@ -755,7 +823,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (random() < 0.6) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.5, max: 0.5, hue: 1 });
     if (!live) continue;
     if (pathGap(from, chunk.pos, s.pos) < chunk.r + DF.playerR) {
-      chunk.life = 0; s.events.push("crash"); burst(s, chunk.pos, 16, 40, 1, random); hurt(s, DF.debrisDamage, random, "rock");
+      chunk.life = 0; s.events.push("crash"); burst(s, chunk.pos, 16, 40, 1, random); hurt(s, DF.debrisDamage, random, "rock", sub(s.pos, chunk.vel));
     } else if (!chunk.passed && dot(sub(s.pos, chunk.pos), chunk.vel) < 0) {
       chunk.passed = true;
       // The last chunk of a volley going by close means the pilot flew clear of it.
@@ -809,7 +877,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.
       if (s.spin > 0 || s.flip > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
       else if (s.perk === "armor" || s.inHalo) { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
-      else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, s.torpHits >= DF.torpKill ? Infinity : DF.torpDamage, random, torp.by); }
+      else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, s.torpHits >= DF.torpKill ? Infinity : DF.torpDamage, random, torp.by, sub(s.pos, torp.dir)); }
       continue;
     }
     const closing = (dot(torp.dir, off) * DF.torpSpeed - dot(vel, off)) / (gap || 1);
@@ -837,7 +905,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       }
       // A flak shell that reaches the end of its range bursts there.
       if (bolt.blast && bolt.life <= 0 && bolt.life > -1) { explode(s, bolt.pos, bolt.blast, bolt.dmg ?? 1, bolt.stun ?? 0, random); bolt.life = -2; }
-    } else if (live && !ghost && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }); }
+    } else if (live && !ghost && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }, sub(s.pos, bolt.vel)); }
     if (bolt.life <= 0) continue;
     // The pilot's guns can break incoming debris apart.
     const chunk = bolt.mine ? s.debris.find(item => item.life > 0 && pathGap(from, bolt.pos, item.pos) < item.r + 2) : undefined;
@@ -862,7 +930,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     else if (live && gap < rock.r + DF.playerR) {
       const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
       // One crash, one hit: while the fighter is still scraping along the same rock it is pushed off without being hurt again.
-      if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock"); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }
+      if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock", rock.pos); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }
       s.bumpIn = DF.rockGrace;
     }
   }

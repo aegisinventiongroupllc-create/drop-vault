@@ -340,6 +340,12 @@ export class DogfightAudio {
       case "perkEnd": this.texture(2200, 300, 0.5, 0.14); this.body(300, 180, 0.2, 0.06); break;
       case "pulse": this.body(520, 380, 0.22, 0.03); break;
       case "deny": this.body(210, 160, 0.12, 0.06); break;
+      // The shield coming back: a soft rising charge when it starts, two clear notes when it is full.
+      case "regen": this.texture(420, 2200, 0.7, 0.07, true); break;
+      case "shieldFull": this.body(660, 660, 0.12, 0.07); this.body(990, 990, 0.2, 0.07, 0.13); break;
+      case "low": this.cue(true); break;
+      case "zoomIn": this.sample("mechanism", 0.09, 1.25); this.texture(900, 2600, 0.16, 0.05); break;
+      case "zoomOut": this.sample("mechanism", 0.07, 0.95); break;
       case "lock": this.cue(); this.sample("mechanism", 0.075, 0.85); break;
       case "shield": this.texture(2100, 130, 0.4, 0.24); this.body(140, 48, 0.3, 0.12); break;
       case "hull": this.texture(1600, 65, 0.48, 0.33); this.body(95, 30, 0.38, 0.24); this.sample("metal", 0.25, 0.7); break;

@@ -241,7 +241,16 @@
     "LAND ON THE PARTS SHIP": "ATERRIZAR EN LA NAVE DE PIEZAS",
     "WAITING TO RESTOCK": "ESPERANDO REPOSICIÓN",
     "The latest parts will be shown here. Check back soon.": "Las piezas más nuevas se mostrarán aquí. Vuelve pronto.",
-    "BOOST LOCKED": "IMPULSO FIJADO"
+    "BOOST LOCKED": "IMPULSO FIJADO",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATAFORMA DE RECARGA: PROTEGIDO, RECARGANDO",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Vuela a una PLATAFORMA DE RECARGA a cualquier velocidad: te posa, nada puede dañarte allí, y tu escudo, casco, torpedos láser y el calor de los cañones vuelven al máximo en 10 segundos.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "SUMINISTROS BAJOS: ATERRIZA EN UNA PLATAFORMA DE RECARGA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM acerca la vista a tu objetivo. Tu nave gira despacio para apuntar con precisión y el bloqueo del torpedo se completa más rápido.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arco rojo muestra de qué lado vino el impacto, para que sepas hacia dónde romper. Mantente fuera del fuego 3 segundos y tu escudo se recarga rápido.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Las plataformas de recarga flotan en el borde exterior bajo un haz de luz rosa. Cuando tu casco o tus torpedos láser escasean, un aviso señala el camino a la más cercana. Cada nave lleva 4 torpedos láser y láseres sin fin; la ventaja de torpedos dobles añade 4 más.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vuela a la baliza dorada para recogerla y llévala a cualquier plataforma de recarga. Entrega 3 balizas para ganar.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA A BORDO: VUELA A UNA PLATAFORMA DE RECARGA"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -485,7 +494,16 @@
     "LAND ON THE PARTS SHIP": "POUSAR NA NAVE DE PEÇAS",
     "WAITING TO RESTOCK": "AGUARDANDO REPOSIÇÃO",
     "The latest parts will be shown here. Check back soon.": "As peças mais recentes serão mostradas aqui. Volte em breve.",
-    "BOOST LOCKED": "IMPULSO TRAVADO"
+    "BOOST LOCKED": "IMPULSO TRAVADO",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATAFORMA DE RECARGA: PROTEGIDO, RECARREGANDO",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Voe para uma PLATAFORMA DE RECARGA a qualquer velocidade: ela pousa você, nada pode feri-lo ali, e seu escudo, casco, torpedos laser e o calor dos canhões voltam ao máximo em 10 segundos.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "SUPRIMENTOS BAIXOS: POUSE EM UMA PLATAFORMA DE RECARGA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM aproxima a visão do seu alvo. Sua nave vira devagar para mirar com precisão e a trava do torpedo se completa mais rápido.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Um arco vermelho mostra de que lado veio o tiro, para você saber para onde escapar. Fique fora do fogo por 3 segundos e seu escudo recarrega rápido.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "As plataformas de recarga flutuam na borda externa sob um feixe de luz rosa. Quando seu casco ou seus torpedos laser estão acabando, um aviso aponta o caminho para a mais próxima. Cada nave leva 4 torpedos laser e lasers sem fim; a vantagem de torpedos duplos acrescenta mais 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Voe até o farol dourado para pegá-lo e leve-o a qualquer plataforma de recarga. Entregue 3 faróis para vencer.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FAROL A BORDO: VOE ATÉ UMA PLATAFORMA DE RECARGA"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -729,7 +747,16 @@
     "LAND ON THE PARTS SHIP": "ATTERRIR SUR LE VAISSEAU DE PIÈCES",
     "WAITING TO RESTOCK": "EN ATTENTE DE RÉAPPROVISIONNEMENT",
     "The latest parts will be shown here. Check back soon.": "Les dernières pièces seront présentées ici. Revenez bientôt.",
-    "BOOST LOCKED": "BOOST VERROUILLÉ"
+    "BOOST LOCKED": "BOOST VERROUILLÉ",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATEFORME DE RECHARGE : PROTÉGÉ, RECHARGE EN COURS",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Volez vers une PLATEFORME DE RECHARGE à n'importe quelle vitesse : elle vous pose, rien ne peut vous toucher, et bouclier, coque, torpilles laser et chaleur des canons sont de nouveau au maximum en 10 secondes.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "RÉSERVES FAIBLES : POSEZ-VOUS SUR UNE PLATEFORME DE RECHARGE",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM rapproche la vue de votre cible. Votre appareil tourne lentement pour viser avec précision et le verrouillage de torpille se fait plus vite.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arc rouge montre de quel côté vient le tir, pour savoir où dégager. Restez hors du feu 3 secondes et votre bouclier se recharge vite.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Les plateformes de recharge flottent sur le bord extérieur sous un faisceau de lumière rose. Quand votre coque ou vos torpilles laser baissent, une alerte indique le chemin vers la plus proche. Chaque appareil emporte 4 torpilles laser et des lasers illimités ; l'atout double torpilles en ajoute 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Volez jusqu'à la balise dorée pour la prendre, puis portez-la sur n'importe quelle plateforme de recharge. Livrez 3 balises pour gagner.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALISE À BORD : VOLEZ VERS UNE PLATEFORME DE RECHARGE"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -973,7 +1000,16 @@
     "LAND ON THE PARTS SHIP": "AUF DEM TEILESCHIFF LANDEN",
     "WAITING TO RESTOCK": "WARTEN AUF NACHSCHUB",
     "The latest parts will be shown here. Check back soon.": "Die neuesten Teile werden hier gezeigt. Schau bald wieder vorbei.",
-    "BOOST LOCKED": "BOOST GESPERRT"
+    "BOOST LOCKED": "BOOST GESPERRT",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LADEPLATTFORM: GESCHÜTZT, WIRD AUFGELADEN",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Flieg mit beliebigem Tempo auf eine LADEPLATTFORM: Sie setzt dich ab, nichts kann dich dort treffen, und Schild, Rumpf, Lasertorpedos und Waffenhitze sind in 10 Sekunden wieder voll.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "VORRÄTE KNAPP: LANDE AUF EINER LADEPLATTFORM",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM holt dein Ziel nah heran. Dein Jet dreht langsam für genaues Zielen und die Torpedo-Zielerfassung geht schneller.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ein roter Bogen zeigt, von welcher Seite ein Treffer kam, damit du weißt, wohin du ausbrichst. Bleib 3 Sekunden aus dem Feuer und dein Schild lädt schnell nach.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplattformen schweben am äußeren Rand unter einem pinken Lichtstrahl. Wenn Rumpf oder Lasertorpedos knapp werden, zeigt eine Warnung den Weg zur nächsten. Jeder Jet trägt 4 Lasertorpedos und endlose Laser; der Doppeltorpedo-Vorteil gibt 4 dazu.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flieg zur goldenen Bake, um sie aufzunehmen, und bring sie auf eine beliebige Ladeplattform. Liefere 3 Baken ab, um zu gewinnen.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKE AN BORD: FLIEGE ZU EINER LADEPLATTFORM"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -1217,7 +1253,16 @@
     "LAND ON THE PARTS SHIP": "ATTERRA SULLA NAVE RICAMBI",
     "WAITING TO RESTOCK": "IN ATTESA DI RIFORNIMENTO",
     "The latest parts will be shown here. Check back soon.": "Gli ultimi ricambi saranno mostrati qui. Torna presto.",
-    "BOOST LOCKED": "BOOST BLOCCATO"
+    "BOOST LOCKED": "BOOST BLOCCATO",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PIATTAFORMA DI RICARICA: PROTETTO, IN RICARICA",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Vola su una PIATTAFORMA DI RICARICA a qualsiasi velocità: ti fa posare, lì niente può colpirti, e scudo, scafo, siluri laser e calore dei cannoni tornano al massimo in 10 secondi.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "SCORTE BASSE: ATTERRA SU UNA PIATTAFORMA DI RICARICA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM avvicina la vista al bersaglio. Il velivolo vira lentamente per mirare con precisione e l'aggancio del siluro è più rapido.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arco rosso mostra da che lato è arrivato il colpo, così sai dove virare. Resta fuori dal fuoco per 3 secondi e lo scudo si ricarica in fretta.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Le piattaforme di ricarica fluttuano sul bordo esterno sotto un fascio di luce rosa. Quando scafo o siluri laser scarseggiano, un avviso indica la strada per la più vicina. Ogni velivolo porta 4 siluri laser e laser infiniti; il vantaggio doppi siluri ne aggiunge 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vola al faro dorato per raccoglierlo, poi portalo su una qualsiasi piattaforma di ricarica. Consegna 3 fari per vincere.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FARO A BORDO: VOLA A UNA PIATTAFORMA DI RICARICA"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1461,7 +1506,16 @@
     "LAND ON THE PARTS SHIP": "LAND OP HET ONDERDELENSCHIP",
     "WAITING TO RESTOCK": "WACHTEN OP NIEUWE VOORRAAD",
     "The latest parts will be shown here. Check back soon.": "De nieuwste onderdelen worden hier getoond. Kom snel terug.",
-    "BOOST LOCKED": "BOOST VERGRENDELD"
+    "BOOST LOCKED": "BOOST VERGRENDELD",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "OPLAADPLATFORM: BESCHERMD, WORDT OPGELADEN",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Vlieg met elke snelheid op een OPLAADPLATFORM: het zet je neer, niets kan je daar raken, en schild, romp, lasertorpedo's en kanonhitte zijn in 10 seconden weer vol.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "VOORRAAD LAAG: LAND OP EEN OPLAADPLATFORM",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM haalt je doelwit dichterbij. Je toestel draait langzaam voor nauwkeurig richten en een torpedolock bouwt sneller op.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Een rode boog toont van welke kant een treffer kwam, zodat je weet waarheen je uitwijkt. Blijf 3 seconden uit het vuur en je schild laadt snel bij.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Oplaadplatforms zweven aan de buitenrand onder een roze lichtstraal. Als je romp of lasertorpedo's opraken, wijst een waarschuwing de weg naar het dichtstbijzijnde. Elk toestel heeft 4 lasertorpedo's en eindeloze lasers; de dubbele-torpedoperk geeft er 4 bij.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg naar het gouden baken om het op te pakken en breng het naar een oplaadplatform. Lever 3 bakens af om te winnen.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NAAR EEN OPLAADPLATFORM"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1705,7 +1759,16 @@
     "LAND ON THE PARTS SHIP": "СЕСТЬ НА КОРАБЛЬ ЗАПЧАСТЕЙ",
     "WAITING TO RESTOCK": "ОЖИДАЕМ ПОПОЛНЕНИЯ",
     "The latest parts will be shown here. Check back soon.": "Новейшие детали появятся здесь. Загляните позже.",
-    "BOOST LOCKED": "УСКОРЕНИЕ ЗАФИКСИРОВАНО"
+    "BOOST LOCKED": "УСКОРЕНИЕ ЗАФИКСИРОВАНО",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "ПЛОЩАДКА ПОДЗАРЯДКИ: ПОД ЩИТОМ, ИДЁТ ЗАРЯДКА",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Летите на ПЛОЩАДКУ ПОДЗАРЯДКИ на любой скорости: она сажает корабль, там вас ничто не заденет, а щит, корпус, лазерные торпеды и нагрев пушек восстанавливаются полностью за 10 секунд.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ЗАПАСЫ НА ИСХОДЕ: САДИТЕСЬ НА ПЛОЩАДКУ ПОДЗАРЯДКИ",
+    "ZOOM": "ЗУМ",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ЗУМ приближает вид к цели. Корабль поворачивает медленно для точного прицеливания, а захват торпеды идёт быстрее.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Красная дуга показывает, с какой стороны пришло попадание, чтобы вы знали, куда уходить. Не попадайте под огонь 3 секунды, и щит быстро восстановится.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Площадки подзарядки парят на внешнем краю под лучом розового света. Когда корпус или лазерные торпеды на исходе, предупреждение указывает путь к ближайшей. У каждого корабля 4 лазерные торпеды и бесконечные лазерные выстрелы; бонус двойных торпед добавляет ещё 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетите до золотого маяка, чтобы забрать его, затем доставьте на любую площадку подзарядки. Доставьте 3 маяка для победы.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТИТЕ К ПЛОЩАДКЕ ПОДЗАРЯДКИ"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -1949,7 +2012,16 @@
     "LAND ON THE PARTS SHIP": "WYLĄDUJ NA STATKU Z CZĘŚCIAMI",
     "WAITING TO RESTOCK": "CZEKAMY NA DOSTAWĘ",
     "The latest parts will be shown here. Check back soon.": "Najnowsze części pojawią się tutaj. Zajrzyj wkrótce.",
-    "BOOST LOCKED": "DOPALACZ ZABLOKOWANY"
+    "BOOST LOCKED": "DOPALACZ ZABLOKOWANY",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATFORMA ŁADOWANIA: OSŁONA, ŁADOWANIE",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Wleć na PLATFORMĘ ŁADOWANIA z dowolną prędkością: posadzi cię, nic cię tam nie trafi, a tarcza, kadłub, torpedy laserowe i ciepło dział wracają do pełna w 10 sekund.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ZAPASY NA WYCZERPANIU: WYLĄDUJ NA PLATFORMIE ŁADOWANIA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM przybliża widok na cel. Maszyna skręca wolniej dla dokładnego celowania, a namierzanie torpedy trwa krócej.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Czerwony łuk pokazuje, z której strony padło trafienie, żebyś wiedział, dokąd uciekać. Unikaj ognia przez 3 sekundy, a tarcza szybko się odnowi.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platformy ładowania unoszą się na zewnętrznej krawędzi pod snopem różowego światła. Gdy kończy się kadłub lub torpedy laserowe, ostrzeżenie wskazuje drogę do najbliższej. Każda maszyna ma 4 torpedy laserowe i nieograniczoną liczbę strzałów laserowych; bonus podwójnych torped dodaje 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleć do złotego znacznika, by go zabrać, a potem zanieś go na dowolną platformę ładowania. Dostarcz 3 znaczniki, aby wygrać.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ZNACZNIK NA POKŁADZIE: LEĆ NA PLATFORMĘ ŁADOWANIA"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -2193,7 +2265,16 @@
     "LAND ON THE PARTS SHIP": "СІСТИ НА КОРАБЕЛЬ ЗАПЧАСТИН",
     "WAITING TO RESTOCK": "ОЧІКУЄМО ПОПОВНЕННЯ",
     "The latest parts will be shown here. Check back soon.": "Найновіші деталі з'являться тут. Завітайте згодом.",
-    "BOOST LOCKED": "ПРИСКОРЕННЯ ЗАФІКСОВАНО"
+    "BOOST LOCKED": "ПРИСКОРЕННЯ ЗАФІКСОВАНО",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "МАЙДАНЧИК ПІДЗАРЯДКИ: ПІД ЩИТОМ, ЗАРЯДЖАННЯ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Летіть на МАЙДАНЧИК ПІДЗАРЯДКИ на будь-якій швидкості: він садить корабель, там вас ніщо не зачепить, а щит, корпус, лазерні торпеди й нагрів гармат повністю відновлюються за 10 секунд.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ЗАПАСИ ЗАКІНЧУЮТЬСЯ: СІДАЙТЕ НА МАЙДАНЧИК ПІДЗАРЯДКИ",
+    "ZOOM": "ЗУМ",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ЗУМ наближає вид до цілі. Корабель повертає повільно для точного прицілювання, а захоплення торпеди йде швидше.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Червона дуга показує, з якого боку прийшло влучання, щоб ви знали, куди відходити. Не потрапляйте під вогонь 3 секунди, і щит швидко відновиться.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Майданчики підзарядки ширяють на зовнішньому краї під променем рожевого світла. Коли корпус або лазерні торпеди закінчуються, попередження вказує шлях до найближчого. Кожен корабель має 4 лазерні торпеди й необмежену кількість лазерних пострілів; бонус подвійних торпед додає ще 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетіть до золотого маяка, щоб забрати його, потім доставте на будь-який майданчик підзарядки. Доставте 3 маяки, щоб перемогти.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТІТЬ ДО МАЙДАНЧИКА ПІДЗАРЯДКИ"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -2437,7 +2518,16 @@
     "LAND ON THE PARTS SHIP": "PARÇA GEMİSİNE İN",
     "WAITING TO RESTOCK": "STOK BEKLENİYOR",
     "The latest parts will be shown here. Check back soon.": "En yeni parçalar burada gösterilecek. Yakında tekrar bakın.",
-    "BOOST LOCKED": "HIZLANMA KİLİTLENDİ"
+    "BOOST LOCKED": "HIZLANMA KİLİTLENDİ",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "ŞARJ PİSTİ: KORUMADA, ŞARJ OLUYOR",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Her hızda bir ŞARJ PİSTİNE uç: seni indirir, orada hiçbir şey sana zarar veremez ve kalkanın, gövden, lazer torpidoların ve top ısın 10 saniyede yeniden dolar.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "MALZEME AZALDI: BİR ŞARJ PİSTİNE İN",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM görüşü hedefine yaklaştırır. Aracın hassas nişan için yavaş döner ve torpido kilidi daha hızlı dolar.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Kırmızı bir yay isabetin hangi yönden geldiğini gösterir, böylece nereye kaçacağını bilirsin. 3 saniye ateşten uzak dur, kalkanın hızla dolar.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Şarj pistleri dış kenarda pembe bir ışık huzmesinin altında süzülür. Gövden veya lazer torpidoların azaldığında bir uyarı en yakınının yolunu gösterir. Her araçta 4 lazer torpidosu ve sınırsız lazer vardır; çift torpido avantajı 4 tane daha ekler.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Altın işarete uçup onu al, sonra herhangi bir şarj pistine taşı. Kazanmak için 3 işaret teslim et.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "İŞARET UÇAKTA: BİR ŞARJ PİSTİNE UÇ"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2681,7 +2771,16 @@
     "LAND ON THE PARTS SHIP": "اهبط على سفينة القطع",
     "WAITING TO RESTOCK": "بانتظار إعادة التخزين",
     "The latest parts will be shown here. Check back soon.": "ستُعرض أحدث القطع هنا. عُد قريبًا.",
-    "BOOST LOCKED": "التعزيز مقفل"
+    "BOOST LOCKED": "التعزيز مقفل",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "منصة إعادة الشحن: محمي، جارٍ الشحن",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "طِر إلى منصة إعادة الشحن بأي سرعة: تُنزلك عليها، ولا شيء يؤذيك هناك، ويعود درعك وهيكلك وطوربيداتك الليزرية وحرارة مدافعك إلى الكامل خلال 10 ثوانٍ.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "الإمدادات منخفضة: اهبط على منصة إعادة الشحن",
+    "ZOOM": "تكبير",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "التكبير يقرّب المشهد من هدفك. تدور مركبتك ببطء للتصويب الدقيق ويكتمل قفل الطوربيد أسرع.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "قوس أحمر يُظهر من أي جهة جاءت الإصابة لتعرف إلى أين تنحرف. ابقَ بعيدًا عن النيران 3 ثوانٍ فيمتلئ درعك سريعًا.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "منصات إعادة الشحن تطفو على الحافة الخارجية تحت عمود من الضوء الوردي. عندما ينخفض هيكلك أو طوربيداتك الليزرية، يدلّك تحذير على الطريق إلى أقربها. كل مركبة تحمل 4 طوربيدات ليزرية وأشعة ليزر بلا نهاية؛ وميزة الطوربيدات المزدوجة تضيف 4 أخرى.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "طِر إلى المنارة الذهبية لالتقاطها ثم احملها إلى أي منصة إعادة شحن. سلّم 3 منارات لتفوز.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "المنارة معك: طِر إلى منصة إعادة الشحن"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -2925,7 +3024,16 @@
     "LAND ON THE PARTS SHIP": "נחיתה על ספינת החלקים",
     "WAITING TO RESTOCK": "ממתינים לחידוש המלאי",
     "The latest parts will be shown here. Check back soon.": "החלקים החדשים ביותר יוצגו כאן. חזרו בקרוב.",
-    "BOOST LOCKED": "ההאצה נעולה"
+    "BOOST LOCKED": "ההאצה נעולה",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "משטח טעינה: מוגן, בטעינה",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "טוסו אל משטח טעינה בכל מהירות: הוא מנחית אתכם, שום דבר לא יכול לפגוע בכם שם, והמגן, גוף הכלי, טורפדות הלייזר וחום התותחים מתמלאים מחדש תוך 10 שניות.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "האספקה אוזלת: נחתו על משטח טעינה",
+    "ZOOM": "זום",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "זום מקרב את התצוגה אל המטרה. הכלי פונה לאט לכיוון מדויק ונעילת הטורפדו נבנית מהר יותר.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "קשת אדומה מראה מאיזה צד הגיעה הפגיעה, כדי שתדעו לאן לשבור. הישארו מחוץ לאש 3 שניות והמגן מתמלא מהר.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "משטחי הטעינה מרחפים בקצה החיצוני מתחת לאלומת אור ורוד. כשגוף הכלי או טורפדות הלייזר אוזלים, אזהרה מצביעה על הדרך אל הקרוב ביותר. כל כלי נושא 4 טורפדות לייזר ולייזרים ללא הגבלה; יתרון הטורפדות הכפולים מוסיף עוד 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "טוסו אל המשואה הזהובה כדי לאסוף אותה, ואז שאו אותה אל כל משטח טעינה. מסרו 3 משואות כדי לנצח.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "המשואה אצלכם: טוסו אל משטח טעינה"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -3169,7 +3277,16 @@
     "LAND ON THE PARTS SHIP": "पार्ट्स शिप पर उतरें",
     "WAITING TO RESTOCK": "नए स्टॉक का इंतज़ार",
     "The latest parts will be shown here. Check back soon.": "नवीनतम पार्ट्स यहाँ दिखाए जाएँगे। जल्द वापस आएँ।",
-    "BOOST LOCKED": "बूस्ट लॉक है"
+    "BOOST LOCKED": "बूस्ट लॉक है",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "रिचार्ज पैड: सुरक्षित, रिचार्ज हो रहा है",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "किसी भी गति से रिचार्ज पैड पर उड़ें: यह आपको उतार देता है, वहाँ कुछ भी आपको नुकसान नहीं पहुँचा सकता, और आपकी शील्ड, हल, लेज़र टॉरपीडो और तोपों की गर्मी 10 सेकंड में फिर पूरी हो जाती है।",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "सप्लाई कम है: रिचार्ज पैड पर उतरें",
+    "ZOOM": "ज़ूम",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ज़ूम दृश्य को आपके लक्ष्य के पास ले आता है। सटीक निशाने के लिए आपका यान धीरे मुड़ता है और टॉरपीडो लॉक जल्दी बनता है।",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "लाल चाप दिखाता है कि वार किस ओर से आया, ताकि आप जानें किधर मुड़ना है। 3 सेकंड तक गोलीबारी से दूर रहें और आपकी शील्ड तेज़ी से भर जाती है।",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "रिचार्ज पैड बाहरी किनारे पर गुलाबी रोशनी की किरण के नीचे तैरते हैं। जब आपका हल या लेज़र टॉरपीडो कम पड़ते हैं, तो एक चेतावनी सबसे नज़दीकी पैड का रास्ता दिखाती है। हर यान में 4 लेज़र टॉरपीडो और असीमित लेज़र हैं; डबल टॉरपीडो पर्क 4 और जोड़ता है।",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "सुनहरे बीकन तक उड़कर उसे उठाएँ, फिर किसी भी रिचार्ज पैड पर ले जाएँ। जीतने के लिए 3 बीकन पहुँचाएँ।",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "बीकन आपके पास: रिचार्ज पैड तक उड़ें"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -3413,7 +3530,16 @@
     "LAND ON THE PARTS SHIP": "降落到零件飞船",
     "WAITING TO RESTOCK": "等待补货",
     "The latest parts will be shown here. Check back soon.": "最新零件将在这里展示。请稍后再来。",
-    "BOOST LOCKED": "加速已锁定"
+    "BOOST LOCKED": "加速已锁定",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "充能平台：已受护盾保护，正在充能",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "以任何速度飞上充能平台：它会让你降落，在那里没有任何东西能伤到你，你的护盾、机体、激光鱼雷和炮管热量会在 10 秒内全部回满。",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "补给不足：降落到充能平台",
+    "ZOOM": "变焦",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "变焦会把画面拉近到目标。战机转向变慢以便精确瞄准，鱼雷锁定也更快。",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "红色弧线显示攻击来自哪一侧，让你知道该往哪边规避。3 秒不被击中，护盾就会快速回满。",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "充能平台漂浮在外缘，上方有一道粉色光柱。当机体或激光鱼雷不足时，警告会指出最近平台的方向。每架战机带 4 枚激光鱼雷和无限激光；双倍鱼雷增益再加 4 枚。",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飞到金色信标处将其拾取，然后带到任意充能平台。送达 3 个信标即可获胜。",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信标已到手：飞往充能平台"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -3657,7 +3783,16 @@
     "LAND ON THE PARTS SHIP": "부품선에 착륙",
     "WAITING TO RESTOCK": "재입고 대기 중",
     "The latest parts will be shown here. Check back soon.": "최신 부품이 여기에 표시됩니다. 곧 다시 확인하세요.",
-    "BOOST LOCKED": "부스트 고정"
+    "BOOST LOCKED": "부스트 고정",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "충전 패드: 보호 중, 충전 중",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "어떤 속도로든 충전 패드로 날아가세요. 패드가 기체를 착륙시키고, 그곳에서는 아무것도 피해를 줄 수 없으며, 실드·선체·레이저 어뢰·포 열기가 10초 만에 다시 가득 찹니다.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "보급 부족: 충전 패드에 착륙하세요",
+    "ZOOM": "줌",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "줌은 시야를 표적 쪽으로 당깁니다. 정밀 조준을 위해 기체가 천천히 선회하고 어뢰 락온이 더 빨리 완성됩니다.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "빨간 호가 피격 방향을 보여 주어 어느 쪽으로 회피할지 알 수 있습니다. 3초 동안 공격을 피하면 실드가 빠르게 회복됩니다.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "충전 패드는 분홍빛 광선 아래 외곽에 떠 있습니다. 선체나 레이저 어뢰가 부족해지면 경고가 가장 가까운 패드로 가는 길을 알려 줍니다. 모든 기체는 레이저 어뢰 4발과 무한 레이저를 가지며, 더블 어뢰 특전은 4발을 더합니다.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "금색 비콘으로 날아가 획득한 뒤 아무 충전 패드로 운반하세요. 비콘 3개를 전달하면 승리합니다.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "비콘 획득: 충전 패드로 비행하세요"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -3901,7 +4036,16 @@
     "LAND ON THE PARTS SHIP": "パーツ船に着陸",
     "WAITING TO RESTOCK": "再入荷待ち",
     "The latest parts will be shown here. Check back soon.": "最新のパーツはここに表示されます。またお越しください。",
-    "BOOST LOCKED": "ブースト固定中"
+    "BOOST LOCKED": "ブースト固定中",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "リチャージパッド：シールド中、チャージ中",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "どんな速度でもリチャージパッドへ飛び込めます。パッドが機体を着陸させ、そこでは何もダメージを与えられず、シールド・機体・レーザー魚雷・砲の熱が10秒で満タンに戻ります。",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "補給不足：リチャージパッドに着陸せよ",
+    "ZOOM": "ズーム",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ズームは視界をターゲットに引き寄せます。精密に狙えるよう機体の旋回が遅くなり、魚雷のロックオンが速くなります。",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "赤い弧が被弾した方向を示すので、どちらへ回避すべきか分かります。3秒間被弾しなければシールドが素早く回復します。",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "リチャージパッドはピンクの光の柱の下、外縁に浮かんでいます。機体やレーザー魚雷が少なくなると、警告が最寄りのパッドへの方向を示します。どの機体もレーザー魚雷4発と無限のレーザーを持ち、ダブル魚雷のパークでさらに4発増えます。",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "金色のビーコンまで飛んで回収し、好きなリチャージパッドへ運びましょう。ビーコンを3個届ければ勝利です。",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ビーコン回収：リチャージパッドへ飛べ"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -4145,7 +4289,16 @@
     "LAND ON THE PARTS SHIP": "MENDARAT DI KAPAL SUKU CADANG",
     "WAITING TO RESTOCK": "MENUNGGU STOK BARU",
     "The latest parts will be shown here. Check back soon.": "Suku cadang terbaru akan ditampilkan di sini. Kembali lagi segera.",
-    "BOOST LOCKED": "BOOST TERKUNCI"
+    "BOOST LOCKED": "BOOST TERKUNCI",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LANDASAN ISI ULANG: TERLINDUNGI, MENGISI DAYA",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Terbanglah ke LANDASAN ISI ULANG dengan kecepatan berapa pun: landasan mendaratkanmu, tak ada yang bisa melukaimu di sana, dan perisai, lambung, torpedo laser, serta panas meriammu penuh lagi dalam 10 detik.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "PERSEDIAAN MENIPIS: MENDARAT DI LANDASAN ISI ULANG",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM mendekatkan pandangan ke targetmu. Pesawatmu berbelok pelan untuk bidikan halus dan kuncian torpedo terbentuk lebih cepat.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Busur merah menunjukkan dari sisi mana tembakan datang, sehingga kamu tahu ke mana harus menghindar. Jauhi tembakan selama 3 detik dan perisaimu terisi cepat.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Landasan isi ulang melayang di tepi luar di bawah sorotan cahaya merah muda. Saat lambung atau torpedo lasermu menipis, peringatan menunjukkan arah ke landasan terdekat. Setiap pesawat membawa 4 torpedo laser dan laser tanpa batas; perk torpedo ganda menambah 4 lagi.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, lalu bawa ke landasan isi ulang mana pun. Antarkan 3 suar untuk menang.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE LANDASAN ISI ULANG"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -4389,7 +4542,16 @@
     "LAND ON THE PARTS SHIP": "HẠ CÁNH XUỐNG TÀU LINH KIỆN",
     "WAITING TO RESTOCK": "ĐANG CHỜ NHẬP HÀNG",
     "The latest parts will be shown here. Check back soon.": "Linh kiện mới nhất sẽ được trưng bày tại đây. Hãy quay lại sớm.",
-    "BOOST LOCKED": "ĐÃ KHÓA TĂNG TỐC"
+    "BOOST LOCKED": "ĐÃ KHÓA TĂNG TỐC",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "BÃI NẠP NĂNG LƯỢNG: ĐƯỢC CHE CHẮN, ĐANG NẠP",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Bay vào BÃI NẠP NĂNG LƯỢNG ở bất kỳ tốc độ nào: bãi sẽ hạ bạn xuống, không gì có thể làm hại bạn ở đó, và khiên, thân tàu, ngư lôi laser cùng nhiệt pháo đầy lại sau 10 giây.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "SẮP HẾT TIẾP TẾ: HẠ CÁNH XUỐNG BÃI NẠP NĂNG LƯỢNG",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM kéo tầm nhìn lại gần mục tiêu. Phi cơ xoay chậm để ngắm chính xác và khóa ngư lôi hoàn tất nhanh hơn.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Một vòng cung đỏ cho biết đòn đánh đến từ phía nào để bạn biết nên né hướng nào. Tránh hỏa lực 3 giây và khiên của bạn sẽ nạp lại nhanh.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Các bãi nạp năng lượng lơ lửng ở rìa ngoài dưới một cột ánh sáng hồng. Khi thân tàu hoặc ngư lôi laser sắp hết, cảnh báo sẽ chỉ đường đến bãi gần nhất. Mỗi phi cơ mang 4 ngư lôi laser và tia laser vô hạn; perk ngư lôi đôi cộng thêm 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Bay đến đèn hiệu vàng để nhặt, rồi mang nó tới bất kỳ bãi nạp năng lượng nào. Giao 3 đèn hiệu để thắng.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ĐÃ CÓ ĐÈN HIỆU: BAY ĐẾN BÃI NẠP NĂNG LƯỢNG"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -4633,7 +4795,16 @@
     "LAND ON THE PARTS SHIP": "降落到零件飛船",
     "WAITING TO RESTOCK": "等待補貨",
     "The latest parts will be shown here. Check back soon.": "最新零件將在這裡展示。請稍後再來。",
-    "BOOST LOCKED": "加速已鎖定"
+    "BOOST LOCKED": "加速已鎖定",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "充能平台：已受護盾保護，正在充能",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "以任何速度飛上充能平台：它會讓你降落，在那裡沒有任何東西能傷到你，你的護盾、機體、雷射魚雷和砲管熱量會在 10 秒內全部回滿。",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "補給不足：降落到充能平台",
+    "ZOOM": "變焦",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "變焦會把畫面拉近到目標。戰機轉向變慢以便精確瞄準，魚雷鎖定也更快。",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "紅色弧線顯示攻擊來自哪一側，讓你知道該往哪邊閃避。3 秒不被擊中，護盾就會快速回滿。",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "充能平台漂浮在外緣，上方有一道粉紅光柱。當機體或雷射魚雷不足時，警告會指出最近平台的方向。每架戰機帶 4 枚雷射魚雷和無限雷射；雙倍魚雷增益再加 4 枚。",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飛到金色信標處將其拾取，然後帶到任意充能平台。送達 3 個信標即可獲勝。",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信標已到手：飛往充能平台"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -4877,7 +5048,16 @@
     "LAND ON THE PARTS SHIP": "ลงจอดบนยานอะไหล่",
     "WAITING TO RESTOCK": "รอเติมสินค้า",
     "The latest parts will be shown here. Check back soon.": "ชิ้นส่วนล่าสุดจะแสดงที่นี่ กลับมาดูอีกครั้งเร็ว ๆ นี้",
-    "BOOST LOCKED": "ล็อกบูสต์แล้ว"
+    "BOOST LOCKED": "ล็อกบูสต์แล้ว",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "แท่นชาร์จ: มีเกราะป้องกัน กำลังชาร์จ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "บินเข้าแท่นชาร์จได้ทุกความเร็ว: แท่นจะพาคุณลงจอด ไม่มีอะไรทำร้ายคุณได้ที่นั่น และเกราะ ลำตัว ตอร์ปิโดเลเซอร์ และความร้อนของปืนจะกลับมาเต็มใน 10 วินาที",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "เสบียงเหลือน้อย: ลงจอดที่แท่นชาร์จ",
+    "ZOOM": "ซูม",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ซูมดึงภาพเข้าใกล้เป้าหมาย ยานของคุณจะเลี้ยวช้าลงเพื่อเล็งอย่างแม่นยำ และการล็อกตอร์ปิโดจะเร็วขึ้น",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "เส้นโค้งสีแดงบอกว่าถูกยิงมาจากด้านไหน คุณจึงรู้ว่าควรหลบไปทางใด อยู่ให้พ้นการยิง 3 วินาที แล้วเกราะจะเติมเร็ว",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "แท่นชาร์จลอยอยู่ที่ขอบด้านนอกใต้ลำแสงสีชมพู เมื่อลำตัวหรือตอร์ปิโดเลเซอร์เหลือน้อย คำเตือนจะชี้ทางไปยังแท่นที่ใกล้ที่สุด ยานทุกลำมีตอร์ปิโดเลเซอร์ 4 ลูกและเลเซอร์ไม่จำกัด เพิร์กตอร์ปิโดคู่จะเพิ่มอีก 4 ลูก",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "บินไปที่บีคอนสีทองเพื่อเก็บ แล้วนำไปยังแท่นชาร์จใดก็ได้ ส่งบีคอนให้ครบ 3 อันเพื่อชนะ",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ได้บีคอนแล้ว: บินไปแท่นชาร์จ"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -5121,7 +5301,16 @@
     "LAND ON THE PARTS SHIP": "MENDARAT DI KAPAL ALAT GANTI",
     "WAITING TO RESTOCK": "MENUNGGU STOK BAHARU",
     "The latest parts will be shown here. Check back soon.": "Alat ganti terkini akan dipaparkan di sini. Kembali lagi tidak lama lagi.",
-    "BOOST LOCKED": "PECUTAN DIKUNCI"
+    "BOOST LOCKED": "PECUTAN DIKUNCI",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PAD CAS SEMULA: DILINDUNGI, SEDANG DICAS",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Terbang ke PAD CAS SEMULA pada sebarang kelajuan: ia mendaratkan anda, tiada apa boleh mencederakan anda di situ, dan perisai, badan pesawat, torpedo laser serta haba meriam anda penuh semula dalam 10 saat.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "BEKALAN RENDAH: MENDARAT DI PAD CAS SEMULA",
+    "ZOOM": "ZUM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZUM mendekatkan pandangan kepada sasaran anda. Pesawat anda membelok perlahan untuk bidikan halus dan kunci torpedo terbina lebih cepat.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Lengkung merah menunjukkan dari arah mana tembakan datang, supaya anda tahu ke mana hendak mengelak. Jauhi tembakan selama 3 saat dan perisai anda terisi dengan pantas.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Pad cas semula terapung di pinggir luar di bawah pancaran cahaya merah jambu. Apabila badan pesawat atau torpedo laser anda hampir habis, amaran menunjukkan arah ke pad terdekat. Setiap pesawat membawa 4 torpedo laser dan laser tanpa had; perk torpedo berganda menambah 4 lagi.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, kemudian bawa ke mana-mana pad cas semula. Hantar 3 suar untuk menang.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE PAD CAS SEMULA"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -5365,7 +5554,16 @@
     "LAND ON THE PARTS SHIP": "LANDA PÅ RESERVDELSSKEPPET",
     "WAITING TO RESTOCK": "VÄNTAR PÅ PÅFYLLNING",
     "The latest parts will be shown here. Check back soon.": "De senaste delarna visas här. Titta in snart igen.",
-    "BOOST LOCKED": "BOOST LÅST"
+    "BOOST LOCKED": "BOOST LÅST",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LADDPLATTA: SKYDDAD, LADDAR",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Flyg in på en LADDPLATTA i vilken fart som helst: den sätter ner dig, ingenting kan skada dig där, och sköld, skrov, lasertorpeder och kanonvärme är fulla igen på 10 sekunder.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "FÖRRÅDEN TAR SLUT: LANDA PÅ EN LADDPLATTA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM drar in vyn mot ditt mål. Farkosten svänger långsamt för fint sikte och torpedlåset byggs upp snabbare.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En röd båge visar från vilket håll en träff kom, så att du vet åt vilket håll du ska bryta. Håll dig undan eld i 3 sekunder så laddas skölden snabbt.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Laddplattor svävar vid ytterkanten under en stråle av rosa ljus. När skrov eller lasertorpeder tar slut pekar en varning ut vägen till den närmaste. Varje farkost bär 4 lasertorpeder och oändliga lasrar; perken dubbla torpeder ger 4 till.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyg till den gyllene fyren för att plocka upp den och bär den sedan till valfri laddplatta. Leverera 3 fyrar för att vinna.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYREN OMBORD: FLYG TILL EN LADDPLATTA"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -5609,7 +5807,16 @@
     "LAND ON THE PARTS SHIP": "LAND PÅ DELESKIPET",
     "WAITING TO RESTOCK": "VENTER PÅ PÅFYLL",
     "The latest parts will be shown here. Check back soon.": "De nyeste delene vises her. Kom tilbake snart.",
-    "BOOST LOCKED": "BOOST LÅST"
+    "BOOST LOCKED": "BOOST LÅST",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LADEPLATTFORM: BESKYTTET, LADER",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Fly inn på en LADEPLATTFORM i hvilken som helst fart: den setter deg ned, ingenting kan skade deg der, og skjold, skrog, lasertorpedoer og kanonvarme er fulle igjen på 10 sekunder.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "LITE FORSYNINGER: LAND PÅ EN LADEPLATTFORM",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM trekker utsikten inn mot målet ditt. Fartøyet svinger sakte for fint sikte, og torpedolåsen bygges raskere.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En rød bue viser hvilken side et treff kom fra, så du vet hvilken vei du skal bryte av. Hold deg unna ild i 3 sekunder, så lades skjoldet raskt.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplattformer svever ved ytterkanten under en stråle av rosa lys. Når skrog eller lasertorpedoer går tomt, peker et varsel ut veien til den nærmeste. Hvert fartøy har 4 lasertorpedoer og endeløse lasere; perken doble torpedoer gir 4 til.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Fly til det gylne fyret for å plukke det opp, og bær det til en hvilken som helst ladeplattform. Lever 3 fyr for å vinne.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLY TIL EN LADEPLATTFORM"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -5853,7 +6060,16 @@
     "LAND ON THE PARTS SHIP": "LUMAPAG SA BARKO NG PIYESA",
     "WAITING TO RESTOCK": "NAGHIHINTAY NG BAGONG STOCK",
     "The latest parts will be shown here. Check back soon.": "Dito ipapakita ang pinakabagong mga piyesa. Bumalik ka agad.",
-    "BOOST LOCKED": "NAKA-LOCK ANG BOOST"
+    "BOOST LOCKED": "NAKA-LOCK ANG BOOST",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "RECHARGE PAD: PROTEKTADO, NAGRE-RECHARGE",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Lumipad papunta sa RECHARGE PAD sa anumang bilis: ilalapag ka nito, walang makakasakit sa iyo roon, at puno ulit ang iyong shield, hull, laser torpedo at init ng baril sa loob ng 10 segundo.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "PAUBOS NA ANG SUPPLY: LUMAPAG SA RECHARGE PAD",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "Inilalapit ng ZOOM ang tanaw sa iyong target. Mabagal na lumiliko ang craft mo para sa pinong asinta at mas mabilis mabuo ang torpedo lock.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ipinapakita ng pulang arko kung saang panig galing ang tama, para alam mo kung saan iiwas. Umiwas sa putok nang 3 segundo at mabilis na mapupuno ang shield mo.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Lumulutang ang mga recharge pad sa panlabas na gilid sa ilalim ng sinag ng pink na ilaw. Kapag paubos na ang hull o laser torpedo mo, ituturo ng babala ang daan papunta sa pinakamalapit. Bawat craft ay may 4 na laser torpedo at walang katapusang laser; ang double-torpedo perk ay nagdadagdag ng 4 pa.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lumipad sa gintong beacon para kunin ito, tapos dalhin sa alinmang recharge pad. Maghatid ng 3 beacon para manalo.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "HAWAK ANG BEACON: LUMIPAD SA RECHARGE PAD"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -6097,7 +6313,16 @@
     "LAND ON THE PARTS SHIP": "LAND PÅ RESERVEDELSSKIBET",
     "WAITING TO RESTOCK": "VENTER PÅ NYE VARER",
     "The latest parts will be shown here. Check back soon.": "De nyeste dele vises her. Kig forbi igen snart.",
-    "BOOST LOCKED": "BOOST LÅST"
+    "BOOST LOCKED": "BOOST LÅST",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LADEPLATFORM: BESKYTTET, OPLADER",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Flyv ind på en LADEPLATFORM i enhver fart: den sætter dig ned, intet kan skade dig der, og skjold, skrog, lasertorpedoer og kanonvarme er fulde igen på 10 sekunder.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "FORSYNINGER LAVE: LAND PÅ EN LADEPLATFORM",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM trækker udsynet ind mod dit mål. Fartøjet drejer langsomt for fint sigte, og torpedolåsen opbygges hurtigere.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En rød bue viser, hvilken side et træffer kom fra, så du ved, hvilken vej du skal bryde af. Hold dig fri af ild i 3 sekunder, så genoplades skjoldet hurtigt.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplatforme svæver ved yderkanten under en stråle af lyserødt lys. Når skrog eller lasertorpedoer er ved at slippe op, viser en advarsel vejen til den nærmeste. Hvert fartøj har 4 lasertorpedoer og endeløse lasere; perken dobbelte torpedoer giver 4 mere.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyv til det gyldne fyr for at samle det op, og bær det til en vilkårlig ladeplatform. Aflever 3 fyr for at vinde.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLYV TIL EN LADEPLATFORM"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -6341,7 +6566,16 @@
     "LAND ON THE PARTS SHIP": "LASKEUDU VARAOSA-ALUKSELLE",
     "WAITING TO RESTOCK": "ODOTETAAN TÄYDENNYSTÄ",
     "The latest parts will be shown here. Check back soon.": "Uusimmat osat näytetään täällä. Palaa pian takaisin.",
-    "BOOST LOCKED": "BOOSTI LUKITTU"
+    "BOOST LOCKED": "BOOSTI LUKITTU",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "LATAUSALUSTA: SUOJATTU, LATAUTUU",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Lennä LATAUSALUSTALLE millä tahansa nopeudella: se laskee sinut alas, mikään ei voi vahingoittaa sinua siellä, ja kilpi, runko, lasertorpedot ja tykkien lämpö ovat taas täynnä 10 sekunnissa.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "TARVIKKEET VÄHISSÄ: LASKEUDU LATAUSALUSTALLE",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM vetää näkymän lähelle kohdettasi. Aluksesi kääntyy hitaasti tarkkaa tähtäystä varten ja torpedolukitus syntyy nopeammin.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Punainen kaari näyttää, miltä puolelta osuma tuli, jotta tiedät, minne väistää. Pysy poissa tulesta 3 sekuntia, niin kilpesi latautuu nopeasti.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Latausalustat leijuvat ulkoreunalla pinkin valokeilan alla. Kun runko tai lasertorpedot ovat vähissä, varoitus näyttää tien lähimmälle. Jokaisessa aluksessa on 4 lasertorpedoa ja loputtomat laserit; tuplatorpedoetu antaa 4 lisää.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lennä kultaiselle majakalle poimiaksesi sen ja vie se mille tahansa latausalustalle. Toimita 3 majakkaa voittaaksesi.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJAKKA MUKANA: LENNÄ LATAUSALUSTALLE"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -6585,7 +6819,16 @@
     "LAND ON THE PARTS SHIP": "ΠΡΟΣΓΕΙΩΣΗ ΣΤΟ ΣΚΑΦΟΣ ΑΝΤΑΛΛΑΚΤΙΚΩΝ",
     "WAITING TO RESTOCK": "ΑΝΑΜΟΝΗ ΑΝΕΦΟΔΙΑΣΜΟΥ",
     "The latest parts will be shown here. Check back soon.": "Τα πιο πρόσφατα ανταλλακτικά θα εμφανιστούν εδώ. Ελάτε ξανά σύντομα.",
-    "BOOST LOCKED": "ΩΘΗΣΗ ΚΛΕΙΔΩΜΕΝΗ"
+    "BOOST LOCKED": "ΩΘΗΣΗ ΚΛΕΙΔΩΜΕΝΗ",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ: ΠΡΟΣΤΑΣΙΑ, ΦΟΡΤΙΣΗ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Πέτα σε μια ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ με οποιαδήποτε ταχύτητα: σε προσγειώνει, τίποτα δεν μπορεί να σε βλάψει εκεί, και η ασπίδα, το κύτος, οι τορπίλες λέιζερ και η θερμότητα των πυροβόλων γεμίζουν ξανά σε 10 δευτερόλεπτα.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ΛΙΓΑ ΕΦΟΔΙΑ: ΠΡΟΣΓΕΙΩΣΟΥ ΣΕ ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ",
+    "ZOOM": "ΖΟΥΜ",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "Το ΖΟΥΜ φέρνει την εικόνα κοντά στον στόχο σου. Το σκάφος στρίβει αργά για ακριβή σκόπευση και το κλείδωμα τορπίλης ολοκληρώνεται πιο γρήγορα.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ένα κόκκινο τόξο δείχνει από ποια πλευρά ήρθε το χτύπημα, ώστε να ξέρεις προς τα πού να ξεφύγεις. Μείνε μακριά από τα πυρά για 3 δευτερόλεπτα και η ασπίδα σου γεμίζει γρήγορα.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Οι πλατφόρμες φόρτισης αιωρούνται στο εξωτερικό άκρο κάτω από μια δέσμη ροζ φωτός. Όταν το κύτος ή οι τορπίλες λέιζερ τελειώνουν, μια προειδοποίηση δείχνει τον δρόμο προς την πλησιέστερη. Κάθε σκάφος έχει 4 τορπίλες λέιζερ και ατελείωτα λέιζερ· το πλεονέκτημα διπλών τορπιλών προσθέτει άλλες 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Πέτα στον χρυσό φάρο για να τον πάρεις και μετά μετάφερέ τον σε οποιαδήποτε πλατφόρμα φόρτισης. Παράδωσε 3 φάρους για να κερδίσεις.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "Ο ΦΑΡΟΣ ΜΑΖΙ ΣΟΥ: ΠΕΤΑ ΣΕ ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -6829,7 +7072,16 @@
     "LAND ON THE PARTS SHIP": "PŘISTÁT NA LODI S DÍLY",
     "WAITING TO RESTOCK": "ČEKÁME NA DOPLNĚNÍ ZÁSOB",
     "The latest parts will be shown here. Check back soon.": "Nejnovější díly se zobrazí zde. Brzy se vraťte.",
-    "BOOST LOCKED": "BOOST UZAMČEN"
+    "BOOST LOCKED": "BOOST UZAMČEN",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "DOBÍJECÍ PLOŠINA: POD ŠTÍTEM, DOBÍJENÍ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Vleť na DOBÍJECÍ PLOŠINU jakoukoli rychlostí: posadí tě, nic ti tam neublíží a štít, trup, laserová torpéda i teplo děl jsou za 10 sekund znovu plné.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "DOCHÁZEJÍ ZÁSOBY: PŘISTAŇ NA DOBÍJECÍ PLOŠINĚ",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM přitáhne pohled k cíli. Stroj se otáčí pomalu pro přesné míření a zaměření torpéda je rychlejší.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Červený oblouk ukazuje, z které strany přišel zásah, abys věděl, kam uhnout. Vyhni se palbě na 3 sekundy a štít se rychle dobije.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Dobíjecí plošiny se vznášejí na vnějším okraji pod paprskem růžového světla. Když dochází trup nebo laserová torpéda, varování ukáže cestu k nejbližší. Každý stroj nese 4 laserová torpéda a nekonečné lasery; výhoda dvojitých torpéd přidá 4 další.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleť k zlatému majáku a seber ho, pak ho dones na kteroukoli dobíjecí plošinu. Doruč 3 majáky a vyhraješ.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJÁK NA PALUBĚ: LEŤ NA DOBÍJECÍ PLOŠINU"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -7073,7 +7325,16 @@
     "LAND ON THE PARTS SHIP": "ATERIZEAZĂ PE NAVA DE PIESE",
     "WAITING TO RESTOCK": "SE AȘTEAPTĂ REAPROVIZIONAREA",
     "The latest parts will be shown here. Check back soon.": "Cele mai noi piese vor fi afișate aici. Revino în curând.",
-    "BOOST LOCKED": "BOOST BLOCAT"
+    "BOOST LOCKED": "BOOST BLOCAT",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATFORMĂ DE REÎNCĂRCARE: PROTEJAT, SE ÎNCARCĂ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Zboară pe o PLATFORMĂ DE REÎNCĂRCARE cu orice viteză: te așază, nimic nu te poate răni acolo, iar scutul, coca, torpilele laser și căldura tunurilor sunt din nou pline în 10 secunde.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "PROVIZII PUȚINE: ATERIZEAZĂ PE O PLATFORMĂ DE REÎNCĂRCARE",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOOM apropie imaginea de țintă. Nava virează încet pentru ochire fină, iar blocarea torpilei se face mai repede.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arc roșu arată din ce parte a venit lovitura, ca să știi încotro să te ferești. Stai departe de foc 3 secunde și scutul se reîncarcă repede.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platformele de reîncărcare plutesc pe marginea exterioară sub un fascicul de lumină roz. Când coca sau torpilele laser sunt pe terminate, un avertisment arată drumul către cea mai apropiată. Fiecare navă are 4 torpile laser și lasere nelimitate; avantajul de torpile duble adaugă încă 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Zboară la baliza aurie ca să o iei, apoi du-o pe orice platformă de reîncărcare. Livrează 3 balize ca să câștigi.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA LA BORD: ZBOARĂ LA O PLATFORMĂ DE REÎNCĂRCARE"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -7317,7 +7578,16 @@
     "LAND ON THE PARTS SHIP": "SZÁLLJ LE AZ ALKATRÉSZHAJÓRA",
     "WAITING TO RESTOCK": "KÉSZLETFELTÖLTÉSRE VÁRUNK",
     "The latest parts will be shown here. Check back soon.": "A legújabb alkatrészek itt jelennek meg. Nézz vissza hamarosan.",
-    "BOOST LOCKED": "BOOST RÖGZÍTVE"
+    "BOOST LOCKED": "BOOST RÖGZÍTVE",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "TÖLTŐPLATFORM: VÉDVE, TÖLTÉS",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Repülj rá egy TÖLTŐPLATFORMRA bármilyen sebességgel: letesz, ott semmi sem árthat neked, és a pajzs, a törzs, a lézertorpedók és az ágyúk hője 10 másodperc alatt újra tele lesz.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "FOGY A KÉSZLET: SZÁLLJ LE EGY TÖLTŐPLATFORMRA",
+    "ZOOM": "ZOOM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "A ZOOM közel hozza a célpontot. A géped lassan fordul a pontos célzáshoz, és a torpedó célzárja gyorsabban épül fel.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Egy piros ív mutatja, melyik oldalról jött a találat, így tudod, merre térj ki. Maradj 3 másodpercig tűzön kívül, és a pajzsod gyorsan feltöltődik.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "A töltőplatformok a külső szélen lebegnek egy rózsaszín fénysugár alatt. Ha fogy a törzs vagy a lézertorpedó, figyelmeztetés mutatja az utat a legközelebbihez. Minden gépen 4 lézertorpedó és végtelen lézerlőszer van; a duplatorpedó-előny 4-et ad hozzá.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Repülj az arany jeladóhoz, hogy felvedd, majd vidd bármelyik töltőplatformra. Szállíts le 3 jeladót a győzelemhez.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "JELADÓ A FEDÉLZETEN: REPÜLJ EGY TÖLTŐPLATFORMRA"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -7561,7 +7831,16 @@
     "LAND ON THE PARTS SHIP": "КАЦНИ НА КОРАБА ЗА ЧАСТИ",
     "WAITING TO RESTOCK": "ОЧАКВАМЕ ЗАРЕЖДАНЕ",
     "The latest parts will be shown here. Check back soon.": "Най-новите части ще се показват тук. Проверете отново скоро.",
-    "BOOST LOCKED": "УСКОРЕНИЕТО Е ЗАКЛЮЧЕНО"
+    "BOOST LOCKED": "УСКОРЕНИЕТО Е ЗАКЛЮЧЕНО",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "ЗАРЯДНА ПЛОЩАДКА: ЗАЩИТЕН, ЗАРЕЖДАНЕ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Лети към ЗАРЯДНА ПЛОЩАДКА с всякаква скорост: тя те приземява, там нищо не може да те нарани, а щитът, корпусът, лазерните торпеда и нагряването на оръдията са отново пълни за 10 секунди.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ЗАПАСИТЕ СВЪРШВАТ: КАЦНИ НА ЗАРЯДНА ПЛОЩАДКА",
+    "ZOOM": "ЗУМ",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ЗУМ приближава изгледа към целта. Корабът завива бавно за точно прицелване, а захватът на торпедото става по-бързо.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Червена дъга показва от коя страна е дошъл ударът, за да знаеш накъде да се отклониш. Стой далеч от огъня 3 секунди и щитът ти се зарежда бързо.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Зарядните площадки се носят по външния край под лъч розова светлина. Когато корпусът или лазерните торпеда свършват, предупреждение сочи пътя към най-близката. Всеки кораб носи 4 лазерни торпеда и безкрайни лазери; бонусът двойни торпеда добавя още 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Лети до златния маяк, за да го вземеш, после го занеси на която и да е зарядна площадка. Достави 3 маяка, за да победиш.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯКЪТ Е НА БОРДА: ЛЕТИ КЪМ ЗАРЯДНА ПЛОЩАДКА"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -7805,7 +8084,16 @@
     "LAND ON THE PARTS SHIP": "SLETI NA BROD SA DELOVIMA",
     "WAITING TO RESTOCK": "ČEKAMO DOPUNU ZALIHA",
     "The latest parts will be shown here. Check back soon.": "Najnoviji delovi biće prikazani ovde. Navratite uskoro.",
-    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO"
+    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "ПЛАТФОРМА ЗА ПУЊЕЊЕ: ЗАШТИЋЕН, ПУЊЕЊЕ",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Долети на ПЛАТФОРМУ ЗА ПУЊЕЊЕ било којом брзином: она те спушта, тамо ти ништа не може наудити, а штит, труп, ласерска торпеда и топлота топова поново су пуни за 10 секунди.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ЗАЛИХЕ ПРИ КРАЈУ: СЛЕТИ НА ПЛАТФОРМУ ЗА ПУЊЕЊЕ",
+    "ZOOM": "ЗУМ",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ЗУМ приближава поглед твојој мети. Летелица скреће споро ради прецизног нишањења, а закључавање торпеда иде брже.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Црвени лук показује са које стране је дошао погодак, да знаш куда да скренеш. Клони се ватре 3 секунде и штит ти се брзо пуни.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Платформе за пуњење лебде на спољној ивици испод снопа розе светлости. Када труп или ласерска торпеда понестају, упозорење показује пут до најближе. Свака летелица носи 4 ласерска торпеда и бескрајне ласере; предност двоструких торпеда додаје још 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долети до златног светионика да га покупиш, па га однеси на било коју платформу за пуњење. Достави 3 светионика за победу.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "СВЕТИОНИК ЈЕ КОД ТЕБЕ: ЛЕТИ ДО ПЛАТФОРМЕ ЗА ПУЊЕЊЕ"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -8049,7 +8337,16 @@
     "LAND ON THE PARTS SHIP": "SLETI NA BROD S DIJELOVIMA",
     "WAITING TO RESTOCK": "ČEKAMO NOVE ZALIHE",
     "The latest parts will be shown here. Check back soon.": "Najnoviji dijelovi bit će prikazani ovdje. Navratite uskoro.",
-    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO"
+    "BOOST LOCKED": "UBRZANJE ZAKLJUČANO",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "PLATFORMA ZA PUNJENJE: ZAŠTIĆEN, PUNJENJE",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Doleti na PLATFORMU ZA PUNJENJE bilo kojom brzinom: ona te spušta, ondje ti ništa ne može nauditi, a štit, trup, laserska torpeda i toplina topova ponovno su puni za 10 sekundi.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "ZALIHE PRI KRAJU: SLETI NA PLATFORMU ZA PUNJENJE",
+    "ZOOM": "ZUM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZUM približava pogled tvojoj meti. Letjelica skreće sporo radi preciznog ciljanja, a zaključavanje torpeda ide brže.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Crveni luk pokazuje s koje je strane došao pogodak, da znaš kamo skrenuti. Kloni se vatre 3 sekunde i štit ti se brzo puni.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platforme za punjenje lebde na vanjskom rubu ispod snopa ružičaste svjetlosti. Kad trup ili laserska torpeda ponestaju, upozorenje pokazuje put do najbliže. Svaka letjelica nosi 4 laserska torpeda i beskonačne lasere; prednost dvostrukih torpeda dodaje još 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleti do zlatnog svjetionika da ga pokupiš, pa ga odnesi na bilo koju platformu za punjenje. Dostavi 3 svjetionika za pobjedu.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SVJETIONIK JE KOD TEBE: LETI DO PLATFORME ZA PUNJENJE"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -8293,7 +8590,16 @@
     "LAND ON THE PARTS SHIP": "LAND OP DIE ONDERDELESKIP",
     "WAITING TO RESTOCK": "WAG VIR NUWE VOORRAAD",
     "The latest parts will be shown here. Check back soon.": "Die nuutste onderdele sal hier gewys word. Kom kyk binnekort weer.",
-    "BOOST LOCKED": "BOOST GESLUIT"
+    "BOOST LOCKED": "BOOST GESLUIT",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "HERLAAIBLAD: BESKERM, LAAI TANS",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Vlieg teen enige spoed op 'n HERLAAIBLAD: dit sit jou neer, niks kan jou daar seermaak nie, en jou skild, romp, lasertorpedo's en kanonhitte is binne 10 sekondes weer vol.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "VOORRADE LAAG: LAND OP 'N HERLAAIBLAD",
+    "ZOOM": "ZOEM",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZOEM trek die uitsig nader aan jou teiken. Jou tuig draai stadig vir fyn mik en 'n torpedosluit bou vinniger op.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "'n Rooi boog wys van watter kant 'n treffer gekom het, sodat jy weet watter kant toe om weg te breek. Bly 3 sekondes uit die vuur en jou skild laai vinnig.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Herlaaiblaaie sweef op die buiterand onder 'n straal pienk lig. Wanneer jou romp of lasertorpedo's min raak, wys 'n waarskuwing die pad na die naaste een. Elke tuig dra 4 lasertorpedo's en eindelose lasers; die dubbeltorpedo-voordeel gee nog 4.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg na die goue baken om dit op te tel, en dra dit dan na enige herlaaiblad. Lewer 3 bakens af om te wen.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NA 'N HERLAAIBLAD"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -8537,6 +8843,15 @@
     "LAND ON THE PARTS SHIP": "TUA KWENYE MELI YA VIPURI",
     "WAITING TO RESTOCK": "TUNASUBIRI BIDHAA MPYA",
     "The latest parts will be shown here. Check back soon.": "Vipuri vipya zaidi vitaonyeshwa hapa. Rudi tena hivi karibuni.",
-    "BOOST LOCKED": "KASI IMEFUNGWA"
+    "BOOST LOCKED": "KASI IMEFUNGWA",
+    "RECHARGE PAD: SHIELDED, RECHARGING": "KITUO CHA KUCHAJI: UMELINDWA, INACHAJI",
+    "Fly onto a RECHARGE PAD at any speed: it sets you down, nothing can hurt you there, and your shield, hull, laser torpedoes and gun heat are full again in 10 seconds.": "Ruka hadi KITUO CHA KUCHAJI kwa kasi yoyote: kinakutua, hakuna kinachoweza kukudhuru hapo, na ngao, kiunzi, torpedo za leza na joto la mizinga yako hujaa tena ndani ya sekunde 10.",
+    "LOW SUPPLIES: LAND ON A RECHARGE PAD": "VIFAA VINAPUNGUA: TUA KWENYE KITUO CHA KUCHAJI",
+    "ZOOM": "ZUMU",
+    "ZOOM pulls the view in on your target. Your craft turns slowly for fine aim and a torpedo lock builds faster.": "ZUMU huvuta mwonekano karibu na lengo lako. Chombo chako hugeuka polepole kwa kulenga kwa usahihi na kufunga torpedo hukamilika haraka zaidi.",
+    "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Tao jekundu linaonyesha pigo limetoka upande gani, ili ujue uelekee wapi kukwepa. Kaa mbali na risasi kwa sekunde 3 na ngao yako itajaa haraka.",
+    "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Vituo vya kuchaji huelea ukingoni mwa nje chini ya mwale wa mwanga wa waridi. Kiunzi au torpedo za leza zinapopungua, onyo linaonyesha njia ya kituo kilicho karibu zaidi. Kila chombo hubeba torpedo 4 za leza na leza zisizoisha; faida ya torpedo maradufu huongeza 4 zaidi.",
+    "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Ruka hadi mnara wa dhahabu ili kuuchukua, kisha uubebe hadi kituo chochote cha kuchaji. Wasilisha minara 3 ili kushinda.",
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "UNA MNARA: RUKA HADI KITUO CHA KUCHAJI"
   }
 }

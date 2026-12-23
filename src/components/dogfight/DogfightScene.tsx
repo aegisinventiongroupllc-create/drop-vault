@@ -23,10 +23,12 @@ import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 /** Hull veins swell once every four seconds. */
 const VEIN_RATE = Math.PI / 2;
-/** Chase camera pulled close so the pilot's craft reads bold, sharp and large on phones and desktops alike. */
-const CHASE_SEAT = { up: 24, back: 78 } as const;
+/** Chase camera set well back (the owner found the craft too close to the screen): the pilot's craft is clear but leaves the sky and the jets ahead open. */
+const CHASE_SEAT = { up: 36, back: 124 } as const;
 /** The pilot's craft is drawn this far ahead of where it flies, so it sits further up the view with more open sky around it. Looks only. */
-const CHASE_LEAD = 15;
+const CHASE_LEAD = 30;
+/** The target sight: the view narrows to `fov` of its usual angle at `rate`; from above, the camera also moves to `up` over and `ahead` of the craft so nothing covers the target. Looks only. */
+const SIGHT = { fov: 0.5, rate: 9, up: 9, ahead: 34 } as const;
 /** How far the galaxy photo is dimmed: the pink clouds stay rich (the owner's pick) while lit craft, shots and blasts still stand out. */
 const SKY_DIM = "#b6a6b4";
 /** Interceptors are drawn larger than their hit size so a jet ahead reads as a jet, not a speck. View-only. */
@@ -134,7 +136,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const hitConfirm = useRef<THREE.Group>(null);
-  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false, dockT: 0 });
+  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false, dockT: 0, zoom: 0 });
 
   // Pin-sharp stars over the photo, so the sky stays crisp on any screen.
   const stars = useMemo(() => {
@@ -150,7 +152,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   useEffect(() => () => stars.dispose(), [stars]);
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
-    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), watch: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
+    o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), watch: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), level: new THREE.Quaternion(), sightLook: new THREE.Quaternion(), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
     trailLife: new Float32Array(TRAIL), trailSeed: Float32Array.from({ length: TRAIL }, () => Math.random()), mine: new THREE.Color("#ff8ad0"), plasma: "#ff8ad0", craft: "", main: new THREE.Color("#ff8ad0"), side: new THREE.Color("#ff8ad0"), flash: new THREE.Color("#ff8ad0"), tint: new THREE.Color(), theirs: new THREE.Color("#ff2a18"),
     dustSeed: Float32Array.from({ length: DUST * 3 }, () => Math.random() * DUST_BOX),
     hues: [new THREE.Color("#ff3da5"), new THREE.Color("#ff7a1e"), new THREE.Color("#ffffff")],
@@ -204,14 +206,18 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     // Camera: the pilot's eyes, or a chase camera above and behind the craft. The view never changes the fight.
     const cam = camera as THREE.PerspectiveCamera, aerial = rig.view === "aerial", { shipQ, chase, ahead } = tools;
     shipQ.set(s.quat.x, s.quat.y, s.quat.z, s.quat.w); ahead.set(0, 0, -1).applyQuaternion(shipQ);
+    m.zoom += ((s.zoomed ? 1 : 0) - m.zoom) * (calm ? 1 : 1 - Math.exp(-SIGHT.rate * dt));
+    if (m.zoom < 0.002 && !s.zoomed) m.zoom = 0;
     if (aerial) {
       if (!m.aerial) chase.copy(shipQ);
       // During a backflip the camera holds its heading so the craft itself is seen going up and over; it swings round behind once the flip ends.
       if (calm || s.flip <= 0) chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
       // Hits and nearby blasts rattle the camera; boosting lets the craft pull away from it.
       const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5 + dockPulse * 4.2;
-      cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back + (calm ? 0 : m.kick * 24)).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
-      cam.quaternion.copy(chase).multiply(tools.look);
+      // The target sight brings the eye forward over the craft's nose and levels it, so the craft is behind the view and the target fills it.
+      const up = THREE.MathUtils.lerp(CHASE_SEAT.up, SIGHT.up, m.zoom), back = THREE.MathUtils.lerp(CHASE_SEAT.back + (calm ? 0 : m.kick * 24), -(CHASE_LEAD + SIGHT.ahead), m.zoom);
+      cam.position.set((Math.random() - 0.5) * rattle, up + (Math.random() - 0.5) * rattle, back).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
+      cam.quaternion.copy(chase).multiply(m.zoom ? tools.sightLook.copy(tools.look).slerp(tools.level, m.zoom) : tools.look);
     } else {
       cam.position.set(s.pos.x, s.pos.y, s.pos.z); cam.quaternion.copy(shipQ);
       // Linked jets: the pilot's eyes turn with the gunner seat, all the way round.
@@ -237,7 +243,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     // The cockpit shows only while flying: the start and end cards sit on open space.
     if (cockpit.current) cockpit.current.visible = !aerial && live;
     if (ship.current) {
-      ship.current.visible = aerial && s.phase !== "down";
+      ship.current.visible = aerial && s.phase !== "down" && m.zoom < 0.45;
       ship.current.position.set(s.pos.x + ahead.x * CHASE_LEAD, s.pos.y + ahead.y * CHASE_LEAD, s.pos.z + ahead.z * CHASE_LEAD); ship.current.quaternion.copy(shipQ);
       // Perks on the craft: invincible floods it with the pilot's colour; invisible thins it to a ghost that shows faintly on each pulse.
       const paint = (card.current?.material as THREE.ShaderMaterial | undefined)?.uniforms;
@@ -295,6 +301,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       const sight = gunSight(s), far = aerial ? 420 : 2;
       if (sight) { aim.current.position.set(sight.x, sight.y, sight.z); aim.current.scale.setScalar(Math.max(aerial ? 30 : 0.13, cam.position.distanceTo(aim.current.position) * (aerial ? 0.06 : 0.065))); }
       else { const eye = aimQuat(s), sight = v.set(0, 0, -1).applyQuaternion(tools.q.set(eye.x, eye.y, eye.z, eye.w)); aim.current.position.set(s.pos.x + sight.x * far, s.pos.y + sight.y * far, s.pos.z + sight.z * far); aim.current.scale.setScalar(aerial ? 30 : 0.13); }
+      // Drawn at the same size on screen with the sight up, so it stays a fine mark on a magnified target.
+      if (m.zoom) aim.current.scale.multiplyScalar(1 - (1 - SIGHT.fov) * m.zoom);
       aim.current.quaternion.copy(cam.quaternion); (aim.current.material as THREE.MeshBasicMaterial).opacity = sight ? 1 : 0.55;
       if (hitConfirm.current) {
         hitConfirm.current.visible = live && m.contact > 0;
@@ -307,7 +315,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
     }
     m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
-    const fov = m.baseFov + (calm ? 0 : m.kick * 7 + (rig.warpFov ?? 0));
+    const fov = (m.baseFov + (calm ? 0 : m.kick * 7 + (rig.warpFov ?? 0))) * (1 - (1 - SIGHT.fov) * m.zoom);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
     skyBox.current?.position.copy(cam.position);

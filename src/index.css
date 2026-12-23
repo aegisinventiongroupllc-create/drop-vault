@@ -422,6 +422,19 @@
 @media (prefers-reduced-motion: reduce) { .perk-aura[data-perk="armor"] { animation: none; } }
 @keyframes missile-alert { 0%, 100% { opacity: 0; } 50% { opacity: var(--alert); } }
 @media (prefers-reduced-motion: reduce) { .missile-alert[data-state="lock"], .missile-alert[data-state="launch"] { animation: none; opacity: calc(var(--alert) * .5); } }
+/* Shield coming back by itself: a cool rim round the view while it refills. */
+.shield-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s; box-shadow: inset 0 0 34px rgb(125 243 255 / .55), inset 0 0 90px rgb(125 243 255 / .2); }
+.shield-glow[data-on] { opacity: 1; }
+/* Target sight: the corners close in and a fine ring marks the middle of the magnified view. */
+.zoom-scope { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .18s; background: radial-gradient(circle at 50% 50%, transparent 0 min(27vw, 27vh), hsl(var(--foreground) / .5) min(27vw, 27vh) calc(min(27vw, 27vh) + 1px), transparent calc(min(27vw, 27vh) + 1px) min(46vw, 46vh), hsl(var(--background) / .82) 100%); }
+.zoom-scope[data-on] { opacity: 1; }
+/* Where a hit came from: a red arc round the middle of the view, turned toward the attacker. */
+.hit-arc { position: absolute; left: 50%; top: 50%; width: min(58vw, 58vh, 300px); aspect-ratio: 1; margin: calc(min(58vw, 58vh, 300px) / -2) 0 0 calc(min(58vw, 58vh, 300px) / -2); border-radius: 50%; border: 7px solid transparent; border-top-color: #ff3a2a; filter: drop-shadow(0 0 8px #ff2a18); pointer-events: none; opacity: 0; }
+/* Running low: the warning beats slowly, and its arrow turns toward the nearest recharge pad. */
+.low-supply { border-color: #ffb020; box-shadow: 0 0 14px rgb(255 176 32 / .7); animation: low-supply 1.4s ease-in-out infinite; }
+.pad-arrow { display: inline-block; width: 0; height: 0; border-inline: 6px solid transparent; border-bottom: 12px solid #ffb020; filter: drop-shadow(0 0 4px #ffb020); }
+@keyframes low-supply { 0%, 100% { box-shadow: 0 0 6px rgb(255 176 32 / .45); } 50% { box-shadow: 0 0 18px rgb(255 176 32 / .95); } }
+@media (prefers-reduced-motion: reduce) { .low-supply { animation: none; } .shield-glow, .zoom-scope { transition: none; } }
 .flight-lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 46%, hsl(var(--background) / .72) 100%); }
 /* Clean view (address ends ?clean): every control still works but is not drawn, for filming the flight. */
 [data-clean] [data-testid="flight-top"], [data-clean] [data-testid="thumb-buttons"], [data-clean] [data-testid="thumb-zone"], [data-clean] [data-testid="speed-scale"], [data-clean] .hud-label { opacity: 0; }

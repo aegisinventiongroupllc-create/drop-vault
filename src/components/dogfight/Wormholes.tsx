@@ -22,7 +22,7 @@ const GATES = WARP.gates + 1;
 const BOARD_FRAME = { wide: 1 / 0.7233, tall: 1 / 0.609, lift: 0.0108 } as const, TOWER_FRAME = { wide: 1 / 0.5264, tall: 1 / 0.6361, lift: 0.0436 } as const;
 const BOARD_OUT = [BOARD[0] * BOARD_FRAME.wide, BOARD[1] * BOARD_FRAME.tall] as const, TOWER_OUT = [SCREEN[0] * TOWER_FRAME.wide, SCREEN[1] * TOWER_FRAME.tall] as const;
 /** A picture that may arrive late or not at all: nothing is drawn until it loads, and a failed load never takes the game down. */
-function usePicture(url: string): THREE.Texture {
+export function usePicture(url: string): THREE.Texture {
   const map = useMemo(() => { const blank = document.createElement("canvas"); blank.width = blank.height = 2; const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(blank); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; return texture; }, []);
   useEffect(() => {
     let active = true, attempt = 0, timer: ReturnType<typeof setTimeout>, image: HTMLImageElement;

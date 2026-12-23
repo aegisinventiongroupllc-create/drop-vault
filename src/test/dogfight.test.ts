@@ -821,3 +821,70 @@ describe("linked jets: the gunner seat", () => {
     expect(GUNNER.shield).toBe(0.5);
   });
 });
+
+import { LOW, hitBearing, lowSupplies, padGuide } from "@/lib/dogfight";
+
+describe("recharge pads, low supplies, target sight and hit direction", () => {
+  const still = () => { const s = quiet(); s.debrisIn = Infinity; s.torpIn = Infinity; s.speed = 0; s.throttle = 0; return s; };
+  const brake = { ...IDLE_INPUT, brake: true };
+
+  it("a recharge pad refills everything: shield, hull, torpedoes and gun heat", () => {
+    const s = still(); s.pos = { ...HALOS[0] }; s.shield = 0; s.hull = 1; s.missiles = 0; s.heat = 1; s.overheated = true;
+    run(s, DF.haloCharge + 0.2, brake);
+    expect(s.shield).toBe(s.ship.shield); expect(s.hull).toBe(s.ship.hull); expect(s.missiles).toBe(DF.missileRack); expect(s.heat).toBe(0); expect(s.overheated).toBe(false);
+  });
+
+  it("sets a craft down level on the pad however it flew in", () => {
+    const s = still(); s.pos = { ...HALOS[0] }; run(s, 0.4, { ...IDLE_INPUT, roll: 1, pitch: 1 });
+    s.pos = { ...HALOS[0] }; run(s, DF.haloCatch, brake);
+    expect(Math.abs(toLocal(s.quat, v3(0, 1, 0)).x)).toBeLessThan(0.05); expect(Math.abs(forward(s.quat).y)).toBeLessThan(0.05);
+  });
+
+  it("warns once when the hull or the torpedoes run low, and not while on a pad or exploring", () => {
+    const s = still(); expect(lowSupplies(s)).toEqual([]);
+    s.hull = s.ship.hull * LOW.hull; s.missiles = LOW.torpedoes;
+    expect(lowSupplies(s)).toEqual(["hull", "torpedoes"]);
+    stepDogfight(s, brake, STEP, seeded()); expect(s.events.filter(event => event === "low").length).toBe(1);
+    s.events.length = 0; run(s, 1, brake); expect(s.events).not.toContain("low"); expect(s.low).toBe(true);
+    expect(lowSupplies({ ...s, inHalo: true })).toEqual([]); expect(lowSupplies({ ...s, mode: "explore" })).toEqual([]);
+    s.hull = s.ship.hull; s.missiles = DF.missileRack; expect(lowSupplies(s)).toEqual([]);
+  });
+
+  it("points at the nearest pad: dead ahead on the way out to it, behind once the craft has turned round", () => {
+    const s = still(); s.pos = v3(0, 0, -500); const guide = padGuide(s);
+    expect(guide.pad).toBe(0); expect(guide.dist).toBeCloseTo(Math.hypot(HALOS[0].y, HALOS[0].z + 500), 3); expect(Math.abs(guide.bearing)).toBeLessThan(0.1);
+    s.quat = { x: 0, y: 1, z: 0, w: 0 };
+    expect(Math.abs(padGuide(s).bearing)).toBeGreaterThan(Math.PI - 0.1);
+  });
+
+  it("the target sight slows the turn for fine aim and builds a torpedo lock faster", () => {
+    const turned = (zoom: boolean) => { const s = still(); run(s, 0.5, { ...IDLE_INPUT, yaw: 1, zoom }); return forward(s.quat).x; };
+    expect(turned(true)).toBeGreaterThan(0); expect(turned(true)).toBeLessThan(turned(false) * 0.6);
+    const lock = (zoom: boolean) => { const s = still(); s.enemies.push(dummy(-300)); s.armed = true; run(s, 1, { ...IDLE_INPUT, brake: true, zoom }); return s.lock; };
+    expect(lock(true)).toBeCloseTo(lock(false) * DF.zoomLock, 2);
+    const s = still(); stepDogfight(s, { ...IDLE_INPUT, zoom: true }, STEP, seeded()); expect(s.zoomed).toBe(true); expect(s.events).toContain("zoomIn");
+    stepDogfight(s, IDLE_INPUT, STEP, seeded()); expect(s.zoomed).toBe(false); expect(s.events).toContain("zoomOut");
+  });
+
+  it("marks which side a hit came from, and the mark fades", () => {
+    const from = (pos: { x: number; y: number; z: number }) => {
+      const s = still(); s.bolts.push({ pos, vel: { x: -pos.x * 4, y: -pos.y * 4, z: -pos.z * 4 }, life: 2, mine: false, by: { name: "RAZOR-09", country: "BR" } });
+      run(s, 0.5, brake); return s;
+    };
+    expect(hitBearing(still())).toBeNull();
+    expect(hitBearing(from(v3(60, 0, 0)))!).toBeCloseTo(Math.PI / 2, 1);
+    expect(hitBearing(from(v3(-60, 0, 0)))!).toBeCloseTo(-Math.PI / 2, 1);
+    expect(Math.abs(hitBearing(from(v3(0, 0, 60)))!)).toBeCloseTo(Math.PI, 1);
+    const s = from(v3(60, 0, 0)); run(s, DF.hitShow + 0.1, brake); expect(hitBearing(s)).toBeNull();
+  });
+
+  it("the shield comes back fast once the craft has gone three seconds without a hit", () => {
+    const s = still(); s.shield = 0; s.sinceHit = 0;
+    expect(DF.regenDelay).toBe(3);
+    run(s, 2.9, brake); expect(s.shield).toBe(0); expect(s.recharging).toBe(false);
+    run(s, 0.3, brake); expect(s.recharging).toBe(true); expect(s.events).toContain("regen");
+    run(s, s.ship.shield / DF.regen + 0.2, brake);
+    expect(s.shield).toBe(s.ship.shield); expect(s.recharging).toBe(false); expect(s.events.filter(event => event === "shieldFull").length).toBe(1);
+    expect(s.ship.shield / DF.regen).toBeLessThan(8);
+  });
+});

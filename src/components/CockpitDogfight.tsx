@@ -18,7 +18,7 @@ import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import StationDock from "@/components/dogfight/StationDock";
 import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
-import { canDock, canLand, chooseWarp, shipNear } from "@/lib/dogfight";
+import { canDock, canLand, chooseWarp, hitBearing, lowSupplies, padGuide, shipNear, type Supply } from "@/lib/dogfight";
 import StationSelect from "@/components/dogfight/StationSelect";
 import { countryFeedTitle } from "@/lib/feed";
 import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
@@ -47,7 +47,7 @@ const SHARE_URL = "https://dropthatthing.com/galaxy";
 type Phase = "ready" | "flying" | "won" | "down";
 /** How long after a full stop the pilot can still open comms, in milliseconds. */
 const TALK_WINDOW = 4000;
-const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "KeyB", "ShiftLeft", "ShiftRight"]);
+const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "KeyB", "KeyZ", "ShiftLeft", "ShiftRight"]);
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
 /** Perk markings, the same in every language like the weapon codes; the start screen explains them in the visitor's language. */
@@ -134,7 +134,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null });
+  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null, low: [] as Supply[], padDist: 0, padTurn: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -212,6 +212,7 @@ export default function CockpitDogfight() {
     else if (event === "spun") announce(GALAXY_COPY.dodged);
     else if (event === "perk" && state.perk) announce(PERK_CODES[state.perk]);
     else if (event === "haloIn") announce(GALAXY_COPY.halo);
+    else if (event === "low") announce(GALAXY_COPY.lowSupplies);
     // A wormhole jump is always watched from the pilot's seat, like a film; the view chosen before comes back on the far side.
     else if (event === "warpPick") { if (document.pointerLockElement) document.exitPointerLock(); setThumb(null); setPick(""); setChoosing(true); }
     else if (event === "warpIn") { viewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); announce(GALAXY_COPY.lightSpeed); }
@@ -233,23 +234,29 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, held.hp / DF.enemyHp), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
 
   // Torpedo timer: read every frame so the moment to spin is shown exactly, without re-rendering the page.
-  const alarm = useRef<HTMLDivElement>(null), aura = useRef<HTMLDivElement>(null);
+  const alarm = useRef<HTMLDivElement>(null), aura = useRef<HTMLDivElement>(null), hitArc = useRef<HTMLDivElement>(null), shieldGlow = useRef<HTMLDivElement>(null), scope = useRef<HTMLDivElement>(null);
   const meter = useRef<HTMLDivElement>(null), needle = useRef<HTMLSpanElement>(null), clock = useRef<HTMLSpanElement>(null), spinKey = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (phase !== "flying") return;
-    let frame = 0, was = "", warned = "", shown = "";
+    let frame = 0, was = "", warned = "", shown = "", refilling = false, sighted = false;
     const tick = () => {
       const s = game.state, level = ALERTS[s.phase === "fight" ? s.alert : 0];
       if (level !== warned) { warned = level; alarm.current?.setAttribute("data-state", level); }
       // The perk in use tints the whole view; an invisible craft shows a faint flash on each pulse.
       const worn = s.phase !== "fight" || !s.perk ? "none" : s.perk === "ghost" && s.pulse < DF.ghostShow ? "ghost-show" : s.perk;
       if (worn !== shown) { shown = worn; aura.current?.setAttribute("data-perk", worn); }
+      // Where the last hit came from: a red arc turned toward the attacker, fading as it ages.
+      const from = hitBearing(s);
+      if (hitArc.current) { hitArc.current.style.opacity = from === null ? "0" : String(Math.min(1, (DF.hitShow - s.hitAge) / (DF.hitShow * 0.6))); if (from !== null) hitArc.current.style.transform = `rotate(${from}rad)`; }
+      const refill = s.phase === "fight" && s.recharging, zoom = s.phase === "fight" && s.zoomed;
+      if (refill !== refilling) { refilling = refill; shieldGlow.current?.toggleAttribute("data-on", refill); }
+      if (zoom !== sighted) { sighted = zoom; scope.current?.toggleAttribute("data-on", zoom); }
       const eta = s.phase === "fight" ? s.eta : null, now = eta === null ? "clear" : eta <= DF.spinCue ? "now" : "wait";
       if (now !== was) { was = now; meter.current?.setAttribute("data-state", now); spinKey.current?.setAttribute("data-state", now); }
       if (eta !== null) {
@@ -394,7 +401,9 @@ export default function CockpitDogfight() {
   };
   dockRef.current = dock;
   /** Landing on a parts ship stands the flight still and opens its counter; the shelves are empty until the owner stocks them. */
-  const [ship, setShip] = useState(false), [restock, setRestock] = useState(false), [boostLock, setBoostLock] = useState(false);
+  const [ship, setShip] = useState(false), [restock, setRestock] = useState(false), [boostLock, setBoostLock] = useState(false), [zoomOn, setZoomOn] = useState(false);
+  /** The target sight's button switches it on and off, so a thumb is free to steer and shoot while it is up. */
+  const zoomTapped = () => { const next = !game.controls.zoomBtn; game.controls.zoomBtn = next; setZoomOn(next); };
   const landShip = () => {
     if (shipNear(game.state) < 0) return;
     game.state.docked = true;
@@ -419,7 +428,7 @@ export default function CockpitDogfight() {
   const hangUp = () => { game.state.docked = false; setComms(false); grabMouse(); };
   const deploy = (code: string) => { setSector(code); game.state.docked = false; setDocked(false); grabMouse(); };
   const returnToHangar = () => {
-    setDocked(false); setComms(false); setRestock(false); game.controls.boostLock = false; setBoostLock(false);
+    setDocked(false); setComms(false); setRestock(false); game.controls.boostLock = false; setBoostLock(false); setZoomOn(false);
     // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
     game.state = parked();
     Object.assign(game.controls, newControls(touch));
@@ -446,7 +455,7 @@ export default function CockpitDogfight() {
     if (mode !== "explore") void beginFlight();
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null; setZoomOn(false);
     game.state = newDogfight(Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
@@ -546,6 +555,9 @@ export default function CockpitDogfight() {
     <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
+    {flying && <div ref={shieldGlow} aria-hidden="true" data-testid="shield-glow" className="shield-glow" />}
+    {flying && <div ref={scope} aria-hidden="true" data-testid="zoom-scope" className="zoom-scope" />}
+    {flying && <div ref={hitArc} aria-hidden="true" data-testid="hit-arc" className="hit-arc" />}
     {flying && <div ref={aura} aria-hidden="true" data-testid="perk-aura" data-perk="none" className="perk-aura" style={{ "--perk-glow": buildGlow(build) } as CSSProperties} />}
     {flying && comms && <SpaceComms room={sectorCode} place={sectorName} handle={callsign} craft={build.craft} onClose={hangUp} />}
     {flying && choosing && <div data-testid="wormhole-pick" role="dialog" aria-modal="true" aria-label={GALAXY_COPY.pickGate} className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-background/70 p-3" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
@@ -613,6 +625,12 @@ export default function CockpitDogfight() {
           </div>
           <div className="flex flex-col items-center gap-1">
             <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-base font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+            {/* Running low on what only a pad gives back: what is short, and an arrow and distance to the nearest recharge pad. */}
+            {gauges.low.length > 0 && !docked && !comms && <p data-testid="low-supplies" role="status" className="hud-panel low-supply flex max-w-[min(92vw,26rem)] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-2.5 py-1 text-center text-[10px] font-bold leading-tight tracking-wider text-foreground">
+              <span aria-hidden="true" data-testid="pad-arrow" className="pad-arrow" style={{ transform: `rotate(${gauges.padTurn}rad)` }} />
+              <span>{GALAXY_COPY.lowSupplies}</span>
+              <span translate="no" className="notranslate font-display" style={{ color: "#ffb020" }}>{[gauges.low.includes("hull") ? `HULL ${Math.round(gauges.hull * 100)}%` : "", gauges.low.includes("torpedoes") ? `${craft.heavy.code} ${gauges.heavy}` : "", `${Math.round(gauges.padDist)} M`].filter(Boolean).join(" · ")}</span>
+            </p>}
             {/* Torpedo timer: the marker runs to the red zone; inside it is the moment to spin. */}
             <div ref={meter} data-testid="torpedo-meter" data-state="clear" role="status" className="torpedo-meter w-[min(78vw,320px)]">
               <p className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-widest">
@@ -651,11 +669,12 @@ export default function CockpitDogfight() {
         {/* Thumb buttons, the same in either direction the phone is held: the five moves on top, then what each weapon button needs, then the craft's three weapons. */}
         <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
           {tall && perkBar}
-          <div data-testid="move-buttons" className={`grid gap-2 ${tall ? "grid-cols-3" : "grid-cols-5"}`}>
+          <div data-testid="move-buttons" className={`grid gap-2 ${tall ? "grid-cols-3" : "grid-cols-6"}`}>
             <button type="button" data-testid="rear-button" {...hold("rearBtn")} className={`${round} h-12 w-12 px-1 text-[8px] leading-tight`}>{GALAXY_COPY.rear}</button>
             <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
             <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>
-            <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight ${tall ? "col-start-2" : ""}`}>{GALAXY_COPY.stop}</button>
+            <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>
+            <button type="button" data-testid="zoom-button" data-locked={zoomOn ? "" : undefined} aria-pressed={zoomOn} onPointerDown={zoomTapped} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.zoom}</button>
             <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
           </div>
           <div className="grid grid-cols-6 gap-x-1.5 gap-y-2 [&>*]:place-self-center">
@@ -728,6 +747,7 @@ export default function CockpitDogfight() {
               ["G", GALAXY_COPY.flip],
               ["J", GALAXY_COPY.linkJets],
               ["B", GALAXY_COPY.stop],
+              ["Z", GALAXY_COPY.zoom],
               ["H", GALAXY_COPY.hangar],
             ] as const).map(([key, label]) => <div key={key} className="hud-panel flex min-w-0 flex-col items-center gap-1 rounded-lg px-2 py-2">
               <kbd className="notranslate rounded border border-primary/60 px-2 py-0.5 font-display text-sm text-primary" translate="no">{key}</kbd>
@@ -740,6 +760,8 @@ export default function CockpitDogfight() {
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.spinHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [X]</span>}</p>
           <p className="mt-2 text-sm text-foreground">{GALAXY_COPY.crystal}</p>
           <p data-testid="perk-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.perkHelp}</p>
+          <p data-testid="zoom-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.zoomHelp}{!touch && <span className="notranslate font-bold text-primary" translate="no"> [Z]</span>}</p>
+          <p data-testid="hit-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.hitHelp}</p>
           <p data-testid="halo-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.haloHelp}</p>
           <p data-testid="link-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.linkHelp}</p>
           <p data-testid="hub-catch-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.hubCatch}</p>

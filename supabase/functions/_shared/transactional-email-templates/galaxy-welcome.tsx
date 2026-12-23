@@ -44,7 +44,7 @@ const Email = () => (
           Team Dogfight, Capture the Beacon, Orbital Hardpoint, and Creators vs Fans: 10 against 10, one life each.
         </Step>
         <Step title="OUTFLY THE MISSILE">
-          Your screen blinks red when an enemy locks on. Spin, flip or dive into a HEALTH AND AMMO HUB at the right moment and
+          Your screen blinks red when an enemy locks on. Spin, flip or land on a RECHARGE PAD at the right moment and
           watch the missile explode behind you. Blow up an asteroid to shake a chaser and grab the perk hidden inside.
         </Step>
         <Step title="RANK UP">
