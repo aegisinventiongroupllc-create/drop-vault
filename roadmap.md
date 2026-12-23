@@ -10,6 +10,10 @@
 
 - [x] Space-combat sound pass: original laser transients, transition-only lift-off ignition/boost surge and layered explosion tails. Owner chose original matching sounds, not copied video audio. Nine audio tests pass; browser output/mute/return measured. Listening quality and device smoothness need owner check.
 
+# Current showcase upgrade
+- [x] Upgraded four reference-based DTT fighter showcase images with stronger pink hangar lighting, responsive 640/1280 WebP delivery (phone assets 46–57 KB), lazy hangar images and no added 3D rendering. Desktop and phone craft selection, matchmaking, deploy and return passed; 18 focused tests passed. Combat artwork/rules unchanged.
+- [x] Step 9 navigation/country switching: owner confirmed retaining the globe menu. Added a quick country selector beside the existing feed globe picker; focused tests confirm country changes preserve saved categories and exclude blocked markets. Real approved-member screen not checked this turn. No bottom menu added.
+
 # Matchmaking presentation
 - [x] DTT fighter-bay showcase and mission command deck checked on desktop and phone: mode changes, search, roster, countdown, deploy and return. Existing craft artwork reused; gameplay and access rules unchanged.
 

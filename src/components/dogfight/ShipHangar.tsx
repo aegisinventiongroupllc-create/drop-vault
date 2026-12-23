@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type ShipBuild } from "@/lib/shipBuild";
-import { SHIP_PICTURES } from "@/lib/shipPictures";
+import { SHIP_SHOWCASE } from "@/lib/shipPictures";
 import HexColorWheel from "@/components/HexColorWheel";
 import PilotFace from "@/components/dogfight/PilotFace";
 import PilotSnap from "@/components/dogfight/PilotSnap";
@@ -15,7 +15,7 @@ function ShipPicture({ build }: { build: ShipBuild }) {
   const craft = craftOf(build.craft), glow = buildGlow(build);
   return <div className="relative mx-auto mt-2 flex h-52 w-full items-center justify-center sm:h-64" data-testid="ship-picture" data-craft={craft.id} data-glow={glow}>
     <span aria-hidden="true" className="absolute inset-x-6 inset-y-4 rounded-full blur-2xl" style={{ background: glow, opacity: 0.16 }} />
-    <img src={SHIP_PICTURES[craft.id]} alt={craft.name} className="relative max-h-full max-w-full object-contain" style={{ filter: `drop-shadow(0 0 2px ${glow})` }} />
+    <img src={SHIP_SHOWCASE[craft.id].small} srcSet={SHIP_SHOWCASE[craft.id].srcSet} sizes="(min-width: 900px) 520px, 90vw" width={1280} height={720} loading="lazy" decoding="async" alt={craft.name} className="relative max-h-full max-w-full rounded-lg object-contain" />
   </div>;
 }
 
@@ -51,7 +51,7 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
     </dl>
     <div className="notranslate mt-3 grid grid-cols-2 gap-2 sm:gap-3" translate="no" role="group" aria-label={GALAXY_COPY.hangar}>
       {CRAFT.map(item => <button key={item.id} type="button" data-testid="craft-choice" aria-pressed={build.craft === item.id} className={chosen(build.craft === item.id)} onClick={() => onChange({ ...build, craft: item.id })}>
-        <img src={SHIP_PICTURES[item.id]} alt="" className="mx-auto mb-2 h-14 w-full rounded-md object-contain sm:h-16" />
+        <img src={SHIP_SHOWCASE[item.id].small} alt="" width={640} height={360} loading="lazy" decoding="async" className="mx-auto mb-2 h-14 w-full rounded-md object-cover sm:h-16" />
         <span className="block">{item.name}</span>
       </button>)}
     </div>

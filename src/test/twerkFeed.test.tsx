@@ -43,6 +43,16 @@ describe("Twerk Feed", () => {
     expect(screen.queryByRole("tab", { name: "WOMEN" })).toBeNull();
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("get_feed_posts", { _country: "JP", _category: "men", _tab: "latest", _offset: 0 }));
   });
+  it("quick country switching keeps the saved category scope and excludes blocked markets", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    render(<NewsFeed role="customer" countryFilter="JP" categories={["trans_men"]} />);
+    const selector = screen.getByRole("combobox", { name: "Quick country switch" });
+    for (const code of ["CU", "IR", "KP", "SY"]) expect(selector.querySelector(`option[value="${code}"]`)).toBeNull();
+    fireEvent.change(selector, { target: { value: "CA" } });
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("get_feed_posts", { _country: "CA", _category: "trans_men", _tab: "latest", _offset: 0 }));
+    expect(screen.getByTestId("feed-page-title").textContent).toContain("TRANS MEN");
+    expect(screen.getByRole("button", { name: "Choose a country on the globe" })).toBeTruthy();
+  });
   it("shows a clearly labelled preview with open spots, never made-up creators, while a page is empty", async () => {
     rpc.mockResolvedValue({ data: [], error: null });
     render(<NewsFeed role="creator" countryFilter="JP" />);

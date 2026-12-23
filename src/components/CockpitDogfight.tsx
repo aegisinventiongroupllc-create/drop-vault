@@ -20,7 +20,7 @@ import SpaceComms from "@/components/dogfight/SpaceComms";
 import { adoptSeek } from "@/lib/spaceMeet";
 import { canDock } from "@/lib/dogfight";
 import ShipHangar from "@/components/dogfight/ShipHangar";
-import { SHIP_PICTURES } from "@/lib/shipPictures";
+import { SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
@@ -590,7 +590,7 @@ export default function CockpitDogfight() {
             <div className="galaxy-bay-platform" aria-hidden="true" />
             <span className="galaxy-bay-rail galaxy-bay-rail-left" aria-hidden="true" />
             <span className="galaxy-bay-rail galaxy-bay-rail-right" aria-hidden="true" />
-            <img src={SHIP_PICTURES[build.craft]} alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" style={{ filter: `drop-shadow(0 18px 20px hsl(var(--background))) drop-shadow(0 0 12px ${buildGlow(build)}55)` }} />
+            <img src={SHIP_SHOWCASE[build.craft].small} srcSet={SHIP_SHOWCASE[build.craft].srcSet} sizes="(min-width: 900px) 620px, (min-width: 600px) 850px, 100vw" width={1280} height={720} decoding="async" fetchPriority="high" alt={craft.name} data-testid="galaxy-hero-craft" className="galaxy-bay-craft" />
           </div>
           <div className="galaxy-bay-manifest relative z-10">
             <p className="text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.hangar}</p>

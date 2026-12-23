@@ -12,6 +12,7 @@ import DttGlobeIcon from "@/components/DttGlobeIcon";
 import PageTitleCard, { usePageTone } from "@/components/PageTitleCard";
 import { DTT_PUBLIC_ORIGIN } from "@/lib/publicBranding";
 import TrendingCreators from "@/components/TrendingCreators";
+import { selectableCountries } from "@/lib/countryOptions";
 
 type Post = { id: string; creator_id: string; country_code: string; creator_category: string; caption: string; media_path: string | null; media_type: string | null; vault_preview: boolean; created_at: string; display_name: string | null; avatar_config: unknown; profile_photo_path: string | null; likes: number; comments: number; liked: boolean };
 type Comment = { id: string; user_id: string; body: string; created_at: string };
@@ -171,6 +172,8 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
   // Tapping the country label opens the globe; the choice stays on this feed unless the page owns the country.
   const [picked, setPicked] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const markets = useMemo(() => selectableCountries(), []);
+  const chooseCountry = (code: string) => { if (onCountry) onCountry(code); else setPicked(code); };
   const country = feedCountry(onCountry ? countryFilter : picked ?? countryFilter);
   // A member only ever gets the categories they picked, in every country; a saved tab outside them falls back to their first pick.
   const tabs = feedTabs(categories), active = feedActive(category, categories);
@@ -218,8 +221,12 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
     </PageTitleCard>
   </div>;
   return <div className="mx-auto w-full max-w-xl space-y-4 px-3 pb-10 sm:px-4" data-testid="news-feed">
-    <PageTitleCard as="h2" title="TWERK FEED" top={<div className="flex items-center justify-between gap-2">
+    <PageTitleCard as="h2" title="TWERK FEED" top={<div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={() => setPicking(true)} aria-label="Choose a country on the globe" className="tap-target relative flex min-h-9 min-w-0 items-center gap-2 rounded-full border bg-background/55 px-3 py-1 text-xs font-bold tracking-wider text-foreground backdrop-blur hover:bg-background/75" style={{ borderColor: edge }}><DttGlobeIcon />{country !== "WW" && <span aria-hidden="true">{flagOf(country)}</span>}<span className="truncate uppercase">{place}</span><span aria-hidden="true">▾</span></button>
+        <select aria-label="Quick country switch" value={country} onChange={event => chooseCountry(event.target.value)} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground sm:w-44">
+          <option value="WW">Worldwide</option>
+          {markets.map(market => <option key={market.code} value={market.code}>{countryName(market.code, market.name)}</option>)}
+        </select>
       </div>}>
       <p data-testid="feed-page-title" className="mt-2 text-xs font-bold tracking-widest text-foreground/80" style={{ textShadow: "0 1px 10px hsl(var(--background))" }}>ENDLESS <span style={{ color: tone }}>{page}</span> · {place.toUpperCase()}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 pb-1">
@@ -232,7 +239,7 @@ export default function NewsFeed({ role, countryFilter, onCountry, onOpenCreator
         {categories && onPreferences && <button type="button" data-testid="feed-picks" onClick={onPreferences} className="col-span-2 min-h-11 text-[10px] font-bold tracking-widest text-foreground/80 underline underline-offset-4 sm:col-span-4">CHANGE WHO I'M LOOKING FOR</button>}
       </div>}
     </PageTitleCard>
-    {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={code => { if (onCountry) onCountry(code); else setPicked(code); }} onClose={() => setPicking(false)} />}
+    {picking && <GlobePicker selected={country === "WW" ? "GLOBAL" : country} onSelect={chooseCountry} onClose={() => setPicking(false)} />}
     {me && <TrendingCreators country={country} category={active} place={place} page={page} tone={tone} viewer={me} onOpen={open} onTrending={() => setTab("trending")} />}
     <section aria-label={`Stars of ${place}`}>
       <h3 className="mb-2 px-1 text-[11px] font-bold tracking-widest text-muted-foreground">STARS OF {place.toUpperCase()}</h3>
