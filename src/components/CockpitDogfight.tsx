@@ -31,7 +31,7 @@ import { countryFlag } from "@/lib/countryOptions";
 import { visitorCountry } from "@/lib/shootingStars";
 import { supabase } from "@/integrations/supabase/client";
 import SuggestionBox from "@/components/SuggestionBox";
-import { demoFlights, demoLeft, demoLocked, markDemoFlown, welcomePilot } from "@/lib/galaxyDemo";
+import { welcomePilot } from "@/lib/galaxyDemo";
 import { countryName } from "@/lib/siteTranslate";
 
 const DogfightScene = lazy(() => import("@/components/dogfight/DogfightScene"));
@@ -147,12 +147,8 @@ export default function CockpitDogfight() {
   };
   const [thumb, setThumb] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const bannerTimer = useRef<number>();
-  // Three flights are free for everyone; after them a visitor needs a DTT account. A new pilot is sent the welcome email once.
+  // Anyone flies as often as they like without an account. A new pilot is sent the welcome email once.
   const [pilot, setPilot] = useState<{ known: boolean; id: string | null; creator: boolean }>({ known: false, id: null, creator: false });
-  const [flown, setFlown] = useState(() => demoFlights());
-  /** A free flight is used once it ends, or once it is left after a real go at it; a quick trip back to the hangar does not use it. */
-  const useDemo = () => { if (!pilot.id) setFlown(markDemoFlown()); };
-  const locked = pilot.known && demoLocked(!!pilot.id, flown);
   useEffect(() => {
     let current = true;
     const seen = (id: string | null) => {
@@ -198,7 +194,7 @@ export default function CockpitDogfight() {
     else if (event === "grab") announce(GALAXY_COPY.objCarry);
     else if (event === "capture") announce(`${GALAXY_COPY.objBeacon} ${state.score}/${GAME.beacons}`);
     else if (event === "zone") announce(GALAXY_COPY.objZone);
-    else if (event === "won" || event === "down") { useDemo(); setKills(state.kills); setKiller(event === "down" ? state.downedBy : null);
+    else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null);
       // The career is read before the old kill count is updated, so a first flight is not counted twice.
       const before = levelFor(readCareer().xp), next = recordCareerFlight(state.kills, event === "won"); setTally(recordFlight(state.kills));
       setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
@@ -382,7 +378,6 @@ export default function CockpitDogfight() {
   const returnToHangar = () => {
     setDocked(false); setComms(false);
     // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
-    if (game.state.phase === "fight" && game.state.t > 45) useDemo();
     game.state = parked();
     Object.assign(game.controls, newControls(touch));
     game.audio?.dispose(); game.audio = null;
@@ -398,7 +393,6 @@ export default function CockpitDogfight() {
   };
   /** The match roster's computer pilots fly the interceptors; a flight started without a lobby gets its own. Real pilots are never shown as targets. */
   const start = (roster: LobbyPilot[] | undefined = lastMatch.current.roster, mode: GameMode = lastMatch.current.mode) => {
-    if (locked) { returnToHangar(); return; }
     lastMatch.current = { roster, mode };
     // Creators against fans: the other team's computer pilots are the opponents and this team's are the wingmen. Elsewhere every computer pilot is an opponent.
     const cvf = mode === "cvf", seats = roster ?? [], flown = (seat: LobbyPilot) => ({ name: seat.callsign, country: seat.country });
@@ -596,16 +590,16 @@ export default function CockpitDogfight() {
           <GameGuide className="galaxy-guide-button mt-4 w-full" />
         </div>
         {/* A found match always drops into the first-person cockpit of the chosen station's sector. */}
-        {locked ? <div data-testid="demo-gate" className="galaxy-plate mt-4 w-full max-w-sm rounded-2xl px-5 py-5">
-          <p className="text-base font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>
-          <Button variant="neon" size="lg" asChild className="mt-4 h-auto min-h-12 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
-        </div> : <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
+        <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
           stats={<CareerCard career={career} />}
-          onDeploy={(station, mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode); }} />}
+          onDeploy={(station, mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode); }} />
         <div className="mt-4 grid w-full max-w-sm gap-3">
           <CareerCard career={career} />
           {pilot.id && <p data-testid="pilot-thanks" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.thanksPilot}</p>}
-          {pilot.known && !pilot.id && !locked && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
+          {pilot.known && !pilot.id && <div data-testid="guest-play" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-3 text-center">
+            <p className="text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.recordsGuest}</p>
+            <Button variant="outline" asChild className="mt-2 h-auto min-h-11 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
+          </div>}
           <FlightLog career={career} show={3} />
           <StationGrowthNote home={home} />
         </div>
@@ -638,8 +632,7 @@ export default function CockpitDogfight() {
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} onChange={changeBuild} />
-          {locked ? <Button variant="neon" size="lg" asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>
-            : <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => start()}>{GALAXY_COPY.start}</Button>}
+          <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => start()}>{GALAXY_COPY.start}</Button>
         </div>
         {/* Ideas from creators and fans go to the same staff inbox as the rest of DTT, marked as game ideas. */}
         <div data-testid="game-suggestions" className="mt-4 w-full max-w-sm text-left">
@@ -677,7 +670,6 @@ export default function CockpitDogfight() {
             {board.length > 0 && <ScoreTable rows={board} cpu={GALAXY_COPY.cpu} />}
             <FlightLog career={career} />
             {pilot.id && <p data-testid="pilot-thanks" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.thanksPilot}</p>}
-            {pilot.known && !pilot.id && <p data-testid="free-flights" className="rounded-lg border border-primary/50 bg-background/50 px-3 py-2 text-center text-xs font-bold tracking-widest text-foreground">{GALAXY_COPY.freeLeft}: <span translate="no" className="notranslate font-display text-base text-primary">{demoLeft(flown)}</span></p>}
           </div>
           {(records.length > 0 || guest) && <section className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="country-records">
             <h2 className="text-center text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.records}</h2>
@@ -695,13 +687,12 @@ export default function CockpitDogfight() {
           <p className="mt-1 text-sm text-foreground">{GALAXY_COPY.creators}</p>
           <div className="mt-4 flex flex-col gap-2">
             <Button type="button" variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={returnToHangar}>{GALAXY_COPY.hangar}</Button>
-            {locked && <p data-testid="demo-used" className="text-sm font-semibold text-foreground">{GALAXY_COPY.demoUsed}</p>}
-            {locked && <Button variant="neon" asChild className="h-auto min-h-12 whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>}
-            {phase === "down" && !locked && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
+            {pilot.known && !pilot.id && <Button data-testid="guest-join" variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>}
+            {phase === "down" && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
             <Button variant={phase === "won" ? "neon" : "outline"} asChild className="h-auto min-h-12 whitespace-normal"><Link to="/founding-creators">{GALAXY_COPY.claim}</Link></Button>
             <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_WAITLIST_URL}>{GALAXY_COPY.fans}</Link></Button>
-            <div className={phase === "won" && !locked ? "grid grid-cols-2 gap-2" : "grid"}>
-              {phase === "won" && !locked && <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
+            <div className={phase === "won" ? "grid grid-cols-2 gap-2" : "grid"}>
+              {phase === "won" && <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
               <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => void share()}>{GALAXY_COPY.share}</Button>
             </div>
           </div>

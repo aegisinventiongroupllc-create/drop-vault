@@ -41,26 +41,25 @@ describe("return to ship selection", () => {
     expect(mocks.save).not.toHaveBeenCalled(); expect(mocks.tally).not.toHaveBeenCalled();
     expect(mocks.dispose).toHaveBeenCalledTimes(4);
   });
-  it("also returns from a completed flight; a visitor gets three free flights, then is asked to sign up", async () => {
+  it("also returns from a completed flight; a visitor keeps flying without an account, with no flight limit", async () => {
     localStorage.clear();
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
     mocks.tally.mockReturnValue({ total: 0, best: 0 }); mocks.save.mockResolvedValue("guest");
-    for (const left of [2, 1]) {
+    for (let flight = 1; flight <= 5; flight++) {
       fireEvent.click(await screen.findByRole("button", { name: GALAXY_COPY.start }));
       await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
       // Every finished flight shows the round's scoreboard and the pilot's kept flights.
       expect(screen.getByTestId("scoreboard")).toBeVisible();
       expect(screen.getByTestId("flight-log")).toBeVisible();
+      // A guest is invited to join, never stopped: FLY AGAIN stays on offer after every flight.
+      expect(screen.getByRole("button", { name: GALAXY_COPY.again })).toBeVisible();
+      expect(screen.getByTestId("guest-join")).toHaveAttribute("href", "/?nointro=1");
       fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
-      expect(await screen.findByTestId("free-flights")).toHaveTextContent(String(left));
+      expect(await screen.findByTestId("guest-play")).toBeVisible();
+      expect(screen.queryByTestId("demo-gate")).toBeNull();
     }
-    fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.start }));
-    await act(async () => { mocks.rig!.onEvent("won", mocks.rig!.state); });
-    fireEvent.click(screen.getByRole("button", { name: GALAXY_COPY.hangar }));
-    // The third free flight is now used: the hangar asks for an account instead of offering another start.
-    expect(await screen.findByTestId("demo-gate")).toBeVisible();
-    expect(screen.queryByRole("button", { name: GALAXY_COPY.start })).toBeNull();
-    expect(mocks.save).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("button", { name: GALAXY_COPY.start })).toBeVisible();
+    expect(mocks.save).toHaveBeenCalledTimes(5);
   });
   it("returns with H while keyboard steering is active", async () => {
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
