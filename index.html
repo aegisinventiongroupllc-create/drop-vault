@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=pink-globe-2">
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=pink-globe-2">
-    <link rel="manifest" href="/manifest.json?v=pink-galaxy" />
+    <script>
+      // Offer installation only on DTT's own domain, never from a testing address.
+      if (["dropthatthing.com", "www.dropthatthing.com"].includes(window.location.hostname.toLowerCase())) {
+        const manifest = document.createElement("link");
+        manifest.rel = "manifest";
+        manifest.href = "/manifest.json?v=pink-galaxy";
+        document.head.appendChild(manifest);
+      } else {
+        window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
+      }
+    </script>
     <meta name="theme-color" content="#12020b" />
     <style>
       html, body { background: #12020b; }

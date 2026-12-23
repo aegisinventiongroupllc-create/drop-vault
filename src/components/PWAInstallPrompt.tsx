@@ -20,6 +20,11 @@ const PWAInstallPrompt = () => {
   const dismissed = useRef(false);
 
   useEffect(() => {
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const suppressPreviewInstall = (event: Event) => event.preventDefault();
+      window.addEventListener("beforeinstallprompt", suppressPreviewInstall);
+      return () => window.removeEventListener("beforeinstallprompt", suppressPreviewInstall);
+    }
     const standalone = window.matchMedia("(display-mode: standalone)");
     const isStandalone = () => standalone.matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -67,7 +72,7 @@ const PWAInstallPrompt = () => {
   }, []);
 
   const handleInstall = async () => {
-    if (!deferredPrompt) {
+    if (!document.querySelector('link[rel="manifest"]') || !deferredPrompt) {
       toast.info(/iPad|iPhone|iPod/.test(navigator.userAgent)
         ? "Apple requires Safari’s Share menu → Add to Home Screen. This website cannot open Apple’s install dialog."
         : "Open dropthatthing.com in Chrome, tap the ⋮ menu at the top right, then tap “Add to home screen” → Install. (It cannot install from inside the editor preview.)");
