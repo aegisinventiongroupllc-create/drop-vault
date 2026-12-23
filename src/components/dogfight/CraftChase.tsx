@@ -10,7 +10,7 @@ import { FRAGMENT, VERTEX } from "@/components/dogfight/DetailedCockpit";
 /** Each craft's own artwork seen from behind and above, with glowing veins laid along its own panel seams and a hover field around the hull. Only the one in use is downloaded. */
 const BEHIND: Record<string, string> = { aegis: aegis.url, viper: viper.url, storm: storm.url, solnova: solnova.url };
 /** Width and height of the craft picture in the battle, in the same units as the fight. */
-export const CHASE_SIZE = [48, 32] as const;
+export const CHASE_SIZE = [66, 44] as const;
 
 /** The cockpit paint with two extras for perks: `fade` thins the craft out while it is invisible, `shine` floods it with the pilot's colour while nothing can hurt it. */
 const PAINT = FRAGMENT.replace("uniform vec3 glow;", "uniform vec3 glow; uniform float fade; uniform float shine; uniform float bank; uniform float drive; uniform float damage; uniform float vein;").replace("gl_FragColor = vec4(color, t.a);", `
@@ -28,7 +28,8 @@ const PAINT = FRAGMENT.replace("uniform vec3 glow;", "uniform vec3 glow; uniform
 /** The pilot's chosen craft for the view from above. Its lights and engines take the pilot's neon colour; the scene places and banks it. */
 const CraftChase = forwardRef<THREE.Mesh, { craft: string; glow: string }>(({ craft, glow }, ref) => {
   const map = useTexture(BEHIND[craft] ?? BEHIND.aegis) as THREE.Texture;
-  useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; }, [map]);
+  // Disable mipmap downsampling blur so the craft stays as sharp in battle as in the hangar showcase.
+  useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; map.magFilter = THREE.LinearFilter; map.anisotropy = 8; map.needsUpdate = true; }, [map]);
   // One uniforms object for the life of the material; only its values change.
   const uniforms = useMemo(() => ({ map: { value: null as THREE.Texture | null }, glow: { value: new THREE.Color("#ff8ad0") }, fade: { value: 1 }, shine: { value: 0 }, bank: { value: 0 }, drive: { value: 0 }, damage: { value: 0 }, vein: { value: 0.3 } }), []);
   uniforms.map.value = map; uniforms.glow.value.set(glow);

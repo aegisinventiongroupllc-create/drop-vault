@@ -51,11 +51,14 @@ export function parseLobbyRow(row: unknown): LobbyPilot | null {
 }
 
 /** Computer pilots waiting to fill open slots. They are labelled as computer pilots and never carry a creator badge. */
-export function aiPool(random: () => number, count: number = LOBBY.size - 1): LobbyPilot[] {
+export function aiPool(random: () => number, count: number = LOBBY.size - 1, mode: ModeId = "tdm"): LobbyPilot[] {
   const pool: LobbyPilot[] = [], used = new Set<string>();
+  // Creators vs Fans 10v10 seeds 5 USA and 5 Canada computer pilots first so same-country jets are always ready to link.
+  const seededCountries = mode === "cvf" ? ["US", "CA", "US", "CA", "US", "CA", "US", "CA", "US", "CA"] : [];
   for (let guard = 0; pool.length < count && guard < 200; guard++) {
     const pilot = newPilot(random); if (used.has(pilot.name)) continue; used.add(pilot.name);
-    pool.push({ id: `ai-${pool.length}`, callsign: pilot.name, badge: "fan", craft: CRAFT[Math.min(CRAFT.length - 1, Math.floor(random() * CRAFT.length))].id, rank: 1 + Math.min(4, Math.floor(random() * 5)), country: pilot.country, ai: true });
+    const country = seededCountries[pool.length] ?? pilot.country;
+    pool.push({ id: `ai-${pool.length}`, callsign: pilot.name, badge: "fan", craft: CRAFT[Math.min(CRAFT.length - 1, Math.floor(random() * CRAFT.length))].id, rank: 1 + Math.min(4, Math.floor(random() * 5)), country, ai: true });
   }
   return pool;
 }

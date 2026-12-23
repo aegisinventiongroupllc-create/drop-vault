@@ -97,7 +97,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   useEffect(() => {
     if (stage !== "searching") return;
     const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
-    const pool = aiPool(Math.random, seatsFor(mode) - 1), real: LobbyPilot[] = [], began = performance.now();
+    const pool = aiPool(Math.random, seatsFor(mode) - 1, mode), real: LobbyPilot[] = [], began = performance.now();
     setMeId(me.id);
     let seat: LobbySeat | null = null, open = true;
     // Creators against fans is searched in one worldwide queue, so pilots from every country meet; the station only picks the sector flown in.

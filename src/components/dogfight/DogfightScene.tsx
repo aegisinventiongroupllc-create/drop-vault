@@ -20,11 +20,14 @@ import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 /** Chase camera seat: far enough above and behind that the pilot's craft is small and the sky ahead is open. */
 /** Hull veins swell once every four seconds. */
 const VEIN_RATE = Math.PI / 2;
-const CHASE_SEAT = { up: 48, back: 145 } as const;
+/** Chase camera pulled close so the pilot's craft reads bold, sharp and large on phones and desktops alike. */
+const CHASE_SEAT = { up: 24, back: 78 } as const;
 /** How far the galaxy photo is dimmed: the pink clouds stay rich (the owner's pick) while lit craft, shots and blasts still stand out. */
 const SKY_DIM = "#b6a6b4";
 /** Interceptors are drawn larger than their hit size so a jet ahead reads as a jet, not a speck. View-only. */
-const JET_SHOWN = 1.5;
+const JET_SHOWN = 3.1;
+/** Length of the Transformers-style mechanical docking sequence (seconds). View-only. */
+const DOCK_TIME = 1.2;
 import CraftChase from "@/components/dogfight/CraftChase";
 import Station from "@/components/dogfight/Station";
 import DttGlobe from "@/components/dogfight/DttGlobe";
@@ -120,12 +123,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
+  const wingman = useRef<THREE.Mesh>(null), linkBubble = useRef<THREE.Mesh>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.LineSegments>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
   const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const hitConfirm = useRef<THREE.Group>(null);
-  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false });
+  const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false, dockT: 0 });
 
   // Pin-sharp stars over the photo, so the sky stays crisp on any screen.
   const stars = useMemo(() => {
@@ -166,11 +170,30 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     stepDogfight(rig.state, rig.state.phase === "fight" ? readInput(c, rig.state, dt) : IDLE_INPUT, dt);
     const s = rig.state, live = s.phase === "fight", calm = rig.calm;
     m.contact = Math.max(0, m.contact - dt);
+    if (m.dockT > 0) m.dockT = Math.max(0, m.dockT - dt);
     for (const event of s.events) {
       if (event === "hit" || event === "boom") { m.contact = event === "boom" ? 0.45 : 0.22; m.kill = event === "boom"; }
+      if (event === "link") {
+        m.dockT = DOCK_TIME;
+        if (!calm) fxShake.v = Math.max(fxShake.v, 0.95);
+        // Mechanical docking sparks bursting around the locking clamps.
+        for (let k = 0; k < 28 && s.sparks.length < MAX_SPARKS; k++) {
+          const ang = (k / 28) * Math.PI * 2 + Math.random() * 0.2, spd = 28 + Math.random() * 68;
+          s.sparks.push({ pos: { x: s.pos.x + (Math.random() - 0.5) * 14, y: s.pos.y - 6 + (Math.random() - 0.5) * 8, z: s.pos.z + (Math.random() - 0.5) * 14 }, vel: { x: Math.cos(ang) * spd, y: (Math.random() - 0.35) * spd * 0.7, z: Math.sin(ang) * spd }, life: 0.55 + Math.random() * 0.5, max: 1.05, hue: k % 3 === 0 ? 2 : k % 3 === 1 ? 0 : 1 });
+        }
+      } else if (event === "unlink") {
+        m.dockT = 0;
+        if (!calm) fxShake.v = Math.max(fxShake.v, 0.45);
+      }
       rig.audio?.play(event); buzz(event, rig.calm); rig.onEvent(event, s);
     }
     s.events.length = 0;
+    // Rhythmic Transformers-style hydraulic lock jolts during docking: three clamp hits then the shield-snap bass drop.
+    const dockElapsed = DOCK_TIME - m.dockT;
+    const dockPulse = m.dockT > 0 && !calm
+      ? ([0.02, 0.16, 0.31, 0.47, 0.86].reduce((best, beat) => Math.max(best, Math.max(0, 1 - Math.abs(dockElapsed - beat) / 0.065)), 0))
+      : 0;
+    const dockFlash = m.dockT > 0 && !calm ? Math.max(0, 1 - Math.abs(dockElapsed - 0.88) / 0.18) : 0;
     rig.audio?.engine(Math.min(1, s.speed / 150), s.boosting, live);
 
     // Camera: the pilot's eyes, or a chase camera above and behind the craft. The view never changes the fight.
@@ -181,7 +204,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       // During a backflip the camera holds its heading so the craft itself is seen going up and over; it swings round behind once the flip ends.
       if (calm || s.flip <= 0) chase.slerp(shipQ, 1 - Math.exp(-(calm ? 30 : 6) * dt));
       // Hits and nearby blasts rattle the camera; boosting lets the craft pull away from it.
-      const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5;
+      const rattle = calm ? 0 : s.jolt * 1.2 + fxShake.v * 5 + dockPulse * 4.2;
       cam.position.set((Math.random() - 0.5) * rattle, CHASE_SEAT.up + (Math.random() - 0.5) * rattle, CHASE_SEAT.back + (calm ? 0 : m.kick * 24)).applyQuaternion(chase); cam.position.x += s.pos.x; cam.position.y += s.pos.y; cam.position.z += s.pos.z;
       cam.quaternion.copy(chase).multiply(tools.look);
     } else {
@@ -222,6 +245,27 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         paint.damage.value = Math.max(0, 1 - s.hull / s.ship.hull);
       }
       if (aura.current) { aura.current.visible = s.perk === "armor"; aura.current.scale.setScalar(95 + (calm ? 0 : Math.sin(s.t * 5) * 9)); }
+      // Linked wingman craft sliding up and locking underneath, plus the shared bubble shield snapping around both craft.
+      if (wingman.current) {
+        wingman.current.visible = s.linked;
+        if (s.linked) {
+          const lockIn = calm ? 1 : Math.min(1, dockElapsed / 0.55);
+          const ease = 1 - Math.pow(1 - lockIn, 3);
+          wingman.current.position.set(0, -14 - (1 - ease) * 28, -2 + (1 - ease) * 34);
+          wingman.current.scale.setScalar(2.4);
+        }
+      }
+      if (linkBubble.current) {
+        linkBubble.current.visible = s.linked;
+        if (s.linked) {
+          const snap = calm ? 1 : Math.min(1, Math.max(0, (dockElapsed - 0.78) / 0.24));
+          const ease = 1 - Math.pow(1 - snap, 3);
+          const pulse = calm ? 0 : Math.sin(s.t * 4.2) * 1.4;
+          linkBubble.current.scale.setScalar((36 + pulse) * (0.25 + 0.75 * ease));
+          const mat = linkBubble.current.material as THREE.MeshBasicMaterial;
+          mat.opacity = 0.14 + dockFlash * 0.34;
+        }
+      }
       if (shipLight.current) shipLight.current.intensity = s.perk === "armor" ? 260 : s.perk === "ghost" ? 8 : 60;
       if (flames.current) flames.current.visible = s.perk !== "ghost";
       if (flames.current) flames.current.scale.setScalar(0.7 + Math.min(1.3, s.speed / 110) + (s.boosting ? 0.8 : 0) + Math.sin(s.t * 47) * 0.05);
@@ -267,7 +311,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (cockpit.current && sway.current) {
       cockpit.current.position.copy(cam.position); cockpit.current.quaternion.copy(cam.quaternion);
       const push = THREE.MathUtils.clamp((s.speed - m.speed) * 0.004, -0.03, 0.03); m.speed += (s.speed - m.speed) * (1 - Math.exp(-3 * dt));
-      const shake = calm ? 0 : s.jolt * 0.035 + fxShake.v * 0.02;
+      const shake = calm ? 0 : s.jolt * 0.035 + fxShake.v * 0.02 + dockPulse * 0.048;
       // Drawn a little oversize while it sways, so a hard turn never shows the edge of the cockpit picture.
       sway.current.scale.set(calm ? 1 : 1.07, calm ? 1 : 1.07, 1);
       if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); }
@@ -277,7 +321,14 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       }
     }
     muzzles.current.forEach((sprite, i) => { if (sprite) { sprite.visible = (s.fired > 0 || s.altFired > 0) && !s.linked; sprite.material.rotation = s.t * 40 + i; const flare = gunLook(s.ship.craft).flash, core = (i > 1 ? 0.07 : 0.16) * flare.size; if (i < 2) sprite.material.color.copy(tools.flash); sprite.scale.setScalar(layout.imageW * core * (rig.calm ? 1 : 0.8 + ((s.t * flare.rate + i * 0.6) % 1) * 0.5)); } });
-    if (flash.current) { const mat = flash.current.material as THREE.MeshBasicMaterial; mat.opacity = live || s.phase === "down" ? s.jolt * 0.22 : 0; mat.color.set(s.joltKind ? "#ff2010" : PINK); flash.current.visible = mat.opacity > 0.01; }
+    if (flash.current) {
+      const mat = flash.current.material as THREE.MeshBasicMaterial;
+      const hitOpacity = live || s.phase === "down" ? s.jolt * 0.22 : 0;
+      const lockOpacity = live ? dockFlash * 0.36 : 0;
+      mat.opacity = Math.max(hitOpacity, lockOpacity);
+      mat.color.set(lockOpacity > hitOpacity ? glow : s.joltKind ? "#ff2010" : PINK);
+      flash.current.visible = mat.opacity > 0.01;
+    }
     if (cabin.current) cabin.current.intensity = (s.perk === "armor" ? 5 : 0) + 1.1 + s.jolt * 2.4 + (s.fired > 0 || s.altFired > 0 ? 0.9 : 0);
 
     // Interceptors and their engine glows.
@@ -594,6 +645,13 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
         <sprite scale={[20, 20, 1]} renderOrder={-1}><spriteMaterial map={art.dot} color={glow} opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
       <Suspense fallback={null}><CraftChase ref={card} craft={craft} glow={glow} /></Suspense>
+      <mesh ref={wingman} visible={false} geometry={art.enemy} rotation={[0, Math.PI, 0]} renderOrder={1}>
+        <meshStandardMaterial vertexColors map={art.jetSkin} bumpMap={art.jetRelief} bumpScale={0.65} roughness={0.28} metalness={0.72} envMapIntensity={1.9} emissive="#ffffff" emissiveMap={art.jetLights} emissiveIntensity={1.3} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh ref={linkBubble} visible={false} renderOrder={4}>
+        <sphereGeometry args={[1, 24, 18]} />
+        <meshBasicMaterial color={glow} transparent opacity={0.16} wireframe blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </mesh>
       <group ref={gunFlash} visible={false}>{[-1, 1].map(side => <sprite key={side} position={[side * 5.2, 16, 0.6]} renderOrder={3}><spriteMaterial map={art.dot} color="#fff3fb" transparent blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>)}</group>
     </group>
     <FlagPins ref={pins} rig={rig} count={MAX_ENEMIES} />
@@ -681,7 +739,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
 
 /** The 3D view: from the pilot's seat, or from above and behind the craft. */
 export default function DogfightScene({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; sector?: string; grow?: number }) {
-  const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), []);
+  const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 2), []);
   return <Canvas dpr={dpr} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.5, far: 5000 }} style={{ position: "absolute", inset: 0 }}>
     <World rig={rig} onReady={onReady} sector={sector} grow={grow} />
   </Canvas>;

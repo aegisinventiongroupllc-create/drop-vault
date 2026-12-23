@@ -14,7 +14,12 @@ vi.mock("@/lib/flagArt", () => ({ loadFlagArt: async () => null }));
 vi.mock("@/lib/shootingStars", () => ({ visitorCountry: () => undefined }));
 vi.mock("@/lib/galaxyRecords", () => ({ saveFlight: mocks.save, loadStandings: async () => [], standingsFor: () => [], beginFlight: async () => undefined, loadMyRecord: async () => null, loadStations: async () => [] }));
 vi.mock("@/lib/dogfightTally", () => ({ readTally: () => ({ total: 0, best: 0 }), recordFlight: mocks.tally }));
-vi.mock("@/lib/dogfightAudio", () => ({ DogfightAudio: class { setMuted() {} resume() {} dispose() { mocks.dispose(); } } }));
+vi.mock("@/lib/dogfightAudio", () => ({
+  DogfightAudio: class { craft = "stock"; laserStyle = "cannon"; setMuted() {} resume() {} previewLaser() {} dispose() { mocks.dispose(); } },
+  LASER_SOUNDS: [{ id: "cannon", name: "Heavy cannon crack" }, { id: "blaster", name: "Classic cinema blaster" }, { id: "plasma", name: "Thunder plasma thump" }, { id: "railgun", name: "High-voltage railgun" }],
+  savedLaserSound: () => "cannon",
+  saveLaserSound: () => {},
+}));
 
 describe("return to ship selection", () => {
   beforeEach(() => {

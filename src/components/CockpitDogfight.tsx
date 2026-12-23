@@ -8,7 +8,7 @@ import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, GAME, HALOS, newDogfight, scoreboard, teamsLeft, type Dogfight, type GameMode, type DogfightEvent, type PerkKind, type Pilot, type Power, type ScoreRow } from "@/lib/dogfight";
 import { gravityLean, mouseStick, newControls, screenLean, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
-import { DogfightAudio } from "@/lib/dogfightAudio";
+import { DogfightAudio, savedLaserSound } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { beginFlight, loadMyRecord, loadStandings, loadStations, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
 import { levelFor, mergeAccount, readCareer, recordCareerFlight, saveCareer, standing, type Career } from "@/lib/galaxyCareer";
@@ -403,7 +403,7 @@ export default function CockpitDogfight() {
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
-    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) game.audio.craft = build.craft; setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random, undefined, mode).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };

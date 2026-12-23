@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DogfightAudio, DOGFIGHT_AUDIO } from "@/lib/dogfightAudio";
+import { DogfightAudio, DOGFIGHT_AUDIO, LASER_SOUNDS } from "@/lib/dogfightAudio";
 
 const nodes: any[] = [];
 const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
@@ -71,6 +71,22 @@ describe("cinematic dogfight sound", () => {
       && n.frequency.exponentialRampToValueAtTime.mock.calls.some((c: number[]) => c[0] <= 300))).toBe(true);
     const blast = nodes.length; audio.play("boom");
     expect(nodes.slice(blast).filter(n => n.start.mock.calls.some((c: number[]) => c[0] > 1)).length).toBe(2);
+    audio.dispose();
+  });
+  it("offers four laser sound styles defaulting to Heavy cannon crack and plays a multi-stage docking sequence on link", () => {
+    const audio = new DogfightAudio();
+    expect(audio.laserStyle).toBe("cannon");
+    expect(LASER_SOUNDS.map(s => s.id)).toEqual(["cannon", "blaster", "plasma", "railgun"]);
+    for (const style of LASER_SOUNDS) {
+      const before = nodes.length;
+      audio.previewLaser(style.id);
+      expect(nodes.length).toBeGreaterThan(before);
+    }
+    const beforeLink = nodes.length;
+    audio.play("link");
+    const linkNodes = nodes.slice(beforeLink);
+    // Cascading hydraulic locks + rising power hum + bass drop schedule delayed sounds past currentTime (1).
+    expect(linkNodes.filter(n => n.start.mock.calls.some((c: number[]) => c[0] > 1.2)).length).toBeGreaterThanOrEqual(5);
     audio.dispose();
   });
 });

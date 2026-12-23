@@ -102,6 +102,8 @@ describe("Cyber Pilot Suit", () => {
       expect(fit.bottom).toBeGreaterThan(fit.top); expect(fit.narrow).toBeLessThan(fit.wide);
       expect(fit.faceWidth).toBeLessThan(fit.wide * 2); expect(fit.faceWidth).toBeGreaterThan(0.1);
     }
+    expect(SUIT_FIT.men.faceWidth).toBeGreaterThanOrEqual(0.15);
+    expect(SUIT_FIT.women.faceWidth).toBeGreaterThanOrEqual(0.145);
   });
   it("pilot pictures are drawn at twice the layout size and the face is never blurred", () => {
     expect(PILOT_SCALE).toBeGreaterThanOrEqual(2);

@@ -17,7 +17,7 @@ export function loadSuitImage(): Promise<HTMLImageElement> {
 /** A little larger than the cut-out in the artwork, so the helmet rim always overlaps the face. */
 export const FACE_OPENING = { x: 0.5, y: 0.4, rx: 0.19, ry: 0.225 } as const;
 /** The face's share of the opening's width: wide enough that the helmet's padding rests on the cheeks. */
-export const FACE_FILL = 0.88;
+export const FACE_FILL = 0.94;
 export type FacePlacement = { zoom: number; x: number; y: number };
 /** A selfie shows head and shoulders; this starting zoom fills the helmet with the face itself. */
 export const DEFAULT_FACE: FacePlacement = { zoom: 1.6, x: 0, y: 0 };
@@ -199,7 +199,7 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
  * The armor picture is drawn `top` units down. `neck` is how much neck shows between the chin and the ring's front lip, as a share of the face's height.
  * `loop` is the length in seconds of the idle movement; every movement repeats inside it, so a recording of one loop plays seamlessly.
  */
-export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, neck: 0.05, loop: 4 } as const;
+export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, neck: 0.08, loop: 4 } as const;
 export const SUIT_BODIES = ["men", "women"] as const;
 export type SuitBody = (typeof SUIT_BODIES)[number];
 /**
@@ -207,8 +207,8 @@ export type SuitBody = (typeof SUIT_BODIES)[number];
  * The head stands behind that lip, so the suit itself covers the join; `faceWidth` sizes the face against that armor's shoulders.
  */
 export const SUIT_FIT: Record<SuitBody, { x: number; top: number; bottom: number; wide: number; narrow: number; faceWidth: number }> = {
-  men: { x: 0.5, top: 0.2196, bottom: 0.2508, wide: 0.0737, narrow: 0.0265, faceWidth: 0.132 },
-  women: { x: 0.503, top: 0.1866, bottom: 0.2196, wide: 0.0825, narrow: 0.046, faceWidth: 0.124 },
+  men: { x: 0.5, top: 0.2196, bottom: 0.2508, wide: 0.086, narrow: 0.032, faceWidth: 0.156 },
+  women: { x: 0.503, top: 0.1866, bottom: 0.2196, wide: 0.088, narrow: 0.048, faceWidth: 0.148 },
 };
 const BODY_ART: Record<SuitBody, string> = { men: fullArt.url, women: womenArt.url };
 const fullImages: Partial<Record<SuitBody, Promise<HTMLImageElement>>> = {};
@@ -219,7 +219,7 @@ const BODY_KEY = "dtt-galaxy-suit-body";
 export function savedSuitBody(): SuitBody { try { return window.localStorage.getItem(BODY_KEY) === "women" ? "women" : "men"; } catch { return "men"; } }
 export function saveSuitBody(body: SuitBody): void { try { window.localStorage.setItem(BODY_KEY, body); } catch { /* lasts for this visit */ } }
 /** Head size is the one thing a pilot may adjust; where the head sits is worked out from the face. */
-export const HEAD_SIZE = { min: 0.8, max: 1.2 } as const;
+export const HEAD_SIZE = { min: 0.85, max: 1.35 } as const;
 export const boundedSize = (size: number) => Number.isFinite(size) ? Math.max(HEAD_SIZE.min, Math.min(HEAD_SIZE.max, size)) : 1;
 /** How the photo is scaled and moved so the chin stands just above the ring's front lip and the head matches the body. */
 export function headTransform(face: FaceBox, size = 1, body: SuitBody = "men"): { scale: number; x: number; y: number } {

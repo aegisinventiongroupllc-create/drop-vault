@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
+import { DogfightAudio, LASER_SOUNDS, saveLaserSound, savedLaserSound, type LaserSoundStyle } from "@/lib/dogfightAudio";
 import HexColorWheel from "@/components/HexColorWheel";
 import PilotFace from "@/components/dogfight/PilotFace";
 import PilotSnap from "@/components/dogfight/PilotSnap";
@@ -34,6 +35,17 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
   // The wheel keeps the spot the pilot touched; the craft takes the bright neon of that colour.
   const [wheel, setWheel] = useState(glow);
   const light = (hex: string) => { setWheel(hex); onChange({ ...build, plasma: -1, glow: neonOf(hex) }); };
+  const [laserSound, setLaserSound] = useState<LaserSoundStyle>(savedLaserSound);
+  const preview = useRef<DogfightAudio | null>(null);
+  useEffect(() => () => { preview.current?.dispose(); preview.current = null; }, []);
+  const pickLaserSound = (style: LaserSoundStyle) => {
+    setLaserSound(style);
+    saveLaserSound(style);
+    try {
+      if (!preview.current) preview.current = new DogfightAudio();
+      preview.current.previewLaser(style);
+    } catch { /* audio unavailable */ }
+  };
   // A member who saved their own globe colour can light the craft with it in one tap.
   const profileGlow = useMemo(() => { const theme = loadTheme(); return hasPersonalGlobe(theme) ? theme.globe ?? theme.globeBorder ?? null : null; }, []);
   const bars = [[GALAXY_COPY.speed, gauges.speed], [GALAXY_COPY.turning, gauges.turning], [GALAXY_COPY.armor, gauges.armor], [GALAXY_COPY.firepower, gauges.firepower], [GALAXY_COPY.missiles, gauges.missiles], [GALAXY_COPY.bullets, gauges.bullets]] as const;
@@ -62,6 +74,12 @@ export default function ShipHangar({ build, home, onChange }: { build: ShipBuild
     <ol className="notranslate mt-1 grid gap-1.5 text-xs font-bold leading-snug tracking-normal text-foreground sm:text-sm" translate="no" data-testid="craft-weapons">
       {[craft.primary, craft.secondary, craft.heavy].map((weapon, index) => <li key={weapon.name} className="flex items-center gap-2 rounded-lg border border-foreground/25 px-2 py-2"><span className="text-primary">{index + 1}</span>{weapon.name}</li>)}
     </ol>
+    <p className="mt-3 text-xs font-bold tracking-widest text-primary">LASER SOUND (TAP TO HEAR)</p>
+    <div className="mt-1 grid grid-cols-2 gap-1.5" role="group" aria-label="Laser sound" data-testid="laser-sound-picker">
+      {LASER_SOUNDS.map(item => <button key={item.id} type="button" data-testid={`laser-sound-${item.id}`} aria-pressed={laserSound === item.id} className={chosen(laserSound === item.id)} onClick={() => pickLaserSound(item.id)}>
+        {item.name}
+      </button>)}
+    </div>
     <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.plasma}</p>
     <div className="mt-2 flex flex-col items-center gap-2" data-testid="neon-wheel" data-glow={glow}>
       <HexColorWheel slider={false} color={wheel} label={GALAXY_COPY.plasma} onChange={light} />

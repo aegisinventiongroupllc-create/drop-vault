@@ -78,11 +78,19 @@ describe("match lobby for the four games", () => {
   it("Creators vs Fans seats ten a side, real creators opposite a fan, and no computer pilot wears a creator badge", () => {
     expect(seatsFor("cvf")).toBe(20); expect(seatsFor("tdm")).toBe(8);
     const creator: LobbyPilot = { ...me, id: "c", callsign: "ECHO-11", badge: "creator", country: "BR" }, fan: LobbyPilot = { ...me, id: "f", callsign: "LYNX-40", country: "SE" };
-    const roster = buildRoster(me, [creator, fan], aiPool(seeded(), 19), "cvf");
+    const roster = buildRoster(me, [creator, fan], aiPool(seeded(), 19, "cvf"), "cvf");
     expect(roster.all).toHaveLength(20); expect(roster.alpha).toHaveLength(10); expect(roster.bravo).toHaveLength(10);
     expect(roster.alpha.map(seat => seat.id)).toContain("f"); expect(roster.bravo.map(seat => seat.id)).toContain("c");
     expect(roster.alpha.every(seat => seat.side === 0) && roster.bravo.every(seat => seat.side === 1)).toBe(true);
     expect(roster.all.filter(seat => seat.ai).every(seat => seat.badge === "fan")).toBe(true);
     expect(new Set(roster.all.map(seat => seat.callsign)).size).toBe(20);
+  });
+
+  it("Creators vs Fans 10v10 seeds 5 USA and 5 Canada computer pilots so same-country jets can link", () => {
+    const pool = aiPool(seeded(), 19, "cvf");
+    const firstTen = pool.slice(0, 10);
+    expect(firstTen.filter(p => p.country === "US")).toHaveLength(5);
+    expect(firstTen.filter(p => p.country === "CA")).toHaveLength(5);
+    expect(firstTen.every(p => p.ai && p.badge === "fan")).toBe(true);
   });
 });

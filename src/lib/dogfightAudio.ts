@@ -5,6 +5,24 @@ import mechanism from "@/assets/dogfight-audio/mechanism.asset.json";
 
 const RECORDINGS = { impact: impact.url, metal: metal.url, mechanism: mechanism.url };
 export const DOGFIGHT_AUDIO = { master: 0.48, maxVoices: 32 } as const;
+export type LaserSoundStyle = "cannon" | "blaster" | "plasma" | "railgun";
+export const LASER_SOUNDS: readonly { id: LaserSoundStyle; name: string }[] = [
+  { id: "cannon", name: "Heavy cannon crack" },
+  { id: "blaster", name: "Classic cinema blaster" },
+  { id: "plasma", name: "Thunder plasma thump" },
+  { id: "railgun", name: "High-voltage railgun" },
+] as const;
+const LASER_KEY = "dtt-galaxy-laser-sound";
+export function savedLaserSound(): LaserSoundStyle {
+  try {
+    const saved = window.localStorage.getItem(LASER_KEY);
+    if (saved === "cannon" || saved === "blaster" || saved === "plasma" || saved === "railgun") return saved;
+  } catch { /* private browsing */ }
+  return "cannon";
+}
+export function saveLaserSound(style: LaserSoundStyle): void {
+  try { window.localStorage.setItem(LASER_KEY, style); } catch { /* lasts for this visit */ }
+}
 
 /** Cockpit sound: mechanical recordings, pressure transients and turbine noise, not arcade jingles.
  * All layers share one limiter; loops and one-shots stop when the flight is disposed. */
@@ -30,6 +48,7 @@ export class DogfightAudio {
   private boosting = false;
   muted = false;
   craft = "stock";
+  laserStyle: LaserSoundStyle = savedLaserSound();
 
   constructor() {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -143,12 +162,21 @@ export class DogfightAudio {
     source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]);
     source.start(at, Math.random()); source.stop(at + duration + 0.03);
   }
-  private sample(name: keyof typeof RECORDINGS, volume: number, rate = 1) {
+  private sample(name: keyof typeof RECORDINGS, volume: number, rate = 1, delay = 0) {
     const buffer = this.recordings[name]; if (!buffer) return;
-    const source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    const at = this.ctx.currentTime + delay, source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
     source.buffer = buffer; source.playbackRate.value = rate * (0.97 + Math.random() * 0.06);
     filter.type = "lowpass"; filter.frequency.value = 2400; gain.gain.value = volume;
-    source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]); source.start();
+    source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]); source.start(at);
+  }
+  /** Preview any of the four laser styles on demand from the hangar. */
+  previewLaser(style: LaserSoundStyle = this.laserStyle) {
+    if (this.disposed || this.muted) return;
+    this.resume();
+    const previous = this.laserStyle;
+    this.laserStyle = style;
+    this.laser(true, false);
+    this.laserStyle = previous;
   }
   /**
    * A heavy energy cannon, not a toy: a hard crack as the beam leaves, two detuned sawtooth tones screaming downward through a resonant filter and an overdrive,
@@ -156,19 +184,63 @@ export class DogfightAudio {
    */
   private laser(heavy: boolean, light = false) {
     const now = this.ctx.currentTime, vary = 0.93 + Math.random() * 0.14, long = heavy ? 0.42 : light ? 0.16 : 0.3, level = heavy ? 0.5 : light ? 0.2 : 0.38;
+    const style = this.laserStyle;
     const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
-    filter.type = "lowpass"; filter.Q.value = 9; filter.frequency.setValueAtTime(7200, now); filter.frequency.exponentialRampToValueAtTime(260, now + long);
+    filter.type = "lowpass";
+    filter.Q.value = style === "blaster" ? 13 : style === "railgun" ? 11 : style === "plasma" ? 6 : 9;
+    filter.frequency.setValueAtTime(style === "plasma" ? 4200 : style === "railgun" ? 9600 : 7600, now);
+    filter.frequency.exponentialRampToValueAtTime(style === "plasma" ? 140 : style === "blaster" ? 210 : 260, now + long);
     gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(level, now + 0.004); gain.gain.exponentialRampToValueAtTime(0.0001, now + long);
     filter.connect(gain).connect(this.drive);
-    const top = (heavy ? 1500 : light ? 2600 : 2100) * vary;
-    for (const detune of light ? [0] : [-14, 17]) {
+    const topBase = style === "blaster" ? (heavy ? 2400 : 2900) : style === "plasma" ? (heavy ? 920 : 1250) : style === "railgun" ? (heavy ? 2200 : 2700) : (heavy ? 1650 : 2150);
+    const top = (light ? topBase * 1.25 : topBase) * vary;
+    const bottom = style === "plasma" ? 48 : style === "blaster" ? 150 : heavy ? 70 : 110;
+    for (const detune of light ? [0] : style === "railgun" ? [-26, 29] : [-14, 17]) {
       const tone = this.ctx.createOscillator(); tone.type = "sawtooth"; tone.detune.value = detune;
-      tone.frequency.setValueAtTime(top, now); tone.frequency.exponentialRampToValueAtTime(heavy ? 70 : 110, now + long);
+      tone.frequency.setValueAtTime(top, now); tone.frequency.exponentialRampToValueAtTime(bottom, now + long);
       tone.connect(filter); this.voice(tone, detune <= 0 ? [filter, gain] : []); tone.start(now); tone.stop(now + long + 0.02);
     }
     // The crack of the discharge, then the weight under it.
-    this.texture(9000, 2400, 0.045, level * 0.7);
-    if (!light) { this.body((heavy ? 120 : 150) * vary, 30, heavy ? 0.5 : 0.34, level * 0.75); this.texture(520, 70, heavy ? 0.6 : 0.36, level * 0.4, true, 0.01); }
+    this.texture(style === "railgun" ? 11000 : 9000, style === "railgun" ? 3600 : 2400, style === "railgun" ? 0.09 : 0.045, level * (style === "cannon" ? 0.85 : 0.7));
+    if (style === "cannon" && !light) this.sample("metal", level * 0.24, 1.35);
+    if (!light) {
+      const subFrom = style === "plasma" ? 110 : heavy ? 120 : 150;
+      this.body(subFrom * vary, style === "plasma" ? 26 : 30, style === "plasma" ? 0.62 : heavy ? 0.5 : 0.34, level * (style === "plasma" ? 0.95 : 0.78));
+      this.texture(520, 70, heavy ? 0.6 : 0.36, level * 0.42, true, 0.01);
+    }
+  }
+  /** Movie-scale mechanical transformation: cascading magnetic locks, hydraulic slams, rising dual-reactor hum, bass drop and bubble-shield snap. */
+  private dockSequence() {
+    const now = this.ctx.currentTime;
+    // 1. Initial heavy hull capture & magnetic lock
+    this.sample("impact", 0.28, 0.62, 0);
+    this.sample("mechanism", 0.26, 0.52, 0.03);
+    this.body(110, 34, 0.38, 0.28, 0);
+    // 2. Three cascading Transformers-style hydraulic & ratchet locks
+    [0.14, 0.29, 0.45].forEach((offset, step) => {
+      this.sample("metal", 0.22, 0.72 + step * 0.18, offset);
+      this.sample("mechanism", 0.2, 0.85 + step * 0.16, offset + 0.03);
+      this.texture(4200 + step * 1100, 650, 0.11, 0.2, false, offset, 0.004);
+      this.body(180 + step * 45, 58 + step * 12, 0.14, 0.18, offset);
+    });
+    // 3. Rising twin-reactor power hum sweeping into full charge
+    const hum = this.ctx.createOscillator(), humFilter = this.ctx.createBiquadFilter(), humGain = this.ctx.createGain();
+    hum.type = "sawtooth";
+    hum.frequency.setValueAtTime(62, now + 0.48);
+    hum.frequency.exponentialRampToValueAtTime(290, now + 0.88);
+    humFilter.type = "lowpass"; humFilter.Q.value = 5;
+    humFilter.frequency.setValueAtTime(220, now + 0.48);
+    humFilter.frequency.exponentialRampToValueAtTime(2800, now + 0.88);
+    humGain.gain.setValueAtTime(0.0001, now + 0.48);
+    humGain.gain.linearRampToValueAtTime(0.24, now + 0.84);
+    humGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+    hum.connect(humFilter).connect(humGain).connect(this.drive);
+    this.voice(hum, [humFilter, humGain]); hum.start(now + 0.48); hum.stop(now + 1.08);
+    // 4. Massive bass drop + shared bubble-shield snap
+    this.body(96, 26, 0.75, 0.42, 0.84);
+    this.texture(7800, 1200, 0.34, 0.26, false, 0.84, 0.008);
+    this.texture(420, 65, 0.85, 0.28, true, 0.85, 0.02);
+    this.cue();
   }
   private cannon(heavy: boolean, energy = false) {
     const variation = 0.94 + Math.random() * 0.12;
@@ -224,9 +296,8 @@ export class DogfightAudio {
       case "missile": this.rocket(this.craft === "viper" || this.craft === "storm"); break;
       case "arm": case "power": this.sample("mechanism", 0.12); this.texture(1400, 320, 0.08, 0.08); break;
       case "incoming": this.cue(true); break;
-      // Two hulls clamping together, the lock ringing through the frame, then both engines winding up; letting go is the clamps alone.
-      case "link": this.sample("mechanism", 0.2, 0.55); this.sample("metal", 0.16, 0.5); this.body(70, 34, 0.6, 0.22); this.texture(300, 2200, 1.1, 0.16, true, 0.15, 0.2); this.cue(); break;
-      case "unlink": this.sample("mechanism", 0.18, 0.75); this.body(90, 40, 0.3, 0.14); this.texture(2200, 300, 0.5, 0.12); break;
+      case "link": this.dockSequence(); break;
+      case "unlink": this.sample("mechanism", 0.22, 0.85, 0); this.sample("metal", 0.18, 0.95, 0.08); this.body(110, 36, 0.38, 0.2); this.texture(2800, 260, 0.52, 0.16); break;
       case "torpedo": this.cue(true); this.rocket(true, 0.13); break;
       case "spin": this.texture(2700, 500, 0.6, 0.26, false, 0, 0.07); this.texture(450, 85, 0.7, 0.22, true); break;
       case "spun": case "evade": case "dodge": this.texture(4200, 250, 0.4, 0.2, false, 0, 0.025); break;
