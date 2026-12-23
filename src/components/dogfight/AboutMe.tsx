@@ -19,7 +19,7 @@ export function AboutLine({ about, full = false }: { about: PilotCard | null; fu
  * A fan's optional "about me": a short bio, interests from a fixed list and an age range (never the birthday).
  * Saved to the fan's own account; the server shows it only to creators they meet in space.
  */
-export default function AboutMe({ onSaved }: { onSaved?: () => void }) {
+export default function AboutMe({ onSaved, inline = false }: { onSaved?: () => void; /** Shown open inside a card instead of over the comms panel. */ inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<PilotCard | null>(null);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -30,11 +30,11 @@ export default function AboutMe({ onSaved }: { onSaved?: () => void }) {
   const save = async () => {
     if (!valid || state === "saving") return;
     setState("saving"); const done = await saveMyCard(card); setState(done ? "saved" : "error");
-    if (done) { onSaved?.(); setOpen(false); }
+    if (done) { onSaved?.(); if (!inline) setOpen(false); }
   };
-  if (!open) return <button type="button" data-testid="about-open" onClick={() => setOpen(true)} className="comms-look min-h-9 shrink-0 self-start px-3 text-[10px] font-bold tracking-widest">{GALAXY_COPY.aboutMe}</button>;
+  if (!open && !inline) return <button type="button" data-testid="about-open" onClick={() => setOpen(true)} className="comms-look min-h-9 shrink-0 self-start px-3 text-[10px] font-bold tracking-widest">{GALAXY_COPY.aboutMe}</button>;
 
-  return <div data-testid="about-me" role="group" aria-label={GALAXY_COPY.aboutMe} className="comms-panel absolute inset-0 z-10 flex flex-col gap-2 overflow-y-auto px-3 py-3">
+  return <div data-testid="about-me" role="group" aria-label={GALAXY_COPY.aboutMe} className={inline ? "fun-facts flex w-full flex-col gap-2 text-left" : "comms-panel absolute inset-0 z-10 flex flex-col gap-2 overflow-y-auto px-3 py-3"}>
     <div>
       <p className="comms-title font-display text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.aboutMe}</p>
       <p className="text-xs text-foreground">{GALAXY_COPY.aboutNote}</p>
@@ -58,7 +58,7 @@ export default function AboutMe({ onSaved }: { onSaved?: () => void }) {
       </div>
     </div>
     <div className="mt-auto flex shrink-0 gap-2 pt-1">
-      <Button variant="outline" data-testid="about-close" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={() => setOpen(false)}>{GALAXY_COPY.cancel}</Button>
+      {!inline && <Button variant="outline" data-testid="about-close" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={() => setOpen(false)}>{GALAXY_COPY.cancel}</Button>}
       <Button variant="neon" data-testid="about-save" disabled={!valid || state === "saving"} aria-invalid={state === "error"} className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-2" onClick={() => void save()}>{state === "saved" ? GALAXY_COPY.aboutSaved : GALAXY_COPY.aboutSave}</Button>
     </div>
   </div>;

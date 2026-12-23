@@ -10,13 +10,15 @@ import { SHIP_SHOWCASE } from "@/lib/shipPictures";
 import { GUEST_PILOT, openPilotPortrait } from "@/lib/pilotPortrait";
 import { openPilotClip, shownClip, subscribeClip } from "@/lib/pilotClip";
 import type { LobbyPilot } from "@/lib/matchLobby";
-import PilotFace from "@/components/dogfight/PilotFace";
+import PilotFace, { useHalo } from "@/components/dogfight/PilotFace";
+import AboutMe from "@/components/dogfight/AboutMe";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
 import MyFunFacts from "@/components/dogfight/FunFacts";
 
 /** This pilot's own look: their saved live clip when they made one, otherwise their badge. Both exist on this device only. */
-function OwnLook({ glow }: { glow: string }) {
+export function OwnLook({ glow: jet }: { glow: string }) {
+  const glow = useHalo(jet);
   const clip = useSyncExternalStore(subscribeClip, shownClip, () => null);
   const still = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
@@ -26,7 +28,7 @@ function OwnLook({ glow }: { glow: string }) {
     return () => { current = false; };
   }, []);
   if (clip && !still) return <video data-testid="pilot-card-clip" src={clip} autoPlay loop muted playsInline className="pilot-card-clip" style={{ borderColor: glow, boxShadow: `0 0 18px ${glow}` }} />;
-  return <PilotFace glow={glow} className="h-28 w-28" />;
+  return <PilotFace glow={jet} className="h-28 w-28" />;
 }
 
 type Props = { pilot: LobbyPilot; mine: boolean; team?: string; /** The station flown from, used when the pilot has no country. */ station: string; /** This pilot's own career numbers. */ stats?: ReactNode; onClose: () => void };
@@ -61,6 +63,7 @@ export default function PilotCard({ pilot, mine, team, station, stats, onClose }
         {mine && stats ? <div className="mt-3 w-full text-left" data-testid="pilot-card-stats">{stats}</div>
           : !mine && <p className="mt-3 text-[11px] leading-snug text-foreground/70">{GALAXY_COPY.pilotCardNote}</p>}
         {/* A signed-in pilot's own fun facts, editable while the match counts down. */}
+        {mine && <div className="mt-3 w-full"><AboutMe inline /></div>}
         {mine && <div className="mt-3 w-full"><MyFunFacts /></div>}
         <div className="mt-4 grid w-full grid-cols-2 gap-2">
           {/* A new tab, so the match keeps counting down here; the feed applies its own sign-in, 18+ and entry checks. */}

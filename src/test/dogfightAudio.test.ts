@@ -73,14 +73,15 @@ describe("cinematic dogfight sound", () => {
     expect(nodes.slice(blast).filter(n => n.start.mock.calls.some((c: number[]) => c[0] > 1)).length).toBe(2);
     audio.dispose();
   });
-  it("offers four laser sound styles defaulting to Heavy cannon crack and plays a multi-stage docking sequence on link", () => {
+  it("offers four laser sound styles defaulting to the movie blaster and plays a multi-stage docking sequence on link", async () => {
     const audio = new DogfightAudio();
-    expect(audio.laserStyle).toBe("cannon");
-    expect(LASER_SOUNDS.map(s => s.id)).toEqual(["cannon", "blaster", "plasma", "railgun"]);
+    expect(audio.laserStyle).toBe("blaster");
+    expect(LASER_SOUNDS.map(s => s.id)).toEqual(["blaster", "cannon", "plasma", "railgun"]);
     for (const style of LASER_SOUNDS) {
       const before = nodes.length;
       audio.previewLaser(style.id);
-      expect(nodes.length).toBeGreaterThan(before);
+      // The preview waits for its recording; offline it falls back to the built-in shot.
+      await vi.waitFor(() => expect(nodes.length).toBeGreaterThan(before));
     }
     const beforeLink = nodes.length;
     audio.play("link");

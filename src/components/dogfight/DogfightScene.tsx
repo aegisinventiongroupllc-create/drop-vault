@@ -22,6 +22,8 @@ import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
 const VEIN_RATE = Math.PI / 2;
 /** Chase camera pulled close so the pilot's craft reads bold, sharp and large on phones and desktops alike. */
 const CHASE_SEAT = { up: 24, back: 78 } as const;
+/** The pilot's craft is drawn this far ahead of where it flies, so it sits further up the view with more open sky around it. Looks only. */
+const CHASE_LEAD = 15;
 /** How far the galaxy photo is dimmed: the pink clouds stay rich (the owner's pick) while lit craft, shots and blasts still stand out. */
 const SKY_DIM = "#b6a6b4";
 /** Interceptors are drawn larger than their hit size so a jet ahead reads as a jet, not a speck. View-only. */
@@ -233,7 +235,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (cockpit.current) cockpit.current.visible = !aerial && live;
     if (ship.current) {
       ship.current.visible = aerial && s.phase !== "down";
-      ship.current.position.set(s.pos.x, s.pos.y, s.pos.z); ship.current.quaternion.copy(shipQ);
+      ship.current.position.set(s.pos.x + ahead.x * CHASE_LEAD, s.pos.y + ahead.y * CHASE_LEAD, s.pos.z + ahead.z * CHASE_LEAD); ship.current.quaternion.copy(shipQ);
       // Perks on the craft: invincible floods it with the pilot's colour; invisible thins it to a ghost that shows faintly on each pulse.
       const paint = (card.current?.material as THREE.ShaderMaterial | undefined)?.uniforms;
       if (paint?.fade) {

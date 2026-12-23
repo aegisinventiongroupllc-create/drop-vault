@@ -34,7 +34,7 @@ function StationName({ code }: { code: string }) {
   return <><span className="notranslate" translate="no">{countryName(code, code)}</span> <span>{GALAXY_COPY.station}</span></>;
 }
 
-function Seat({ pilot, mine = false, team, onOpen }: { pilot?: LobbyPilot; mine?: boolean; /** Creators against fans: the team this seat flies for. */ team?: string; /** Opens this pilot's card. */ onOpen?: () => void }) {
+function Seat({ pilot, mine = false, team, link = false, onOpen }: { pilot?: LobbyPilot; mine?: boolean; /** A wingman flying this pilot's own flag: their jets can link. */ link?: boolean; /** Creators against fans: the team this seat flies for. */ team?: string; /** Opens this pilot's card. */ onOpen?: () => void }) {
   if (!pilot) return <li className="lobby-seat lobby-seat-open" aria-hidden="true"><span className="lobby-scan" /></li>;
   return <li className="lobby-seat" data-testid="lobby-seat" data-ai={pilot.ai || undefined} data-rank={pilot.rank} data-mine={mine || undefined} style={mine ? { borderLeftColor: "hsl(var(--primary))" } : undefined}>
     <button type="button" data-testid="seat-open" aria-haspopup="dialog" onClick={onOpen} className="lobby-seat-open-card block w-full text-left">
@@ -46,6 +46,7 @@ function Seat({ pilot, mine = false, team, onOpen }: { pilot?: LobbyPilot; mine?
       <span translate="no" className="notranslate text-gold">{rankName(pilot.rank)}</span>
       <span className={pilot.ai ? "lobby-tag" : "lobby-tag lobby-tag-live"}>{mine ? GALAXY_COPY.you : pilot.ai ? GALAXY_COPY.cpu : pilot.badge === "creator" ? GALAXY_COPY.creatorBadge : GALAXY_COPY.fanBadge}</span>
       {team && <span data-testid="seat-team" className="lobby-tag text-gold">{team}</span>}
+      {link && <span data-testid="seat-link" className="lobby-tag lobby-tag-live">{GALAXY_COPY.linkReady}</span>}
     </p>
     <p className="lobby-holo notranslate mt-0.5 truncate text-[9px]" translate="no">{craftOf(pilot.craft).name}</p>
     </button>
@@ -97,7 +98,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   useEffect(() => {
     if (stage !== "searching") return;
     const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false };
-    const pool = aiPool(Math.random, seatsFor(mode) - 1, mode), real: LobbyPilot[] = [], began = performance.now();
+    const pool = aiPool(Math.random, seatsFor(mode) - 1, mode, home), real: LobbyPilot[] = [], began = performance.now();
     setMeId(me.id);
     let seat: LobbySeat | null = null, open = true;
     // Creators against fans is searched in one worldwide queue, so pilots from every country meet; the station only picks the sector flown in.
@@ -128,7 +129,9 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const busy = stage !== "idle";
   const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setElapsed(0); setStage("searching"); };
   /** Everyone found so far, by country, highest rank first; seats still being filled show as scanning. */
-  const groups = rosterByCountry(seats.slice(0, shown)), waiting = Math.max(0, seatsFor(mode) - Math.min(shown, seats.length));
+  const mine = seats.find(pilot => pilot.id === meId);
+  /** The pilot's own country leads the list, so wingmen they can link with are the first thing they see. */
+  const groups = rosterByCountry(seats.slice(0, shown)).sort((a, b) => Number(b.country === mine?.country) - Number(a.country === mine?.country)), waiting = Math.max(0, seatsFor(mode) - Math.min(shown, seats.length));
   const chosen = MODES.find(item => item.id === mode) ?? MODES[0];
   /** Creators against fans: which team a seat flies for, from this pilot's own badge. */
   const teamOf = (pilot: LobbyPilot) => mode !== "cvf" ? undefined : (pilot.side === 0) === (badge === "creator") ? GALAXY_COPY.teamCreators : GALAXY_COPY.teamFans;
@@ -218,7 +221,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
               <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
               <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
             </p>
-            <ul className="mt-1 grid grid-cols-2 gap-1.5">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} onOpen={() => setCardId(pilot.id)} />)}</ul>
+            <ul className="mt-1 grid grid-cols-2 gap-1.5">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} link={!!mine?.country && pilot.id !== meId && pilot.side === 0 && pilot.country === mine.country} onOpen={() => setCardId(pilot.id)} />)}</ul>
           </div>)}
           {waiting > 0 && <ul className="grid grid-cols-2 gap-1.5">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
         </div>

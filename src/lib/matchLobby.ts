@@ -50,11 +50,26 @@ export function parseLobbyRow(row: unknown): LobbyPilot | null {
     country: typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country) ? r.country : "", ai: false };
 }
 
+/** How many computer wingmen from the pilot's own country join their team outside creators against fans. */
+export const HOME_WINGMEN = 2;
+/**
+ * Where the first computer pilots are from. Seats are dealt other team, own team, so the odd places are this pilot's wingmen:
+ * they fly the pilot's own flag, so there is always a same-country jet to link with. Creators vs Fans keeps five and five:
+ * the pilot's country (USA when unknown) on their side, USA and Canada across.
+ */
+export function seedCountries(mode: ModeId, home?: string | null): (string | undefined)[] {
+  const own = home && /^[A-Z]{2}$/.test(home) ? home : null;
+  if (mode === "cvf") {
+    const mates = own ?? "US", foes = mates === "US" ? ["CA"] : mates === "CA" ? ["US"] : ["US", "CA"];
+    return Array.from({ length: 10 }, (_, place) => (place % 2 ? mates : foes[(place >> 1) % foes.length]));
+  }
+  return own ? Array.from({ length: HOME_WINGMEN * 2 }, (_, place) => (place % 2 ? own : undefined)) : [];
+}
+
 /** Computer pilots waiting to fill open slots. They are labelled as computer pilots and never carry a creator badge. */
-export function aiPool(random: () => number, count: number = LOBBY.size - 1, mode: ModeId = "tdm"): LobbyPilot[] {
+export function aiPool(random: () => number, count: number = LOBBY.size - 1, mode: ModeId = "tdm", home?: string | null): LobbyPilot[] {
   const pool: LobbyPilot[] = [], used = new Set<string>();
-  // Creators vs Fans 10v10 seeds 5 USA and 5 Canada computer pilots first so same-country jets are always ready to link.
-  const seededCountries = mode === "cvf" ? ["US", "CA", "US", "CA", "US", "CA", "US", "CA", "US", "CA"] : [];
+  const seededCountries = seedCountries(mode, home);
   for (let guard = 0; pool.length < count && guard < 200; guard++) {
     const pilot = newPilot(random); if (used.has(pilot.name)) continue; used.add(pilot.name);
     const country = seededCountries[pool.length] ?? pilot.country;

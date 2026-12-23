@@ -403,7 +403,7 @@ export default function CockpitDogfight() {
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null;
-    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random, undefined, mode).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(Math.random, shipStats(build), foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
@@ -652,7 +652,7 @@ export default function CockpitDogfight() {
           <p data-testid="dock-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.dockHelp}</p>
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
-          <ShipHangar build={build} home={home} onChange={changeBuild} />
+          <ShipHangar build={build} home={home} career={career} onChange={changeBuild} />
           <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => start()}>{GALAXY_COPY.start}</Button>
         </div>
         {/* Ideas from creators and fans go to the same staff inbox as the rest of DTT, marked as game ideas. */}

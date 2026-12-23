@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import HexColorWheel from "@/components/HexColorWheel";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { NeonSwatches } from "@/components/dogfight/NeonPicker";
+import { setNeonPart, shownSuit, subscribeNeon } from "@/lib/pilotColors";
 import SelfieCamera from "@/components/SelfieCamera";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import { savePilotPortrait } from "@/lib/pilotPortrait";
@@ -36,7 +37,8 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
   /** The pilot's head: a photo, or the newest camera frame while a live clip is made. Kept outside state so it can change every frame. */
   const subject = useRef<Cutout | null>(null);
   const [has, setHas] = useState(false), [version, setVersion] = useState(0), [size, setSize] = useState(1);
-  const [sync, setSync] = useState(false), [color, setColor] = useState(glow);
+  /** The suit's own neon; none picked means it matches the jet. */
+  const suitPick = useSyncExternalStore(subscribeNeon, shownSuit, () => null);
   const [camera, setCamera] = useState(false), [ready, setReady] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState(false);
   /** Helmet on: close-up with the visor. Helmet off: the whole suit holding the helmet, with the head set into the collar. */
@@ -49,7 +51,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
   /** The idle movement's clock starts here, so a recorded loop begins and ends on the same pose. */
   const clock = useRef(0), [saving, setSaving] = useState(false);
   const calm = useRef(typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches).current;
-  const light = sync ? glow : neonOf(color);
+  const light = suitPick ? neonOf(suitPick) : glow;
   useEffect(() => {
     const request = ++generation.current; setReady(false);
     void (full ? loadFullSuitImage(body) : loadSuitImage()).then(suit => {
@@ -196,8 +198,11 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     </>}
     {!full && <button type="button" data-testid="helmet-toggle" aria-pressed={closed} disabled={working} className={`${action} mt-2 w-full`} onClick={() => setClosed(value => !value)}>{text(closed ? "OPEN HELMET" : "CLOSE HELMET")}</button>}
     {has && !working && <label className="mt-3 block text-left text-xs font-semibold">{text("Face zoom")}<input aria-label={text("Face zoom")} type="range" min={HEAD_SIZE.min} max={HEAD_SIZE.max} step={0.01} value={size} onChange={e => setSize(Number(e.target.value))} className="block h-11 w-full accent-primary" /></label>}
-    <label className="mt-3 flex min-h-11 items-center gap-3 text-left text-xs font-semibold"><input type="checkbox" checked={sync} disabled={working} onChange={e => setSync(e.target.checked)} className="h-5 w-5 accent-primary" />{text("MATCH MY SHIP’S NEON COLOR")}</label>
-    {!sync && !working && <div className="mt-2"><HexColorWheel color={color} onChange={setColor} slider={false} label={text("SUIT NEON COLOR")} /><label className="mt-2 flex min-h-11 items-center justify-center gap-3 text-xs font-semibold">{text("SUIT NEON COLOR")}<input aria-label="Suit neon color value" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-11 w-14 bg-transparent" /></label></div>}
+    <div className="mt-3" data-testid="suit-neon">
+      <p className="mb-2 text-left text-xs font-semibold">{text("SUIT NEON COLOR")}</p>
+      {!working && <NeonSwatches value={light} label={text("SUIT NEON COLOR")} onPick={hex => setNeonPart("suit", hex)} />}
+      <button type="button" data-testid="suit-match-jet" aria-pressed={!suitPick} disabled={working} className={`${action} mt-2 w-full ${suitPick ? unchosen : chosen}`} onClick={() => setNeonPart("suit", null)}>{text("MATCH MY SHIP’S NEON COLOR")}</button>
+    </div>
     <p className="my-3 text-xs leading-relaxed text-foreground/70">{text(PRIVATE)}</p>
     {failed && <p role="alert" className="my-2 text-xs text-destructive">{GALAXY_COPY.pilotFailed}</p>}
     <button type="button" disabled={!(has || (closed && !full)) || !ready || busy || working} data-saving={saving || undefined} className={`${action} w-full`} onClick={() => void save()}>{saving ? "…" : text("SAVE CYBER PILOT")}</button>

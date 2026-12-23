@@ -2,23 +2,29 @@ import type { DogfightEvent } from "@/lib/dogfight";
 import impact from "@/assets/dogfight-audio/impact.asset.json";
 import metal from "@/assets/dogfight-audio/metal.asset.json";
 import mechanism from "@/assets/dogfight-audio/mechanism.asset.json";
+import laserBlaster from "@/assets/dogfight-audio/laser-blaster.asset.json";
+import laserCannon from "@/assets/dogfight-audio/laser-cannon.asset.json";
+import laserPulse from "@/assets/dogfight-audio/laser-pulse.asset.json";
+import laserIon from "@/assets/dogfight-audio/laser-ion.asset.json";
 
-const RECORDINGS = { impact: impact.url, metal: metal.url, mechanism: mechanism.url };
+const RECORDINGS = { impact: impact.url, metal: metal.url, mechanism: mechanism.url, blaster: laserBlaster.url, cannon: laserCannon.url, plasma: laserPulse.url, railgun: laserIon.url };
 export const DOGFIGHT_AUDIO = { master: 0.48, maxVoices: 32 } as const;
 export type LaserSoundStyle = "cannon" | "blaster" | "plasma" | "railgun";
 export const LASER_SOUNDS: readonly { id: LaserSoundStyle; name: string }[] = [
-  { id: "cannon", name: "Heavy cannon crack" },
-  { id: "blaster", name: "Classic cinema blaster" },
-  { id: "plasma", name: "Thunder plasma thump" },
-  { id: "railgun", name: "High-voltage railgun" },
+  { id: "blaster", name: "Movie blaster" },
+  { id: "cannon", name: "Battleship cannon" },
+  { id: "plasma", name: "Pulse rifle" },
+  { id: "railgun", name: "Ion cannon" },
 ] as const;
+/** How loud each mastered theatre shot plays, so the four sit at the same level. */
+const LASER_LEVEL: Record<LaserSoundStyle, number> = { blaster: 1, cannon: 0.62, plasma: 1, railgun: 0.78 };
 const LASER_KEY = "dtt-galaxy-laser-sound";
 export function savedLaserSound(): LaserSoundStyle {
   try {
     const saved = window.localStorage.getItem(LASER_KEY);
     if (saved === "cannon" || saved === "blaster" || saved === "plasma" || saved === "railgun") return saved;
   } catch { /* private browsing */ }
-  return "cannon";
+  return "blaster";
 }
 export function saveLaserSound(style: LaserSoundStyle): void {
   try { window.localStorage.setItem(LASER_KEY, style); } catch { /* lasts for this visit */ }
@@ -42,8 +48,11 @@ export class DogfightAudio {
   private echo: GainNode;
   private recordings: Partial<Record<keyof typeof RECORDINGS, AudioBuffer>> = {};
   private abort = new AbortController();
+  private loading: Partial<Record<keyof typeof RECORDINGS, Promise<void>>> = {};
   private disposed = false;
   private last: Partial<Record<DogfightEvent, number>> = {};
+  /** The shot still ringing: the next one fades it out, so rapid fire stays a row of clean shots instead of a wall of tails. */
+  private ringing: GainNode | null = null;
   private flying = false;
   private boosting = false;
   muted = false;
@@ -85,7 +94,7 @@ export class DogfightAudio {
     this.core.connect(this.engineGain).connect(this.master); this.core.start();
     // Loading never blocks combat; old browsers/offline flights retain the procedural mix.
     for (const [name, url] of Object.entries(RECORDINGS)) {
-      void fetch(url, { signal: this.abort.signal }).then(response => {
+      this.loading[name as keyof typeof RECORDINGS] = fetch(url, { signal: this.abort.signal }).then(response => {
         if (!response.ok) throw new Error("Sound layer unavailable");
         return response.arrayBuffer();
       }).then(bytes => this.ctx.decodeAudioData(bytes)).then(buffer => {
@@ -169,20 +178,39 @@ export class DogfightAudio {
     filter.type = "lowpass"; filter.frequency.value = 2400; gain.gain.value = volume;
     source.connect(filter).connect(gain).connect(this.master); this.voice(source, [filter, gain]); source.start(at);
   }
+  /**
+   * The mastered theatre shot for the chosen style: a full-range stereo recording with its own room, played whole.
+   * Heavy guns play it lower and louder, the second gun higher and quieter. False until the recording has loaded; the built-in shot plays meanwhile.
+   */
+  private theatre(heavy: boolean, light: boolean): boolean {
+    const buffer = this.recordings[this.laserStyle]; if (!buffer) return false;
+    const now = this.ctx.currentTime, source = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+    source.buffer = buffer; source.playbackRate.value = (heavy ? 0.86 : light ? 1.32 : 1) * (0.97 + Math.random() * 0.06);
+    gain.gain.value = LASER_LEVEL[this.laserStyle] * (heavy ? 0.95 : light ? 0.5 : 0.8);
+    if (this.ringing) { this.ringing.gain.cancelScheduledValues(now); this.ringing.gain.setTargetAtTime(0, now, 0.045); }
+    this.ringing = gain;
+    source.connect(gain).connect(this.master); this.voice(source, [gain]); source.start(now);
+    return true;
+  }
   /** Preview any of the four laser styles on demand from the hangar. */
   previewLaser(style: LaserSoundStyle = this.laserStyle) {
     if (this.disposed || this.muted) return;
     this.resume();
-    const previous = this.laserStyle;
-    this.laserStyle = style;
-    this.laser(true, false);
-    this.laserStyle = previous;
+    const shot = () => {
+      if (this.disposed || this.muted) return;
+      const previous = this.laserStyle;
+      this.laserStyle = style; this.laser(false, false); this.laserStyle = previous;
+    };
+    // The hangar taps before the recording has arrived: wait for it (briefly) so the pilot hears the real shot, not the stand-in.
+    if (this.recordings[style]) shot();
+    else void Promise.race([this.loading[style], new Promise(resolve => setTimeout(resolve, 2500))]).then(shot, shot);
   }
   /**
    * A heavy energy cannon, not a toy: a hard crack as the beam leaves, two detuned sawtooth tones screaming downward through a resonant filter and an overdrive,
    * a deep thump under it, and an echo that rings on. `heavy` is longer, lower and louder; `light` is the faster second gun.
    */
   private laser(heavy: boolean, light = false) {
+    if (this.theatre(heavy, light)) return;
     const now = this.ctx.currentTime, vary = 0.93 + Math.random() * 0.14, long = heavy ? 0.42 : light ? 0.16 : 0.3, level = heavy ? 0.5 : light ? 0.2 : 0.38;
     const style = this.laserStyle;
     const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();

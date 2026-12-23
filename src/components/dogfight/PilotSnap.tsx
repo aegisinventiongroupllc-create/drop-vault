@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import SelfieCamera from "@/components/SelfieCamera";
-import PilotFace from "@/components/dogfight/PilotFace";
+import PilotFace, { useHalo } from "@/components/dogfight/PilotFace";
 import CyberPilotSuit from "@/components/dogfight/CyberPilotSuit";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
@@ -20,7 +20,8 @@ const asDataUrl = (file: Blob) => new Promise<string>((resolve, reject) => {
  * The pilot's badge: their own photo, optional locally composed Cyber Pilot Suit, or DTT logo.
  * Nobody has to sign in. The photo is made and kept on this device only, and nothing is kept until SAVE.
  */
-export default function PilotSnap({ glow }: { glow: string }) {
+export default function PilotSnap({ glow, onFace }: { glow: string; /** Tapping the picture opens the pilot's own profile. */ onFace?: () => void }) {
+  const halo = useHalo(glow);
   const [userId, setUserId] = useState<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [has, setHas] = useState(false);
@@ -48,7 +49,8 @@ export default function PilotSnap({ glow }: { glow: string }) {
   const real = has || !!draft;
 
   return <div className="mt-2 flex flex-col items-center gap-2 text-center" data-testid="pilot-snap">
-    {draft ? <span data-testid="pilot-draft" className="inline-flex h-24 w-24 overflow-hidden rounded-full border-2" style={{ borderColor: glow, boxShadow: `0 0 14px ${glow}` }}><img src={draft} alt="" className="h-full w-full object-cover" /></span> : <PilotFace glow={glow} className="h-24 w-24" />}
+    {draft ? <span data-testid="pilot-draft" className="inline-flex h-24 w-24 overflow-hidden rounded-full border-2" style={{ borderColor: halo, boxShadow: `0 0 14px ${halo}` }}><img src={draft} alt="" className="h-full w-full object-cover" /></span>
+      : onFace ? <button type="button" data-testid="pilot-face-open" aria-haspopup="dialog" aria-label={GALAXY_COPY.myProfile} onClick={onFace} className="inline-flex rounded-full"><PilotFace glow={glow} className="h-24 w-24" /></button> : <PilotFace glow={glow} className="h-24 w-24" />}
     <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={GALAXY_COPY.pilotStyle}>
       <button type="button" data-testid="pilot-look" data-look="real" aria-pressed={real && !suit} disabled={busy} className={`${action} ${real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={() => { setSuit(false); setCamera(true); }}>{GALAXY_COPY.pilotReal}</button>
       <button type="button" data-testid="pilot-look" data-look="logo" aria-pressed={!real && !suit} disabled={busy} translate="no" className={`${action} notranslate ${!real && !suit ? lit : "border-foreground/30 text-foreground"} disabled:opacity-60`} onClick={logo}>{GALAXY_COPY.pilotLogo}</button>

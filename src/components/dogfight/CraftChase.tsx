@@ -10,7 +10,7 @@ import { FRAGMENT, VERTEX } from "@/components/dogfight/DetailedCockpit";
 /** Each craft's own artwork seen from behind and above, with glowing veins laid along its own panel seams and a hover field around the hull. Only the one in use is downloaded. */
 const BEHIND: Record<string, string> = { aegis: aegis.url, viper: viper.url, storm: storm.url, solnova: solnova.url };
 /** Width and height of the craft picture in the battle, in the same units as the fight. */
-export const CHASE_SIZE = [66, 44] as const;
+export const CHASE_SIZE = [76, 50.7] as const;
 
 /** The cockpit paint with two extras for perks: `fade` thins the craft out while it is invisible, `shine` floods it with the pilot's colour while nothing can hurt it. */
 const PAINT = FRAGMENT.replace("uniform vec3 glow;", "uniform vec3 glow; uniform float fade; uniform float shine; uniform float bank; uniform float drive; uniform float damage; uniform float vein;").replace("gl_FragColor = vec4(color, t.a);", `

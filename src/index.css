@@ -307,6 +307,23 @@
 .craft-lights-fill { position: absolute; inset: 0; }
 @keyframes craft-lights { 0%, 100% { opacity: .1; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .craft-lights { animation: none; opacity: .5; } }
+/* Craft in the hangar hover on their lift pads: a slow rise and fall, with the glow under the hull tightening as the craft lifts. */
+.craft-hover { animation: craft-hover 5s ease-in-out infinite; will-change: transform; }
+.craft-hover-sm { animation: craft-hover-sm 4.4s ease-in-out infinite; }
+.craft-hover-shadow { position: absolute; left: 22%; right: 22%; bottom: 4%; height: 9%; border-radius: 9999px; filter: blur(14px); opacity: .5; pointer-events: none; animation: craft-hover-shadow 5s ease-in-out infinite; }
+@keyframes craft-hover { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-8px); } }
+@keyframes craft-hover-sm { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@keyframes craft-hover-shadow { 0%, 100% { transform: scaleX(1); opacity: .55; } 50% { transform: scaleX(.72); opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .craft-hover, .craft-hover-sm, .craft-hover-shadow { animation: none; } }
+/* One-tap neon colours: the dot stays small and bright, the finger area is full size. */
+.neon-swatch { width: 2.75rem; height: 2.75rem; border-radius: 9999px; border: 2px solid hsl(var(--foreground) / .35); background-clip: content-box; padding: .35rem; transition: transform .12s, border-color .12s; }
+.neon-swatch[aria-pressed="true"] { border-color: hsl(var(--foreground)); transform: scale(1.08); }
+.neon-more > summary { list-style: none; }
+.neon-more > summary::-webkit-details-marker { display: none; }
+.neon-more > summary::after { content: "+"; margin-left: .5rem; font-size: 1rem; }
+.neon-more[open] > summary::after { content: "−"; }
+/* The pilot's own profile and a shared pilot card sit over the whole page and scroll from the top. */
+.pilot-card-veil.pilot-profile-veil { position: fixed; z-index: 60; place-items: start center; padding-top: calc(4rem + env(safe-area-inset-top)); }
 .galaxy-bay-manifest { padding: 1rem 1.25rem 1.25rem; border-top: 1px solid hsl(var(--foreground) / .1); background: linear-gradient(135deg, hsl(var(--foreground) / .035), transparent); }
 .galaxy-command-grid .lobby-command { display: flex; flex-direction: column; margin-top: 0; }
 .lobby-mission-settings { order: 0; }
@@ -315,8 +332,8 @@
 .lobby-station-settings > summary::after { content: "+"; color: hsl(var(--primary)); font-size: 1.25rem; }
 .lobby-station-settings[open] > summary::after { content: "−"; }
 .lobby-station-settings > summary::-webkit-details-marker { display: none; }
-.galaxy-command-support { display: grid; justify-items: center; gap: 1rem; }
-.galaxy-command-support > * { width: 100%; max-width: none; }
+.galaxy-command-support { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1rem; }
+.galaxy-command-support > * { width: 100%; max-width: none; min-width: 0; }
 .galaxy-command-shell > p { margin-inline: auto; text-align: center; }
 @media (min-width: 900px) {
   .galaxy-command-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; }

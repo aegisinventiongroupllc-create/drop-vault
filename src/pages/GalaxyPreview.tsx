@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import SharedPilotCard from "@/components/dogfight/SharedPilotCard";
+import { PILOT_PARAM, parsePilotShare } from "@/lib/pilotShare";
 import { Helmet } from "react-helmet-async";
 import CockpitDogfight from "@/components/CockpitDogfight";
 import sky from "@/assets/brb/stars-cluster.jpg";
@@ -9,6 +11,9 @@ const description = "Climb into the DTT-04 fighter and dogfight through the pink
 
 /** Public try-it page for the future galaxy game. No adult content, accounts, purchases or rewards. */
 export default function GalaxyPreview() {
+  const [params, setParams] = useSearchParams();
+  const shared = parsePilotShare(params.get(PILOT_PARAM));
+  const closeShared = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete(PILOT_PARAM); return next; }, { replace: true });
   return <div className="dtt-galaxy-preview fixed inset-x-0 top-0 z-40 h-[100dvh] overflow-hidden bg-background text-foreground">
     <Helmet>
       <title>DTT Space Galaxy Preview — Drop That Thing™</title>
@@ -29,5 +34,6 @@ export default function GalaxyPreview() {
     <main className="relative h-[calc(100%-3.5rem-env(safe-area-inset-top))] w-full">
       <CockpitDogfight />
     </main>
+    {shared && <SharedPilotCard pilot={shared} onClose={closeShared} />}
   </div>;
 }
