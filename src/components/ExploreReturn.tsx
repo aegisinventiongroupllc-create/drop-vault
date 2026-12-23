@@ -24,7 +24,7 @@ export default function ExploreReturn() {
   }, [pathname, search]);
   if (!code) return null;
   return <Link to={code === "GLOBAL" ? "/galaxy?explore" : `/galaxy?explore=${code}`} data-testid="explore-return"
-    className="fixed bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] left-1/2 z-[70] flex min-h-12 -translate-x-1/2 items-center rounded-full border border-primary bg-background/95 px-5 text-center font-display text-xs font-bold tracking-widest text-primary shadow-[0_0_18px_hsl(var(--primary)/0.6)]">
+    className="fixed left-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[70] flex min-h-11 max-w-[11rem] items-center rounded-full border border-primary bg-background/95 px-4 text-center font-display text-[10px] leading-tight font-bold tracking-widest text-primary shadow-[0_0_18px_hsl(var(--primary)/0.6)]">
     {GALAXY_COPY.backToExplore}
   </Link>;
 }
