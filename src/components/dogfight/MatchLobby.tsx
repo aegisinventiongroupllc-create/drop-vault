@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
@@ -12,6 +13,19 @@ import StationSelect from "@/components/dogfight/StationSelect";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
 import { ArrowUpRight, Rocket } from "lucide-react";
+import MiniGlobe from "@/components/MiniGlobe";
+import { ENTRY_GLOBE, GlobeOverrideContext } from "@/lib/userTheme";
+import { SHIP_SHOWCASE } from "@/lib/shipPictures";
+
+/** DTT's pink entry globe, turning in the corner of the match-finding screen; it slows once a match is found. */
+function SearchGlobe({ calm }: { calm: boolean }) {
+  const still = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return <div className="match-globe" data-testid="match-globe" data-calm={calm || undefined}>
+    <span className="match-globe-ring" aria-hidden="true" />
+    <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={84} speed={still ? 0 : calm ? 0.35 : 1.1} lights backdrop={false} lowPower /></GlobeOverrideContext.Provider>
+    <span className="match-globe-mark notranslate font-display" translate="no" aria-hidden="true">DTT</span>
+  </div>;
+}
 
 type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[]) => void; /** The pilot's own stats, shown while the found match counts down. */ stats?: ReactNode };
 
@@ -52,10 +66,11 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const [seats, setSeats] = useState<LobbyPilot[]>([]);
   const [shown, setShown] = useState(0);
   const [ping, setPing] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const [count, setCount] = useState<number>(LOBBY.countdown);
   const [badge, setBadge] = useState<"creator" | "fan">("fan");
   const callsign = useMemo(myCallsign, []);
-  const roster = useRef<HTMLDivElement>(null), locked = useRef<LobbyPilot[]>([]);
+  const locked = useRef<LobbyPilot[]>([]);
   const [meId, setMeId] = useState("");
   const act = useRef({ onPulse, onDeploy }); act.current = { onPulse, onDeploy };
   const deployNow = useRef<() => void>(() => undefined);
@@ -83,11 +98,10 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
     void joinLobby(me, mode === "cvf" ? GLOBAL_STATION : station, mode, pilot => real.push(pilot)).then(joined => { if (!open) joined.leave(); else { seat = joined; setPing(joined.ping); } });
     const tick = () => {
       const elapsed = performance.now() - began, all = buildRoster(me, real, pool, mode).all;
-      setSeats(all); locked.current = all; setShown(revealed(elapsed, all.length));
+      setSeats(all); locked.current = all; setShown(revealed(elapsed, all.length)); setElapsed(Math.floor(elapsed / 1000));
       if (elapsed >= LOBBY.fillMs) { setShown(all.length); setCount(LOBBY.countdown); setStage("locked"); }
     };
     tick(); const timer = window.setInterval(tick, 200);
-    roster.current?.scrollIntoView?.({ block: "center", behavior: "smooth" });
     return () => { open = false; window.clearInterval(timer); seat?.leave(); };
   }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -106,14 +120,14 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = stage !== "idle";
-  const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setStage("searching"); };
+  const find = () => { onPrime(); setPing(null); setSeats([]); setShown(0); setElapsed(0); setStage("searching"); };
   /** Everyone found so far, by country, highest rank first; seats still being filled show as scanning. */
   const groups = rosterByCountry(seats.slice(0, shown)), waiting = Math.max(0, seatsFor(mode) - Math.min(shown, seats.length));
   const chosen = MODES.find(item => item.id === mode) ?? MODES[0];
   /** Creators against fans: which team a seat flies for, from this pilot's own badge. */
   const teamOf = (pilot: LobbyPilot) => mode !== "cvf" ? undefined : (pilot.side === 0) === (badge === "creator") ? GALAXY_COPY.teamCreators : GALAXY_COPY.teamFans;
 
-  return <section data-testid="match-lobby" className="lobby-panel lobby-command w-full text-left">
+  return <><section data-testid="match-lobby" className="lobby-panel lobby-command w-full text-left">
     <details className="lobby-station-settings px-4 pb-4 pt-4" open={busy}>
       <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-xs font-bold tracking-wider text-foreground">
         <span>{GALAXY_COPY.dock}</span><span className="text-primary"><StationName code={station} /></span>
@@ -163,38 +177,61 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
       {stage === "idle" && <button type="button" data-testid="find-match" aria-label={GALAXY_COPY.findMatch} onClick={find}
         className="lobby-find mt-4 flex min-h-14 w-full items-center justify-center gap-3 rounded-xl px-6 font-display text-sm font-bold tracking-[.16em]"><Rocket className="h-5 w-5" aria-hidden="true" />{GALAXY_COPY.findMatch}</button>}
 
-      <div ref={roster}>
-        {busy && <div className="mt-4" data-testid="lobby-roster">
-          {stage === "searching" ? <div role="status" className="lobby-search flex items-center gap-2 rounded-xl px-2.5 py-2">
-            <p className="min-w-0 flex-1 text-[10px] font-bold leading-tight tracking-wider">{GALAXY_COPY.searching}… <span className="notranslate text-primary" translate="no">{ping === null ? "LOCAL" : `${ping}ms PING`}</span></p>
-            <button type="button" onClick={() => setStage("idle")} className="lobby-chip min-h-11 rounded-lg px-3 text-[11px] font-bold tracking-widest">{GALAXY_COPY.cancel}</button>
-          </div> : <div role="status" data-testid="match-found" className="lobby-found rounded-xl px-3 py-3 text-center">
-            <p className="font-display text-sm font-bold tracking-widest text-foreground">{GALAXY_COPY.matchFound}</p>
-            <p className="mt-1 text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.deploying}</p>
-            <p className="notranslate mt-1 font-display text-3xl font-bold tabular-nums text-foreground" translate="no" data-testid="match-count">{Math.floor(Math.max(0, count) / 60)}:{String(Math.max(0, count) % 60).padStart(2, "0")}</p>
-            <p className="mt-2 text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.waitNote}</p>
-            {stats && <div className="mt-2 text-left" data-testid="wait-stats">{stats}</div>}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {/* A new tab, so the found match keeps counting down here. */}
-              <Link to={stationFeedLink(station)} target="_blank" rel="noopener" data-testid="wait-feed" className="lobby-chip flex min-h-11 items-center justify-center rounded-lg px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider text-primary">{GALAXY_COPY.openFeed}</Link>
-              <button type="button" data-testid="deploy-now" onClick={() => deployNow.current()} className="lobby-chip min-h-11 rounded-lg px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.deployNow}</button>
-            </div>
-          </div>}
-          <h3 className="lobby-holo mt-3 text-[11px] font-bold tracking-[.22em]">{GALAXY_COPY.roster}</h3>
-          <div className="mt-1 grid gap-2">
-            {groups.map(group => <div key={group.country || "none"} data-testid="roster-country" data-country={group.country} className="min-w-0">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary">
-                <FlagArt code={group.country} className="h-3.5 w-5" />
-                <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
-                <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
-              </p>
-              <ul className="mt-1 grid grid-cols-2 gap-1">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} />)}</ul>
-            </div>)}
-            {waiting > 0 && <ul className="grid grid-cols-2 gap-1">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
-          </div>
-          <p className="mt-2 text-[10px] leading-snug text-foreground">{GALAXY_COPY.backfill}</p>
-        </div>}
-      </div>
     </div>
-  </section>;
+  </section>
+    {/* The match-finding screen takes over the whole view, with the pink globe turning in the bottom-left corner while it searches. */}
+    {busy && createPortal(<div role="dialog" aria-modal="true" aria-label={GALAXY_COPY.findMatch} data-testid="lobby-roster" data-stage={stage} className="match-screen">
+      <img src={SHIP_SHOWCASE[craft].small} srcSet={SHIP_SHOWCASE[craft].srcSet} sizes="100vw" alt="" aria-hidden="true" decoding="async" className="match-screen-craft" />
+      <div className="match-screen-shade" aria-hidden="true" />
+      <header className="match-screen-top">
+        <div className="min-w-0">
+          <p className="notranslate text-[10px] font-bold tracking-[.24em] text-primary" translate="no">{chosen.tag}</p>
+          <h2 className="notranslate mt-1 font-display text-xl font-bold leading-tight tracking-wider text-foreground sm:text-3xl" translate="no">{chosen.name}</h2>
+          <p className="mt-1 text-[11px] font-bold tracking-widest text-foreground/70"><StationName code={mode === "cvf" ? GLOBAL_STATION : station} /></p>
+        </div>
+      </header>
+      <div className="match-screen-body">
+        {stage === "locked" && <div data-testid="match-found" className="match-screen-found">
+          <p className="text-xs font-semibold leading-snug text-foreground">{GALAXY_COPY.waitNote}</p>
+          {stats && <div className="mt-2 text-left" data-testid="wait-stats">{stats}</div>}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {/* A new tab, so the found match keeps counting down here. */}
+            <Link to={stationFeedLink(station)} target="_blank" rel="noopener" data-testid="wait-feed" className="match-screen-button flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[11px] font-bold leading-tight tracking-wider text-primary">{GALAXY_COPY.openFeed}</Link>
+            <button type="button" data-testid="deploy-now" onClick={() => deployNow.current()} className="match-screen-button match-screen-go min-h-11 px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.deployNow}</button>
+          </div>
+        </div>}
+        <h3 className="flex items-center justify-between gap-3 text-[11px] font-bold tracking-[.22em] text-foreground/70">
+          <span>{GALAXY_COPY.roster}</span>
+          <span className="notranslate font-display text-sm tracking-wider text-foreground" translate="no" data-testid="match-filled">{Math.min(shown, seats.length)}<span className="text-foreground/45">/{seatsFor(mode)}</span></span>
+        </h3>
+        <div className="mt-2 grid gap-3">
+          {groups.map(group => <div key={group.country || "none"} data-testid="roster-country" data-country={group.country} className="min-w-0">
+            <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary">
+              <FlagArt code={group.country} className="h-3.5 w-5" />
+              <span translate="no" className="notranslate min-w-0 truncate">{group.country ? countryName(group.country, group.country) : "--"}</span>
+              <span translate="no" className="notranslate text-foreground">{group.pilots.length}</span>
+            </p>
+            <ul className="mt-1 grid grid-cols-2 gap-1.5">{group.pilots.map(pilot => <Seat key={pilot.id} pilot={pilot} mine={pilot.id === meId} team={teamOf(pilot)} />)}</ul>
+          </div>)}
+          {waiting > 0 && <ul className="grid grid-cols-2 gap-1.5">{Array.from({ length: waiting }, (_, row) => <Seat key={row} />)}</ul>}
+        </div>
+        <p className="mt-3 text-[10px] leading-snug text-foreground/70">{GALAXY_COPY.backfill}</p>
+      </div>
+      <footer className="match-screen-dock">
+        <SearchGlobe calm={stage === "locked"} />
+        <div role="status" className="min-w-0 flex-1">
+          {stage === "searching" ? <>
+            <p className="text-[11px] font-bold leading-tight tracking-[.14em] text-foreground">{GALAXY_COPY.searching}<span className="match-screen-dots" aria-hidden="true" /></p>
+            <p className="notranslate mt-1 font-display text-[11px] font-bold tracking-widest text-primary" translate="no">{ping === null ? "LOCAL" : `<${ping}MS PING`} <span className="text-foreground/55">· {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></p>
+          </> : <>
+            <p className="font-display text-base font-bold leading-tight tracking-widest text-foreground">{GALAXY_COPY.matchFound}</p>
+            <p className="mt-0.5 text-[10px] font-bold tracking-[.2em] text-primary">{GALAXY_COPY.deploying}</p>
+          </>}
+          <div className="match-screen-bar mt-2" aria-hidden="true"><span style={{ width: `${stage === "locked" ? (1 - Math.max(0, count) / LOBBY.countdown) * 100 : Math.min(shown, seats.length) / seatsFor(mode) * 100}%` }} /></div>
+        </div>
+        {stage === "searching" && <button type="button" onClick={() => setStage("idle")} className="match-screen-button min-h-11 shrink-0 px-4 text-[11px] font-bold tracking-widest">{GALAXY_COPY.cancel}</button>}
+        {stage === "locked" && <p className="notranslate shrink-0 font-display text-4xl font-bold tabular-nums text-foreground" translate="no" data-testid="match-count">{Math.floor(Math.max(0, count) / 60)}:{String(Math.max(0, count) % 60).padStart(2, "0")}</p>}
+      </footer>
+    </div>, document.body)}
+  </>;
 }

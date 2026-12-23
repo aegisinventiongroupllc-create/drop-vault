@@ -44,4 +44,13 @@ describe("Cyber Pilot Suit", () => {
     expect(arcs).toHaveLength(3);
     expect(draws).toEqual([[helmet,0,0,512,512]]);
   });
+  it("closes in stages: the plates meet before the scan rings appear, and the circuits surge only mid-close", () => {
+    const helmet = {} as HTMLCanvasElement;
+    const early = fakeCanvas(); drawCyberPilot(early.canvas, helmet, null, "#ff0080", DEFAULT_FACE, 0.4);
+    expect(early.arcs).toHaveLength(0);
+    expect(early.draws).toEqual([[helmet,0,0,512,512]]);
+    const late = fakeCanvas(); drawCyberPilot(late.canvas, helmet, null, "#ff0080", DEFAULT_FACE, 0.85);
+    expect(late.arcs).toHaveLength(3);
+    expect(late.draws).toEqual([[helmet,0,0,512,512],[helmet,0,0,512,512]]);
+  });
 });

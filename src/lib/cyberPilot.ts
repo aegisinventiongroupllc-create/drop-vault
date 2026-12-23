@@ -45,13 +45,19 @@ export function tintedSuit(suit: HTMLImageElement, color: string): HTMLCanvasEle
   return layer;
 }
 const glowOf = (color: string, alpha: number) => { const hex = neonOf(color); return `rgba(${[1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)).join(",")},${alpha})`; };
+/** Share of the way from `from` to `to`, held between 0 and 1. */
+const span = (value: number, from: number, to: number) => Math.max(0, Math.min(1, (value - from) / (to - from)));
+const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** Rises from 0 at `from` to 1 at the midpoint and back to 0 at `to`. */
+const bell = (value: number, from: number, to: number) => Math.sin(Math.PI * span(value, from, to));
 /**
  * Fixed-size device-only portrait: no face detector, upload or AI calls.
  * Order matters: face first, helmet shadow and neon rim light on the face, the sliding visor, then the helmet over all of it.
- * `visor` runs from 0 (open, face showing) to 1 (closed black visor with the scan ring).
+ * `visor` runs from 0 (open, face showing) to 1 (closed black faceplate with the scan rings); the stages in between are the closing animation.
  */
 export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSource, face: HTMLImageElement | null, color: string, placement: FacePlacement, visor = 0): void {
-  canvas.width = canvas.height = SIDE;
+  // Resizing clears and reallocates the canvas, so only do it once; every later frame just repaints.
+  if (canvas.width !== SIDE || canvas.height !== SIDE) canvas.width = canvas.height = SIDE;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("unreadable");
   const f = FACE_OPENING, cx = f.x * SIDE, cy = f.y * SIDE, rx = f.rx * SIDE, ry = f.ry * SIDE;
@@ -78,29 +84,56 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
   brow.addColorStop(0, "rgba(0,0,0,0.62)"); brow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = brow; ctx.fillRect(left, top, width, height * 0.34);
   if (shut > 0) {
-    const edge = top + (height + 26) * shut - 26, bulge = 26;
-    ctx.beginPath(); ctx.moveTo(left, top - 4); ctx.lineTo(left + width, top - 4); ctx.lineTo(left + width, edge); ctx.quadraticCurveTo(cx, edge + bulge, left, edge); ctx.closePath();
-    const glass = ctx.createLinearGradient(0, top, 0, top + height);
-    glass.addColorStop(0, "#1a1c22"); glass.addColorStop(0.45, "#050506"); glass.addColorStop(1, "#101216");
-    ctx.fillStyle = glass; ctx.fill();
-    ctx.save(); ctx.clip();
-    const shine = ctx.createLinearGradient(left, top, left + width, top + height * 0.7);
-    shine.addColorStop(0.18, "rgba(255,255,255,0)"); shine.addColorStop(0.3, "rgba(255,255,255,0.26)"); shine.addColorStop(0.4, "rgba(255,255,255,0.04)"); shine.addColorStop(0.55, "rgba(255,255,255,0)");
-    ctx.fillStyle = shine; ctx.fillRect(left, top, width, height);
-    ctx.restore();
-    ctx.strokeStyle = neonOf(color); ctx.shadowColor = neonOf(color); ctx.shadowBlur = 14; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(left, edge); ctx.quadraticCurveTo(cx, edge + bulge, left + width, edge); ctx.stroke();
-    if (shut > 0.6) {
-      // The scan ring from the reference: it appears once the visor is nearly shut.
-      ctx.globalAlpha = (shut - 0.6) / 0.4; ctx.shadowBlur = 10;
-      [[20, 2.5, []], [33, 1.5, [10, 6]], [46, 2, [34, 12]]].forEach(([radius, line, dash]) => {
-        ctx.lineWidth = line as number; ctx.setLineDash(dash as number[]);
-        ctx.beginPath(); ctx.arc(cx, cy + ry * 0.12, radius as number, 0, Math.PI * 2); ctx.stroke();
-      });
-      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // Staged like the reference: a light sweep across the eyes, a brow plate coming down and a jaw plate coming up, a flash where they meet, then the scan rings spin in.
+    const neon = neonOf(color), seam = top + height * 0.6, bulge = 18;
+    const sweep = bell(shut, 0, 0.3);
+    if (sweep > 0) {
+      const y = top + height * 0.42, flare = ctx.createLinearGradient(left, 0, left + width, 0);
+      flare.addColorStop(0, "rgba(255,255,255,0)"); flare.addColorStop(0.5, `rgba(255,255,255,${0.85 * sweep})`); flare.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glowOf(color, 0.3 * sweep); ctx.fillRect(left, y - 12, width, 24);
+      ctx.fillStyle = flare; ctx.fillRect(left, y - 2, width, 4);
     }
-    ctx.shadowBlur = 0;
+    const plates = ease(span(shut, 0.1, 0.7)), upper = top - bulge + (seam - top + bulge) * plates, lower = top + height + bulge - (top + height + bulge - seam) * plates;
+    if (plates > 0) {
+      const glass = ctx.createLinearGradient(0, top, 0, top + height);
+      glass.addColorStop(0, "#1a1c22"); glass.addColorStop(0.45, "#050506"); glass.addColorStop(1, "#101216");
+      const brow = () => { ctx.beginPath(); ctx.moveTo(left, top - 4); ctx.lineTo(left + width, top - 4); ctx.lineTo(left + width, upper - bulge); ctx.quadraticCurveTo(cx, upper + bulge, left, upper - bulge); ctx.closePath(); };
+      const jaw = () => { ctx.beginPath(); ctx.moveTo(left, top + height + 4); ctx.lineTo(left + width, top + height + 4); ctx.lineTo(left + width, lower - bulge); ctx.quadraticCurveTo(cx, lower + bulge, left, lower - bulge); ctx.closePath(); };
+      ctx.fillStyle = glass; brow(); ctx.fill(); jaw(); ctx.fill();
+      ctx.save(); brow(); ctx.clip();
+      const shine = ctx.createLinearGradient(left, top, left + width, top + height * 0.7);
+      shine.addColorStop(0.18, "rgba(255,255,255,0)"); shine.addColorStop(0.3, "rgba(255,255,255,0.26)"); shine.addColorStop(0.4, "rgba(255,255,255,0.04)"); shine.addColorStop(0.55, "rgba(255,255,255,0)");
+      ctx.fillStyle = shine; ctx.fillRect(left, top, width, height);
+      ctx.restore();
+      // Glow is two strokes rather than a blur, which keeps every frame cheap on phones.
+      const lit = 0.55 + 0.45 * bell(shut, 0.55, 0.95), edge = (y: number) => { ctx.beginPath(); ctx.moveTo(left, y - bulge); ctx.quadraticCurveTo(cx, y + bulge, left + width, y - bulge); };
+      for (const y of plates < 1 ? [upper, lower] : [seam]) {
+        ctx.strokeStyle = glowOf(color, 0.3 * lit); ctx.lineWidth = 9; edge(y); ctx.stroke();
+        ctx.strokeStyle = glowOf(color, lit); ctx.lineWidth = 2.5; edge(y); ctx.stroke();
+      }
+      const flash = bell(shut, 0.62, 0.86);
+      if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${0.5 * flash})`; ctx.fillRect(left, seam - bulge * 0.5 - 3, width, 6); }
+    }
+    const scan = ease(span(shut, 0.66, 1));
+    if (scan > 0) {
+      // The scan rings from the reference: they grow and turn into place once the plates have met.
+      ctx.save(); ctx.translate(cx, cy + ry * 0.12); ctx.scale(0.55 + 0.45 * scan, 0.55 + 0.45 * scan); ctx.globalAlpha = scan;
+      const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 52);
+      fill.addColorStop(0, glowOf(color, 0.14)); fill.addColorStop(1, glowOf(color, 0));
+      ctx.fillStyle = fill; ctx.fillRect(-52, -52, 104, 104);
+      ctx.strokeStyle = neon;
+      ([[20, 2.5, [], 0], [33, 1.5, [10, 6], 1], [46, 2, [34, 12], -1]] as const).forEach(([radius, line, dash, turn]) => {
+        ctx.save(); ctx.rotate(turn * (1 - scan) * Math.PI * 1.5);
+        ctx.lineWidth = line; ctx.setLineDash([...dash]);
+        ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.setLineDash([]); ctx.restore();
+    }
   }
   ctx.restore();
   ctx.drawImage(helmet, 0, 0, SIDE, SIDE);
+  // The circuits surge as the plates lock, then settle back to their normal glow.
+  const surge = bell(shut, 0.6, 1);
+  if (surge > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * surge; ctx.drawImage(helmet, 0, 0, SIDE, SIDE); ctx.restore(); }
 }

@@ -28,3 +28,7 @@
 
 # Cyber Pilot Suit
 - [x] Optional shiny-black Cyber Pilot Suit badge: locally attached face with zoom/position controls, circuit-only neon color and optional ship-color sync. Phone/desktop photo, color, save, reload and Spanish controls checked; composition and account-isolation tests pass. This is a 2D badge, not a moving 3D character.
+
+# Match and helmet refinements
+- [x] Full-screen DTT match-finding presentation with selected craft backdrop, scrolling roster, bottom-left pink globe, persistent status/countdown, Cancel and Deploy; keep the one-minute wait and existing matching rules.
+- [x] Staged faceplate motion: eye-light sweep, opposing plates, lock flash, neon surge and scan-ring settle; repaint the fixed-size canvas without resizing it each frame. Phone/desktop and reduced-motion checks pass; actual-device smoothness remains an owner check.

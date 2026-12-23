@@ -39,10 +39,11 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     const target = closed ? 1 : 0, from = visor.current;
     if (from === target) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { visor.current = target; paint.current(); return; }
-    let frame = 0; const began = performance.now(), length = 850 * Math.abs(target - from);
+    // Linear in time: the drawing eases each stage itself, so the plates, flash and scan rings each get a smooth start and stop.
+    let frame = 0; const began = performance.now(), length = (target ? 1700 : 1300) * Math.abs(target - from);
     const step = (now: number) => {
-      const t = Math.min(1, (now - began) / length), eased = t * t * (3 - 2 * t);
-      visor.current = from + (target - from) * eased; paint.current();
+      const t = Math.min(1, (now - began) / length);
+      visor.current = from + (target - from) * t; paint.current();
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
