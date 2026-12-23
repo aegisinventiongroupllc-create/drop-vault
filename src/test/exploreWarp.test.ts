@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DF, exploreLayout, resizeExplore, IDLE_INPUT, WARP, canLand, chooseWarp, length, newDogfight, stepDogfight, warpGates } from "@/lib/dogfight";
 import { gateCountries } from "@/lib/stationVisit";
-import { screenState } from "@/lib/spaceFeed";
+import { newestFirst, screenState } from "@/lib/spaceFeed";
 
 const seeded = () => { let a = 7; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; };
 const explore = () => { const s = newDogfight(seeded(), undefined, [], "explore"); s.rocks = []; return s; };
@@ -120,5 +120,14 @@ describe("explore flight and wormholes", () => {
     expect(screenState([], 6)).toBe("guest");
     expect(screenState(["women"], 0)).toBe("empty");
     expect(screenState(["women"], 3)).toBe("ok");
+  });
+});
+
+describe("the giant feed screen", () => {
+  it("shows the newest posts first and never more than it has room for", () => {
+    const rows = [{ id: "old", created_at: "2026-10-01T00:00:00Z" }, { id: "new", created_at: "2026-12-23T19:00:00Z" }, { id: "mid", created_at: "2026-12-01T00:00:00Z" }];
+    expect(newestFirst(rows).map(row => row.id)).toEqual(["new", "mid", "old"]);
+    expect(newestFirst(rows, 2).map(row => row.id)).toEqual(["new", "mid"]);
+    expect(rows[0].id).toBe("old");
   });
 });

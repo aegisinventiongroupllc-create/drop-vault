@@ -8,6 +8,7 @@ import { LANDMARKS } from "@/lib/dogfight";
 import { paintCountdown, paintGlobeName } from "@/lib/dogfightArt";
 import { countdownDigits, countdownUnit, launchCountdown } from "@/lib/launchCountdown";
 import type { Rig } from "@/lib/dogfightControls";
+import NewYearSky from "@/components/dogfight/NewYearSky";
 
 const AT = LANDMARKS.globe.at, R = 300, REACH = 3000, SPIN = 0.07;
 const UNITS = ["day", "hour", "minute", "second"] as const;
@@ -38,7 +39,7 @@ void main() {
  * DTT's pink entry globe as a real place in the battle: dark pink world, brighter country outlines, white city lights,
  * a hot pink rim, the DTT letters facing the pilot and the launch countdown floating above. It turns slowly and can be circled.
  */
-export default function DttGlobe({ rig, dot }: { rig: Rig; dot: THREE.Texture }) {
+export default function DttGlobe({ rig, dot, jet, skin }: { rig: Rig; dot: THREE.Texture; jet: THREE.BufferGeometry; skin?: THREE.Texture }) {
   const root = useRef<THREE.Group>(null), world = useRef<THREE.Group>(null), name = useRef<THREE.Sprite>(null);
   const art = useMemo(() => {
     const lines: number[] = [];
@@ -95,6 +96,8 @@ export default function DttGlobe({ rig, dot }: { rig: Rig; dot: THREE.Texture })
         <points geometry={art.lights}><pointsMaterial map={dot} color="#ffe9c9" size={R * 0.036} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></points>
       </group>
     </group>
+    {/* New Year: fireworks out of the globe and the jets that gather to watch. */}
+    <NewYearSky rig={rig} dot={dot} jet={jet} skin={skin} />
     <sprite ref={name} scale={[R * 1.5, R * 0.5625, 1]}><spriteMaterial map={art.nameMap} transparent depthWrite={false} toneMapped={false} /></sprite>
     <sprite visible={!rig.clean} position={[0, R * 1.42, 0]} scale={[R * 1.5, R * 0.44, 1]}><spriteMaterial map={art.clockMap} transparent opacity={0.8} depthWrite={false} toneMapped={false} /></sprite>
   </group>;

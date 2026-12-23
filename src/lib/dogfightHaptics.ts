@@ -29,3 +29,10 @@ export function buzz(event: DogfightEvent, calm: boolean, now = Date.now()): boo
   last = now;
   try { return navigator.vibrate(pattern); } catch { return false; }
 }
+
+/** A vibration that belongs to no game event, such as the New Year fireworks. Same rules as buzz(): silent with reduced motion, on a hidden page, or where the browser cannot vibrate. */
+export function rumble(pattern: number | readonly number[], calm: boolean): boolean {
+  if (calm || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return false;
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+  try { return navigator.vibrate(pattern as number | number[]); } catch { return false; }
+}

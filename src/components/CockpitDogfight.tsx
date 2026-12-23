@@ -26,7 +26,7 @@ import { stationFeedLink, stationVisit } from "@/lib/stationVisit";
 import { watchExplorers } from "@/lib/dogfightSupabase";
 import { uiTranslation } from "@/lib/uiTranslation";
 import { getAutoLang } from "@/lib/siteTranslate";
-import { loadSpaceFeed, paintFeedScreen, paintFeedStrip, type ScreenFeed } from "@/lib/spaceFeed";
+import { SCREEN_REFRESH_MS, loadSpaceFeed, paintFeedScreen, paintFeedStrip, type ScreenFeed } from "@/lib/spaceFeed";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
@@ -472,8 +472,11 @@ export default function CockpitDogfight() {
     const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), say(GALAXY_COPY.screenNote), flag); paintFeedStrip(strip, feed, { land: say(GALAXY_COPY.landPad), open: say(GALAXY_COPY.screenOpen), note: say(GALAXY_COPY.screenNote) }); if (game.explore) { game.explore.screen = canvas; game.explore.strip = strip; game.explore.screenVersion += 1; } };
     show();
     if (!global) void loadScreenFlag(sectorCode).then(url => { if (!url || !current) return; const picture = new Image(); picture.onload = () => { flag = picture; show(); }; picture.src = url; });
-    void loadSpaceFeed(global ? null : sectorCode).then(found => { feed = found; show(); });
-    return () => { current = false; };
+    // The feed is read again every minute while exploring, so new posts reach the screen during a flight. A failed read keeps what is showing.
+    const read = (first: boolean) => void loadSpaceFeed(global ? null : sectorCode).then(found => { if (first || found.state === "ok") { feed = found; show(); } });
+    read(true);
+    const again = window.setInterval(() => { if (document.visibilityState === "visible") read(false); }, SCREEN_REFRESH_MS);
+    return () => { current = false; window.clearInterval(again); };
   }, [explore, sectorCode, game]);
   const toggleSound = () => { const next = !muted; setMuted(next); game.audio?.setMuted(next); };
 

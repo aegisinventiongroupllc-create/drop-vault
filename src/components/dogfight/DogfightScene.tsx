@@ -585,7 +585,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     </group>
 
     {/* DTT's pink globe with the launch countdown above it: a real place the pilot can fly to and circle. */}
-    <DttGlobe rig={rig} dot={art.dot} />
+    <DttGlobe rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} />
 
     {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
     <Suspense fallback={null}><Station rig={rig} jet={art.enemy} skin={art.jetSkin} dot={art.dot} flag={art.flag} sector={sector} grow={grow} /></Suspense>

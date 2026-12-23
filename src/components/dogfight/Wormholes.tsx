@@ -123,7 +123,8 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     }
     if (on && look?.screen && look.screenVersion !== m.screenVersion) {
       m.screenVersion = look.screenVersion; art.screen.image = look.screen; art.screen.needsUpdate = true;
-      if (look.strip) { art.strip.image = look.strip; art.strip.offset.y = 1 - art.strip.repeat.y; art.strip.needsUpdate = true; }
+      // A refreshed feed is repainted in place and keeps rolling from where it was; only a new sector starts from the top.
+      if (look.strip) { if (art.strip.image !== look.strip) { art.strip.image = look.strip; art.strip.offset.y = 1 - art.strip.repeat.y; } art.strip.needsUpdate = true; }
     }
     // The feed rolls upward like a feed being read; it stands still for visitors who asked for less motion.
     if (on && !rig.calm) art.strip.offset.y = (art.strip.offset.y - dt * ROLL / (FEED_SCREEN.card * FEED_SCREEN.cards) + 1) % 1;

@@ -26,6 +26,33 @@ function loadPicture(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
+/** How often the screen fetches the feed again while a pilot is exploring, so new posts appear without leaving the sector. */
+export const SCREEN_REFRESH_MS = 60_000;
+/** The posts the screen shows: the newest first, so a pilot flying past sees what was just posted. */
+export function newestFirst<T extends { created_at: string }>(rows: readonly T[], most: number = SCREEN.tiles): T[] {
+  return [...rows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, most);
+}
+/** One still from the start of a private video, or null when this browser cannot open it; the play mark stands in then. */
+function loadStill(url: string): Promise<HTMLCanvasElement | null> {
+  return new Promise(resolve => {
+    const video = document.createElement("video"); video.crossOrigin = "anonymous"; video.muted = true; video.playsInline = true; video.preload = "auto";
+    let settled = false;
+    const end = (still: HTMLCanvasElement | null) => { if (settled) return; settled = true; window.clearTimeout(timer); video.removeAttribute("src"); video.load(); resolve(still); };
+    const timer = window.setTimeout(() => end(null), 8000);
+    video.onloadeddata = () => { try { video.currentTime = Math.min(0.5, (video.duration || 1) / 2); } catch { end(null); } };
+    video.onseeked = () => {
+      try {
+        const still = document.createElement("canvas"), scale = Math.min(1, 640 / (video.videoWidth || 640));
+        still.width = Math.max(1, Math.round(video.videoWidth * scale)); still.height = Math.max(1, Math.round(video.videoHeight * scale));
+        still.getContext("2d")?.drawImage(video, 0, 0, still.width, still.height);
+        end(still);
+      } catch { end(null); }
+    };
+    video.onerror = () => end(null);
+    video.src = url;
+  });
+}
+
 /** Which state the screen is in for this viewer. Picks null is a visitor; an empty list is never widened to "everything". */
 export function screenState(picks: readonly string[] | null, posts: number): ScreenFeed["state"] {
   if (!picks || !picks.length) return "guest";
@@ -39,16 +66,16 @@ export async function loadSpaceFeed(country: string | null): Promise<ScreenFeed>
     if (screenState(picks, 0) === "guest") return NONE;
     const { data: media, error } = await supabase.rpc("get_teaser_categories", { _categories: picks as string[], _country: country, _query: "", _offset: 0 });
     if (error || !media) return NONE;
-    const shown = media.slice(0, SCREEN.tiles);
+    const shown = newestFirst(media);
     if (!shown.length) return { state: "empty", posts: [] };
     const { data: names } = await supabase.from("public_profiles").select("user_id, display_name").in("user_id", [...new Set(shown.map(row => row.creator_id))]);
     const nameOf = new Map((names ?? []).map(row => [row.user_id, row.display_name || "creator"]));
     // Private files: only members the feed itself would serve get short-lived links here.
-    const photos = shown.filter(row => row.media_type !== "video"), { data: signed } = await signTeasers(photos.map(row => row.storage_path));
+    const { data: signed } = await signTeasers(shown.map(row => row.storage_path));
     const linkOf = new Map(signed.map(row => [row.path, row.signedUrl]));
     const posts = await Promise.all(shown.map(async row => {
-      const link = row.media_type !== "video" ? linkOf.get(row.storage_path) : undefined;
-      return { name: nameOf.get(row.creator_id) ?? "creator", video: row.media_type === "video", picture: link ? await loadPicture(link) : null };
+      const link = linkOf.get(row.storage_path), video = row.media_type === "video";
+      return { name: nameOf.get(row.creator_id) ?? "creator", video, picture: !link ? null : video ? await loadStill(link) : await loadPicture(link) };
     }));
     return { state: "ok", posts };
   } catch { return NONE; }
@@ -107,10 +134,12 @@ export function paintFeedStrip(canvas: HTMLCanvasElement, feed: ScreenFeed, text
     }
     ctx.fillStyle = "#12040f"; ctx.fillRect(x, y, w, h);
     if (card.picture) {
-      const source = card.picture as HTMLImageElement, sw = source.naturalWidth || w, sh = source.naturalHeight || h, scale = Math.max(w / sw, h / sh);
+      const source = card.picture as HTMLImageElement & HTMLCanvasElement, sw = source.naturalWidth || source.width || w, sh = source.naturalHeight || source.height || h, scale = Math.max(w / sw, h / sh);
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
       try { ctx.drawImage(card.picture, x + (w - sw * scale) / 2, y + (h - sh * scale) / 2, sw * scale, sh * scale); } catch { /* the name tile stays */ }
       ctx.restore();
+      // A video shows its opening picture with a play mark in the corner.
+      if (card.video) { ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); ctx.arc(x + 62, y + 62, 40, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ff2d95"; ctx.beginPath(); ctx.moveTo(x + 50, y + 40); ctx.lineTo(x + 84, y + 62); ctx.lineTo(x + 50, y + 84); ctx.closePath(); ctx.fill(); }
     } else {
       // A video, or a picture that could not be drawn: a play mark, never a stand-in picture.
       ctx.fillStyle = "#ff2d95"; ctx.beginPath(); ctx.moveTo(W / 2 - 34, y + h / 2 - 66); ctx.lineTo(W / 2 + 52, y + h / 2 - 20); ctx.lineTo(W / 2 - 34, y + h / 2 + 26); ctx.closePath(); ctx.fill();

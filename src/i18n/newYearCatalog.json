@@ -1,107 +1,142 @@
 {
  "es": {
-  "HAPPY NEW YEAR!": "¡FELIZ AÑO NUEVO!"
+  "HAPPY NEW YEAR!": "¡FELIZ AÑO NUEVO!",
+  "PICK A JET AND WATCH FROM SPACE": "ELIGE UN JET Y MÍRALO DESDE EL ESPACIO"
  },
  "pt": {
-  "HAPPY NEW YEAR!": "FELIZ ANO NOVO!"
+  "HAPPY NEW YEAR!": "FELIZ ANO NOVO!",
+  "PICK A JET AND WATCH FROM SPACE": "ESCOLHA UM JATO E ASSISTA DO ESPAÇO"
  },
  "fr": {
-  "HAPPY NEW YEAR!": "BONNE ANNÉE !"
+  "HAPPY NEW YEAR!": "BONNE ANNÉE !",
+  "PICK A JET AND WATCH FROM SPACE": "CHOISIS UN JET ET REGARDE DEPUIS L’ESPACE"
  },
  "de": {
-  "HAPPY NEW YEAR!": "FROHES NEUES JAHR!"
+  "HAPPY NEW YEAR!": "FROHES NEUES JAHR!",
+  "PICK A JET AND WATCH FROM SPACE": "WÄHLE EINEN JET UND SCHAU AUS DEM ALL ZU"
  },
  "it": {
-  "HAPPY NEW YEAR!": "BUON ANNO!"
+  "HAPPY NEW YEAR!": "BUON ANNO!",
+  "PICK A JET AND WATCH FROM SPACE": "SCEGLI UN JET E GUARDA DALLO SPAZIO"
  },
  "nl": {
-  "HAPPY NEW YEAR!": "GELUKKIG NIEUWJAAR!"
+  "HAPPY NEW YEAR!": "GELUKKIG NIEUWJAAR!",
+  "PICK A JET AND WATCH FROM SPACE": "KIES EEN JET EN KIJK VANUIT DE RUIMTE"
  },
  "ru": {
-  "HAPPY NEW YEAR!": "С НОВЫМ ГОДОМ!"
+  "HAPPY NEW YEAR!": "С НОВЫМ ГОДОМ!",
+  "PICK A JET AND WATCH FROM SPACE": "ВЫБЕРИ ИСТРЕБИТЕЛЬ И СМОТРИ ИЗ КОСМОСА"
  },
  "pl": {
-  "HAPPY NEW YEAR!": "SZCZĘŚLIWEGO NOWEGO ROKU!"
+  "HAPPY NEW YEAR!": "SZCZĘŚLIWEGO NOWEGO ROKU!",
+  "PICK A JET AND WATCH FROM SPACE": "WYBIERZ ODRZUTOWIEC I OGLĄDAJ Z KOSMOSU"
  },
  "uk": {
-  "HAPPY NEW YEAR!": "З НОВИМ РОКОМ!"
+  "HAPPY NEW YEAR!": "З НОВИМ РОКОМ!",
+  "PICK A JET AND WATCH FROM SPACE": "ОБЕРИ ВИНИЩУВАЧ І ДИВИСЯ З КОСМОСУ"
  },
  "tr": {
-  "HAPPY NEW YEAR!": "MUTLU YILLAR!"
+  "HAPPY NEW YEAR!": "MUTLU YILLAR!",
+  "PICK A JET AND WATCH FROM SPACE": "BİR JET SEÇ VE UZAYDAN İZLE"
  },
  "ar": {
-  "HAPPY NEW YEAR!": "سنة جديدة سعيدة!"
+  "HAPPY NEW YEAR!": "سنة جديدة سعيدة!",
+  "PICK A JET AND WATCH FROM SPACE": "اختر طائرة وشاهد من الفضاء"
  },
  "he": {
-  "HAPPY NEW YEAR!": "שנה אזרחית טובה!"
+  "HAPPY NEW YEAR!": "שנה אזרחית טובה!",
+  "PICK A JET AND WATCH FROM SPACE": "בחרו מטוס וצפו מהחלל"
  },
  "hi": {
-  "HAPPY NEW YEAR!": "नया साल मुबारक!"
+  "HAPPY NEW YEAR!": "नया साल मुबारक!",
+  "PICK A JET AND WATCH FROM SPACE": "एक जेट चुनें और अंतरिक्ष से देखें"
  },
  "zh-cn": {
-  "HAPPY NEW YEAR!": "新年快乐！"
+  "HAPPY NEW YEAR!": "新年快乐！",
+  "PICK A JET AND WATCH FROM SPACE": "选一架战机，从太空观看"
  },
  "ko": {
-  "HAPPY NEW YEAR!": "새해 복 많이 받으세요!"
+  "HAPPY NEW YEAR!": "새해 복 많이 받으세요!",
+  "PICK A JET AND WATCH FROM SPACE": "전투기를 골라 우주에서 감상하세요"
  },
  "ja": {
-  "HAPPY NEW YEAR!": "あけましておめでとうございます！"
+  "HAPPY NEW YEAR!": "あけましておめでとうございます！",
+  "PICK A JET AND WATCH FROM SPACE": "ジェットを選んで宇宙から見よう"
  },
  "id": {
-  "HAPPY NEW YEAR!": "SELAMAT TAHUN BARU!"
+  "HAPPY NEW YEAR!": "SELAMAT TAHUN BARU!",
+  "PICK A JET AND WATCH FROM SPACE": "PILIH JET DAN TONTON DARI LUAR ANGKASA"
  },
  "vi": {
-  "HAPPY NEW YEAR!": "CHÚC MỪNG NĂM MỚI!"
+  "HAPPY NEW YEAR!": "CHÚC MỪNG NĂM MỚI!",
+  "PICK A JET AND WATCH FROM SPACE": "CHỌN MỘT CHIẾC PHI CƠ VÀ XEM TỪ KHÔNG GIAN"
  },
  "zh-tw": {
-  "HAPPY NEW YEAR!": "新年快樂！"
+  "HAPPY NEW YEAR!": "新年快樂！",
+  "PICK A JET AND WATCH FROM SPACE": "選一架戰機，從太空觀看"
  },
  "th": {
-  "HAPPY NEW YEAR!": "สวัสดีปีใหม่!"
+  "HAPPY NEW YEAR!": "สวัสดีปีใหม่!",
+  "PICK A JET AND WATCH FROM SPACE": "เลือกเครื่องบินเจ็ตแล้วชมจากอวกาศ"
  },
  "ms": {
-  "HAPPY NEW YEAR!": "SELAMAT TAHUN BAHARU!"
+  "HAPPY NEW YEAR!": "SELAMAT TAHUN BAHARU!",
+  "PICK A JET AND WATCH FROM SPACE": "PILIH JET DAN TONTON DARI ANGKASA"
  },
  "sv": {
-  "HAPPY NEW YEAR!": "GOTT NYTT ÅR!"
+  "HAPPY NEW YEAR!": "GOTT NYTT ÅR!",
+  "PICK A JET AND WATCH FROM SPACE": "VÄLJ ETT JETPLAN OCH TITTA FRÅN RYMDEN"
  },
  "no": {
-  "HAPPY NEW YEAR!": "GODT NYTT ÅR!"
+  "HAPPY NEW YEAR!": "GODT NYTT ÅR!",
+  "PICK A JET AND WATCH FROM SPACE": "VELG ET JETFLY OG SE FRA VERDENSROMMET"
  },
  "tl": {
-  "HAPPY NEW YEAR!": "MANIGONG BAGONG TAON!"
+  "HAPPY NEW YEAR!": "MANIGONG BAGONG TAON!",
+  "PICK A JET AND WATCH FROM SPACE": "PUMILI NG JET AT MANOOD MULA SA KALAWAKAN"
  },
  "da": {
-  "HAPPY NEW YEAR!": "GODT NYTÅR!"
+  "HAPPY NEW YEAR!": "GODT NYTÅR!",
+  "PICK A JET AND WATCH FROM SPACE": "VÆLG ET JETFLY OG SE MED FRA RUMMET"
  },
  "fi": {
-  "HAPPY NEW YEAR!": "HYVÄÄ UUTTA VUOTTA!"
+  "HAPPY NEW YEAR!": "HYVÄÄ UUTTA VUOTTA!",
+  "PICK A JET AND WATCH FROM SPACE": "VALITSE SUIHKUKONE JA KATSO AVARUUDESTA"
  },
  "el": {
-  "HAPPY NEW YEAR!": "ΚΑΛΗ ΧΡΟΝΙΑ!"
+  "HAPPY NEW YEAR!": "ΚΑΛΗ ΧΡΟΝΙΑ!",
+  "PICK A JET AND WATCH FROM SPACE": "ΔΙΑΛΕΞΕ ΤΖΕΤ ΚΑΙ ΔΕΣ ΑΠΟ ΤΟ ΔΙΑΣΤΗΜΑ"
  },
  "cs": {
-  "HAPPY NEW YEAR!": "ŠŤASTNÝ NOVÝ ROK!"
+  "HAPPY NEW YEAR!": "ŠŤASTNÝ NOVÝ ROK!",
+  "PICK A JET AND WATCH FROM SPACE": "VYBER SI STÍHAČKU A DÍVEJ SE Z VESMÍRU"
  },
  "ro": {
-  "HAPPY NEW YEAR!": "LA MULȚI ANI!"
+  "HAPPY NEW YEAR!": "LA MULȚI ANI!",
+  "PICK A JET AND WATCH FROM SPACE": "ALEGE UN AVION ȘI PRIVEȘTE DIN SPAȚIU"
  },
  "hu": {
-  "HAPPY NEW YEAR!": "BOLDOG ÚJ ÉVET!"
+  "HAPPY NEW YEAR!": "BOLDOG ÚJ ÉVET!",
+  "PICK A JET AND WATCH FROM SPACE": "VÁLASSZ VADÁSZGÉPET, ÉS NÉZD AZ ŰRBŐL"
  },
  "bg": {
-  "HAPPY NEW YEAR!": "ЧЕСТИТА НОВА ГОДИНА!"
+  "HAPPY NEW YEAR!": "ЧЕСТИТА НОВА ГОДИНА!",
+  "PICK A JET AND WATCH FROM SPACE": "ИЗБЕРИ ИЗТРЕБИТЕЛ И ГЛЕДАЙ ОТ КОСМОСА"
  },
  "sr": {
-  "HAPPY NEW YEAR!": "СРЕЋНА НОВА ГОДИНА!"
+  "HAPPY NEW YEAR!": "СРЕЋНА НОВА ГОДИНА!",
+  "PICK A JET AND WATCH FROM SPACE": "ИЗАБЕРИ МЛАЗЊАК И ГЛЕДАЈ ИЗ СВЕМИРА"
  },
  "hr": {
-  "HAPPY NEW YEAR!": "SRETNA NOVA GODINA!"
+  "HAPPY NEW YEAR!": "SRETNA NOVA GODINA!",
+  "PICK A JET AND WATCH FROM SPACE": "ODABERI MLAŽNJAK I GLEDAJ IZ SVEMIRA"
  },
  "af": {
-  "HAPPY NEW YEAR!": "GELUKKIGE NUWEJAAR!"
+  "HAPPY NEW YEAR!": "GELUKKIGE NUWEJAAR!",
+  "PICK A JET AND WATCH FROM SPACE": "KIES ’N STRAALVLIEGTUIG EN KYK UIT DIE RUIMTE"
  },
  "sw": {
-  "HAPPY NEW YEAR!": "HERI YA MWAKA MPYA!"
+  "HAPPY NEW YEAR!": "HERI YA MWAKA MPYA!",
+  "PICK A JET AND WATCH FROM SPACE": "CHAGUA NDEGE NA UTAZAME KUTOKA ANGANI"
  }
 }

@@ -724,7 +724,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
       {activeSection === "stars" && <AdminShootingStars />}
       {activeSection === "newyear" && <section className="space-y-3 px-4 py-4" aria-label="New Year show">
         <h2 className="text-sm font-bold text-foreground">New Year show</h2>
-        <p className="text-xs text-muted-foreground">Rehearse the ball drop and pink fireworks exactly as visitors will see them at midnight in New York on January 1, 2027. Only you see this rehearsal; it takes about a minute.</p>
+        <p className="text-xs text-muted-foreground">Rehearse the ball drop and the one-minute fireworks from the DTT globe exactly as visitors will see them at midnight in New York on January 1, 2027. The same fireworks go off at every other country’s own midnight. Only you see this rehearsal; it takes a little over a minute.</p>
         <Button type="button" className="min-h-11" onClick={previewNewYearShow}>PLAY THE SHOW</Button>
       </section>}
       {activeSection === "yearend" && <AdminYearEndAwards />}
