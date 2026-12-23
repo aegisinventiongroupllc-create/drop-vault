@@ -4,13 +4,17 @@ import * as THREE from "three";
 import WORLD_BORDERS from "@/lib/worldBorders";
 import { latLngToVec3 } from "@/components/HoloGlobe";
 import { US_GLOW_HUBS, WORLD_GLOW_HUBS } from "@/components/CityLights";
-import { LANDMARKS } from "@/lib/dogfight";
+import { LANDMARKS, WARP } from "@/lib/dogfight";
 import { paintCountdown, paintGlobeName } from "@/lib/dogfightArt";
 import { countdownDigits, countdownUnit, launchCountdown } from "@/lib/launchCountdown";
 import type { Rig } from "@/lib/dogfightControls";
 import NewYearSky from "@/components/dogfight/NewYearSky";
 
 const AT = LANDMARKS.globe.at, R = 300, REACH = 3000, SPIN = 0.07;
+// Behind the wormhole arrival lane, not between the pilot and the TV.
+// A 2,100-unit diameter gives the globe the giant screen's scale.
+const EXPLORE_AT = { x: WARP.start.x, y: 330, z: WARP.start.z + 2400 };
+const EXPLORE_SIZE = 3.5;
 const UNITS = ["day", "hour", "minute", "second"] as const;
 const SUN = new THREE.Vector3(0.62, 0.48, 0.62).normalize();
 const SHARED_VERTEX = `varying vec3 vN; varying vec3 vP;
@@ -63,15 +67,17 @@ export default function DttGlobe({ rig, dot, jet, skin }: { rig: Rig; dot: THREE
   useFrame(({ camera }, rawDelta) => {
     const group = root.current; if (!group) return;
     const s = rig.state, to = art.to;
+    const exploring = s.mode === "explore", at = exploring ? EXPLORE_AT : AT;
+    const size = exploring ? EXPLORE_SIZE : 1;
     // Past the edge of sight the globe is drawn closer and smaller, so it looks just as far away but never drops out of view.
-    to.set(AT.x - s.pos.x, AT.y - s.pos.y, AT.z - s.pos.z);
+    to.set(at.x - s.pos.x, at.y - s.pos.y, at.z - s.pos.z);
     const k = Math.min(1, REACH / (to.length() || 1));
-    group.position.set(s.pos.x + to.x * k, s.pos.y + to.y * k, s.pos.z + to.z * k); group.scale.setScalar(k);
+    group.position.set(s.pos.x + to.x * k, s.pos.y + to.y * k, s.pos.z + to.z * k); group.scale.setScalar(k * size);
     if (world.current && !rig.calm) world.current.rotation.y += Math.min(rawDelta, 0.05) * SPIN;
     // The letters ride the side of the globe that faces the pilot and fade as the pilot skims the surface.
     if (name.current) {
       to.copy(camera.position).sub(group.position);
-      const gap = to.length() / k / R;
+      const gap = to.length() / (k * size) / R;
       name.current.position.copy(to.normalize().multiplyScalar(R * 1.04));
       name.current.material.opacity = THREE.MathUtils.clamp((gap - 1.5) / 0.8, 0, 1);
     }
@@ -85,7 +91,7 @@ export default function DttGlobe({ rig, dot, jet, skin }: { rig: Rig; dot: THREE
     }
   });
 
-  return <group ref={root} position={[AT.x, AT.y, AT.z]}>
+  return <group ref={root} name="dtt-globe" position={[AT.x, AT.y, AT.z]}>
     <sprite scale={[R * 4.4, R * 4.4, 1]} renderOrder={-8}><spriteMaterial map={dot} color="#ff2d95" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
     {/* The air: a soft pink halo hugging the edge of the world. */}
     <mesh material={art.air} renderOrder={-7}><sphereGeometry args={[R * 1.16, 64, 32]} /></mesh>
