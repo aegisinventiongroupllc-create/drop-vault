@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { DEFAULT_FACE, FACE_OPENING, FULL_SUIT, HEAD_SIZE, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, tintSuitPixels } from "@/lib/cyberPilot";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_FACE, FACE_OPENING, FULL_SUIT, HEAD_SIZE, boundedFace, drawCyberPilot, drawFullPilot, facePlacement, headTransform, pilotMotion, tintSuitPixels } from "@/lib/cyberPilot";
 import { guessFace, maskAlpha, type Cutout } from "@/lib/pilotCutout";
 import { CLIP, validClip } from "@/lib/pilotClip";
 
@@ -11,7 +11,8 @@ function fakeCanvas() {
     createRadialGradient: () => gradient, createLinearGradient: () => gradient,
   };
   const ctx = new Proxy({} as Record<string, unknown>, { get: (target, key: string) => key in target ? target[key] : recorded[key] ?? (() => undefined), set: (target, key: string, value) => { target[key] = value; return true; } });
-  return { canvas: { getContext: () => ctx, width: 0, height: 0 } as any, draws, ellipses, arcs };
+  const canvas = { getContext: () => ctx, width: 0, height: 0 } as any; ctx.canvas = canvas;
+  return { canvas, draws, ellipses, arcs };
 }
 
 describe("Cyber Pilot Suit", () => {
@@ -67,16 +68,44 @@ describe("Cyber Pilot Suit", () => {
     expect(headTransform({ x: 0, y: 0, w: 100, h: 100 }, 99).scale).toBeCloseTo(W * FULL_SUIT.faceWidth * HEAD_SIZE.max / 100);
     expect(headTransform({ x: 0, y: 0, w: 100, h: 100 }, NaN).scale).toBeCloseTo(W * FULL_SUIT.faceWidth / 100);
   });
-  it("helmet off: armor first, then the head, then the hair on top so long hair falls over the suit", () => {
-    const { canvas, draws } = fakeCanvas();
-    const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
-    const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
-    drawFullPilot(canvas, suit, cutout, "#ff0080");
-    expect(draws.map(draw => draw[0])).toEqual([suit, person, hair]);
-    // Head and hair share one position, so the hair stays on the head.
-    expect(draws[2].slice(1)).toEqual(draws[1].slice(1));
-    const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
-    expect(bare.draws.map(draw => draw[0])).toEqual([suit]);
+  it("helmet off: armor first, then the head cut to its own outline, then the hair on top so long hair falls over the suit", () => {
+    // The head is prepared on its own surface, so its shading never touches the armor.
+    const made: ReturnType<typeof fakeCanvas>[] = [], create = vi.spyOn(document, "createElement").mockImplementation(() => { const next = fakeCanvas(); made.push(next); return next.canvas; });
+    try {
+      const { canvas, draws } = fakeCanvas();
+      const suit = {} as HTMLCanvasElement, person = {} as HTMLCanvasElement, hair = {} as HTMLCanvasElement;
+      const cutout: Cutout = { width: 576, height: 720, face: { x: 185, y: 129, w: 225, h: 225 }, source: person, person, hair, rough: false };
+      drawFullPilot(canvas, suit, cutout, "#ff0080");
+      expect(made).toHaveLength(1);
+      expect(draws.map(draw => draw[0])).toEqual([suit, made[0].canvas, hair]);
+      expect(made[0].draws.map(draw => draw[0])).toEqual([person]);
+      // Head and hair share one position, so the hair stays on the head.
+      expect(draws[2].slice(1)).toEqual(made[0].draws[0].slice(1));
+      const bare = fakeCanvas(); drawFullPilot(bare.canvas, suit, null, "#ff0080");
+      expect(bare.draws.map(draw => draw[0])).toEqual([suit]);
+      // Alive: the circuits glow over the armor, and the head and hair still come last.
+      const alive = fakeCanvas(); drawFullPilot(alive.canvas, suit, cutout, "#ff0080", 1, 3);
+      expect(alive.draws.map(draw => draw[0])).toEqual([suit, suit, made[0].canvas, hair]);
+      expect(alive.arcs.length).toBeGreaterThan(0);
+    } finally { create.mockRestore(); }
+  });
+  it("helmet off: the chin sits inside the neck ring and the head is in proportion to the shoulders", () => {
+    const { collar } = FULL_SUIT;
+    // Right at the ring's middle, never floating above it or sunk past its front edge, so the ring covers the neck and no shirt shows.
+    expect(Math.abs(FULL_SUIT.chin)).toBeLessThan(collar.ry / 2);
+    // The face is at least as wide as the ring's opening and well under half the picture.
+    expect(FULL_SUIT.faceWidth).toBeGreaterThan(collar.rx * 2);
+    expect(FULL_SUIT.faceWidth).toBeLessThan(0.25);
+  });
+  it("the idle movement is still without a time, gentle with one, and ends each loop where it began", () => {
+    expect(pilotMotion()).toEqual({ moving: false, breath: 0, sway: 0, tilt: 0, pulse: 0, phase: 0 });
+    expect(pilotMotion(NaN).moving).toBe(false);
+    for (const at of [0, 0.7, 1.9, 3.3]) {
+      const now = pilotMotion(at), later = pilotMotion(at + FULL_SUIT.loop);
+      for (const key of ["breath", "sway", "tilt", "pulse", "phase"] as const) expect(later[key]).toBeCloseTo(now[key]);
+      for (const key of ["breath", "sway", "tilt"] as const) expect(Math.abs(now[key])).toBeLessThanOrEqual(1);
+      expect(now.pulse).toBeGreaterThanOrEqual(0); expect(now.pulse).toBeLessThanOrEqual(1);
+    }
   });
   it("helmet on: a found face is centred in the opening without any nudging, even when it is off-centre in the photo", () => {
     const side = 512, open = { w: FACE_OPENING.rx * 2 * side, h: FACE_OPENING.ry * 2 * side };

@@ -45,16 +45,19 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
   const [clip, setClip] = useState<Blob | null>(null), [clipUrl, setClipUrl] = useState<string | null>(null);
   const live = useRef<(() => void) | null>(null), canRecord = useRef(clipFormat()).current;
   // 0 = helmet open with the face showing, 1 = visor shut. Kept outside state so the slide can run every frame.
-  const visor = useRef(0), paint = useRef<() => void>(() => {});
+  const visor = useRef(0), paint = useRef<(still?: boolean) => void>(() => {});
+  /** The idle movement's clock starts here, so a recorded loop begins and ends on the same pose. */
+  const clock = useRef(0), [saving, setSaving] = useState(false);
+  const calm = useRef(typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches).current;
   const light = sync ? glow : neonOf(color);
   useEffect(() => {
     const request = ++generation.current; setReady(false);
     void (full ? loadFullSuitImage(body) : loadSuitImage()).then(suit => {
       if (request !== generation.current || !canvas.current) return;
       const armor = full ? tintedSuit(suit, light, FULL_SUIT.width, FULL_SUIT.suitHeight) : tintedSuit(suit, light);
-      paint.current = () => {
+      paint.current = still => {
         const target = canvas.current, head = subject.current; if (!target) return;
-        if (full) drawFullPilot(target, armor, head, light, size);
+        if (full) drawFullPilot(target, armor, head, light, size, still || calm ? undefined : (performance.now() - clock.current) / 1000);
         else drawCyberPilot(target, armor, head?.source ?? null, light, head ? facePlacement(head.width, head.height, head.face, size) : DEFAULT_FACE, visor.current);
       };
       paint.current(); setReady(true);
@@ -79,7 +82,27 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [closed, ready, full]);
+  // The full-suit pilot is alive: it breathes, shifts and glows on its own. A live camera clip paints its own frames instead.
+  useEffect(() => {
+    if (!ready || !full || calm || clipUrl) return;
+    let frame = 0, last = 0;
+    const step = (now: number) => { frame = requestAnimationFrame(step); if (live.current || now - last < 33) return; last = now; paint.current(); };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [ready, full, calm, clipUrl, light, body, size, version]);
   useEffect(() => () => { photoGeneration.current++; live.current?.(); }, []);
+  /** One loop of the pilot's idle movement, recorded from the drawing so the saved avatar moves wherever it is shown. */
+  const movingLoop = (target: HTMLCanvasElement) => new Promise<Blob | null>(resolve => {
+    if (!canRecord || calm) { resolve(null); return; }
+    try {
+      const parts: Blob[] = [], recorder = new MediaRecorder(target.captureStream(CLIP.fps), { mimeType: canRecord, videoBitsPerSecond: 1_500_000 });
+      recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
+      recorder.onstop = () => { const made = new Blob(parts, { type: canRecord.split(";")[0] }); resolve(validClip(made) ? made : null); };
+      recorder.onerror = () => resolve(null);
+      clock.current = performance.now(); recorder.start();
+      window.setTimeout(() => { if (recorder.state === "recording") recorder.stop(); else resolve(null); }, FULL_SUIT.loop * 1000);
+    } catch { resolve(null); }
+  });
   const photo = async (file: File) => {
     const request = ++photoGeneration.current; setBusy(true); setFailed(false);
     try {
@@ -132,13 +155,21 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     } catch { cancelled = true; end(); setFailed(true); }
   };
   const save = async () => {
+    const target = canvas.current; setSaving(true);
     try {
-      if (!ready || !(has || (closed && !full)) || !canvas.current || !savePilotPortrait(owner, full ? fullPilotBadge(canvas.current) : canvas.current.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable");
-      if (clip) await savePilotClip(owner, clip); else await clearPilotClip(owner);
+      if (!ready || !(has || (closed && !full)) || !target) throw new Error("unreadable");
+      // Without a live clip, the full-suit pilot still gets a short moving loop of its own.
+      const moving = clip ?? (full ? await movingLoop(target) : null);
+      if (canvas.current !== target) return;
+      // The badge is taken from the pilot standing still.
+      if (full && !clip) paint.current(true);
+      if (!savePilotPortrait(owner, full ? fullPilotBadge(target) : target.toDataURL("image/jpeg", 0.88))) throw new Error("unreadable");
+      if (moving) await savePilotClip(owner, moving); else await clearPilotClip(owner);
       onSaved();
     } catch { setFailed(true); }
+    finally { setSaving(false); }
   };
-  const working = stage !== "off", shape = full ? { aspectRatio: `${FULL_SUIT.width} / ${FULL_SUIT.height}` } : undefined, frameClass = `w-full rounded-xl border border-primary/30 ${full ? "" : "aspect-square"}`;
+  const working = stage !== "off" || saving, shape = full ? { aspectRatio: `${FULL_SUIT.width} / ${FULL_SUIT.height}` } : undefined, frameClass = `w-full rounded-xl border border-primary/30 ${full ? "" : "aspect-square"}`;
   return <section data-testid="cyber-pilot-builder" translate="no" className="notranslate w-full rounded-xl border border-primary/40 bg-background/70 p-3">
     <h3 className="text-sm font-bold tracking-widest text-primary">CYBER PILOT SUIT</h3>
     <div role="group" aria-label="CYBER PILOT SUIT" className="mt-3 grid grid-cols-2 gap-2">
@@ -157,8 +188,8 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     {full && <p className="mb-3 text-xs leading-relaxed text-foreground/70">{text(TIP)}</p>}
     <button type="button" className={`${action} w-full`} disabled={busy || working} onClick={() => setCamera(true)}>{busy ? "…" : text("ADD YOUR FACE PHOTO")}</button>
     {canRecord && <>
-      {working ? <button type="button" data-testid="clip-cancel" className={`${action} mt-2 w-full`} onClick={() => live.current?.()}>{GALAXY_COPY.cancel}</button>
-        : <button type="button" data-testid="clip-record" className={`${action} mt-2 w-full`} disabled={busy || !ready} onClick={() => void record()}>{text(clip ? "RECORD AGAIN" : "RECORD A LIVE CLIP")}</button>}
+      {stage !== "off" ? <button type="button" data-testid="clip-cancel" className={`${action} mt-2 w-full`} onClick={() => live.current?.()}>{GALAXY_COPY.cancel}</button>
+        : <button type="button" data-testid="clip-record" className={`${action} mt-2 w-full`} disabled={busy || !ready || saving} onClick={() => void record()}>{text(clip ? "RECORD AGAIN" : "RECORD A LIVE CLIP")}</button>}
       {clip && !working && <button type="button" data-testid="clip-remove" className={`${action} mt-2 w-full border-foreground/30 bg-transparent`} onClick={() => setClip(null)}>{text("REMOVE CLIP")}</button>}
       <p className="mt-2 text-xs leading-relaxed text-foreground/70">{text(CLIP_TIP)}</p>
     </>}
@@ -168,7 +199,7 @@ export default function CyberPilotSuit({ owner, glow, onSaved }: { owner: string
     {!sync && !working && <div className="mt-2"><HexColorWheel color={color} onChange={setColor} slider={false} label={text("SUIT NEON COLOR")} /><label className="mt-2 flex min-h-11 items-center justify-center gap-3 text-xs font-semibold">{text("SUIT NEON COLOR")}<input aria-label="Suit neon color value" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-11 w-14 bg-transparent" /></label></div>}
     <p className="my-3 text-xs leading-relaxed text-foreground/70">{text(PRIVATE)}</p>
     {failed && <p role="alert" className="my-2 text-xs text-destructive">{GALAXY_COPY.pilotFailed}</p>}
-    <button type="button" disabled={!(has || (closed && !full)) || !ready || busy || working} className={`${action} w-full`} onClick={() => void save()}>{text("SAVE CYBER PILOT")}</button>
+    <button type="button" disabled={!(has || (closed && !full)) || !ready || busy || working} data-saving={saving || undefined} className={`${action} w-full`} onClick={() => void save()}>{saving ? "…" : text("SAVE CYBER PILOT")}</button>
     <SelfieCamera open={camera} onOpenChange={setCamera} onPhoto={file => void photo(file)} title={text("ADD YOUR FACE PHOTO")} description={text(PRIVATE)} />
   </section>;
 }

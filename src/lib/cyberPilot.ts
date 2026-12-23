@@ -157,9 +157,11 @@ export function drawCyberPilot(canvas: HTMLCanvasElement, helmet: CanvasImageSou
 /**
  * Helmet-off look: the whole armored pilot holding the helmet, with the pilot's own head set into the collar.
  * The armor picture is drawn `top` pixels down, leaving room above the collar for the head and hair. Both body shapes share one layout:
- * `collar` is the neck opening, `chin` how far above its middle the chin rests, `faceWidth` the face's share of the picture's width.
+ * `collar` is the neck opening, `chin` how far above its middle the chin rests (a hair above, so the jaw stays whole while the collar's front edge
+ * covers the neck and no clothes from the photo show), `faceWidth` the face's share of the picture's width, sized against the armor's shoulders.
+ * `loop` is the length in seconds of the idle movement; every movement repeats inside it, so a recording of one loop plays seamlessly.
  */
-export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, collar: { x: 0.4995, y: 0.2215, rx: 0.062, ry: 0.019 }, chin: 0.012, faceWidth: 0.128 } as const;
+export const FULL_SUIT = { width: 512, height: 823, top: 60, suitHeight: 763, collar: { x: 0.4995, y: 0.2215, rx: 0.062, ry: 0.019 }, chin: 0.003, faceWidth: 0.155, loop: 4 } as const;
 export const SUIT_BODIES = ["men", "women"] as const;
 export type SuitBody = (typeof SUIT_BODIES)[number];
 const BODY_ART: Record<SuitBody, string> = { men: fullArt.url, women: womenArt.url };
@@ -171,42 +173,105 @@ const BODY_KEY = "dtt-galaxy-suit-body";
 export function savedSuitBody(): SuitBody { try { return window.localStorage.getItem(BODY_KEY) === "women" ? "women" : "men"; } catch { return "men"; } }
 export function saveSuitBody(body: SuitBody): void { try { window.localStorage.setItem(BODY_KEY, body); } catch { /* lasts for this visit */ } }
 /** Head size is the one thing a pilot may adjust; where the head sits is worked out from the face. */
-export const HEAD_SIZE = { min: 0.8, max: 1.35 } as const;
+export const HEAD_SIZE = { min: 0.8, max: 1.2 } as const;
 export const boundedSize = (size: number) => Number.isFinite(size) ? Math.max(HEAD_SIZE.min, Math.min(HEAD_SIZE.max, size)) : 1;
 /** How the photo is scaled and moved so the chin rests in the collar and the head matches the body. */
 export function headTransform(face: FaceBox, size = 1): { scale: number; x: number; y: number } {
   const { width: W, height: H, collar } = FULL_SUIT, scale = W * FULL_SUIT.faceWidth * boundedSize(size) / face.w;
   return { scale, x: W * collar.x - (face.x + face.w / 2) * scale, y: H * (collar.y - FULL_SUIT.chin) - (face.y + face.h) * scale };
 }
+/** Where the idle movement is at a moment: each value swings between -1 and 1 (pulse and phase between 0 and 1). Without a time the pilot stands still. */
+export type PilotMotion = { moving: boolean; breath: number; sway: number; tilt: number; pulse: number; phase: number };
+const STILL: PilotMotion = { moving: false, breath: 0, sway: 0, tilt: 0, pulse: 0, phase: 0 };
+export function pilotMotion(seconds?: number): PilotMotion {
+  if (seconds === undefined || !Number.isFinite(seconds)) return STILL;
+  const phase = ((seconds % FULL_SUIT.loop) + FULL_SUIT.loop) % FULL_SUIT.loop / FULL_SUIT.loop, turn = phase * Math.PI * 2;
+  return { moving: true, breath: Math.sin(turn), sway: Math.sin(turn + 1.1), tilt: Math.sin(turn + 2.3) * 0.8 + Math.sin(turn * 2) * 0.2, pulse: 0.5 + 0.5 * Math.sin(turn * 2), phase };
+}
+const layers: Record<string, HTMLCanvasElement> = {};
+/** A cleared off-screen drawing surface, kept between frames so movement does not allocate. */
+function layer(name: string, width: number, height: number): CanvasRenderingContext2D {
+  const canvas = layers[name] ??= document.createElement("canvas");
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("unreadable");
+  ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, width, height);
+  return ctx;
+}
+const part = (n: number) => n - Math.floor(n);
 /**
- * Order matters: armor, then the head and neck clipped to the collar opening so the neck goes down into the suit,
- * then the hair over everything, so long hair falls in front of the shoulders.
+ * Order matters: armor, the head's shadow on the collar, then the head cut to its own outline (no shoulders or clothes from the photo)
+ * with its chin tucked inside the neck ring, then the hair over everything, so long hair falls in front of the shoulders.
+ * With `seconds` the pilot is alive: breathing, shifting weight, turning the head a little, circuits pulsing, a glint crossing the lacquer and sparks rising.
  */
-export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource, cutout: Cutout | null, color: string, size = 1): void {
-  const { width: W, height: H, collar } = FULL_SUIT;
+export function drawFullPilot(canvas: HTMLCanvasElement, suit: CanvasImageSource, cutout: Cutout | null, color: string, size = 1, seconds?: number): void {
+  const { width: W, height: H, collar } = FULL_SUIT, m = pilotMotion(seconds);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("unreadable");
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   const aura = ctx.createRadialGradient(W / 2, H * 0.3, 10, W / 2, H * 0.3, H * 0.55);
-  aura.addColorStop(0, glowOf(color, 0.2)); aura.addColorStop(1, glowOf(color, 0));
+  aura.addColorStop(0, glowOf(color, 0.2 + 0.08 * m.pulse)); aura.addColorStop(1, glowOf(color, 0));
   ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
-  if (!cutout) return;
-  const t = headTransform(cutout.face, size), cx = W * collar.x, cy = H * collar.y, rx = W * collar.rx, ry = H * collar.ry;
-  const w = cutout.width * t.scale, h = cutout.height * t.scale;
+  if (m.moving) for (let i = 0; i < 16; i++) {
+    // Sparks rise behind the pilot; each one's path repeats with the loop.
+    const life = part(m.phase + i * 0.37), x = W * (0.1 + 0.8 * part(i * 0.618)) + Math.sin((life + i) * 6.283) * 6;
+    ctx.fillStyle = glowOf(color, 0.55 * Math.sin(Math.PI * life)); ctx.beginPath(); ctx.arc(x, H * (0.96 - life * 0.8), 1 + part(i * 0.77) * 1.5, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.save();
-  // The head above the jaw, a neck-wide strip down to the collar line, and the front half of the opening: shoulders and clothes in the photo never show beside the collar.
-  const jaw = cy - cutout.face.h * t.scale * 0.22, neck = rx * 1.3;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, jaw); ctx.lineTo(cx + neck, jaw); ctx.lineTo(cx + neck, cy); ctx.lineTo(cx + rx, cy);
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, false); ctx.lineTo(cx - neck, cy); ctx.lineTo(cx - neck, jaw); ctx.lineTo(0, jaw); ctx.closePath(); ctx.clip();
-  ctx.drawImage(cutout.person, t.x, t.y, w, h);
-  // The neck darkens as it goes down into the collar.
-  const depth = ctx.createLinearGradient(0, cy - ry * 1.4, 0, cy + ry);
-  depth.addColorStop(0, "rgba(0,0,0,0)"); depth.addColorStop(1, "rgba(0,0,0,0.7)");
-  ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = depth; ctx.fillRect(cx - rx, cy - ry * 1.4, rx * 2, ry * 2.4);
+  // The whole pilot leans from the boots and the chest rises with each breath; the head rides on the collar.
+  ctx.translate(W / 2, H * 0.97); ctx.rotate(m.sway * 0.006); ctx.scale(1, 1 + m.breath * 0.004); ctx.translate(-W / 2, -H * 0.97);
+  ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
+  if (m.moving) {
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.06 + 0.16 * m.pulse;
+    ctx.drawImage(suit, 0, FULL_SUIT.top, W, FULL_SUIT.suitHeight);
+    if (m.phase < 0.5) {
+      // A glint crosses the lacquer once per loop, kept to the armor's own shape.
+      const glint = layer("glint", W, FULL_SUIT.suitHeight), at = -0.3 * W + m.phase / 0.5 * 1.6 * W, band = glint.createLinearGradient(at - 60, 0, at + 60, 42);
+      band.addColorStop(0, "rgba(255,255,255,0)"); band.addColorStop(0.5, "rgba(255,255,255,0.3)"); band.addColorStop(1, "rgba(255,255,255,0)");
+      glint.fillStyle = band; glint.fillRect(0, 0, W, FULL_SUIT.suitHeight);
+      glint.globalCompositeOperation = "destination-in"; glint.drawImage(suit, 0, 0, W, FULL_SUIT.suitHeight);
+      ctx.globalAlpha = 1; ctx.drawImage(glint.canvas, 0, FULL_SUIT.top);
+    }
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  }
+  if (cutout) {
+    const t = headTransform(cutout.face, size), cx = W * collar.x, cy = H * collar.y, rx = W * collar.rx, ry = H * collar.ry;
+    const w = cutout.width * t.scale, h = cutout.height * t.scale, face = cutout.face;
+    const fx = t.x + (face.x + face.w / 2) * t.scale, fw = face.w * t.scale, fh = face.h * t.scale, chin = t.y + (face.y + face.h) * t.scale, ear = chin - fh * 0.45, neck = Math.min(fw * 0.34, rx * 0.92), floor = cy + ry + 2;
+    const head = layer("head", W, H);
+    head.save();
+    // Hair room above the ears, the jaw narrowing to the chin, then only the neck: shoulders and shirt in the photo are left out.
+    head.beginPath(); head.moveTo(fx - fw * 1.6, 0); head.lineTo(fx + fw * 1.6, 0); head.lineTo(fx + fw * 1.6, ear); head.lineTo(fx + fw * 0.68, ear);
+    head.quadraticCurveTo(fx + fw * 0.62, chin - fh * 0.06, fx + neck, chin + fh * 0.03); head.lineTo(fx + neck, floor); head.lineTo(fx - neck, floor); head.lineTo(fx - neck, chin + fh * 0.03);
+    head.quadraticCurveTo(fx - fw * 0.62, chin - fh * 0.06, fx - fw * 0.68, ear); head.lineTo(fx - fw * 1.6, ear); head.closePath(); head.clip();
+    head.drawImage(cutout.person, t.x, t.y, w, h);
+    head.globalCompositeOperation = "source-atop";
+    // Under the chin the neck falls into shadow, and the jaw catches the suit's neon from below.
+    const under = head.createLinearGradient(0, chin - fh * 0.02, 0, chin + fh * 0.1);
+    under.addColorStop(0, "rgba(0,0,0,0)"); under.addColorStop(1, "rgba(0,0,0,0.82)");
+    head.fillStyle = under; head.fillRect(0, chin - fh * 0.02, W, H);
+    const lit = head.createRadialGradient(fx, chin + fh * 0.1, 0, fx, chin + fh * 0.1, fw * 0.6);
+    lit.addColorStop(0, glowOf(color, 0.12 + 0.06 * m.pulse)); lit.addColorStop(1, glowOf(color, 0));
+    head.fillStyle = lit; head.fillRect(0, 0, W, H);
+    head.restore();
+    // The head's shadow on the neck ring seats it in the suit.
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(rx * 1.9, ry * 2.6);
+    const seat = ctx.createRadialGradient(0, 0, 0.2, 0, 0, 1);
+    seat.addColorStop(0, "rgba(0,0,0,0.75)"); seat.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = seat; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+    // The head turns a little about the neck.
+    ctx.translate(cx, cy); ctx.rotate(m.tilt * 0.026); ctx.translate(-cx, -cy);
+    ctx.save();
+    // Everything above the ring, plus the front half of its opening: the ring's front edge stays in front of the neck.
+    ctx.beginPath(); ctx.moveTo(-W, -H); ctx.lineTo(W * 2, -H); ctx.lineTo(W * 2, cy); ctx.lineTo(cx + rx, cy);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, false); ctx.lineTo(-W, cy); ctx.closePath(); ctx.clip();
+    ctx.drawImage(head.canvas, 0, 0);
+    ctx.restore();
+    if (cutout.hair) ctx.drawImage(cutout.hair, t.x, t.y, w, h);
+  }
   ctx.restore();
-  if (cutout.hair) ctx.drawImage(cutout.hair, t.x, t.y, w, h);
 }
 /** The round badge shows head and shoulders of the full-suit picture, so the face stays readable at badge size. */
 export function fullPilotBadge(canvas: HTMLCanvasElement): string {

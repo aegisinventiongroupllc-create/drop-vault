@@ -784,6 +784,12 @@ body:has(.match-screen) [data-language-pill] { left: auto !important; right: .75
 .pilot-card { position: relative; width: 100%; max-width: 22rem; overflow: hidden; border: 1px solid hsl(var(--primary) / .6); border-radius: 1rem; background: hsl(var(--background)); box-shadow: 0 0 36px hsl(var(--primary) / .25); }
 .pilot-card-craft { position: absolute; inset: 0 0 auto 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .35; pointer-events: none; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 .pilot-card-clip { width: 9rem; aspect-ratio: 512 / 823; object-fit: cover; border: 2px solid; border-radius: .9rem; background: #000; }
+/* Pilot badges are alive: a slow float and a breathing glow. */
+.pilot-alive { animation: pilot-alive 4s ease-in-out infinite; }
+.pilot-alive > img { animation: pilot-alive-face 4s ease-in-out infinite; }
+@keyframes pilot-alive { 0%, 100% { transform: translateY(0); filter: brightness(1); } 50% { transform: translateY(-3%); filter: brightness(1.14); } }
+@keyframes pilot-alive-face { 0%, 100% { transform: scale(1.02) rotate(-1.2deg); } 50% { transform: scale(1.07) rotate(1.2deg); } }
+@media (prefers-reduced-motion: reduce) { .pilot-alive, .pilot-alive > img { animation: none; } }
 .pilot-card-fact { min-width: 0; padding: .45rem .6rem; border: 1px solid hsl(var(--foreground) / .18); border-radius: .6rem; background: hsl(var(--background) / .7); }
 .pilot-card-fact dt { font-size: 9px; font-weight: 700; letter-spacing: .18em; color: hsl(var(--primary)); }
 .pilot-card-fact dd { margin-top: .15rem; font-size: 12px; font-weight: 700; color: hsl(var(--foreground)); }
