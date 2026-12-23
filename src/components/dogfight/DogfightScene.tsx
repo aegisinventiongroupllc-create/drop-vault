@@ -16,6 +16,7 @@ import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls"
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
+import { makeCinema } from "./cinema";
 import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
 import { fighterJet, paintJetSkin } from "@/components/dogfight/jetModel";
@@ -528,8 +529,12 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
 
   // Rear view: a second look straight back from the craft, drawn into its on-screen frame.
   const rearCam = useMemo(() => new THREE.PerspectiveCamera(38, 2.2, 1, 9000), []);
-  useFrame(({ gl, scene }) => {
-    gl.render(scene, camera);
+  // The film finish: bloom, grade, vignette and grain over the whole view. Devices that cannot keep up get the plain picture.
+  const cinema = useMemo(() => makeCinema(gl, scene, camera, { phone: window.matchMedia?.("(pointer: coarse)").matches ?? false, calm: rig.calm }), [gl, scene, camera, rig.calm]);
+  useEffect(() => () => cinema.dispose(), [cinema]);
+  useEffect(() => { cinema.resize(size.width, size.height); }, [cinema, size.width, size.height]);
+  useFrame(({ gl, scene }, delta) => {
+    if (!cinema.draw(delta)) gl.render(scene, camera);
     const frame = rig.rearFrame, open = !rig.clean && rearOpen(rig.controls, rig.state);
     // Opened by itself it is a small mirror that leaves the flying view clear; held open by the pilot it is the large look-back.
     if (frame) { frame.style.visibility = open ? "visible" : "hidden"; const held = rearHeld(rig.controls) ? "1" : "0"; if (frame.dataset.held !== held) frame.dataset.held = held; }

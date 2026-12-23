@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import picture from "@/assets/cockpit/dtt-wormhole.webp.asset.json";
+import boardFrame from "@/assets/cockpit/dtt-billboard-frame.webp.asset.json";
+import towerFrame from "@/assets/cockpit/dtt-feed-tower.webp.asset.json";
+import padPicture from "@/assets/cockpit/dtt-landing-pad.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
 import { WARP } from "@/lib/dogfight";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
@@ -12,21 +15,47 @@ import { SCREEN as FEED_SCREEN } from "@/lib/spaceFeed";
 // The owner wants all of this huge: a wormhole fills the sky up close, and the billboards and screen read from far away.
 const SWIRL = WARP.r * 4.4, BOARD = [1180, 553] as const, TV = 1200 / FEED_SCREEN.width, SCREEN = [1200, (FEED_SCREEN.head + FEED_SCREEN.view) * TV] as const, HEAD = FEED_SCREEN.head * TV, ROLL = 46, TUNNEL = { r: 70, length: 2200 } as const, RINGS = 7;
 const GATES = WARP.gates + 1;
+/**
+ * The photographed structures the displays sit in. Each frame picture has a dark display; these say how much of the picture that display
+ * takes and how far above the picture's middle it sits, so the frame is sized and placed around a display of any size.
+ */
+const BOARD_FRAME = { wide: 1 / 0.7233, tall: 1 / 0.609, lift: 0.0108 } as const, TOWER_FRAME = { wide: 1 / 0.5264, tall: 1 / 0.6361, lift: 0.0436 } as const;
+const BOARD_OUT = [BOARD[0] * BOARD_FRAME.wide, BOARD[1] * BOARD_FRAME.tall] as const, TOWER_OUT = [SCREEN[0] * TOWER_FRAME.wide, SCREEN[1] * TOWER_FRAME.tall] as const;
+/** A picture that may arrive late or not at all: nothing is drawn until it loads, and a failed load never takes the game down. */
+function usePicture(url: string): THREE.Texture {
+  const map = useMemo(() => { const blank = document.createElement("canvas"); blank.width = blank.height = 2; const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(blank); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; return texture; }, []);
+  useEffect(() => {
+    let active = true, attempt = 0, timer: ReturnType<typeof setTimeout>, image: HTMLImageElement;
+    const load = () => {
+      image = new Image(); image.crossOrigin = "anonymous";
+      image.onload = () => { if (active) { map.image = image; map.needsUpdate = true; } };
+      image.onerror = () => { if (active && attempt < 2) timer = setTimeout(load, [1200, 4000][attempt++]); };
+      image.src = url;
+    };
+    load();
+    return () => { active = false; clearTimeout(timer); image.onload = image.onerror = null; map.dispose(); };
+  }, [map, url]);
+  return map;
+}
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** A huge floating billboard: dark metal, neon frame, three lines. Only DTT's own invitations: no outside brand is shown until one has agreed. */
 function paintBoard(canvas: HTMLCanvasElement, top: string, middle: string, bottom: string, flag: CanvasImageSource | null = null): void {
   canvas.width = 1024; canvas.height = 480;
   const ctx = canvas.getContext("2d"); if (!ctx) return;
-  const metal = ctx.createLinearGradient(0, 0, 0, 480); metal.addColorStop(0, "#2a1030"); metal.addColorStop(1, "#0a040e");
-  ctx.fillStyle = metal; ctx.fillRect(0, 0, 1024, 480);
-  ctx.strokeStyle = "#ff2d95"; ctx.lineWidth = 12; ctx.strokeRect(10, 10, 1004, 460);
-  ctx.strokeStyle = "#ffd6ee"; ctx.lineWidth = 3; ctx.strokeRect(28, 28, 968, 424);
+  // A lit display behind glass: deep black with a soft pink wash from below, fine scan lines, and letters that glow rather than outlines.
+  ctx.fillStyle = "#04020a"; ctx.fillRect(0, 0, 1024, 480);
+  const wash = ctx.createRadialGradient(512, 560, 40, 512, 560, 700); wash.addColorStop(0, "rgba(255,45,149,.34)"); wash.addColorStop(1, "rgba(255,45,149,0)");
+  ctx.fillStyle = wash; ctx.fillRect(0, 0, 1024, 480);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (flag) { try { ctx.drawImage(flag, 452, 54, 120, 90); } catch { /* text only */ } }
-  ctx.fillStyle = "#ff2d95"; ctx.font = "700 46px Syncopate, sans-serif"; ctx.fillText(top.slice(0, 30), 512, flag ? 196 : 130, 900);
-  ctx.fillStyle = "#ffffff"; ctx.font = "700 64px Syncopate, sans-serif"; ctx.fillText(middle.slice(0, 30), 512, flag ? 290 : 250, 920);
-  ctx.fillStyle = "#ffd6ee"; ctx.font = "700 40px Syncopate, sans-serif"; ctx.fillText(bottom.slice(0, 34), 512, flag ? 384 : 364, 900);
+  const line = (text: string, y: number, size: number, color: string, glow: string, width: number) => { ctx.font = `700 ${size}px Syncopate, sans-serif`; ctx.shadowColor = glow; ctx.shadowBlur = 26; ctx.fillStyle = color; ctx.fillText(text, 512, y, width); ctx.shadowBlur = 0; };
+  line(top.slice(0, 30), flag ? 196 : 124, 40, "#ff5cb0", "#ff2d95", 880);
+  line(middle.slice(0, 30), flag ? 290 : 246, 68, "#ffffff", "#ff8cc6", 900);
+  line(bottom.slice(0, 34), flag ? 384 : 366, 34, "#d9c6d4", "#ff2d95", 880);
+  ctx.fillStyle = "rgba(0,0,0,.2)"; for (let y = 0; y < 480; y += 4) ctx.fillRect(0, y, 1024, 1);
+  const glass = ctx.createLinearGradient(0, 0, 1024, 480); glass.addColorStop(0, "rgba(255,255,255,.07)"); glass.addColorStop(0.35, "rgba(255,255,255,0)");
+  ctx.fillStyle = glass; ctx.fillRect(0, 0, 1024, 480);
 }
 /** Light-speed streaks: every colour of the wormhole, running the length of the tunnel. */
 function paintStreaks(seed: number): HTMLCanvasElement {
@@ -87,6 +116,7 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
     load();
     return () => { active = false; clearTimeout(timer); image.onload = image.onerror = null; swirl.dispose(); };
   }, [swirl]);
+  const frame = usePicture(boardFrame.url), tower = usePicture(towerFrame.url), deck = usePicture(padPicture.url);
   const art = useMemo(() => {
     const board = () => { const canvas = document.createElement("canvas"); paintBoard(canvas, "", "", ""); const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return { canvas, map }; };
     const streaks = [0.13, 0.57].map(seed => { const map = new THREE.CanvasTexture(paintStreaks(seed)); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2); return map; });
@@ -142,7 +172,7 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
       group.position.set(camera.position.x + (at.x - camera.position.x) * scale, camera.position.y + (at.y - camera.position.y) * scale, camera.position.z + (at.z - camera.position.z) * scale);
       group.scale.setScalar(scale); group.up.set(0, 1, 0); group.lookAt(camera.position);
       const near = i === s.gateAt ? s.gateNear : 0, beat = rig.calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 4.2);
-      const [outer, inner, pulse, left, right] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Mesh, THREE.Mesh];
+      const [outer, inner, pulse, left, right] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Object3D, THREE.Object3D];
       outer.rotation.z = t * 0.22 + i; inner.rotation.z = -t * 0.5 - i * 2;
       (outer.material as THREE.MeshBasicMaterial).color.setScalar(0.85 + 0.5 * near); (inner.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.4 * near;
       if (!rig.calm) (inner.material as THREE.MeshBasicMaterial).color.setHSL((t * 0.07 + i * 0.19) % 1, 0.85, 0.66);
@@ -192,23 +222,24 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
         <mesh renderOrder={1}><planeGeometry args={[SWIRL, SWIRL]} /><meshBasicMaterial map={swirl} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
         <mesh renderOrder={2} position={[0, 0, 4]} scale={0.62}><planeGeometry args={[SWIRL, SWIRL]} /><meshBasicMaterial map={swirl} transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
         <sprite renderOrder={3} position={[0, 0, 8]}><spriteMaterial map={dot} color="#ffffff" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
-        <mesh position={[-SWIRL * 0.42 - BOARD[0] * 0.5, 90, 10]}><planeGeometry args={[BOARD[0], BOARD[1]]} /><meshBasicMaterial map={art.boards[i].map} toneMapped={false} /></mesh>
-        <mesh position={[SWIRL * 0.42 + BOARD[0] * 0.5, -110, 10]}><planeGeometry args={[BOARD[0], BOARD[1]]} /><meshBasicMaterial map={(i % 2 ? art.advert : art.promo).map} toneMapped={false} /></mesh>
+        {/* Two huge displays, each set in its own armoured frame with running lights. */}
+        {([[-1, 90, art.boards[i].map], [1, -110, (i % 2 ? art.advert : art.promo).map]] as const).map(([side, y, map]) => <group key={side} position={[side * (SWIRL * 0.42 + BOARD_OUT[0] * 0.5), y, 10]}>
+          <mesh position={[0, -BOARD_FRAME.lift * BOARD_OUT[1], -8]}><planeGeometry args={[BOARD_OUT[0], BOARD_OUT[1]]} /><meshBasicMaterial map={frame} alphaTest={0.5} toneMapped={false} /></mesh>
+          <mesh><planeGeometry args={[BOARD[0], BOARD[1]]} /><meshBasicMaterial map={map} toneMapped={false} /></mesh>
+        </group>)}
       </group>)}
     </group>
     {/* Where a jump ends: the sector's feed on a giant screen, and the landing pad under it. */}
     <group ref={place} visible={false}>
       <group ref={tv} position={[WARP.screen.x, WARP.screen.y, WARP.screen.z]}>
-      <mesh position={[0, 0, -6]}><planeGeometry args={[SCREEN[0] + 70, SCREEN[1] + 70]} /><meshBasicMaterial color="#ff2d95" toneMapped={false} /></mesh>
+      <mesh position={[0, -TOWER_FRAME.lift * TOWER_OUT[1], -8]}><planeGeometry args={[TOWER_OUT[0], TOWER_OUT[1]]} /><meshBasicMaterial map={tower} alphaTest={0.5} toneMapped={false} /></mesh>
       <mesh position={[0, (SCREEN[1] - HEAD) / 2, 0]}><planeGeometry args={[SCREEN[0], HEAD]} /><meshBasicMaterial map={art.screen} toneMapped={false} /></mesh>
       <mesh position={[0, -HEAD / 2, 0]}><planeGeometry args={[SCREEN[0], SCREEN[1] - HEAD]} /><meshBasicMaterial map={art.strip} toneMapped={false} /></mesh>
       <sprite position={[0, 0, -40]} scale={[SCREEN[0] * 2, SCREEN[1] * 2.2, 1]} renderOrder={-6}><spriteMaterial map={dot} color="#ff2d95" opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
       <group position={[WARP.pad.at.x, WARP.pad.at.y - 30, WARP.pad.at.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh><circleGeometry args={[WARP.pad.r, 48]} /><meshBasicMaterial color="#1a0a18" side={THREE.DoubleSide} toneMapped={false} /></mesh>
-        <mesh position={[0, 0, 1]}><ringGeometry args={[WARP.pad.r * 0.86, WARP.pad.r, 64]} /><meshBasicMaterial color="#ff2d95" side={THREE.DoubleSide} toneMapped={false} /></mesh>
-        <mesh position={[0, 0, 2]}><ringGeometry args={[WARP.pad.r * 0.3, WARP.pad.r * 0.36, 48]} /><meshBasicMaterial color="#ffd6ee" side={THREE.DoubleSide} toneMapped={false} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>
-        {Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return <sprite key={i} ref={node => { lamps.current[i] = node; }} position={[Math.cos(a) * WARP.pad.r * 0.93, Math.sin(a) * WARP.pad.r * 0.93, 6]} scale={[76, 76, 1]}>
+        <mesh><planeGeometry args={[WARP.pad.r * 2.08, WARP.pad.r * 2.08]} /><meshBasicMaterial map={deck} alphaTest={0.5} side={THREE.DoubleSide} toneMapped={false} /></mesh>
+        {Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return <sprite key={i} ref={node => { lamps.current[i] = node; }} position={[Math.cos(a) * WARP.pad.r * 0.93, Math.sin(a) * WARP.pad.r * 0.93, 6]} scale={[60, 60, 1]}>
           <spriteMaterial map={dot} color="#ffffff" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>; })}
       </group>
     </group>

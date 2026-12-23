@@ -102,8 +102,9 @@ export function paintFeedScreen(canvas: HTMLCanvasElement, title: string, note: 
   canvas.width = SCREEN.width; canvas.height = SCREEN.head;
   const ctx = canvas.getContext("2d"); if (!ctx) return;
   const W = SCREEN.width, H = SCREEN.head;
-  ctx.fillStyle = "#1c0420"; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "#ff2d95"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10);
+  ctx.fillStyle = "#06020c"; ctx.fillRect(0, 0, W, H);
+  const wash = ctx.createLinearGradient(0, 0, 0, H); wash.addColorStop(0, "rgba(255,45,149,.22)"); wash.addColorStop(1, "rgba(255,45,149,0)");
+  ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "middle"; ctx.textAlign = "center";
   if (flag) { try { ctx.drawImage(flag, 34, 28, 92, 69); } catch { /* the title stands alone */ } }
   ctx.fillStyle = "#ffffff"; ctx.font = "700 38px Syncopate, sans-serif"; ctx.fillText(title.slice(0, 44), W / 2 + (flag ? 50 : 0), 62, W - (flag ? 250 : 100));

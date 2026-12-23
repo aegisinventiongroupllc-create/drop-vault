@@ -385,12 +385,12 @@
 .lobby-command .lobby-find:hover { filter: brightness(1.08); }
 @media (min-width: 640px) { .galaxy-hero-craft { right: -10%; width: 78%; } }
 @media (max-width: 370px) { .lobby-command .lobby-mode { padding-inline: .65rem; font-size: .55rem; } }
-.hud-panel { background: linear-gradient(135deg, hsl(var(--hud) / .07), hsl(var(--background) / .5) 55%); border: 1px solid hsl(var(--hud) / .38); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); backdrop-filter: blur(8px) saturate(1.2); color: hsl(var(--hud) / .92); text-shadow: 0 0 3px hsl(var(--hud) / .45); font-variant-numeric: tabular-nums; }
-.hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(135deg, hsl(var(--primary) / .3), hsl(var(--background) / .45)); border-color: hsl(var(--primary) / .8); color: hsl(var(--foreground)); text-shadow: 0 0 3px hsl(var(--primary) / .7); }
+.hud-panel { background: linear-gradient(160deg, hsl(var(--foreground) / .07), hsl(var(--background) / .62) 60%); border: 1px solid hsl(var(--foreground) / .16); border-radius: 3px; box-shadow: inset 0 1px 0 hsl(var(--foreground) / .08), 0 6px 18px hsl(var(--background) / .45); backdrop-filter: blur(10px) saturate(1.1); color: hsl(var(--foreground) / .9); font-variant-numeric: tabular-nums; }
+.hud-panel[aria-pressed="true"], .hud-panel[data-on] { background: linear-gradient(160deg, hsl(var(--primary) / .26), hsl(var(--background) / .55)); border-color: hsl(var(--primary) / .7); color: hsl(var(--foreground)); }
 /* Secondary flight keys (sound, view, hangar) stay reachable but sit back, so the fight and the weapons lead the eye. */
-.hud-quiet, .hud-quiet[aria-pressed="true"] { background: hsl(var(--background) / .3); border-color: hsl(var(--hud) / .24); color: hsl(var(--hud) / .72); text-shadow: none; backdrop-filter: none; font-size: 9px; }
+.hud-quiet, .hud-quiet[aria-pressed="true"] { background: hsl(var(--background) / .38); border-color: hsl(var(--foreground) / .1); color: hsl(var(--foreground) / .6); box-shadow: none; backdrop-filter: none; font-size: 9px; }
 /* Thumb controls are thin tactical glass: the fight shows through them and only the weapon keys carry colour. */
-.hud-key { position: relative; border: 1px solid hsl(var(--hud) / .3); background: hsl(var(--background) / .16); color: hsl(var(--foreground) / .82); text-shadow: 0 0 3px hsl(var(--background)); }
+.hud-key { position: relative; border: 1px solid hsl(var(--foreground) / .2); background: radial-gradient(circle at 50% 30%, hsl(var(--foreground) / .1), hsl(var(--background) / .34)); box-shadow: inset 0 1px 0 hsl(var(--foreground) / .12), 0 4px 14px hsl(var(--background) / .5); color: hsl(var(--foreground) / .86); text-shadow: 0 0 3px hsl(var(--background)); }
 .hud-key[data-fire] { border-color: hsl(var(--primary) / .7); background: hsl(var(--primary) / .1); }
 /* Boost locked on by a double tap: a solid ring that stays lit until the next double tap. */
 .hud-key[data-locked] { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .28); color: hsl(var(--foreground)); box-shadow: 0 0 0 3px hsl(var(--primary)), 0 0 18px 4px hsl(var(--primary) / .8), inset 0 0 10px hsl(var(--primary) / .5); }
@@ -405,9 +405,9 @@
 .torpedo-needle { position: absolute; top: -.2rem; bottom: -.2rem; left: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
 .spin-key[data-state="wait"] { border-color: #ffb020; box-shadow: 0 0 10px #ffb020, inset 0 0 8px rgb(255 176 32 / .4); }
 .spin-key[data-state="now"] { border-color: #ff2a2a; background: rgb(255 42 42 / .55); box-shadow: 0 0 20px #ff2a2a, inset 0 0 12px rgb(255 42 42 / .6); transform: scale(1.12); }
-.hud-label { color: hsl(var(--hud) / .85); text-shadow: 0 0 3px hsl(var(--background)), 0 0 2px hsl(var(--background)); letter-spacing: .16em; font-weight: 600; }
-.hud-corner { position: absolute; width: 16px; height: 16px; border: 1px solid hsl(var(--hud) / .5); pointer-events: none; }
-.hud-ladder { background: repeating-linear-gradient(0deg, hsl(var(--hud) / .8) 0 1px, transparent 1px 9px); border-left: 1px solid hsl(var(--hud) / .8); }
+.hud-label { color: hsl(var(--foreground) / .72); text-shadow: 0 0 3px hsl(var(--background)), 0 0 2px hsl(var(--background)); letter-spacing: .18em; font-weight: 600; }
+.hud-corner { position: absolute; width: 16px; height: 16px; border: 1px solid hsl(var(--foreground) / .28); pointer-events: none; }
+.hud-ladder { background: repeating-linear-gradient(0deg, hsl(var(--foreground) / .55) 0 1px, transparent 1px 9px); border-left: 1px solid hsl(var(--foreground) / .55); }
 /* A camera-lens finish over the battle: darker corners so the eye stays on the fight. */
 /* Missile warning: the whole view blinks red, slowly while an enemy locks on and faster once the missile is in flight. Never more than two blinks a second. */
 .missile-alert { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgb(255 20 20 / .14) 25%, rgb(255 0 0 / .62) 100%); box-shadow: inset 0 0 90px rgb(255 0 0 / .85); }
