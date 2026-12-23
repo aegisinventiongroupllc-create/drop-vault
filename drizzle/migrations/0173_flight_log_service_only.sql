@@ -1,0 +1,1 @@
+REVOKE ALL ON public.galaxy_flight_log FROM PUBLIC, anon, authenticated;

@@ -2137,6 +2137,37 @@ export type Database = {
         }
         Relationships: []
       }
+      galaxy_flight_log: {
+        Row: {
+          country: string
+          flown_seconds: number
+          id: number
+          kills: number
+          recorded_at: string
+          user_id: string
+          won: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          flown_seconds: number
+          id?: never
+          kills: number
+          recorded_at?: string
+          user_id: string
+          won: boolean
+        }
+        Update: {
+          country?: string
+          flown_seconds?: number
+          id?: never
+          kills?: number
+          recorded_at?: string
+          user_id?: string
+          won?: boolean
+        }
+        Relationships: []
+      }
       galaxy_flight_starts: {
         Row: {
           started_at: string
@@ -3629,6 +3660,7 @@ export type Database = {
         }
       }
       buy_permanent_video: { Args: { _video_id: string }; Returns: string }
+      caller_is_banned: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_react_to_content: { Args: { _media_id: string }; Returns: boolean }
       can_stage_creator_draft: { Args: { _user: string }; Returns: boolean }
       can_upload_creator_media: {

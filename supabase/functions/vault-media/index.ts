@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { playbackLifetime } from '../_shared/mediaAccess.ts';
 import { deliveryUrl } from '../_shared/bunnyStream.ts';
+import { accountIsBanned } from '../_shared/accountBan.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -30,6 +31,8 @@ Deno.serve(async (req) => {
       return json({ error: "Unauthorized" }, 401);
     }
     const uid = claimsData.claims.sub as string;
+    // A banned account loses vault playback, like purchased copies and request deliveries.
+    if (await accountIsBanned(admin, uid)) return json({ error: "ACCOUNT_LOCKED" }, 403);
 
     const body = await req.json().catch(() => ({}));
     const creatorId = body?.creator_id as string;
