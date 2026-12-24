@@ -1627,6 +1627,25 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_adult_approvals: {
+        Row: {
+          approved_at: string
+          approved_until: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string
+          approved_until: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string
+          approved_until?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       customer_age_audits: {
         Row: {
           encrypted_decision: string
