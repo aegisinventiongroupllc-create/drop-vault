@@ -106,7 +106,7 @@ Deno.serve(async req => {
  if(body.audience === "customer" && body.status !== "flagged") {
    const secret=Deno.env.get("DTT_CUSTOMER_AUDIT_KEY");
    if(!secret)return json({ok:true,cleanup:"pending",notification:"unavailable"});
-   try {await purgeCustomerAge(service,body.id,secret);return json({ok:true,cleanup:"complete",notification:"unavailable"});}
+   try {const cleanup=await purgeCustomerAge(service,body.id,secret);return json({ok:true,cleanup,notification:"unavailable"});}
    catch{return json({ok:true,cleanup:"pending",notification:"unavailable"});}
  }
  const {data:profile}=await service.from("profiles").select("email,display_name").eq("user_id",creatorId).maybeSingle();

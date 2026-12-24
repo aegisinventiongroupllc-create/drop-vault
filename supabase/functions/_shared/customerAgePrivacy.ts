@@ -1,4 +1,10 @@
 export const CUSTOMER_EVIDENCE_DEADLINE_HOURS = 24;
+/**
+ * Owner's decision, December 24, 2026: keep every customer ID and face video in private storage until Persona covers the gaming side.
+ * While this is true nothing is deleted after a decision; set it to false only when the owner says Persona is in place, and the
+ * 24-hour deletion above applies again (the scheduled cleanup then clears everything that was held).
+ */
+export const CUSTOMER_EVIDENCE_HOLD = true;
 export type AgeDecision = { verified_at: string; status: "approved" | "rejected"; expires_on: string };
 async function key(secret: string) {
   if (secret.length < 64) throw new Error("Audit encryption unavailable");

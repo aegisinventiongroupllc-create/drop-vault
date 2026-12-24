@@ -1,4 +1,6 @@
 # Current work
+- [x] Customer IDs kept (no deletion after a decision) until Persona is on the gaming side; privacy wording updated in every language.
+- [ ] Lift the customer-ID hold and clear the held IDs: waits on the owner saying Persona covers the gaming side.
 - [x] Age checks: game chat stays on DTT Age Verification; Persona prepared for adult-side customers (live switch, signed result notice, owner's final approve/decline list).
 - [ ] Persona go-live: waits on the owner's Persona production API key, webhook secret and live template ID (then the owner's go-ahead switch); the live check, result notice and approval list have not been run against real Persona yet.
 - [x] Fan approval now survives ID deletion (kept marker: account, approval time, expiry only).
