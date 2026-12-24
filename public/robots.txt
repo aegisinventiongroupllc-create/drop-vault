@@ -22,3 +22,5 @@ User-agent: *
 Allow: /
 Disallow: /admin-access
 Disallow: /admin-portal
+
+Sitemap: https://dropthatthing.com/sitemap.xml

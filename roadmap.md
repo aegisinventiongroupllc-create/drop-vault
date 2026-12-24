@@ -1,4 +1,5 @@
 # Current work
+- [x] Search foundations: add a public-page sitemap and crawler reference; verify existing homepage explanation, approved descriptions and share image without changing private access or game visuals.
 - [x] About: keep services, payments, creator earnings and Safety together; move the free game announcement below Safety and above contact.
 - [x] Refresh the shared Space Galaxy announcement with country cities, theaters, community events and ongoing visual polish; distinguish the free preview from future concepts and save every menu language.
 - [x] Suit setup: reference hangar with pink galaxy behind the pilot and readable controls; checked both suits and phone-sized controls.

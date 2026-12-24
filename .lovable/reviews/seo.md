@@ -1,15 +1,15 @@
 # DTT search review
 
-4 stored findings are failing. All scanner results are stale, from October or November 2026; they are not a current verdict.
+4 findings are marked fixed, awaiting scanner verification. The older October/November results were stale; fixed is not a scanner passing verdict.
 
-The live checks on December 24 confirm the new homepage descriptions and pink globe share image are already present. Do not rewrite that approved wording. The live sitemap address returns 404. Any approved work will first recheck the stale findings, preserve the mandatory 18+ gate and private content, and correct only issues still present.
+December 24 checks confirmed the approved descriptions and pink globe image already exist, and visitors can read the marketplace introduction, 14-day vault payment overview and About services before entering. Their wording was preserved. Added a checked public-only sitemap for /, /founding-creators, /pricing and /galaxy plus its robots.txt reference. The sitemap needs the next publish to reach the live site; private routes are excluded and no invented lastmod dates were added.
 
 | Finding | Level | State |
 |---|---|---|
-| The homepage lacks a public description of the service | mid | failing |
-| The site description is too vague | mid | failing |
-| Shared links lack a clear description | mid | failing |
-| Add a sitemap | low | failing |
+| The homepage lacks a public description of the service | mid | fixed |
+| The site description is too vague | mid | fixed |
+| Shared links lack a clear description | mid | fixed |
+| Add a sitemap | low | fixed |
 | No additional search-content action is supported | low | passing |
 | Structured data is not needed here | low | passing |
 | Home page is reachable | low | passing |
@@ -21,4 +21,4 @@ The live checks on December 24 confirm the new homepage descriptions and pink gl
 | Home page search metadata is set | low | passing |
 | Social preview basics are set | low | passing |
 
-Google indexing remains unknown: Cory's connected Search Console account has no verified property covering dropthatthing.com. No connection, scan, publication or app change has been started.
+Google indexing remains unknown: Cory's connected Search Console account has no verified property covering dropthatthing.com. No connection, scan or publication was started. Only the sitemap and its crawler reference changed in the app; mandatory consent and private access remain unchanged.
