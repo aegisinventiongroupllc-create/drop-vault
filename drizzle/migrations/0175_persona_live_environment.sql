@@ -1,0 +1,2 @@
+ALTER TABLE public.persona_inquiries DROP CONSTRAINT persona_inquiries_environment_check;
+ALTER TABLE public.persona_inquiries ADD CONSTRAINT persona_inquiries_environment_check CHECK (environment IN ('sandbox','live'));

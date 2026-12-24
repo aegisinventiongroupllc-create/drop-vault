@@ -2501,6 +2501,10 @@ export type Database = {
         Row: {
           checked_at: string
           created_at: string
+          dtt_decision: string | null
+          dtt_notes: string | null
+          dtt_reviewed_at: string | null
+          dtt_reviewer_id: string | null
           environment: string
           inquiry_id: string
           status: string
@@ -2510,6 +2514,10 @@ export type Database = {
         Insert: {
           checked_at?: string
           created_at?: string
+          dtt_decision?: string | null
+          dtt_notes?: string | null
+          dtt_reviewed_at?: string | null
+          dtt_reviewer_id?: string | null
           environment?: string
           inquiry_id: string
           status?: string
@@ -2518,6 +2526,10 @@ export type Database = {
         Update: {
           checked_at?: string
           created_at?: string
+          dtt_decision?: string | null
+          dtt_notes?: string | null
+          dtt_reviewed_at?: string | null
+          dtt_reviewer_id?: string | null
           environment?: string
           inquiry_id?: string
           status?: string
@@ -4083,6 +4095,7 @@ export type Database = {
           name: string
         }[]
       }
+      persona_customer_approved: { Args: { _user: string }; Returns: boolean }
       pilot_facts_ok: { Args: { _facts: Json }; Returns: boolean }
       prepare_year_end_awards: { Args: { _year: number }; Returns: Json }
       record_creator_withdrawal: {
@@ -4172,6 +4185,10 @@ export type Database = {
           _reviewer: string
           _status: string
         }
+        Returns: undefined
+      }
+      review_persona_check: {
+        Args: { _notes: string; _status: string; _user: string }
         Returns: undefined
       }
       save_my_adaptive_tags: { Args: { _tags: string[] }; Returns: undefined }

@@ -1,4 +1,7 @@
 # Current work
+- [x] Age checks: game chat stays on DTT Age Verification; Persona prepared for adult-side customers (live switch, signed result notice, owner's final approve/decline list).
+- [ ] Persona go-live: waits on the owner's Persona production API key, webhook secret and live template ID (then the owner's go-ahead switch); the live check, result notice and approval list have not been run against real Persona yet.
+- [ ] Noticed, owner's decision: after DTT approves a fan through its own ID review and the ID is deleted, the approval record goes with it, so game chat would lock again for that fan. Needs a kept "approved until" marker; nobody is affected yet (no customer reviews exist).
 - [x] Search foundations: add a public-page sitemap and crawler reference; verify existing homepage explanation, approved descriptions and share image without changing private access or game visuals.
 - [x] About: keep services, payments, creator earnings and Safety together; move the free game announcement below Safety and above contact.
 - [x] Refresh the shared Space Galaxy announcement with country cities, theaters, community events and ongoing visual polish; distinguish the free preview from future concepts and save every menu language.

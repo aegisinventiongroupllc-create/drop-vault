@@ -5,6 +5,8 @@ project_id = "qptebakrgbjoxdlatloa"
     verify_jwt = false
   [functions.cryptocloud-webhook]
     verify_jwt = false
+  [functions.persona-webhook]
+    verify_jwt = false
 
   [functions.galaxy-welcome]
     verify_jwt = true

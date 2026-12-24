@@ -9,6 +9,8 @@ const schema = z.discriminatedUnion("action", [
  z.object({ action:z.literal("list"), audience:z.enum(["creator","customer"]).default("creator"), filter:z.enum(["pending","flagged","approved","rejected","all"]).default("pending"), offset:z.number().int().min(0).max(100000).default(0), country:z.string().regex(/^[A-Z]{2}$/).optional(), query:z.string().trim().max(100).default("") }),
  z.object({ action:z.literal("export"), audience:z.enum(["creator","customer"]).default("creator"), filter:z.enum(["pending","flagged","approved","rejected","all"]).default("pending"), offset:z.number().int().min(0).max(100000).default(0), country:z.string().regex(/^[A-Z]{2}$/).optional(), query:z.string().trim().max(100).default("") }),
  z.object({ action:z.literal("signed_urls"), audience:z.enum(["creator","customer"]).default("creator"), id:z.string().uuid() }),
+ z.object({ action:z.literal("persona_list"), filter:z.enum(["waiting","approved","rejected","all"]).default("waiting"), offset:z.number().int().min(0).max(100000).default(0) }),
+ z.object({ action:z.literal("persona_decide"), user_id:z.string().uuid(), status:z.enum(["approved","rejected"]), notes:z.string().trim().max(1000).default("") }),
  z.object({ action:z.literal("decide"), audience:z.enum(["creator","customer"]).default("creator"), id:z.string().uuid(), status:z.enum(["approved","rejected","flagged"]), notes:z.string().trim().max(1000).default(""), confirmed:z.boolean().default(false), face_confirmed:z.boolean().default(false), residence_country:z.string().regex(/^[A-Z]{2}$/).nullable().default(null), residence_confirmed:z.boolean().default(false) })
 ]);
 Deno.serve(async req => {
@@ -27,6 +29,26 @@ Deno.serve(async req => {
  if(!parsed.success) return json({error:"Invalid review request"},400);
  const body=parsed.data;
  const service=createClient(url,serviceKey);
+ // Persona checks: DTT sees only who was checked and Persona's result; the documents stay with Persona. Approval is the administrator's own decision.
+ if(body.action==="persona_list") {
+ let query=service.from("persona_inquiries").select("user_id,status,checked_at,dtt_decision,dtt_reviewed_at,dtt_notes",{count:"exact"}).eq("environment","live").order("checked_at",{ascending:true}).order("user_id");
+ if(body.filter==="waiting") query=query.in("status",["approved","needs_review","declined"]).is("dtt_decision",null);
+ else if(body.filter!=="all") query=query.eq("dtt_decision",body.filter);
+ const {data,error,count}=await query.range(body.offset,body.offset+24);
+ if(error) return json({error:"Unable to load Persona checks"},500);
+ const ids=(data??[]).map(row=>row.user_id);
+ const {data:profiles,error:profilesError}=ids.length?await service.from("profiles").select("user_id,email,display_name,country").in("user_id",ids):{data:[],error:null};
+ if(profilesError)return json({error:"Account details unavailable"},500);
+ const accessLog=await service.from("activity_logs").insert({user_id:user.id,user_role:"admin",action_type:"persona_queue_access",action_detail:"Read Persona check results",metadata:{accounts:ids,offset:body.offset},activity_date:new Date().toISOString().slice(0,10)});
+ if(accessLog.error)return json({error:"Could not record review access"},500);
+ const byId=new Map((profiles??[]).map(p=>[p.user_id,p]));
+ return json({rows:(data??[]).map(row=>({...row,email:byId.get(row.user_id)?.email,display_name:byId.get(row.user_id)?.display_name,country:byId.get(row.user_id)?.country})),total:count??0});
+ }
+ if(body.action==="persona_decide") {
+ const {error}=await client.rpc("review_persona_check",{_user:body.user_id,_status:body.status,_notes:body.notes});
+ if(error) return json({error:error.message},400);
+ return json({ok:true});
+ }
  if(body.action==="list" || body.action==="export") {
  const columns="id,user_id,legal_first_name,legal_last_name,date_of_birth,id_front_path,id_back_path,selfie_path,status,reviewer_notes,reviewed_at,submitted_at,country,creator_username,document_expires_on,document_type,issuing_country,residence_country,residence_id_confirmed";
  if(body.action === "export" && body.audience === "customer") return json({error:"Customer identity exports are disabled. Use the private waiting list for contact details."},403);
