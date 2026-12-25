@@ -7,6 +7,7 @@ export default function DttFutureAnnouncement({ expanded = false }: { expanded?:
     <details open={expanded || undefined}>
       <summary className="cursor-pointer font-display text-sm font-semibold text-primary">DTT’S NEXT CHAPTER · DTT SPACE GALAXY</summary>
       <div className="mt-3 space-y-4 text-sm">
+        <p className="font-semibold text-foreground">Most shooters sell a match. DTT Space Galaxy builds a destination: free to play in your browser with nothing to download, where you fly for your country, visit country stations, meet creators and fans, and jump straight into fair, skill-based dogfights.</p>
         <p className="text-foreground">Fly today. Imagine what comes next. Pick one of four crafts, customize your pilot, battle in space or explore country stations through wormholes in DTT’s free pink-galaxy preview.</p>
         <p className="text-foreground">Future country cities: land, roam with your avatar, meet friends, build community spaces and discover creator and business storefronts. Each country would have its own world and identity.</p>
         <p className="text-foreground">Future movie theaters: take a seat together in country-themed cinemas for licensed films, creator premieres and live shows. Travel between countries while keeping your chosen language.</p>
