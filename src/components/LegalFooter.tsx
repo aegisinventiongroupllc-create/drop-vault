@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import DttShareQr from "@/components/DttShareQr";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
+import VaultExplanation from "@/components/VaultExplanation";
 import { CREATOR_EARNINGS_SUMMARY } from "@/lib/creatorEarningsDisclosure";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -117,6 +118,7 @@ const LegalFooter = () => {
 
 const AboutDtt = () => (
   <SectionShell title="About DropThatThing (DTT)">
+    <VaultExplanation />
     <p>Operated by DTT Media LLC, DropThatThing (DTT) is a premiere digital content marketplace engineered to redefine creator monetization in the adult entertainment industry. Built on a fair-revenue model, creators earn 90% of the $20 Bit-Token value ($18 per standard unlock), with qualifying founding, VIP and annual-award rates up to 95%. DropThatThing offers bi-weekly vault rotations and flexible micro-token access for fans. By eliminating excessive platform fees and prioritizing verified identity compliance, DTT empowers independent creators to maximize their earnings while delivering high-value, exclusive access to their audience.</p>
     <p><strong className="text-foreground">Services offered.</strong> (1) Creator Feed &amp; Discovery: creators post full videos, photos, and updates directly to their country’s teaser feed, just like a public social timeline. Fans can browse, follow, and heart content freely. (2) Vault Library Unlocks: customers who want a creator’s exclusive private content unlock their complete vault with 1 Bit-Token, adding that creator to their personal library for 14 days of unlimited access. (3) Custom requests, which creators may accept or decline. (4) Private messaging between creators and eligible top fans. (5) Creator tools for analytics, earnings history, uploads and profile customization. Payments, tips and payouts are being prepared for launch. Live sales will open after provider approval and final payment and payout checks; free private creator setup is open now.</p>
     <p><strong className="text-foreground">How payment works.</strong> Bit-Tokens cost $25 for one, $120 for five or $230 for ten, with service and processing included and no additional DTT checkout fee. Each token retains $20 spending value and gives 14 days of access to one creator's vault. Custom quantities combine ten-token bundles, then five-token bundles, then singles. Access ends automatically unless renewed. The $20 entry pass lasts 365 days; creator unlocks are purchased separately. DTT has no recurring subscriptions or pay-per-view fees; entry passes, Bit-Token unlocks and optional custom requests are separate purchases with prices shown before payment. Bit-Token purchases with cryptocurrency and debit/credit cards are being prepared for launch. Live checkout will open after provider approval and final checks. Paid access and tokens activate only after verified payment. Bit-Tokens are used only on DTT and cannot be withdrawn, traded or transferred.</p>

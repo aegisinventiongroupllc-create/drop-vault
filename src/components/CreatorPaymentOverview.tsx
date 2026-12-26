@@ -1,10 +1,12 @@
 import { REFUND_SUMMARY, DISPUTE_SUMMARY, CHARGEBACK_EARNINGS } from "@/components/RefundDisputeNotice";
+import VaultExplanation from "@/components/VaultExplanation";
 
 const CreatorPaymentOverview = () => (
   <section aria-labelledby="creator-payment-heading" className="w-full border-y border-border bg-secondary/20">
     <div className="mx-auto max-w-3xl px-6 py-10">
       <p className="mb-2 text-xs font-bold uppercase text-primary">DTT™ · Creator payments</p>
       <h2 id="creator-payment-heading" className="font-display text-2xl font-bold text-foreground">How creators get paid</h2>
+      <VaultExplanation />
       <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div>
           <dt className="text-sm font-semibold text-foreground">Earnings and timing</dt>

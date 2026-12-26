@@ -1,5 +1,8 @@
+import VaultExplanation from "@/components/VaultExplanation";
+
 export default function CreatorRevenueTerms() {
   return <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+    <VaultExplanation />
     <p><strong className="text-foreground">Standard: $18 per Bit-Token (90% of $20).</strong> One Bit-Token costs $25, including $20 spending value and $5 in included processor and DTT fees. Fees never reduce your creator share.</p>
     <p><strong className="text-foreground">How to read the split:</strong> The first number is your percentage; the second is DTT’s. Each split applies to the $20 token value, not the $25 customer price.</p>
     <p><strong className="text-foreground">100,000 paid followers: 7-day Power Week at 92/8.</strong> Without a VIP pass, you earn $18.40 per token for 7 days; DTT receives $1.60. Then your applicable lifetime baseline resumes: standard 90/10 or founding 91/9, preserving existing awards. An annual 95/5 award is never reduced. Another Power Week starts at 200,000, 300,000 and each additional 100,000. A paid follower is a unique customer who paid to unlock your library; renewals, likes, hearts, tips and DTT entry payments alone do not count.</p>

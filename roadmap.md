@@ -22,3 +22,5 @@
 - [x] Explore: start farther from the giant feed screen so it does not fill the view immediately.
 
 - [x] Uploaded game avatar: keep whole or use its picture in the Cyber Pilot Suit.
+
+- [x] Clarify teaser discovery, regular vault access, separately priced extras and illustrative creator earnings across public and member explanations; public/phone pricing and Spanish display checked.

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageTitleCard from "@/components/PageTitleCard";
 import LegalFooter from "@/components/LegalFooter";
+import VaultExplanation from "@/components/VaultExplanation";
 import {
   TOKEN_INVOICE_USD,
   BUNDLE_TOKENS,
@@ -39,6 +40,8 @@ const Pricing = () => (
           Required annual entry to the teaser feed and creator discovery. Watch full feed posts from start to finish; Bit-Tokens to unlock private creator vaults are sold separately below.
         </p>
       </section>
+
+      <VaultExplanation />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {plans.map((p) => (
