@@ -23,4 +23,5 @@
 
 - [x] Uploaded game avatar: keep whole or use its picture in the Cyber Pilot Suit.
 
-- [x] Clarify teaser discovery, regular vault access, separately priced extras and illustrative creator earnings across public and member explanations; public/phone pricing and Spanish display checked.
+- [x] Clarify teaser discovery, regular vault access, separately priced extras and illustrative creator earnings across public and member explanations. Saved changes confirmed; desktop/phone pricing and public creator payment explanation checked; 15 related tests and typecheck pass; all three new paragraphs have saved translations in all 35 languages.
+- [ ] Final signed-in creator onboarding and Analytics wording check: waits on the owner's own entry consent; do not record legal agreement on their behalf. Public creator wording is checked; translations are not native-reviewed.
