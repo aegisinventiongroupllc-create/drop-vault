@@ -1,4 +1,5 @@
 # Current work
+- [x] Upgrade the shared game guide and future-vision presentation; playable rules unchanged, saved translations reused, desktop/phone guide and future section checked.
 - [x] Customer IDs kept (no deletion after a decision) until Persona is on the gaming side; privacy wording updated in every language.
 - [ ] Lift the customer-ID hold and clear the held IDs: waits on the owner saying Persona covers the gaming side.
 - [x] Age checks: game chat stays on DTT Age Verification; Persona prepared for adult-side customers (live switch, signed result notice, owner's final approve/decline list).

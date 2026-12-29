@@ -83,7 +83,7 @@ const LegalFooter = () => {
           onClick={close}
         >
           <div
-            className="bg-card border border-border rounded-2xl w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden"
+            className={`bg-card border border-border rounded-2xl w-full ${view === "gaming" ? "max-w-3xl" : "max-w-lg"} flex flex-col max-h-[90dvh] overflow-hidden`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex-1 overflow-y-auto overscroll-contain p-6" style={{ WebkitOverflowScrolling: "touch" }}>
