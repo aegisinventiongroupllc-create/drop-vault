@@ -25,3 +25,4 @@
 
 - [x] Clarify teaser discovery, regular vault access, separately priced extras and illustrative creator earnings across public and member explanations. Saved changes confirmed; desktop/phone pricing and public creator payment explanation checked; 15 related tests and typecheck pass; all three new paragraphs have saved translations in all 35 languages.
 - [ ] Final signed-in creator onboarding and Analytics wording check: waits on the owner's own entry consent; do not record legal agreement on their behalf. Public creator wording is checked; translations are not native-reviewed.
+- [x] Google search and link-preview description refreshed to the owner's chosen wording: no subscriptions, no pay-per-view, real creators organized by country, free teasers, simple 14-day Bit-Token vaults.
