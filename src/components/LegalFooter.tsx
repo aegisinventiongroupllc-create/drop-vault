@@ -74,6 +74,15 @@ const LegalFooter = () => {
             <FooterGlobe />
           </GlobeOrbitMenu>
         </div>
+        <a
+          href="https://dttmediallc.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          translate="no"
+          className="notranslate tap-target relative z-10 mt-2 inline-block text-[11px] font-medium tracking-wider text-muted-foreground hover:text-primary transition-colors"
+        >
+          DTT Media LLC
+        </a>
         <ShootingStarCatch />
       </footer>
 
@@ -260,7 +269,7 @@ const Complaints = () => (
 
 const ContactInfo = () => (
   <SectionShell title="Contact Us">
-    <p><strong className="text-foreground">DTT Media LLC</strong></p>
+    <p><strong className="text-foreground"><a href="https://dttmediallc.com" target="_blank" rel="noopener noreferrer" translate="no" className="notranslate hover:text-primary hover:underline transition-colors">DTT Media LLC</a></strong></p>
     <p>Operator of DropThatThing, based in Pennsylvania. The registered DMCA agent's address is 606 Liberty Ave, Suite 300, Pittsburgh, PA 15222 (registration DMCA-1083694). This is the copyright-notice address, not a confirmed general business mailbox or records inspection location. General mailing arrangements are still being confirmed; for support, partnerships, refunds, complaints and legal inquiries, use the email below.</p>
     <p><strong className="text-foreground">Support email:</strong> <a href="mailto:admin@dttmediallc.com" className="text-primary hover:underline">admin@dttmediallc.com</a></p>
     <p><strong className="text-foreground">Response time:</strong> within 2 business days.</p>

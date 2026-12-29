@@ -115,4 +115,12 @@ describe("legal globe footer", () => {
     expect(globe).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelectorAll("[data-orbit-item]")).toHaveLength(0);
   });
+
+  it("links to the DTT Media LLC company site from the footer", () => {
+    render(<LegalFooter />);
+    const companyLink = screen.getByRole("link", { name: "DTT Media LLC" });
+    expect(companyLink).toHaveAttribute("href", "https://dttmediallc.com");
+    expect(companyLink).toHaveAttribute("target", "_blank");
+    expect(companyLink).toHaveAttribute("rel", "noopener noreferrer");
+  });
 });
