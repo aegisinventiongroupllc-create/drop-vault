@@ -568,6 +568,7 @@ const Index = () => {
         <TrendingPage
           onCreatorClick={handleCreatorClick}
           vault={primaryVault(preference)}
+          viewer={authedUserId}
           hasVaultToggle={true}
           countryFilter={countryFilter}
         />
