@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLOBE_DESTINATIONS, orbitPositions, isGlobeDestination, displayedGlobeRole, orbitVisibility } from "@/lib/globeMenu";
+import { GLOBE_DESTINATIONS, dashboardLink, dashboardStart, orbitPositions, isGlobeDestination, displayedGlobeRole, orbitVisibility } from "@/lib/globeMenu";
 
 describe("globe menu", () => {
   it("spaces icons equally around the globe", () => {
@@ -7,9 +7,9 @@ describe("globe menu", () => {
     const gaps = p.slice(1).map((q, i) => q.angle - p[i].angle);
     gaps.forEach((g) => expect(g).toBeCloseTo(Math.PI / 3));
   });
-  it("creator globe offers ten short pages with drafts folded into media and no founder poke", () => {
+  it("creator globe offers eleven short pages with drafts folded into media and no founder poke", () => {
     const ids = GLOBE_DESTINATIONS.creator.map((d) => d.id);
-    expect(ids).toEqual(["feed", "media", "requests", "calendar", "messages", "verification", "profile", "overview", "mypage", "settings"]);
+    expect(ids).toEqual(["feed", "media", "requests", "calendar", "messages", "verification", "profile", "galaxy", "overview", "mypage", "settings"]);
     expect(ids).not.toContain("drafts");
     expect(ids.some((id) => id.includes("poke"))).toBe(false);
   });
@@ -17,12 +17,24 @@ describe("globe menu", () => {
     expect(GLOBE_DESTINATIONS.creator.find((d) => d.id === "overview")?.label).toBe("EARNINGS");
     expect(GLOBE_DESTINATIONS.creator.some((d) => /PAYOUT/i.test(d.label))).toBe(false);
   });
-  it("routes the seven customer destinations without creator-only sections", () => {
-    expect(GLOBE_DESTINATIONS.customer.map(item => item.id)).toEqual(["feed", "trending", "countries", "library", "requests", "profile", "settings"]);
+  it("routes the eight customer destinations without creator-only sections", () => {
+    expect(GLOBE_DESTINATIONS.customer.map(item => item.id)).toEqual(["feed", "trending", "countries", "library", "requests", "profile", "galaxy", "settings"]);
     expect(isGlobeDestination("customer", "verification")).toBe(false);
     expect(isGlobeDestination("customer", "drafts")).toBe(false);
     expect(isGlobeDestination("creator", "countries")).toBe(false);
     expect(isGlobeDestination("creator", "verification")).toBe(true);
+  });
+  it("gives creators and customers a Space Galaxy option on the globe", () => {
+    expect(GLOBE_DESTINATIONS.creator.find(d => d.id === "galaxy")?.label).toBe("SPACE GALAXY");
+    expect(GLOBE_DESTINATIONS.customer.find(d => d.id === "galaxy")?.label).toBe("SPACE GALAXY");
+  });
+  it("opens the profile from a game link and ignores pages the role does not have", () => {
+    expect(dashboardLink("profile")).toBe("/?nointro=1&open=profile");
+    expect(dashboardStart("?nointro=1&open=profile", "customer")).toBe("profile");
+    expect(dashboardStart("?open=galaxy", "creator")).toBe("galaxy");
+    expect(dashboardStart("?open=verification", "customer")).toBeNull();
+    expect(dashboardStart("?open=admin", "creator")).toBeNull();
+    expect(dashboardStart("", "creator")).toBeNull();
   });
   it("uses Customer View destinations even when the administrator account is a creator", () => {
     expect(displayedGlobeRole("creator", false, true)).toBe("customer");

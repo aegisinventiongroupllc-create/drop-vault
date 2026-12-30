@@ -31,6 +31,7 @@ import CreatorDrafts from "@/components/CreatorDrafts";
 import CreatorParticipants from "@/components/CreatorParticipants";
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
 import GalaxyPilotCard from "@/components/dogfight/GalaxyPilotCard";
+import IdentityTabs from "@/components/IdentityTabs";
 import ProfileAvatar, { DEFAULT_AVATAR, parseAvatarConfig, type AvatarConfig } from "@/components/ProfileAvatar";
 import CreatorProfilePhotoGallery from "@/components/CreatorProfilePhotoGallery";
 import CreatorBackdropPicker from "@/components/CreatorBackdropPicker";
@@ -44,7 +45,7 @@ import CreatorVipInterest from "@/components/CreatorVipInterest";
 import WelcomePopupSwitch from "@/components/WelcomePopupSwitch";
 import LockScreenWallpaper from "@/components/LockScreenWallpaper";
 import LanguageToggle from "@/components/LanguageToggle";
-import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestination } from "@/lib/globeMenu";
+import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, dashboardStart, isGlobeDestination } from "@/lib/globeMenu";
 import { useRevenueTerms } from "@/hooks/useRevenueTerms";
 import CreatorRequestsPanel from "@/components/CreatorRequestsPanel";
 import CreatorCalendar from "@/components/CreatorCalendar";
@@ -71,8 +72,8 @@ const VAULT_CONTENT: { id: string; type: "video" | "photo"; title: string; views
 // Real follower list — empty at launch
 const FOLLOWERS_LIST: string[] = [];
 
-type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts" | "profile" | "settings" | "mypage";
-const SECTION_TITLES: Record<Section, string> = { feed: "TEASER FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", settings: "SETTINGS", mypage: "MY PAGE" };
+type Section = "feed" | "overview" | "verification" | "requests" | "media" | "messages" | "calendar" | "drafts" | "profile" | "galaxy" | "settings" | "mypage";
+const SECTION_TITLES: Record<Section, string> = { feed: "TEASER FEED", overview: "EARNINGS", verification: "VERIFY ID", requests: "CUSTOM REQUESTS", media: "MEDIA", messages: "MESSAGES", calendar: "CALENDAR", drafts: "PRIVATE DRAFTS", profile: "PROFILE & LOOK", galaxy: "SPACE GALAXY", settings: "SETTINGS", mypage: "MY PAGE" };
 
 const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSignInPreview }: { onBack: () => void; adminPreview?: boolean; onFeed?: () => void; onSignInPreview?: () => void }) => {
   const [showMyPage, setShowMyPage] = useState(false);
@@ -107,7 +108,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     onBack();
   };
 
-  const [activeSection, setActiveSection] = useState<Section>(stationVisit(window.location.search) ? "feed" : "verification");
+  const [activeSection, setActiveSection] = useState<Section>(stationVisit(window.location.search) ? "feed" : (dashboardStart(window.location.search, "creator") as Section | null) ?? "verification");
   const [sectionHistory, setSectionHistory] = useState<Section[]>([]);
   const [reactionRevision, setReactionRevision] = useState(0);
   // A picked destination opens at its own start, not at the countdown and setup notice above it.
@@ -153,7 +154,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
     return () => { off = true; };
   }, []);
   // Sign-in starts on the globe, but only once the required safety and creator agreements are accepted: the globe must never cover them.
-  const openedGlobe = useRef(false);
+  // A link that names a page (from the game back to the profile) opens that page instead of the globe.
+  const openedGlobe = useRef(!!dashboardStart(window.location.search, "creator"));
   useEffect(() => {
     if (adminPreview || openedGlobe.current || !safetyChecked || showSafetyModal || !creatorAgreed) return;
     openedGlobe.current = true;
@@ -818,25 +820,27 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       )}
 
       {/* Profile & Look */}
-      {activeSection === "profile" && (
+      {(activeSection === "profile" || activeSection === "galaxy") && (
         <div className="px-4 space-y-4">
-          {/* Profile Info — required before going live */}
-          <div className="bg-card border border-border rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Users className="w-5 h-5 text-primary" />
-              <h3 className="text-base font-semibold text-foreground">1 · teaser feed Profile</h3>
-            </div>
-            <p className="text-xs text-muted-foreground mb-3">Build the private identity fans see throughout DTT. Your email and legal name are never shown.</p>
-              <ProfileIdentityEditor compact creator onSaved={(handle, avatar) => { setProfileUsername(handle); setProfileAvatar(avatar); }} />
-          </div>
-          <GalaxyPilotCard />
-
-          {authUserId && (
+          <IdentityTabs tab={activeSection === "galaxy" ? "pilot" : "feed"} onTab={(tab) => setActiveSection(tab === "pilot" ? "galaxy" : "profile")} />
+          {activeSection === "profile" && <>
+            {/* Profile Info — required before going live */}
             <div className="bg-card border border-border rounded-xl p-4">
-              <CreatorProfilePhotoGallery creatorId={authUserId} uploadAllowed={uploadEligible} onPrepareDrafts={() => setActiveSection("drafts")} onActiveChange={setProfilePhotoPath} />
-              <CreatorBackdropPicker />
+              <div className="flex items-center gap-2 mb-3">
+                <Users className="w-5 h-5 text-primary" />
+                <h3 className="text-base font-semibold text-foreground">Teaser feed profile</h3>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">Build the private identity fans see throughout DTT. Your email and legal name are never shown.</p>
+              <ProfileIdentityEditor compact creator onSaved={(handle, avatar) => { setProfileUsername(handle); setProfileAvatar(avatar); }} />
             </div>
-          )}
+            {authUserId && (
+              <div className="bg-card border border-border rounded-xl p-4">
+                <CreatorProfilePhotoGallery creatorId={authUserId} uploadAllowed={uploadEligible} onPrepareDrafts={() => setActiveSection("drafts")} onActiveChange={setProfilePhotoPath} />
+                <CreatorBackdropPicker />
+              </div>
+            )}
+          </>}
+          {activeSection === "galaxy" && <GalaxyPilotCard />}
         </div>
       )}
 

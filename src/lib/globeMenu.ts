@@ -13,6 +13,7 @@ export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
     { id: "messages", label: "MESSAGES", icon: "messages" },
     { id: "verification", label: "VERIFY ID", icon: "verify" },
     { id: "profile", label: "PROFILE & LOOK", icon: "profile" },
+    { id: "galaxy", label: "SPACE GALAXY", icon: "rocket" },
     { id: "overview", label: "EARNINGS", icon: "analytics" },
     { id: "mypage", label: "MY PAGE", icon: "eye" },
     { id: "settings", label: "SETTINGS", icon: "settings" },
@@ -24,6 +25,7 @@ export const GLOBE_DESTINATIONS: Record<GlobeRole, GlobeDestination[]> = {
     { id: "library", label: "MY VAULT", icon: "gem" },
     { id: "requests", label: "MY REQUESTS & CALENDAR", icon: "calendar" },
     { id: "profile", label: "PROFILE", icon: "profile" },
+    { id: "galaxy", label: "SPACE GALAXY", icon: "rocket" },
     { id: "settings", label: "SETTINGS", icon: "settings" },
   ],
 };
@@ -54,6 +56,14 @@ export function orbitVisibility(p: { x: number; y: number; depth: number }, glob
   if (p.depth >= 0) return 1;
   const clear = Math.max(0, Math.min(1, (Math.hypot(p.x, p.y) - (globeRadius + 6)) / 28));
   return 1 - (1 - clear) * Math.min(1, -p.depth * 4);
+}
+
+/** A link that opens the signed-in dashboard on one globe page (`?open=profile`). It only picks the page: sign-in and every gate still apply. */
+export function dashboardLink(id: string): string { return `/?nointro=1&open=${encodeURIComponent(id)}`; }
+/** The globe page a link asked for, or null when it names none this role has. */
+export function dashboardStart(search: string, role: GlobeRole): string | null {
+  const id = new URLSearchParams(search).get("open");
+  return isGlobeDestination(role, id) ? id : null;
 }
 
 /** Ask an open dashboard to show a section. */

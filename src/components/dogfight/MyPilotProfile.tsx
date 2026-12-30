@@ -8,6 +8,7 @@ import { buildGlow, craftOf, type ShipBuild } from "@/lib/shipBuild";
 import { killRatio, rankBars, rankName, readCareer, standing, type Career } from "@/lib/galaxyCareer";
 import { myCallsign } from "@/lib/matchLobby";
 import { pilotShareLink, type SharedPilot } from "@/lib/pilotShare";
+import { dashboardLink } from "@/lib/globeMenu";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { CareerCard, RankBars } from "@/components/dogfight/CareerPanels";
@@ -68,6 +69,8 @@ export default function MyPilotProfile({ build, home, career = readCareer(), onC
           <Link to="/?nointro=1" className="match-screen-button mt-2 flex min-h-11 items-center justify-center px-2 text-[11px] font-bold tracking-wider text-primary">{GALAXY_COPY.demoJoin}</Link>
         </div>}
         <div className="mt-4 w-full"><SharePilot pilot={shared} /></div>
+        {/* One tap from the pilot back to the member's DTT profile; the link only picks the page, sign-in and gates still apply. */}
+        {signedIn && <Link to={dashboardLink("profile")} data-testid="my-profile-dtt" className="match-screen-button mt-2 flex min-h-11 w-full items-center justify-center px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider text-primary">{GALAXY_COPY.backToProfile}</Link>}
         <button ref={close} type="button" data-testid="my-profile-close" onClick={onClose} className="match-screen-button mt-2 min-h-11 w-full px-2 py-1.5 text-[11px] font-bold leading-tight tracking-wider">{GALAXY_COPY.cancel}</button>
       </div>
     </section>

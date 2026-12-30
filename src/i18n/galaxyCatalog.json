@@ -250,7 +250,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arco rojo muestra de qué lado vino el impacto, para que sepas hacia dónde romper. Mantente fuera del fuego 3 segundos y tu escudo se recarga rápido.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Las plataformas de recarga flotan en el borde exterior bajo un haz de luz rosa. Cuando tu casco o tus torpedos láser escasean, un aviso señala el camino a la más cercana. Cada nave lleva 4 torpedos láser y láseres sin fin; la ventaja de torpedos dobles añade 4 más.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vuela a la baliza dorada para recogerla y llévala a cualquier plataforma de recarga. Entrega 3 balizas para ganar.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA A BORDO: VUELA A UNA PLATAFORMA DE RECARGA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA A BORDO: VUELA A UNA PLATAFORMA DE RECARGA",
+    "BACK TO MY DTT PROFILE": "VOLVER A MI PERFIL DTT"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -503,7 +504,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Um arco vermelho mostra de que lado veio o tiro, para você saber para onde escapar. Fique fora do fogo por 3 segundos e seu escudo recarrega rápido.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "As plataformas de recarga flutuam na borda externa sob um feixe de luz rosa. Quando seu casco ou seus torpedos laser estão acabando, um aviso aponta o caminho para a mais próxima. Cada nave leva 4 torpedos laser e lasers sem fim; a vantagem de torpedos duplos acrescenta mais 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Voe até o farol dourado para pegá-lo e leve-o a qualquer plataforma de recarga. Entregue 3 faróis para vencer.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FAROL A BORDO: VOE ATÉ UMA PLATAFORMA DE RECARGA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FAROL A BORDO: VOE ATÉ UMA PLATAFORMA DE RECARGA",
+    "BACK TO MY DTT PROFILE": "VOLTAR AO MEU PERFIL DTT"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -756,7 +758,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arc rouge montre de quel côté vient le tir, pour savoir où dégager. Restez hors du feu 3 secondes et votre bouclier se recharge vite.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Les plateformes de recharge flottent sur le bord extérieur sous un faisceau de lumière rose. Quand votre coque ou vos torpilles laser baissent, une alerte indique le chemin vers la plus proche. Chaque appareil emporte 4 torpilles laser et des lasers illimités ; l'atout double torpilles en ajoute 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Volez jusqu'à la balise dorée pour la prendre, puis portez-la sur n'importe quelle plateforme de recharge. Livrez 3 balises pour gagner.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALISE À BORD : VOLEZ VERS UNE PLATEFORME DE RECHARGE"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALISE À BORD : VOLEZ VERS UNE PLATEFORME DE RECHARGE",
+    "BACK TO MY DTT PROFILE": "RETOUR À MON PROFIL DTT"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -1009,7 +1012,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ein roter Bogen zeigt, von welcher Seite ein Treffer kam, damit du weißt, wohin du ausbrichst. Bleib 3 Sekunden aus dem Feuer und dein Schild lädt schnell nach.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplattformen schweben am äußeren Rand unter einem pinken Lichtstrahl. Wenn Rumpf oder Lasertorpedos knapp werden, zeigt eine Warnung den Weg zur nächsten. Jeder Jet trägt 4 Lasertorpedos und endlose Laser; der Doppeltorpedo-Vorteil gibt 4 dazu.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flieg zur goldenen Bake, um sie aufzunehmen, und bring sie auf eine beliebige Ladeplattform. Liefere 3 Baken ab, um zu gewinnen.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKE AN BORD: FLIEGE ZU EINER LADEPLATTFORM"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKE AN BORD: FLIEGE ZU EINER LADEPLATTFORM",
+    "BACK TO MY DTT PROFILE": "ZURÜCK ZU MEINEM DTT-PROFIL"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -1262,7 +1266,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arco rosso mostra da che lato è arrivato il colpo, così sai dove virare. Resta fuori dal fuoco per 3 secondi e lo scudo si ricarica in fretta.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Le piattaforme di ricarica fluttuano sul bordo esterno sotto un fascio di luce rosa. Quando scafo o siluri laser scarseggiano, un avviso indica la strada per la più vicina. Ogni velivolo porta 4 siluri laser e laser infiniti; il vantaggio doppi siluri ne aggiunge 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vola al faro dorato per raccoglierlo, poi portalo su una qualsiasi piattaforma di ricarica. Consegna 3 fari per vincere.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FARO A BORDO: VOLA A UNA PIATTAFORMA DI RICARICA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FARO A BORDO: VOLA A UNA PIATTAFORMA DI RICARICA",
+    "BACK TO MY DTT PROFILE": "TORNA AL MIO PROFILO DTT"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1515,7 +1520,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Een rode boog toont van welke kant een treffer kwam, zodat je weet waarheen je uitwijkt. Blijf 3 seconden uit het vuur en je schild laadt snel bij.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Oplaadplatforms zweven aan de buitenrand onder een roze lichtstraal. Als je romp of lasertorpedo's opraken, wijst een waarschuwing de weg naar het dichtstbijzijnde. Elk toestel heeft 4 lasertorpedo's en eindeloze lasers; de dubbele-torpedoperk geeft er 4 bij.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg naar het gouden baken om het op te pakken en breng het naar een oplaadplatform. Lever 3 bakens af om te winnen.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NAAR EEN OPLAADPLATFORM"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NAAR EEN OPLAADPLATFORM",
+    "BACK TO MY DTT PROFILE": "TERUG NAAR MIJN DTT-PROFIEL"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1768,7 +1774,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Красная дуга показывает, с какой стороны пришло попадание, чтобы вы знали, куда уходить. Не попадайте под огонь 3 секунды, и щит быстро восстановится.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Площадки подзарядки парят на внешнем краю под лучом розового света. Когда корпус или лазерные торпеды на исходе, предупреждение указывает путь к ближайшей. У каждого корабля 4 лазерные торпеды и бесконечные лазерные выстрелы; бонус двойных торпед добавляет ещё 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетите до золотого маяка, чтобы забрать его, затем доставьте на любую площадку подзарядки. Доставьте 3 маяка для победы.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТИТЕ К ПЛОЩАДКЕ ПОДЗАРЯДКИ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТИТЕ К ПЛОЩАДКЕ ПОДЗАРЯДКИ",
+    "BACK TO MY DTT PROFILE": "НАЗАД В МОЙ ПРОФИЛЬ DTT"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -2021,7 +2028,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Czerwony łuk pokazuje, z której strony padło trafienie, żebyś wiedział, dokąd uciekać. Unikaj ognia przez 3 sekundy, a tarcza szybko się odnowi.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platformy ładowania unoszą się na zewnętrznej krawędzi pod snopem różowego światła. Gdy kończy się kadłub lub torpedy laserowe, ostrzeżenie wskazuje drogę do najbliższej. Każda maszyna ma 4 torpedy laserowe i nieograniczoną liczbę strzałów laserowych; bonus podwójnych torped dodaje 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleć do złotego znacznika, by go zabrać, a potem zanieś go na dowolną platformę ładowania. Dostarcz 3 znaczniki, aby wygrać.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ZNACZNIK NA POKŁADZIE: LEĆ NA PLATFORMĘ ŁADOWANIA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ZNACZNIK NA POKŁADZIE: LEĆ NA PLATFORMĘ ŁADOWANIA",
+    "BACK TO MY DTT PROFILE": "WRÓĆ DO MOJEGO PROFILU DTT"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -2274,7 +2282,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Червона дуга показує, з якого боку прийшло влучання, щоб ви знали, куди відходити. Не потрапляйте під вогонь 3 секунди, і щит швидко відновиться.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Майданчики підзарядки ширяють на зовнішньому краї під променем рожевого світла. Коли корпус або лазерні торпеди закінчуються, попередження вказує шлях до найближчого. Кожен корабель має 4 лазерні торпеди й необмежену кількість лазерних пострілів; бонус подвійних торпед додає ще 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетіть до золотого маяка, щоб забрати його, потім доставте на будь-який майданчик підзарядки. Доставте 3 маяки, щоб перемогти.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТІТЬ ДО МАЙДАНЧИКА ПІДЗАРЯДКИ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТІТЬ ДО МАЙДАНЧИКА ПІДЗАРЯДКИ",
+    "BACK TO MY DTT PROFILE": "НАЗАД ДО МОГО ПРОФІЛЮ DTT"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -2527,7 +2536,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Kırmızı bir yay isabetin hangi yönden geldiğini gösterir, böylece nereye kaçacağını bilirsin. 3 saniye ateşten uzak dur, kalkanın hızla dolar.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Şarj pistleri dış kenarda pembe bir ışık huzmesinin altında süzülür. Gövden veya lazer torpidoların azaldığında bir uyarı en yakınının yolunu gösterir. Her araçta 4 lazer torpidosu ve sınırsız lazer vardır; çift torpido avantajı 4 tane daha ekler.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Altın işarete uçup onu al, sonra herhangi bir şarj pistine taşı. Kazanmak için 3 işaret teslim et.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "İŞARET UÇAKTA: BİR ŞARJ PİSTİNE UÇ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "İŞARET UÇAKTA: BİR ŞARJ PİSTİNE UÇ",
+    "BACK TO MY DTT PROFILE": "DTT PROFİLİME DÖN"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2780,7 +2790,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "قوس أحمر يُظهر من أي جهة جاءت الإصابة لتعرف إلى أين تنحرف. ابقَ بعيدًا عن النيران 3 ثوانٍ فيمتلئ درعك سريعًا.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "منصات إعادة الشحن تطفو على الحافة الخارجية تحت عمود من الضوء الوردي. عندما ينخفض هيكلك أو طوربيداتك الليزرية، يدلّك تحذير على الطريق إلى أقربها. كل مركبة تحمل 4 طوربيدات ليزرية وأشعة ليزر بلا نهاية؛ وميزة الطوربيدات المزدوجة تضيف 4 أخرى.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "طِر إلى المنارة الذهبية لالتقاطها ثم احملها إلى أي منصة إعادة شحن. سلّم 3 منارات لتفوز.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "المنارة معك: طِر إلى منصة إعادة الشحن"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "المنارة معك: طِر إلى منصة إعادة الشحن",
+    "BACK TO MY DTT PROFILE": "العودة إلى ملفي في DTT"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -3033,7 +3044,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "קשת אדומה מראה מאיזה צד הגיעה הפגיעה, כדי שתדעו לאן לשבור. הישארו מחוץ לאש 3 שניות והמגן מתמלא מהר.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "משטחי הטעינה מרחפים בקצה החיצוני מתחת לאלומת אור ורוד. כשגוף הכלי או טורפדות הלייזר אוזלים, אזהרה מצביעה על הדרך אל הקרוב ביותר. כל כלי נושא 4 טורפדות לייזר ולייזרים ללא הגבלה; יתרון הטורפדות הכפולים מוסיף עוד 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "טוסו אל המשואה הזהובה כדי לאסוף אותה, ואז שאו אותה אל כל משטח טעינה. מסרו 3 משואות כדי לנצח.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "המשואה אצלכם: טוסו אל משטח טעינה"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "המשואה אצלכם: טוסו אל משטח טעינה",
+    "BACK TO MY DTT PROFILE": "חזרה לפרופיל ה-DTT שלי"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -3286,7 +3298,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "लाल चाप दिखाता है कि वार किस ओर से आया, ताकि आप जानें किधर मुड़ना है। 3 सेकंड तक गोलीबारी से दूर रहें और आपकी शील्ड तेज़ी से भर जाती है।",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "रिचार्ज पैड बाहरी किनारे पर गुलाबी रोशनी की किरण के नीचे तैरते हैं। जब आपका हल या लेज़र टॉरपीडो कम पड़ते हैं, तो एक चेतावनी सबसे नज़दीकी पैड का रास्ता दिखाती है। हर यान में 4 लेज़र टॉरपीडो और असीमित लेज़र हैं; डबल टॉरपीडो पर्क 4 और जोड़ता है।",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "सुनहरे बीकन तक उड़कर उसे उठाएँ, फिर किसी भी रिचार्ज पैड पर ले जाएँ। जीतने के लिए 3 बीकन पहुँचाएँ।",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "बीकन आपके पास: रिचार्ज पैड तक उड़ें"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "बीकन आपके पास: रिचार्ज पैड तक उड़ें",
+    "BACK TO MY DTT PROFILE": "मेरी DTT प्रोफ़ाइल पर वापस जाएँ"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -3539,7 +3552,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "红色弧线显示攻击来自哪一侧，让你知道该往哪边规避。3 秒不被击中，护盾就会快速回满。",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "充能平台漂浮在外缘，上方有一道粉色光柱。当机体或激光鱼雷不足时，警告会指出最近平台的方向。每架战机带 4 枚激光鱼雷和无限激光；双倍鱼雷增益再加 4 枚。",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飞到金色信标处将其拾取，然后带到任意充能平台。送达 3 个信标即可获胜。",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信标已到手：飞往充能平台"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信标已到手：飞往充能平台",
+    "BACK TO MY DTT PROFILE": "返回我的 DTT 个人资料"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -3792,7 +3806,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "빨간 호가 피격 방향을 보여 주어 어느 쪽으로 회피할지 알 수 있습니다. 3초 동안 공격을 피하면 실드가 빠르게 회복됩니다.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "충전 패드는 분홍빛 광선 아래 외곽에 떠 있습니다. 선체나 레이저 어뢰가 부족해지면 경고가 가장 가까운 패드로 가는 길을 알려 줍니다. 모든 기체는 레이저 어뢰 4발과 무한 레이저를 가지며, 더블 어뢰 특전은 4발을 더합니다.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "금색 비콘으로 날아가 획득한 뒤 아무 충전 패드로 운반하세요. 비콘 3개를 전달하면 승리합니다.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "비콘 획득: 충전 패드로 비행하세요"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "비콘 획득: 충전 패드로 비행하세요",
+    "BACK TO MY DTT PROFILE": "내 DTT 프로필로 돌아가기"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -4045,7 +4060,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "赤い弧が被弾した方向を示すので、どちらへ回避すべきか分かります。3秒間被弾しなければシールドが素早く回復します。",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "リチャージパッドはピンクの光の柱の下、外縁に浮かんでいます。機体やレーザー魚雷が少なくなると、警告が最寄りのパッドへの方向を示します。どの機体もレーザー魚雷4発と無限のレーザーを持ち、ダブル魚雷のパークでさらに4発増えます。",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "金色のビーコンまで飛んで回収し、好きなリチャージパッドへ運びましょう。ビーコンを3個届ければ勝利です。",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ビーコン回収：リチャージパッドへ飛べ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ビーコン回収：リチャージパッドへ飛べ",
+    "BACK TO MY DTT PROFILE": "自分のDTTプロフィールに戻る"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -4298,7 +4314,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Busur merah menunjukkan dari sisi mana tembakan datang, sehingga kamu tahu ke mana harus menghindar. Jauhi tembakan selama 3 detik dan perisaimu terisi cepat.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Landasan isi ulang melayang di tepi luar di bawah sorotan cahaya merah muda. Saat lambung atau torpedo lasermu menipis, peringatan menunjukkan arah ke landasan terdekat. Setiap pesawat membawa 4 torpedo laser dan laser tanpa batas; perk torpedo ganda menambah 4 lagi.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, lalu bawa ke landasan isi ulang mana pun. Antarkan 3 suar untuk menang.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE LANDASAN ISI ULANG"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE LANDASAN ISI ULANG",
+    "BACK TO MY DTT PROFILE": "KEMBALI KE PROFIL DTT SAYA"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -4551,7 +4568,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Một vòng cung đỏ cho biết đòn đánh đến từ phía nào để bạn biết nên né hướng nào. Tránh hỏa lực 3 giây và khiên của bạn sẽ nạp lại nhanh.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Các bãi nạp năng lượng lơ lửng ở rìa ngoài dưới một cột ánh sáng hồng. Khi thân tàu hoặc ngư lôi laser sắp hết, cảnh báo sẽ chỉ đường đến bãi gần nhất. Mỗi phi cơ mang 4 ngư lôi laser và tia laser vô hạn; perk ngư lôi đôi cộng thêm 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Bay đến đèn hiệu vàng để nhặt, rồi mang nó tới bất kỳ bãi nạp năng lượng nào. Giao 3 đèn hiệu để thắng.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ĐÃ CÓ ĐÈN HIỆU: BAY ĐẾN BÃI NẠP NĂNG LƯỢNG"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ĐÃ CÓ ĐÈN HIỆU: BAY ĐẾN BÃI NẠP NĂNG LƯỢNG",
+    "BACK TO MY DTT PROFILE": "QUAY LẠI HỒ SƠ DTT CỦA TÔI"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -4804,7 +4822,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "紅色弧線顯示攻擊來自哪一側，讓你知道該往哪邊閃避。3 秒不被擊中，護盾就會快速回滿。",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "充能平台漂浮在外緣，上方有一道粉紅光柱。當機體或雷射魚雷不足時，警告會指出最近平台的方向。每架戰機帶 4 枚雷射魚雷和無限雷射；雙倍魚雷增益再加 4 枚。",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飛到金色信標處將其拾取，然後帶到任意充能平台。送達 3 個信標即可獲勝。",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信標已到手：飛往充能平台"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信標已到手：飛往充能平台",
+    "BACK TO MY DTT PROFILE": "返回我的 DTT 個人檔案"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -5057,7 +5076,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "เส้นโค้งสีแดงบอกว่าถูกยิงมาจากด้านไหน คุณจึงรู้ว่าควรหลบไปทางใด อยู่ให้พ้นการยิง 3 วินาที แล้วเกราะจะเติมเร็ว",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "แท่นชาร์จลอยอยู่ที่ขอบด้านนอกใต้ลำแสงสีชมพู เมื่อลำตัวหรือตอร์ปิโดเลเซอร์เหลือน้อย คำเตือนจะชี้ทางไปยังแท่นที่ใกล้ที่สุด ยานทุกลำมีตอร์ปิโดเลเซอร์ 4 ลูกและเลเซอร์ไม่จำกัด เพิร์กตอร์ปิโดคู่จะเพิ่มอีก 4 ลูก",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "บินไปที่บีคอนสีทองเพื่อเก็บ แล้วนำไปยังแท่นชาร์จใดก็ได้ ส่งบีคอนให้ครบ 3 อันเพื่อชนะ",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ได้บีคอนแล้ว: บินไปแท่นชาร์จ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ได้บีคอนแล้ว: บินไปแท่นชาร์จ",
+    "BACK TO MY DTT PROFILE": "กลับไปที่โปรไฟล์ DTT ของฉัน"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -5310,7 +5330,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Lengkung merah menunjukkan dari arah mana tembakan datang, supaya anda tahu ke mana hendak mengelak. Jauhi tembakan selama 3 saat dan perisai anda terisi dengan pantas.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Pad cas semula terapung di pinggir luar di bawah pancaran cahaya merah jambu. Apabila badan pesawat atau torpedo laser anda hampir habis, amaran menunjukkan arah ke pad terdekat. Setiap pesawat membawa 4 torpedo laser dan laser tanpa had; perk torpedo berganda menambah 4 lagi.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, kemudian bawa ke mana-mana pad cas semula. Hantar 3 suar untuk menang.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE PAD CAS SEMULA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE PAD CAS SEMULA",
+    "BACK TO MY DTT PROFILE": "KEMBALI KE PROFIL DTT SAYA"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -5563,7 +5584,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En röd båge visar från vilket håll en träff kom, så att du vet åt vilket håll du ska bryta. Håll dig undan eld i 3 sekunder så laddas skölden snabbt.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Laddplattor svävar vid ytterkanten under en stråle av rosa ljus. När skrov eller lasertorpeder tar slut pekar en varning ut vägen till den närmaste. Varje farkost bär 4 lasertorpeder och oändliga lasrar; perken dubbla torpeder ger 4 till.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyg till den gyllene fyren för att plocka upp den och bär den sedan till valfri laddplatta. Leverera 3 fyrar för att vinna.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYREN OMBORD: FLYG TILL EN LADDPLATTA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYREN OMBORD: FLYG TILL EN LADDPLATTA",
+    "BACK TO MY DTT PROFILE": "TILLBAKA TILL MIN DTT-PROFIL"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -5816,7 +5838,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En rød bue viser hvilken side et treff kom fra, så du vet hvilken vei du skal bryte av. Hold deg unna ild i 3 sekunder, så lades skjoldet raskt.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplattformer svever ved ytterkanten under en stråle av rosa lys. Når skrog eller lasertorpedoer går tomt, peker et varsel ut veien til den nærmeste. Hvert fartøy har 4 lasertorpedoer og endeløse lasere; perken doble torpedoer gir 4 til.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Fly til det gylne fyret for å plukke det opp, og bær det til en hvilken som helst ladeplattform. Lever 3 fyr for å vinne.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLY TIL EN LADEPLATTFORM"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLY TIL EN LADEPLATTFORM",
+    "BACK TO MY DTT PROFILE": "TILBAKE TIL MIN DTT-PROFIL"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -6069,7 +6092,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ipinapakita ng pulang arko kung saang panig galing ang tama, para alam mo kung saan iiwas. Umiwas sa putok nang 3 segundo at mabilis na mapupuno ang shield mo.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Lumulutang ang mga recharge pad sa panlabas na gilid sa ilalim ng sinag ng pink na ilaw. Kapag paubos na ang hull o laser torpedo mo, ituturo ng babala ang daan papunta sa pinakamalapit. Bawat craft ay may 4 na laser torpedo at walang katapusang laser; ang double-torpedo perk ay nagdadagdag ng 4 pa.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lumipad sa gintong beacon para kunin ito, tapos dalhin sa alinmang recharge pad. Maghatid ng 3 beacon para manalo.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "HAWAK ANG BEACON: LUMIPAD SA RECHARGE PAD"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "HAWAK ANG BEACON: LUMIPAD SA RECHARGE PAD",
+    "BACK TO MY DTT PROFILE": "BUMALIK SA AKING DTT PROFILE"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -6322,7 +6346,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "En rød bue viser, hvilken side et træffer kom fra, så du ved, hvilken vej du skal bryde af. Hold dig fri af ild i 3 sekunder, så genoplades skjoldet hurtigt.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Ladeplatforme svæver ved yderkanten under en stråle af lyserødt lys. Når skrog eller lasertorpedoer er ved at slippe op, viser en advarsel vejen til den nærmeste. Hvert fartøj har 4 lasertorpedoer og endeløse lasere; perken dobbelte torpedoer giver 4 mere.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyv til det gyldne fyr for at samle det op, og bær det til en vilkårlig ladeplatform. Aflever 3 fyr for at vinde.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLYV TIL EN LADEPLATFORM"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLYV TIL EN LADEPLATFORM",
+    "BACK TO MY DTT PROFILE": "TILBAGE TIL MIN DTT-PROFIL"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -6575,7 +6600,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Punainen kaari näyttää, miltä puolelta osuma tuli, jotta tiedät, minne väistää. Pysy poissa tulesta 3 sekuntia, niin kilpesi latautuu nopeasti.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Latausalustat leijuvat ulkoreunalla pinkin valokeilan alla. Kun runko tai lasertorpedot ovat vähissä, varoitus näyttää tien lähimmälle. Jokaisessa aluksessa on 4 lasertorpedoa ja loputtomat laserit; tuplatorpedoetu antaa 4 lisää.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lennä kultaiselle majakalle poimiaksesi sen ja vie se mille tahansa latausalustalle. Toimita 3 majakkaa voittaaksesi.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJAKKA MUKANA: LENNÄ LATAUSALUSTALLE"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJAKKA MUKANA: LENNÄ LATAUSALUSTALLE",
+    "BACK TO MY DTT PROFILE": "TAKAISIN DTT-PROFIILIINI"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -6828,7 +6854,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Ένα κόκκινο τόξο δείχνει από ποια πλευρά ήρθε το χτύπημα, ώστε να ξέρεις προς τα πού να ξεφύγεις. Μείνε μακριά από τα πυρά για 3 δευτερόλεπτα και η ασπίδα σου γεμίζει γρήγορα.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Οι πλατφόρμες φόρτισης αιωρούνται στο εξωτερικό άκρο κάτω από μια δέσμη ροζ φωτός. Όταν το κύτος ή οι τορπίλες λέιζερ τελειώνουν, μια προειδοποίηση δείχνει τον δρόμο προς την πλησιέστερη. Κάθε σκάφος έχει 4 τορπίλες λέιζερ και ατελείωτα λέιζερ· το πλεονέκτημα διπλών τορπιλών προσθέτει άλλες 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Πέτα στον χρυσό φάρο για να τον πάρεις και μετά μετάφερέ τον σε οποιαδήποτε πλατφόρμα φόρτισης. Παράδωσε 3 φάρους για να κερδίσεις.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "Ο ΦΑΡΟΣ ΜΑΖΙ ΣΟΥ: ΠΕΤΑ ΣΕ ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "Ο ΦΑΡΟΣ ΜΑΖΙ ΣΟΥ: ΠΕΤΑ ΣΕ ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ",
+    "BACK TO MY DTT PROFILE": "ΠΙΣΩ ΣΤΟ ΠΡΟΦΙΛ ΜΟΥ ΣΤΟ DTT"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -7081,7 +7108,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Červený oblouk ukazuje, z které strany přišel zásah, abys věděl, kam uhnout. Vyhni se palbě na 3 sekundy a štít se rychle dobije.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Dobíjecí plošiny se vznášejí na vnějším okraji pod paprskem růžového světla. Když dochází trup nebo laserová torpéda, varování ukáže cestu k nejbližší. Každý stroj nese 4 laserová torpéda a nekonečné lasery; výhoda dvojitých torpéd přidá 4 další.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleť k zlatému majáku a seber ho, pak ho dones na kteroukoli dobíjecí plošinu. Doruč 3 majáky a vyhraješ.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJÁK NA PALUBĚ: LEŤ NA DOBÍJECÍ PLOŠINU"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJÁK NA PALUBĚ: LEŤ NA DOBÍJECÍ PLOŠINU",
+    "BACK TO MY DTT PROFILE": "ZPĚT NA MŮJ PROFIL DTT"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -7334,7 +7362,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Un arc roșu arată din ce parte a venit lovitura, ca să știi încotro să te ferești. Stai departe de foc 3 secunde și scutul se reîncarcă repede.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platformele de reîncărcare plutesc pe marginea exterioară sub un fascicul de lumină roz. Când coca sau torpilele laser sunt pe terminate, un avertisment arată drumul către cea mai apropiată. Fiecare navă are 4 torpile laser și lasere nelimitate; avantajul de torpile duble adaugă încă 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Zboară la baliza aurie ca să o iei, apoi du-o pe orice platformă de reîncărcare. Livrează 3 balize ca să câștigi.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA LA BORD: ZBOARĂ LA O PLATFORMĂ DE REÎNCĂRCARE"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA LA BORD: ZBOARĂ LA O PLATFORMĂ DE REÎNCĂRCARE",
+    "BACK TO MY DTT PROFILE": "ÎNAPOI LA PROFILUL MEU DTT"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -7587,7 +7616,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Egy piros ív mutatja, melyik oldalról jött a találat, így tudod, merre térj ki. Maradj 3 másodpercig tűzön kívül, és a pajzsod gyorsan feltöltődik.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "A töltőplatformok a külső szélen lebegnek egy rózsaszín fénysugár alatt. Ha fogy a törzs vagy a lézertorpedó, figyelmeztetés mutatja az utat a legközelebbihez. Minden gépen 4 lézertorpedó és végtelen lézerlőszer van; a duplatorpedó-előny 4-et ad hozzá.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Repülj az arany jeladóhoz, hogy felvedd, majd vidd bármelyik töltőplatformra. Szállíts le 3 jeladót a győzelemhez.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "JELADÓ A FEDÉLZETEN: REPÜLJ EGY TÖLTŐPLATFORMRA"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "JELADÓ A FEDÉLZETEN: REPÜLJ EGY TÖLTŐPLATFORMRA",
+    "BACK TO MY DTT PROFILE": "VISSZA A DTT-PROFILOMHOZ"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -7840,7 +7870,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Червена дъга показва от коя страна е дошъл ударът, за да знаеш накъде да се отклониш. Стой далеч от огъня 3 секунди и щитът ти се зарежда бързо.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Зарядните площадки се носят по външния край под лъч розова светлина. Когато корпусът или лазерните торпеда свършват, предупреждение сочи пътя към най-близката. Всеки кораб носи 4 лазерни торпеда и безкрайни лазери; бонусът двойни торпеда добавя още 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Лети до златния маяк, за да го вземеш, после го занеси на която и да е зарядна площадка. Достави 3 маяка, за да победиш.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯКЪТ Е НА БОРДА: ЛЕТИ КЪМ ЗАРЯДНА ПЛОЩАДКА"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯКЪТ Е НА БОРДА: ЛЕТИ КЪМ ЗАРЯДНА ПЛОЩАДКА",
+    "BACK TO MY DTT PROFILE": "НАЗАД КЪМ МОЯ DTT ПРОФИЛ"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -8093,7 +8124,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Црвени лук показује са које стране је дошао погодак, да знаш куда да скренеш. Клони се ватре 3 секунде и штит ти се брзо пуни.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Платформе за пуњење лебде на спољној ивици испод снопа розе светлости. Када труп или ласерска торпеда понестају, упозорење показује пут до најближе. Свака летелица носи 4 ласерска торпеда и бескрајне ласере; предност двоструких торпеда додаје још 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долети до златног светионика да га покупиш, па га однеси на било коју платформу за пуњење. Достави 3 светионика за победу.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "СВЕТИОНИК ЈЕ КОД ТЕБЕ: ЛЕТИ ДО ПЛАТФОРМЕ ЗА ПУЊЕЊЕ"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "СВЕТИОНИК ЈЕ КОД ТЕБЕ: ЛЕТИ ДО ПЛАТФОРМЕ ЗА ПУЊЕЊЕ",
+    "BACK TO MY DTT PROFILE": "НАЗАД НА МОЈ DTT ПРОФИЛ"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -8346,7 +8378,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Crveni luk pokazuje s koje je strane došao pogodak, da znaš kamo skrenuti. Kloni se vatre 3 sekunde i štit ti se brzo puni.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Platforme za punjenje lebde na vanjskom rubu ispod snopa ružičaste svjetlosti. Kad trup ili laserska torpeda ponestaju, upozorenje pokazuje put do najbliže. Svaka letjelica nosi 4 laserska torpeda i beskonačne lasere; prednost dvostrukih torpeda dodaje još 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleti do zlatnog svjetionika da ga pokupiš, pa ga odnesi na bilo koju platformu za punjenje. Dostavi 3 svjetionika za pobjedu.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SVJETIONIK JE KOD TEBE: LETI DO PLATFORME ZA PUNJENJE"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SVJETIONIK JE KOD TEBE: LETI DO PLATFORME ZA PUNJENJE",
+    "BACK TO MY DTT PROFILE": "NATRAG NA MOJ DTT PROFIL"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -8599,7 +8632,8 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "'n Rooi boog wys van watter kant 'n treffer gekom het, sodat jy weet watter kant toe om weg te breek. Bly 3 sekondes uit die vuur en jou skild laai vinnig.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Herlaaiblaaie sweef op die buiterand onder 'n straal pienk lig. Wanneer jou romp of lasertorpedo's min raak, wys 'n waarskuwing die pad na die naaste een. Elke tuig dra 4 lasertorpedo's en eindelose lasers; die dubbeltorpedo-voordeel gee nog 4.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg na die goue baken om dit op te tel, en dra dit dan na enige herlaaiblad. Lewer 3 bakens af om te wen.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NA 'N HERLAAIBLAD"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NA 'N HERLAAIBLAD",
+    "BACK TO MY DTT PROFILE": "TERUG NA MY DTT-PROFIEL"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -8852,6 +8886,7 @@
     "A red arc shows which side a hit came from, so you know which way to break. Stay clear of fire for 3 seconds and your shield refills fast.": "Tao jekundu linaonyesha pigo limetoka upande gani, ili ujue uelekee wapi kukwepa. Kaa mbali na risasi kwa sekunde 3 na ngao yako itajaa haraka.",
     "Recharge pads float on the outer edge under a beam of pink light. When your hull or laser torpedoes run low, a warning points the way to the nearest one. Every craft carries 4 laser torpedoes and endless lasers; the double-torpedo perk adds 4 more.": "Vituo vya kuchaji huelea ukingoni mwa nje chini ya mwale wa mwanga wa waridi. Kiunzi au torpedo za leza zinapopungua, onyo linaonyesha njia ya kituo kilicho karibu zaidi. Kila chombo hubeba torpedo 4 za leza na leza zisizoisha; faida ya torpedo maradufu huongeza 4 zaidi.",
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Ruka hadi mnara wa dhahabu ili kuuchukua, kisha uubebe hadi kituo chochote cha kuchaji. Wasilisha minara 3 ili kushinda.",
-    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "UNA MNARA: RUKA HADI KITUO CHA KUCHAJI"
+    "BEACON ON BOARD: FLY TO A RECHARGE PAD": "UNA MNARA: RUKA HADI KITUO CHA KUCHAJI",
+    "BACK TO MY DTT PROFILE": "RUDI KWENYE WASIFU WANGU WA DTT"
   }
 }

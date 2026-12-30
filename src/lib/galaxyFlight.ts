@@ -333,6 +333,7 @@ export const GALAXY_COPY = {
   neonSuitNote: "Open CYBER PILOT SUIT and save again to wear a new suit color.",
   myProfile: "MY PROFILE",
   shareProfile: "SHARE MY PROFILE",
+  backToProfile: "BACK TO MY DTT PROFILE",
   profileSignIn: "Sign in to add your bio and what you like.",
   linkReady: "LINK READY",
   sharedNote: "Pilot card shared from DTT Space Galaxy. Photos stay on the pilot's own device.",
