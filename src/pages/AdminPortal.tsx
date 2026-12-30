@@ -1,5 +1,7 @@
 import { selectedPrivateMediaUrl } from "@/lib/selectedPrivateMedia";
 import AdminCountries from "@/components/AdminCountries";
+import AdminCommandHub from "@/components/AdminCommandHub";
+import "./admin-command.css";
 import AdminCustomerWaitlist from "@/components/AdminCustomerWaitlist";
 import AdminVipLaunchList from '@/components/AdminVipLaunchList';
 import LockScreenWallpaper from "@/components/LockScreenWallpaper";
@@ -374,11 +376,11 @@ const AdminPortal = () => {
         <meta name="googlebot" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="min-h-screen bg-background text-foreground p-4 pb-24">
-        <div className="max-w-3xl mx-auto space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-wider">ADMIN PORTAL</h1>
-            <div className="flex flex-wrap gap-2">
+      <div className="admin-command-page min-h-screen text-foreground">
+        <div className="admin-command-shell">
+          <header className="admin-command-header">
+            <div><p className="admin-eyebrow">DTT™ · OWNER WORKSPACE</p><h1>ADMIN <span>COMMAND CENTER</span></h1></div>
+            <div className="admin-command-tools">
               <Button
                 size="sm"
                 variant="outline"
@@ -388,7 +390,7 @@ const AdminPortal = () => {
                   navigate("/");
                 }}
               >
-                <Eye className="w-4 h-4 mr-1" /> CREATOR VIEW
+                CREATOR VIEW
               </Button>
               <Button
                 size="sm"
@@ -399,25 +401,29 @@ const AdminPortal = () => {
                   navigate("/");
                 }}
               >
-                <Eye className="w-4 h-4 mr-1" /> CUSTOMER VIEW
+                CUSTOMER VIEW
               </Button>
               <Button size="sm" variant="outline" onClick={() => navigate("/")}>
-                <Home className="w-4 h-4" />
+                HOME
               </Button>
               <Button size="sm" variant="outline" onClick={loadStats} disabled={loading}>
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                {loading ? "REFRESHING…" : "REFRESH OVERVIEW"}
               </Button>
               <Button size="sm" variant="outline" onClick={logout}>
-                <LogOut className="w-4 h-4" />
+                SIGN OUT
               </Button>
             </div>
-          </div>
+          </header>
 
-          <nav role="tablist" aria-label="Admin sections" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <AdminCommandHub tab={tab} onSelect={setTab} creators={stats?.totalCreators ?? null} revenue={stats?.totalRevenue ?? null} requests={finance ? requests.length : null} activity={activity} onCountries={() => { setTab("overview"); setCountrySection("countries"); }} onWaitlist={() => { setTab("overview"); setCountrySection("waitlist"); }} />
+          <div className="admin-workspace-heading"><div><p className="admin-eyebrow">YOUR ACTIVE WORKSPACE</p><h2>{ADMIN_TABS[tab]}</h2></div><p className="admin-eyebrow">EXISTING TOOLS · PROTECTED ACCESS</p></div>
+
+          <nav role="tablist" aria-label="Admin sections" className="admin-workspace-tabs">
             {(Object.keys(ADMIN_TABS) as AdminTab[]).map((id) => (
               <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? "default" : "outline"} className="h-auto min-h-11 whitespace-normal px-2 text-xs font-bold" onClick={() => setTab(id)}>{ADMIN_TABS[id]}</Button>
             ))}
           </nav>
+          <div className="admin-workspace-panels">
           <div role="tabpanel" aria-label={ADMIN_TABS.overview} className={tab === "overview" ? "space-y-4" : "hidden"}>
           <nav aria-label="Country administration" className="flex flex-wrap gap-2">
             <Button variant={countrySection === null ? "default" : "outline"} onClick={() => setCountrySection(null)}>OVERVIEW</Button>
@@ -851,7 +857,8 @@ const AdminPortal = () => {
           </Card>
 
           </div>
-          <p className="text-[10px] text-muted-foreground/50 text-center">
+          </div>
+          <p className="text-[10px] text-muted-foreground/50 text-center mt-8">
             Real-time. Auto-refreshes on database changes.
           </p>
         </div>

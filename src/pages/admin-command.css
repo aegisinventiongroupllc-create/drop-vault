@@ -1,0 +1,59 @@
+/* Staff-only command center: no member theme writes or new data reads. */
+.admin-command-page { padding: 28px clamp(16px, 3vw, 120px) 80px; background: radial-gradient(ellipse at 50% 0%, hsl(var(--primary) / .1), transparent 55%), hsl(var(--background)); }
+.admin-command-shell { max-width: 4800px; margin-inline: auto; }
+.admin-command-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid hsl(var(--primary) / .22); }
+.admin-command-header h1 { font-size: clamp(24px, 2vw, 48px); line-height: 1.1; letter-spacing: .06em; font-weight: 800; margin-top: 8px; }
+.admin-command-header h1 span { color: hsl(var(--primary)); }
+.admin-eyebrow { color: hsl(var(--muted-foreground)); font-size: 10px; font-weight: 700; letter-spacing: .18em; }
+.admin-command-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-command-tools button { min-height: 44px; font-size: 11px; font-weight: 700; }
+.admin-command-hub { display: grid; grid-template-columns: minmax(180px, .65fr) minmax(640px, 2.2fr) minmax(200px, .65fr); gap: clamp(16px, 2vw, 60px); align-items: center; padding-block: 32px; }
+.admin-hub-side { border: 1px solid hsl(var(--primary) / .2); border-radius: 20px; padding: 24px; background: hsl(var(--card) / .8); min-width: 0; }
+.admin-snapshot { display: flex; flex-direction: column; width: 100%; align-items: flex-start; text-align: left; padding: 24px 0; border-bottom: 1px solid hsl(var(--border)); }
+.admin-snapshot span { color: hsl(var(--muted-foreground)); font-size: 10px; letter-spacing: .12em; }
+.admin-snapshot strong { font-size: clamp(26px, 2vw, 56px); letter-spacing: -.04em; color: hsl(var(--foreground)); overflow-wrap: anywhere; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.admin-snapshot small { font-size: 9px; color: hsl(var(--primary)); font-weight: 700; letter-spacing: .1em; }
+.admin-hub-note { font-size: 11px; line-height: 1.7; color: hsl(var(--muted-foreground)); margin-top: 18px; }
+.admin-orbit-stage { position: relative; height: clamp(460px, 35vw, 650px); isolation: isolate; }
+.admin-orbit-stage::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(hsl(var(--primary) / .25) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse, black, transparent 70%); z-index: -1; }
+.admin-orbit-caption, .admin-orbit-bottom { position: absolute; left: 0; right: 0; text-align: center; }
+.admin-orbit-caption { top: 0; }
+.admin-orbit-bottom { bottom: 0; font-size: 9px; color: hsl(var(--muted-foreground)); letter-spacing: .14em; }
+.admin-orbit-rings { position: absolute; inset: 12% 12% 14%; pointer-events: none; }
+.admin-orbit-rings i { position: absolute; inset: 0; border: 1px solid hsl(var(--primary) / .2); border-radius: 50%; }
+.admin-orbit-rings i:nth-child(2) { inset: 12%; border-style: dashed; animation: admin-ring-turn 100s linear infinite; }
+.admin-orbit-rings i:nth-child(3) { inset: 23%; border-color: hsl(var(--primary) / .1); }
+.admin-hub-globe { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.admin-hub-globe > span { color: hsl(var(--primary)); font-size: 9px; letter-spacing: .24em; margin-top: -14px; }
+.admin-orbit-node { position: absolute; width: 210px; min-height: 86px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; padding: 14px 18px; border-radius: 14px; border: 1px solid hsl(var(--primary) / .28); background: hsl(var(--card) / .96); box-shadow: 0 8px 30px hsl(var(--background) / .6); transition: border-color .2s, box-shadow .2s; }
+.admin-orbit-node strong { font-size: 11px; line-height: 1.5; letter-spacing: .06em; }
+.admin-orbit-node small { font-size: 8px; margin-top: 5px; color: hsl(var(--muted-foreground)); letter-spacing: .04em; }
+.admin-node-number { font-size: 9px; color: hsl(var(--primary)); margin-bottom: 3px; }
+.admin-orbit-node[aria-current], .admin-orbit-node:hover { border-color: hsl(var(--primary)); box-shadow: 0 0 28px hsl(var(--primary) / .16); }
+.admin-orbit-node:focus-visible, .admin-hub-side button:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
+.admin-orbit-node-overview { top: 8%; left: 50%; transform: translateX(-50%); }
+.admin-orbit-node-queue { top: 34%; left: 0; }
+.admin-orbit-node-payouts { top: 34%; right: 0; }
+.admin-orbit-node-logs { bottom: 10%; left: 8%; }
+.admin-orbit-node-space { bottom: 10%; right: 8%; }
+.admin-hub-shortcuts { margin-top: 16px; }
+.admin-hub-shortcuts button { display: flex; width: 100%; gap: 12px; justify-content: space-between; text-align: left; min-height: 52px; align-items: center; border-bottom: 1px solid hsl(var(--border)); font-size: 10px; font-weight: 700; }
+.admin-hub-shortcuts span { color: hsl(var(--primary)); }
+.admin-hub-activity { margin-top: 24px; }
+.admin-hub-activity > div { margin-top: 14px; border-left: 2px solid hsl(var(--primary) / .4); padding-left: 10px; }
+.admin-hub-activity > div span { font-size: 9px; color: hsl(var(--muted-foreground)); text-transform: uppercase; }
+.admin-hub-activity > div p { font-size: 11px; margin-top: 3px; overflow-wrap: anywhere; }
+.admin-hub-activity > button { min-height: 44px; text-align: left; font-size: 9px; color: hsl(var(--primary)); font-weight: 700; margin-top: 10px; }
+.admin-workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 12px 0 20px; padding-top: 24px; border-top: 1px solid hsl(var(--primary) / .22); }
+.admin-workspace-heading h2 { font-size: 20px; font-weight: 700; }
+.admin-workspace-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.admin-workspace-tabs button { font-size: 10px; }
+.admin-workspace-panels { display: grid; gap: 20px; align-items: start; }
+.admin-workspace-panels > [role=tabpanel] { min-width: 0; }
+.admin-workspace-panels > [role=tabpanel] > .bg-card { border-radius: 18px; border-color: hsl(var(--primary) / .18); padding: 24px; }
+@keyframes admin-ring-turn { to { transform: rotate(360deg); } }
+@media (min-width: 1500px) { .admin-workspace-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 2600px) { .admin-workspace-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); } .admin-command-hub { grid-template-columns: 1fr 2fr 1fr; padding-block: 48px; } .admin-orbit-stage { height: 800px; } .admin-hub-globe > span { font-size: 13px; } .admin-hub-side { padding: 36px; } .admin-orbit-node { width: 320px; padding: 24px 28px; min-height: 118px; } .admin-orbit-node strong { font-size: 17px; } .admin-orbit-node small, .admin-node-number { font-size: 12px; } .admin-eyebrow, .admin-snapshot span, .admin-snapshot small, .admin-hub-shortcuts button, .admin-hub-activity > button { font-size: 14px; } .admin-hub-note, .admin-hub-activity > div p { font-size: 15px; } .admin-hub-shortcuts button { min-height: 72px; } .admin-snapshot { padding-block: 32px; } .admin-workspace-heading h2 { font-size: 28px; } }
+@media (max-width: 1199px) { .admin-command-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-orbit-stage { grid-column: 1 / -1; grid-row: 1; width: 100%; max-width: 900px; margin-inline: auto; height: 520px; } }
+@media (max-width: 600px) { .admin-command-page { padding-top: 22px; } .admin-command-hub { grid-template-columns: 1fr; gap: 16px; } .admin-orbit-stage { height: auto; display: flex; flex-direction: column; gap: 18px; padding-top: 8px; } .admin-orbit-caption, .admin-orbit-bottom, .admin-hub-globe { position: static; transform: none; } .admin-hub-globe { height: 240px; } .admin-orbit-nodes { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-orbit-node { position: static; transform: none; width: auto; min-width: 0; padding: 12px; } .admin-orbit-node:last-child { grid-column: 1 / -1; } .admin-orbit-rings { inset: 30px 10% auto; height: 220px; } .admin-hub-side { padding: 20px; } .admin-snapshot { padding: 18px 0; } .admin-command-header { gap: 18px; } .admin-command-tools { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .admin-orbit-rings i { animation: none; } .admin-orbit-node { transition: none; } }

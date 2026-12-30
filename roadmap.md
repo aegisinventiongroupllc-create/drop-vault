@@ -1,4 +1,5 @@
 # Current work
+- [x] Admin portal: pink-globe command center with five existing destinations, side panels and wide-screen tool columns; hub navigation tested at 5120×1440, desktop and phone sizes without private records. Owner’s authenticated admin review remains untested.
 - [x] Upgrade the shared game guide and future-vision presentation; playable rules unchanged, saved translations reused, desktop/phone guide and future section checked.
 - [x] Customer IDs kept (no deletion after a decision) until Persona is on the gaming side; privacy wording updated in every language.
 - [ ] Lift the customer-ID hold and clear the held IDs: waits on the owner saying Persona covers the gaming side.
