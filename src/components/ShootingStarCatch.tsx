@@ -39,7 +39,7 @@ export default function ShootingStarCatch() {
             onPointerDown={event => { event.preventDefault(); void catchStar(); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); void catchStar(); } }}><span aria-hidden="true" /></button>
         : <span key={item.delay} aria-hidden="true" className="footer-shooting-star" style={{ left: item.left, top: item.top, animationDelay: item.delay }} />)}
     </div>
-    <p className="relative mx-auto mt-3 max-w-sm px-2 text-xs font-bold leading-relaxed text-primary">{STAR_COPY.hint}</p>
+    <p className="relative mx-auto mt-3 max-w-sm px-2 text-xs font-bold leading-relaxed text-primary [text-shadow:0_1px_3px_hsl(var(--background)),0_0_10px_hsl(var(--background))]">{STAR_COPY.hint}</p>
     {catchable && <Button type="button" variant="outline" size="sm" className="footer-star-still relative mt-2 min-h-11" onClick={() => void catchStar()}>{STAR_COPY.still}</Button>}
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent data-idle-interactive className="w-[calc(100%-2rem)] max-w-sm text-center">

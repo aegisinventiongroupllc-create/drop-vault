@@ -14,7 +14,7 @@ export default function PersonalSkyBackdrop() {
   const globe = <MiniGlobe size={320} speed={0.05} lowPower lights backdrop={false} cameraDistance={3.8} />;
   return <div className="sky-backdrop-fixed pointer-events-none -z-10" aria-hidden="true" data-testid="personal-dashboard-sky" data-sky={pinkSky ? "pink" : "personal"}>
     {pinkSky ? <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} /> : <GalaxyReel scope="brb" seconds={240} />}
-    <div className="absolute inset-0 flex items-center justify-center opacity-75" style={{ transform: "translateZ(0)" }}>{hasPersonalGlobe(theme) ? globe : <GlobeOverrideContext.Provider value={ENTRY_GLOBE}>{globe}</GlobeOverrideContext.Provider>}</div>
+    <div className="absolute inset-0 flex items-center justify-center opacity-50" style={{ transform: "translateZ(0)" }}>{hasPersonalGlobe(theme) ? globe : <GlobeOverrideContext.Provider value={ENTRY_GLOBE}>{globe}</GlobeOverrideContext.Provider>}</div>
     <div className="absolute inset-0 bg-background/40" />
     {theme.dashboardStars && <TwinklingStars color={theme.dashboardStarTone} />}
   </div>;

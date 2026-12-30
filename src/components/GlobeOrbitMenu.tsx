@@ -16,6 +16,8 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   const lastTap = useRef(0);
   const hover = useRef(false);
   const suppressPickUntil = useRef(0);
+  // A finger on the menu holds the options still for a moment, so a tap lands on the option it aimed at.
+  const holdUntil = useRef(0);
   const root = useRef<HTMLDivElement>(null);
   const items = destinations ?? (role ? GLOBE_DESTINATIONS[role] : []);
   useEffect(() => {
@@ -27,7 +29,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
     if (!open || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0; let prev = performance.now();
     const tick = (now: number) => {
-      if (!drag.current && !hover.current) setRotation(r => r + (now - prev) * (compact ? 0.0005 : -0.00025));
+      if (!drag.current && !hover.current && now >= holdUntil.current) setRotation(r => r + (now - prev) * (compact ? 0.0005 : -0.00025));
       prev = now; raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -38,9 +40,9 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Compact menus carry many labelled options: the near half swings low so neighbours never cover each other's words.
   const frontY = compact ? size * 1.14 : undefined;
-  const radiusY = compact ? (still ? size * 1.14 : size * 0.5) : size * (items.length > 8 ? 0.42 : 0.34);
+  const radiusY = compact ? (still ? size * 1.14 : size * 0.5) : size * (items.length > 8 ? 0.39 : 0.34);
   const positions = orbitPositions(items.length, rotation, radiusX, radiusY, frontY);
-  const itemWidth = compact ? 76 : 96;
+  const itemWidth = compact ? 76 : 88;
   const trackWidth = Math.min(width - 32, size * 3);
   const frontPositions = legalOrbitPositions(items.length, rotation * 110, trackWidth);
   useEffect(() => {
@@ -50,7 +52,7 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   return (
     <div ref={root} className="relative text-center" data-idle-interactive
       style={{ touchAction: open ? (compact ? "pan-y" : "none") : undefined, ...(compact ? { width: trackWidth, marginTop: 30, marginBottom: open ? (still ? 336 : 96) : 8, scrollMarginTop: 40, scrollMarginBottom: still ? 350 : 116 } : {}) }}
-      onPointerDown={e => { if (!compact && (e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
+      onPointerDown={e => { if (open) holdUntil.current = performance.now() + 2500; if (!compact && (e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) { d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId); } if (open) setRotation(compact ? legalSwipeOffset(d.r, dx) : d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
       onPointerUp={e => {
@@ -73,22 +75,22 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
         const shown = still ? 1 : orbitVisibility(p, size / 2);
         // Compact options also fade on the far side, so only readable ones are on screen.
         const far = compact && !still ? Math.max(0, Math.min(1, 1 + p.depth * 6)) : 1;
-        const opacity = (0.55 + (p.depth + 1) * 0.225) * shown * far;
-        const scale = compact ? 0.75 + (p.depth + 1) * 0.125 : 0.7 + (p.depth + 1) * 0.2;
+        const opacity = (0.72 + (p.depth + 1) * 0.14) * shown * far;
+        const scale = compact ? 0.75 + (p.depth + 1) * 0.125 : 0.8 + (p.depth + 1) * 0.11;
         const front = frontPositions[i];
         const x = compact ? (still ? (i % 3 - 1) * 108 : front.x) : p.x;
         const y = compact ? (still ? 108 + Math.floor(i / 3) * 78 : front.y) : p.y;
         const visible = !compact || still || front.visible;
         return <div key={item.id} className={`absolute left-1/2 top-1/2 ${compact ? "" : "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"}`}
-          style={{ top: compact ? size / 2 : undefined, width: itemWidth, marginLeft: x - itemWidth / 2, marginTop: compact && !still ? y + size / 2 + 6 : y - 24, zIndex: compact ? 30 : 20 + Math.round((p.depth + 1) * 10), opacity: compact || still ? 1 : opacity, visibility: visible ? "visible" : "hidden", pointerEvents: compact ? (visible ? "auto" : "none") : shown < 0.4 ? "none" : undefined, transform: `scale(${compact ? 1 : scale})`, willChange: "transform" }}>
+          style={{ top: compact ? size / 2 : undefined, width: itemWidth, marginLeft: x - itemWidth / 2, marginTop: compact && !still ? y + size / 2 + 6 : y - 28, zIndex: compact ? 30 : 20 + Math.round((p.depth + 1) * 10), opacity: compact || still ? 1 : opacity, visibility: visible ? "visible" : "hidden", pointerEvents: compact ? (visible ? "auto" : "none") : shown < 0.4 ? "none" : undefined, transform: `scale(${compact ? 1 : scale})`, willChange: "transform" }}>
           {/* Icon and words are one control, so a finger can land on either. */}
           <Button type="button" variant="ghost" data-orbit-item aria-label={item.label} title={item.label} tabIndex={visible ? 0 : -1} onClick={() => { if (Date.now() >= suppressPickUntil.current) onPick(item.id); }}
             onPointerEnter={e => { if (e.pointerType !== "touch") hover.current = true; }} onPointerLeave={() => { hover.current = false; }}
             className="group flex h-auto w-full flex-col items-center gap-1 whitespace-normal rounded-xl p-0 hover:bg-transparent hover:text-foreground">
-            <span style={{ animationDelay: `${i * -0.35}s` }} className={`${compact ? "" : "orbit-pulse"} flex items-center justify-center rounded-full border border-primary/60 bg-card/95 text-foreground neon-glow-sm group-hover:bg-primary group-hover:text-primary-foreground ${compact ? "h-11 w-11" : "h-12 w-12"}`}>
-              {Icon && <Icon className="h-5 w-5" />}
+            <span style={{ animationDelay: `${i * -0.35}s` }} className={compact ? "flex h-11 w-11 items-center justify-center rounded-full border border-primary/60 bg-card/95 text-foreground neon-glow-sm group-hover:bg-primary group-hover:text-primary-foreground" : "orbit-orb orbit-pulse flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground"}>
+              {Icon && <Icon className={compact ? "h-5 w-5" : "h-6 w-6"} strokeWidth={compact ? 2 : 2.25} />}
             </span>
-            <span className={`block text-center font-bold leading-tight text-foreground [text-shadow:0_1px_4px_hsl(var(--background))] ${compact ? "text-xs" : "text-[10px]"}`}>{compact ? item.compactLabel ?? item.label : item.label}</span>
+            <span className={compact ? "block text-center text-xs font-bold leading-tight text-foreground [text-shadow:0_1px_4px_hsl(var(--background))]" : "orbit-label"}>{compact ? item.compactLabel ?? item.label : item.label}</span>
           </Button>
         </div>;
       })}</div>}
