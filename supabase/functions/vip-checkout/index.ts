@@ -72,7 +72,7 @@ Deno.serve(async req => {
     if (!claimed) return json({ error: "Your checkout is already being prepared. Check status before trying again.", code: "preparing" }, 409);
     // A network timeout after creation is ambiguous: preserve this reservation
     // rather than creating a second payable invoice on a retry.
-    const response = await fetch("https://api.trybit.com/v2/invoice/create", { method: "POST", headers: { Authorization: `Token ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ shop_id: shop, amount: Number(checkout.amount_usd), currency: "USD", order_id: `dttvip-${checkout.id}`, add_fields: { time_to_pay: { hours: 2, minutes: 0 }, available_currencies: ["LTC", "USDT_TRC20"], cryptocurrency: "LTC" } }) });
+    const response = await fetch("https://api.trybit.com/v2/invoice/create", { method: "POST", headers: { Authorization: `Token ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ shop_id: shop, amount: Number(checkout.amount_usd), currency: "USD", order_id: `dttvip-${checkout.id}`, add_fields: { time_to_pay: { hours: 2, minutes: 0 } } }) });
     const result = await response.json();
     if (!response.ok || result.status !== "success") {
       // Only an explicit provider rejection is safe to release.

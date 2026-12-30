@@ -144,9 +144,8 @@ Deno.serve(async (req) => {
         currency: "USD",
         order_id: orderId,
         add_fields: {
+          // No coin list: the buyer picks from the coins switched on in the Trybit project.
           time_to_pay: { hours: 2, minutes: 0 },
-          available_currencies: ["LTC", "USDT_TRC20"],
-          cryptocurrency: "LTC",
         },
       }),
     });

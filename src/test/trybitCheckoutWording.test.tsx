@@ -22,7 +22,7 @@ const PAYMENT_SOURCES = [
 ];
 
 const CHECKOUT_NOTE =
-  "Pay with cryptocurrency through Trybit. Supported coins: LTC and USDT. Any network charge appears on the Trybit payment page before you confirm.";
+  "Pay with cryptocurrency through Trybit. Supported coins: USDT, USDC, BTC, LTC, ETH, SOL, TRX, TON, BNB and more. Any network charge appears on the Trybit payment page before you confirm.";
 
 describe("Trybit payment-method wording", () => {
   it("never writes the unacceptable TryBit or old CryptoCloud spelling in saved translations", () => {
@@ -48,6 +48,17 @@ describe("Trybit payment-method wording", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /CONTINUE TO PAYMENT/ })); });
     expect(screen.getByRole("button", { name: /TRYBIT/ })).toBeInTheDocument();
     expect(screen.queryByText(/^CRYPTO$/)).not.toBeInTheDocument();
+  });
+
+  it("lets the buyer pay with any coin switched on in Trybit, not a fixed pair", () => {
+    for (const path of ["supabase/functions/vip-checkout/index.ts", "supabase/functions/cryptocloud-create-invoice/index.ts"]) {
+      const source = readFileSync(path, "utf8");
+      expect(source, path).not.toContain("available_currencies");
+      expect(source, path).not.toMatch(/cryptocurrency:\s*"/);
+    }
+    const modal = readFileSync("src/components/BuyTokensModal.tsx", "utf8");
+    expect(modal).not.toContain("LTC and USDT");
+    for (const coin of ["USDT", "USDC", "BTC", "LTC", "ETH", "SOL", "TRX", "TON", "BNB"]) expect(CHECKOUT_NOTE).toContain(coin);
   });
 
   it("keeps the checkout note translated in every offered language", () => {

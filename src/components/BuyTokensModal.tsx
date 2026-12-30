@@ -288,7 +288,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
                   <img src={trybitLogo.url} alt="" width={455} height={155} className="h-8 w-auto" />
                 </span>
                 <span className="sr-only">TRYBIT</span>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Crypto · LTC · USDT</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Crypto · USDT · USDC · BTC · LTC · ETH + more</p>
               </Button>
               {cardEnabled && <Button variant="outline"
                 onClick={() => setPayMethod("card")}
@@ -338,8 +338,8 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
                   <span className="inline-flex rounded-full bg-white px-4 py-2">
                     <img src={trybitLogo.url} alt="Trybit" width={455} height={155} className="h-10 w-auto" />
                   </span>
-                  <p className="text-[10px] text-muted-foreground mt-1">LTC · USDT · preparing for launch · test checkout</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">Pay with cryptocurrency through Trybit. Supported coins: LTC and USDT. Any network charge appears on the Trybit payment page before you confirm.</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">USDT · USDC · BTC · LTC · ETH + more · preparing for launch · test checkout</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">Pay with cryptocurrency through Trybit. Supported coins: USDT, USDC, BTC, LTC, ETH, SOL, TRX, TON, BNB and more. Any network charge appears on the Trybit payment page before you confirm.</p>
                 </div>
                 <div className="bg-secondary/50 border border-border rounded-lg p-3 text-center space-y-1">
                   <p className="text-[10px] text-muted-foreground">Trybit payments are being prepared for launch. This checkout is for provider-authorized testing only, not live sales. Testing may use real funds; do not pay unless your test method is authorized by the provider.</p>
