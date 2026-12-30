@@ -20,8 +20,23 @@ describe("cockpit dogfight rules", () => {
     const top = (input = IDLE_INPUT) => { const s = quiet(); run(s, 6, { ...input, throttle: 1 }); return s.speed; };
     const plain = top();
     expect(plain).toBeCloseTo(DF.maxSpeed, 0);
-    expect(top({ ...IDLE_INPUT, boost: true })).toBeGreaterThan(plain * 1.5);
+    expect(top({ ...IDLE_INPUT, boost: true })).toBeGreaterThan(plain * 4);
     expect(top({ ...IDLE_INPUT, power: 2 })).toBeGreaterThan(plain * 1.2);
+  });
+
+  it("the double-tap boost throws the craft near light speed", () => {
+    const s = quiet(); run(s, 6, { ...IDLE_INPUT, throttle: 1, boost: true });
+    expect(s.speed).toBeGreaterThan(DF.maxSpeed * 4);
+    expect(s.speed).toBeLessThan(DF.maxSpeed * DF.boost * 2);
+  });
+
+  it("a craft crossing an asteroid in one step still crashes into it", () => {
+    const s = quiet();
+    s.rocks = [{ id: 1, pos: v3(0, 0, -40), r: 6, hp: 2, spin: 0, seed: 0.9 }];
+    s.speed = 1400; s.throttle = 1;
+    const armor = s.shield + s.hull;
+    stepDogfight(s, { ...IDLE_INPUT, throttle: 1, boost: true }, 0.05, seeded());
+    expect(s.shield + s.hull).toBeLessThan(armor);
   });
 
   it("cannons overheat when held and recover after a rest", () => {
@@ -73,7 +88,8 @@ describe("cockpit dogfight rules", () => {
     run(s, 0.3);
     expect(s.enemies[0].mode).toBe("run");
     const before = length(v3(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z));
-    run(s, 3, { ...IDLE_INPUT, throttle: 1, boost: true });
+    // A near-light-speed boost closes the gap in a fraction of a second, so the chase is measured over that short burst.
+    run(s, 0.4, { ...IDLE_INPUT, throttle: 1, boost: true });
     const after = length(v3(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z));
     expect(after).toBeLessThan(before); // the chase closes
     expect(s.bolts.filter(bolt => !bolt.mine)).toHaveLength(0); // a running jet does not shoot
@@ -292,6 +308,9 @@ describe("crystal shards, the rear view and who shot whom", () => {
   it("any craft can brake to a quick stop, stand still while the brake is held, and fly on when it is let go", () => {
     for (const craft of CRAFT) {
       const s = newDogfight(seeded(), shipStats({ ...DEFAULT_BUILD, craft: craft.id })); s.rocks = []; s.waveIn = 9999;
+      // Straight up: at boost speed the craft would cross the whole battlefield and land on a recharge pad before the brake is ever tried.
+      s.quat = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+      expect(forward(s.quat).y).toBeGreaterThan(0.9);
       run(s, 2, { ...IDLE_INPUT, throttle: 1, boost: true });
       expect(s.speed, craft.id).toBeGreaterThan(60);
       run(s, 1, { ...IDLE_INPUT, throttle: 1, boost: true, strafe: 1, brake: true });

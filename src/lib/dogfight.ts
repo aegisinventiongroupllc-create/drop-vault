@@ -13,7 +13,8 @@ export type Power = 0 | 1 | 2;
 export const DF = {
   // Flight feel
   pitch: 1.35, yaw: 1.15, roll: 2.1, stickSnap: 6,
-  minSpeed: 18, maxSpeed: 85, boost: 1.75, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
+  // boost is the double-tap surge: it multiplies the craft's top speed, so a locked-on boost flies near light speed without reaching it.
+  minSpeed: 18, maxSpeed: 85, boost: 6.5, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
   // Cannons
   fireEvery: 0.14, boltSpeed: 1100, boltLife: 0.845, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
   boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.2,
@@ -600,11 +601,17 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.boosting = live && (gunner ? stick.boost : fly.boost);
   const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) * (gunner ? GUNNER.speed : 1) : 14;
   // The brake overrides throttle and boost: the craft stops quickly, stays still while it is held and flies on when it is let go.
+  // A recharge pad that is still holding the craft does the same: its engines must not creep the craft off the middle before it is handed back.
   const braking = live && !!fly.brake;
-  s.speed += ((braking ? 0 : cruise) - s.speed) * ease(braking ? DF.brakeRate : 2.4, dt);
-  if (braking && s.speed < 0.5) s.speed = 0;
+  const held = live && s.inHalo && s.haloHold > 0;
+  s.speed += ((braking || held ? 0 : cruise) - s.speed) * ease(braking ? DF.brakeRate : 2.4, dt);
+  // Below a twentieth of the slowest flying speed the craft is stopped: the brake's own decay leaves a tail that long at any cruise.
+  if ((braking || held) && s.speed < DF.minSpeed * 0.05) s.speed = 0;
   s.slide += ((braking ? 0 : clamp(fly.strafe, -1, 1) * DF.strafe) - s.slide) * ease(braking ? DF.brakeRate : 5, dt);
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
+  // Where the craft stood before this step: a boosting craft covers more than an asteroid is wide in one frame, so the whole
+  // path is checked against the rocks below, not just the point it lands on.
+  const movedFrom = { ...s.pos };
   s.pos = add(s.pos, vel, dt);
   for (const mark of Object.values(LANDMARKS)) {
     const off = sub(s.pos, mark.at), gap = length(off);
@@ -957,7 +964,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const rock of s.rocks) {
     const away = sub(rock.pos, s.pos), gap = length(away);
     if (gap > DF.field * 1.15) placeRock(s, rock, random, true);
-    else if (live && gap < rock.r + DF.playerR) {
+    else if (live && (gap < rock.r + DF.playerR || pathGap(movedFrom, s.pos, rock.pos) < rock.r + DF.playerR)) {
       const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
       // One crash, one hit: while the fighter is still scraping along the same rock it is pushed off without being hurt again.
       if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock", rock.pos); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }
