@@ -553,7 +553,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
     if (box.width < 8 || box.height < 8) return;
     const x = box.left - view.left, y = view.bottom - box.bottom;
     rearCam.aspect = box.width / box.height; rearCam.updateProjectionMatrix();
-    const st = rig.state; rearCam.quaternion.set(st.quat.x, st.quat.y, st.quat.z, st.quat.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z;
+    // A linked gunner's look back is behind where the seat is turned, not behind the wingman's nose.
+    const st = rig.state, back = aimQuat(st); rearCam.quaternion.set(back.x, back.y, back.z, back.w); rearCam.position.set(0, 0, rig.view === "aerial" ? 16 : 0).applyQuaternion(rearCam.quaternion); rearCam.position.x += st.pos.x; rearCam.position.y += st.pos.y; rearCam.position.z += st.pos.z;
     // The mirror follows the danger: the nearest missile in flight, or before that the jet locking on. With neither it looks straight back.
     let danger: { x: number; y: number; z: number } | undefined, near = Infinity;
     for (const torp of st.torpedoes) { if (torp.spent || torp.life <= 0) continue; const gap = Math.hypot(torp.pos.x - st.pos.x, torp.pos.y - st.pos.y, torp.pos.z - st.pos.z); if (gap < near) { near = gap; danger = torp.pos; } }

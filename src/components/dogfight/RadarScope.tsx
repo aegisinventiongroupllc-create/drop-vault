@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Rig } from "@/lib/dogfightControls";
 import { rearHeld } from "@/lib/dogfightControls";
 import { RADAR_TURN, STATION_AT, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
-import { DF, HALOS, LANDMARKS } from "@/lib/dogfight";
+import { DF, HALOS, LANDMARKS, aimQuat } from "@/lib/dogfight";
 
 const STATION = { x: STATION_AT[0], y: STATION_AT[1], z: STATION_AT[2] };
 const TAU = Math.PI * 2;
@@ -31,6 +31,8 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
     const draw = (ms: number) => {
       frame = requestAnimationFrame(draw);
       const s = rig.state, t = ms / 1000;
+      // In the gunner seat of a linked pair the scope turns with the seat, so "ahead" is where the guns point.
+      const eye = aimQuat(s);
       node.style.visibility = s.phase === "fight" && rearHeld(rig.controls) ? "hidden" : "visible";
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, side, side); ctx.translate(side / 2, side / 2);
 
@@ -75,37 +77,37 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       // Asteroids: faint specks, only the near ones.
       ctx.fillStyle = hud(0.45);
       for (const rock of s.rocks) {
-        const c = radarContact(s.pos, s.quat, rock.pos);
+        const c = radarContact(s.pos, eye, rock.pos);
         if (c.far) continue;
         ctx.fillRect(c.x * R - 0.75, -c.y * R - 0.75, 1.5, 1.5);
       }
       // Fast debris on its way: orange marks.
       ctx.fillStyle = "rgb(255 150 60)";
-      for (const chunk of s.debris) { const c = radarContact(s.pos, s.quat, chunk.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.9, 0, TAU); ctx.fill(); } }
+      for (const chunk of s.debris) { const c = radarContact(s.pos, eye, chunk.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.9, 0, TAU); ctx.fill(); } }
       // Enemy torpedoes chasing the fighter: flashing red marks.
       ctx.fillStyle = rig.calm || Math.sin(t * 18) > 0 ? "rgb(255 40 40)" : "rgb(255 215 215)";
-      for (const torp of s.torpedoes) { if (torp.spent) continue; const c = radarContact(s.pos, s.quat, torp.pos); ctx.beginPath(); ctx.arc(c.x * (R - 4), -c.y * (R - 4), 2.8, 0, TAU); ctx.fill(); }
+      for (const torp of s.torpedoes) { if (torp.spent) continue; const c = radarContact(s.pos, eye, torp.pos); ctx.beginPath(); ctx.arc(c.x * (R - 4), -c.y * (R - 4), 2.8, 0, TAU); ctx.fill(); }
       // Halo hubs: a pink ring with a cross, pinned to the rim while out of range.
       for (const hub of HALOS) {
-        const c = radarContact(s.pos, s.quat, hub), x = c.x * (R - 4), y = -c.y * (R - 4);
+        const c = radarContact(s.pos, eye, hub), x = c.x * (R - 4), y = -c.y * (R - 4);
         ctx.strokeStyle = pink(c.far ? 0.6 : 1); ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.moveTo(x - 2, y); ctx.lineTo(x + 2, y); ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 2); ctx.stroke();
       }
       // The game's goal (beacon or zone to hold): a gold square, pinned to the rim while out of range.
       if (s.goal) {
-        const c = radarContact(s.pos, s.quat, s.goal), x = c.x * (R - 4), y = -c.y * (R - 4);
+        const c = radarContact(s.pos, eye, s.goal), x = c.x * (R - 4), y = -c.y * (R - 4);
         ctx.fillStyle = "rgb(255 198 74)"; ctx.strokeStyle = "rgb(255 240 200)"; ctx.lineWidth = 1;
         ctx.fillRect(x - 3.2, y - 3.2, 6.4, 6.4); ctx.strokeRect(x - 3.2, y - 3.2, 6.4, 6.4);
       }
       // Home station: a pink diamond, pinned to the rim while it is out of range.
       {
-        const c = radarContact(s.pos, s.quat, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);
+        const c = radarContact(s.pos, eye, STATION), x = c.x * (R - 4), y = -c.y * (R - 4);
         ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 3.2, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 3.2, y); ctx.closePath();
         ctx.strokeStyle = pink(1); ctx.fillStyle = pink(c.far ? 0.25 : 0.7); ctx.fill(); ctx.stroke();
       }
       // The pink DTT globe: a pink ring, pinned to the rim while it is out of range.
       {
-        const c = radarContact(s.pos, s.quat, LANDMARKS.globe.at), x = c.x * (R - 4), y = -c.y * (R - 4);
+        const c = radarContact(s.pos, eye, LANDMARKS.globe.at), x = c.x * (R - 4), y = -c.y * (R - 4);
         ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.strokeStyle = pink(1); ctx.fillStyle = pink(c.far ? 0.25 : 0.7); ctx.fill(); ctx.stroke();
       }
       // Interceptors.
@@ -113,8 +115,8 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       for (const enemy of s.enemies) {
         if (enemy.hp <= 0) continue;
         live += 1;
-        const c = radarContact(s.pos, s.quat, enemy.pos);
-        const mark = paint(enemy.id, c.x, c.y, radarHeading(s.quat, enemy.dir), c.level);
+        const c = radarContact(s.pos, eye, enemy.pos);
+        const mark = paint(enemy.id, c.x, c.y, radarHeading(eye, enemy.dir), c.level);
         const bright = sweep < 0 ? 1 : radarGlow(t - mark.at), x = mark.x * (R - 4), y = -mark.y * (R - 4), locked = enemy.id === s.lockId;
         ctx.save(); ctx.translate(x, y);
         ctx.shadowColor = "rgb(255 60 40)"; ctx.shadowBlur = 8 * bright;
@@ -130,7 +132,7 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       for (const id of seen.keys()) if (!s.enemies.some(enemy => enemy.id === id && enemy.hp > 0)) seen.delete(id);
       // Rockets the pilot has in the air.
       ctx.fillStyle = "rgb(255 255 255 / .95)";
-      for (const missile of s.missilesOut) { const c = radarContact(s.pos, s.quat, missile.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.4, 0, TAU); ctx.fill(); } }
+      for (const missile of s.missilesOut) { const c = radarContact(s.pos, eye, missile.pos); if (!c.far) { ctx.beginPath(); ctx.arc(c.x * R, -c.y * R, 1.4, 0, TAU); ctx.fill(); } }
       ctx.restore();
 
       // The fighter itself, in the pilot's colour.

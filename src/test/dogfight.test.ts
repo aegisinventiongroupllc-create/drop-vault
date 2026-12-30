@@ -860,6 +860,15 @@ describe("linked jets stay in the fight", () => {
     for (let i = 0; i < 60 * 25; i++) { press(s, {}); closest = Math.min(closest, Math.hypot(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z)); }
     expect(closest).toBeLessThan(GUNNER.orbit + 60);
   });
+  it("the wingman carries the pair to the zone to hold, and jets cannot link in explore flight", () => {
+    const s = quiet(); s.mode = "hardpoint"; s.goal = v3(s.pos.x + 400, s.pos.y, s.pos.z + 500);
+    press(s, { link: true });
+    let closest = Infinity;
+    for (let i = 0; i < 60 * 25; i++) { press(s, {}); closest = Math.min(closest, Math.hypot(s.goal!.x - s.pos.x, s.goal!.y - s.pos.y, s.goal!.z - s.pos.z)); }
+    expect(closest).toBeLessThan(130);
+    const calm = newDogfight(seeded(), undefined, [], "explore"); press(calm, { link: true });
+    expect(calm.linked).toBe(false);
+  });
   it("no debris is thrown at a linked pair", () => {
     const s = quiet(); s.wave = 1; s.debrisIn = 0.01;
     press(s, { link: true }); press(s, {}, 120);

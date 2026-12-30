@@ -447,15 +447,20 @@ function seatStart(s: Dogfight): { yaw: number; pitch: number } {
   const to = toLocal(s.quat, sub(prey.pos, s.pos));
   return { yaw: Math.atan2(to.x, -to.z), pitch: clamp(Math.atan2(to.y, Math.hypot(to.x, to.z)), -GUNNER.pitch, GUNNER.pitch) };
 }
-/** The wingman's flying while the jets are linked: a steady path at the other jets' pace that turns back to the nearest of them once it is past GUNNER.orbit, and away from anything solid ahead. It never fires; the guns are the gunner's. */
+/** The wingman's flying while the jets are linked: a steady path at the other jets' pace toward the game's goal (the beacon, the pad for a carried beacon, the zone) or, with none, back to the nearest jet once it is past GUNNER.orbit, and away from anything solid ahead. It never fires; the guns are the gunner's. */
 function wingman(s: Dogfight): DogfightInput {
   let pitch = Math.sin(s.t * 0.14) * 0.08, yaw = Math.sin(s.t * 0.19) * 0.18;
   let prey: Enemy | undefined, near = Infinity;
   for (const enemy of s.enemies) { const gap = length(sub(enemy.pos, s.pos)); if (enemy.hp > 0 && gap < near) { near = gap; prey = enemy; } }
-  if (prey && near > GUNNER.orbit) {
-    const to = toLocal(s.quat, sub(prey.pos, s.pos)), flat = Math.hypot(to.x, to.z) || 1;
+  // Where the pair is needed: the beacon, the pad a carried beacon goes to, the zone to hold, or else the nearest jet.
+  let dest: V3 | null = prey ? prey.pos : null, keep: number = GUNNER.orbit;
+  if (s.mode === "ctf") { dest = s.carrying ? HALOS[padGuide(s).pad] : s.goal ?? dest; keep = 0; }
+  else if (s.mode === "hardpoint" && s.goal) { dest = s.goal; keep = GAME.zoneR * 0.3; }
+  const far = dest ? length(sub(dest, s.pos)) : 0;
+  if (dest && far > keep) {
+    const to = toLocal(s.quat, sub(dest, s.pos)), flat = Math.hypot(to.x, to.z) || 1;
     yaw = to.z > 0 ? (to.x >= 0 ? 1 : -1) : clamp(to.x / flat * 2.5, -1, 1);
-    pitch = clamp(to.y / near * 2.5, -0.6, 0.6);
+    pitch = clamp(to.y / far * 2.5, -0.6, 0.6);
   }
   const solid = [...Object.values(LANDMARKS).map(mark => ({ at: mark.at, r: mark.r })), ...s.rocks.map(rock => ({ at: rock.pos, r: rock.r }))];
   for (const thing of solid) {
@@ -543,7 +548,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // --- Linked jets: one press joins the wingman's craft, the next lets go. While joined the wingman flies and the stick turns the gunner seat ---
   s.linkIn = Math.max(0, s.linkIn - dt);
   if (!live) s.linked = false;
-  else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = s.linked ? seatStart(s) : { yaw: 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
+  else if (input.link && s.linkIn <= 0 && s.mode !== "explore") { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = s.linked ? seatStart(s) : { yaw: 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
   const gunner = s.linked, fly = gunner ? wingman(s) : stick;
 
   // --- Fighter ---
