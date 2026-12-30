@@ -259,7 +259,8 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       if (aura.current) { aura.current.visible = s.perk === "armor"; aura.current.scale.setScalar(95 + (calm ? 0 : Math.sin(s.t * 5) * 9)); }
       // Linked wingman craft sliding up and locking underneath, plus the shared bubble shield snapping around both craft.
       if (wingman.current) {
-        wingman.current.visible = s.linked;
+        // From the glass seat the wingman's hull would fill the view whenever the seat turns, so it is drawn from above only.
+        wingman.current.visible = s.linked && aerial;
         if (s.linked) {
           const lockIn = calm ? 1 : Math.min(1, dockElapsed / 0.55);
           const ease = 1 - Math.pow(1 - lockIn, 3);
@@ -301,7 +302,7 @@ function World({ rig, onReady, sector, grow }: { rig: Rig; onReady: () => void; 
       // The aiming circle rides on the point the guns will hit for the jet in the target box; with no jet it rests straight ahead.
       const sight = gunSight(s), far = aerial ? 420 : 2;
       if (sight) { aim.current.position.set(sight.x, sight.y, sight.z); aim.current.scale.setScalar(Math.max(aerial ? 30 : 0.13, cam.position.distanceTo(aim.current.position) * (aerial ? 0.06 : 0.065))); }
-      else { const eye = aimQuat(s), sight = v.set(0, 0, -1).applyQuaternion(tools.q.set(eye.x, eye.y, eye.z, eye.w)); aim.current.position.set(s.pos.x + sight.x * far, s.pos.y + sight.y * far, s.pos.z + sight.z * far); aim.current.scale.setScalar(aerial ? 30 : 0.13); }
+      else { const eye = aimQuat(s), sight = v.set(0, 0, -1).applyQuaternion(tools.q.set(eye.x, eye.y, eye.z, eye.w)); aim.current.position.set(s.pos.x + sight.x * far, s.pos.y + sight.y * far, s.pos.z + sight.z * far); aim.current.scale.setScalar(aerial ? 30 : s.linked ? 0.22 : 0.13); }
       // Drawn at the same size on screen with the sight up, so it stays a fine mark on a magnified target.
       if (m.zoom) aim.current.scale.multiplyScalar(1 - (1 - SIGHT.fov) * m.zoom);
       aim.current.quaternion.copy(cam.quaternion); (aim.current.material as THREE.MeshBasicMaterial).opacity = sight ? 1 : 0.55;

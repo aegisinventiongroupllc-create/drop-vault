@@ -36,7 +36,7 @@ export const DF = {
   // Jets that turn and run so the pilot can chase them: how long they run, how far they get, and how much slower they fly
   runTime: 7, runFar: 820, runSpeed: 0.88,
   // Fast debris thrown at the fighter: unguided, aimed where the fighter is heading, so any change of course clears it
-  debrisEvery: 6, debrisFrom: 540, debrisSpeed: 215, debrisLife: 6, debrisDamage: 12, debrisCount: 3, debrisSpread: 0.045, debrisNear: 70,
+  debrisEvery: 12, debrisFrom: 540, debrisSpeed: 215, debrisLife: 6, debrisDamage: 12, debrisCount: 3, debrisSpread: 0.045, debrisNear: 70,
   // Enemy torpedoes: launched by an attacking interceptor (one on the tail first), they steer after the fighter until they arrive or burn out
   torpEvery: 10, torpNear: 160, torpRange: 520, torpSpeed: 185, torpTurn: 1.5, torpLife: 8, torpDamage: 26, torpReach: 4, torpMax: 2,
   // Before launching, the interceptor needs torpLock seconds locking on; shooting it down or losing it breaks the lock. A craft hit by
@@ -106,9 +106,10 @@ export function resizeExplore(s: Dogfight, dt: number): void {
  * Linked jets: a wingman's craft locks on underneath and flies the pair while the player takes the glass gunner seat.
  * `turn` is how fast the seat swings (radians a second, all the way round), `pitch` how far it looks up or down, `speed` the pair's extra pace on two engines,
  * `wingTurn` the heavier turn rate of the joined pair, `assistCone` the gunner's wider sight/lock cone,
- * `shield` the share of each hit that gets through the pair's bubble, `gap` the seconds between link and unlink presses.
+ * `shield` the share of each hit that gets through the pair's bubble, `gap` the seconds between link and unlink presses,
+ * `cruise` the throttle the wingman holds so the pair flies at the other jets' pace, `orbit` how far from the nearest jet the wingman turns back to it.
  */
-export const GUNNER = { turn: 2.4, pitch: 1.35, speed: 1.25, wingTurn: 0.55, assistCone: 0.34, shield: 0.5, gap: 0.6 } as const;
+export const GUNNER = { turn: 2.4, pitch: 1.35, speed: 1.25, wingTurn: 0.55, assistCone: 0.34, shield: 0.5, gap: 0.6, cruise: 0.3, orbit: 300 } as const;
 export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
 
 /**
@@ -438,15 +439,30 @@ export function gunSight(s: Dogfight): V3 | null {
 export function aimQuat(s: Pick<Dogfight, "quat" | "linked" | "turret">): Q {
   return s.linked ? qmul(s.quat, qmul(turn("y", -s.turret.yaw), turn("x", s.turret.pitch))) : s.quat;
 }
-/** The wingman's flying while the jets are linked: a wide, steady flight path that turns away from anything solid ahead. It never fires; the guns are the gunner's. */
+/** Where the gunner seat looks as the jets join: at the nearest jet, or behind the pair when the sky is empty. */
+function seatStart(s: Dogfight): { yaw: number; pitch: number } {
+  let prey: Enemy | undefined, near = Infinity;
+  for (const enemy of s.enemies) { const gap = length(sub(enemy.pos, s.pos)); if (enemy.hp > 0 && gap < near) { near = gap; prey = enemy; } }
+  if (!prey) return { yaw: Math.PI, pitch: 0 };
+  const to = toLocal(s.quat, sub(prey.pos, s.pos));
+  return { yaw: Math.atan2(to.x, -to.z), pitch: clamp(Math.atan2(to.y, Math.hypot(to.x, to.z)), -GUNNER.pitch, GUNNER.pitch) };
+}
+/** The wingman's flying while the jets are linked: a steady path at the other jets' pace that turns back to the nearest of them once it is past GUNNER.orbit, and away from anything solid ahead. It never fires; the guns are the gunner's. */
 function wingman(s: Dogfight): DogfightInput {
   let pitch = Math.sin(s.t * 0.14) * 0.08, yaw = Math.sin(s.t * 0.19) * 0.18;
+  let prey: Enemy | undefined, near = Infinity;
+  for (const enemy of s.enemies) { const gap = length(sub(enemy.pos, s.pos)); if (enemy.hp > 0 && gap < near) { near = gap; prey = enemy; } }
+  if (prey && near > GUNNER.orbit) {
+    const to = toLocal(s.quat, sub(prey.pos, s.pos)), flat = Math.hypot(to.x, to.z) || 1;
+    yaw = to.z > 0 ? (to.x >= 0 ? 1 : -1) : clamp(to.x / flat * 2.5, -1, 1);
+    pitch = clamp(to.y / near * 2.5, -0.6, 0.6);
+  }
   const solid = [...Object.values(LANDMARKS).map(mark => ({ at: mark.at, r: mark.r })), ...s.rocks.map(rock => ({ at: rock.pos, r: rock.r }))];
   for (const thing of solid) {
     const to = toLocal(s.quat, sub(thing.at, s.pos)), side = Math.hypot(to.x, to.y);
     if (to.z < 0 && -to.z < thing.r + 280 && side < thing.r + 55) { yaw = to.x > 0 ? -0.85 : 0.85; pitch = to.y > 0 ? -0.6 : 0.6; break; }
   }
-  return { ...IDLE_INPUT, pitch, yaw, throttle: 0.65 };
+  return { ...IDLE_INPUT, pitch, yaw, throttle: clamp((GUNNER.cruise - s.throttle) * 4, -1, 1) };
 }
 
 /** What the craft is running low on, for the display: empty while all is well, on a pad, in explore flight or once the round is over. */
@@ -527,7 +543,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // --- Linked jets: one press joins the wingman's craft, the next lets go. While joined the wingman flies and the stick turns the gunner seat ---
   s.linkIn = Math.max(0, s.linkIn - dt);
   if (!live) s.linked = false;
-  else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = { yaw: s.linked ? Math.PI : 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
+  else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = s.linked ? seatStart(s) : { yaw: 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
   const gunner = s.linked, fly = gunner ? wingman(s) : stick;
 
   // --- Fighter ---
@@ -814,7 +830,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
 
   // --- Fast debris: thrown from ahead at where the fighter is heading; it flies straight, so turning or sliding clears it ---
-  if (live && s.wave >= 1) {
+  // None is thrown at a linked pair: the gunner is not flying and could not steer clear.
+  if (live && s.wave >= 1 && !gunner) {
     s.debrisIn -= dt;
     if (s.debrisIn <= 0) {
       s.debrisIn = DF.debrisEvery + random() * 5;

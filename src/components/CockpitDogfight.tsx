@@ -536,8 +536,8 @@ export default function CockpitDogfight() {
 
   const goal = gauges.goal;
   /** The perk in use, with its seconds left, in a row of its own. */
-  const perkBar = flying && <div className={`pointer-events-none flex max-w-[15rem] flex-col gap-1 ${tall ? "items-end" : "items-start"}`}>
-    <div className={`flex flex-wrap gap-1.5 ${tall ? "justify-end" : "justify-start"}`}>
+  const perkBar = flying && <div className={`pointer-events-none flex min-w-0 flex-col items-start gap-1 ${tall ? "max-w-[8.5rem]" : "max-w-[15rem]"}`}>
+    <div className={`flex gap-1.5 ${tall ? "flex-col items-start" : "flex-wrap justify-start"}`}>
       {!docked && !comms && !choosing && <button type="button" data-testid="mode-switch" data-mode={explore ? "explore" : "fight"} onPointerDown={event => event.stopPropagation()} onClick={() => (explore ? start(undefined, "tdm") : startExplore())} className="hud-panel pointer-events-auto min-h-9 px-2.5 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>{explore ? GALAXY_COPY.fightMode : GALAXY_COPY.exploreMode}</button>}
       {!explore && !docked && !comms && <button type="button" data-testid="link-jets" aria-pressed={gauges.linked} onPointerDown={event => event.stopPropagation()} onClick={() => { game.controls.linkQ = true; }} className="hud-panel pointer-events-auto min-h-9 px-2.5 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: gauges.linked ? "0 0 14px hsl(var(--primary))" : undefined }}>{gauges.linked ? GALAXY_COPY.unlinkJets : GALAXY_COPY.linkJets}</button>}
     </div>
@@ -614,7 +614,7 @@ export default function CockpitDogfight() {
                 </div>)}
                 <dt>{craft.heavy.code}</dt><dd className="text-primary">{gauges.heavy}</dd>
               </dl>}
-              {!tall && touch && perkBar}
+              {touch && perkBar}
               {!tall && card}
             </div>
             {/* Rear view frame: the scene draws the look back into it and decides when it shows. By itself it is a small mirror; held, it is large. */}
@@ -674,12 +674,11 @@ export default function CockpitDogfight() {
         <p aria-hidden="true" className="hud-label pointer-events-none absolute bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] w-28 text-center text-[9px]">{GALAXY_COPY.steer}</p>
         {/* Thumb buttons, the same in either direction the phone is held: the five moves on top, then what each weapon button needs, then the craft's three weapons. */}
         <div data-testid="thumb-buttons" className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
-          {tall && perkBar}
           <div data-testid="move-buttons" className={`grid gap-2 ${tall ? "grid-cols-3" : "grid-cols-6"}`}>
             <button type="button" data-testid="rear-button" {...hold("rearBtn")} className={`${round} h-12 w-12 px-1 text-[8px] leading-tight`}>{GALAXY_COPY.rear}</button>
             <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
-            <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>
-            <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>
+            {!gauges.linked && <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>}
+            {!gauges.linked && <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>}
             <button type="button" data-testid="zoom-button" data-locked={zoomOn ? "" : undefined} aria-pressed={zoomOn} onPointerDown={zoomTapped} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.zoom}</button>
             <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(event.timeStamp); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
           </div>

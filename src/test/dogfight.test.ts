@@ -786,7 +786,7 @@ describe("health and ammo hubs catch a craft", () => {
 
 describe("linked jets: the gunner seat", () => {
   const press = (s: Dogfight, input: Partial<DogfightInput>, frames = 1) => { for (let i = 0; i < frames; i++) stepDogfight(s, { ...IDLE_INPUT, ...input }, STEP, seeded()); };
-  it("one press links and faces the seat backward, the next lets go, and a held press does not flicker", () => {
+  it("one press links and faces the seat backward in an empty sky, the next lets go, and a held press does not flicker", () => {
     const s = newDogfight(seeded());
     press(s, { link: true });
     expect(s.linked).toBe(true); expect(Math.abs(s.turret.yaw)).toBeCloseTo(Math.PI); expect(s.events).toContain("link");
@@ -837,12 +837,33 @@ describe("linked jets: the gunner seat", () => {
     const pair = newDogfight(seeded()), solo = newDogfight(seeded());
     press(pair, { link: true }); press(pair, {}, 60 * 6); press(solo, { throttle: 1 }, 60 * 6);
     expect(pair.phase).toBe("fight");
-    expect(pair.speed).toBeGreaterThan(solo.speed * 1.1);
-    expect(pair.speed).toBeLessThan(solo.speed * 1.5);
+    // The pair keeps to the other jets' pace so they stay in reach of the seat's guns.
+    expect(pair.speed).toBeGreaterThan(DF.enemySpeed * 0.7);
+    expect(pair.speed).toBeLessThan(DF.enemySpeed * 1.2);
+    expect(pair.speed).toBeLessThan(solo.speed);
     const boosted = newDogfight(seeded());
     press(boosted, { link: true }); press(boosted, { boost: true }, 60 * 6);
     expect(boosted.speed).toBeGreaterThan(pair.speed * 1.3);
     expect(GUNNER.shield).toBe(0.5);
+  });
+});
+
+describe("linked jets stay in the fight", () => {
+  const press = (s: Dogfight, input: Partial<DogfightInput>, frames = 1) => { for (let i = 0; i < frames; i++) stepDogfight(s, { ...IDLE_INPUT, ...input }, STEP, seeded()); };
+  it("the seat opens facing the nearest jet and the wingman turns back to a jet left behind", () => {
+    const s = quiet();
+    s.enemies.push(dummy(0, { pos: v3(s.pos.x + 500, s.pos.y, s.pos.z + 700), speed: 0 }));
+    press(s, { link: true });
+    const to = v3(500, 0, 700), far = Math.hypot(to.x, to.z), look = forward(aimQuat(s));
+    expect((look.x * to.x + look.z * to.z) / far).toBeGreaterThan(0.95);
+    let closest = far;
+    for (let i = 0; i < 60 * 25; i++) { press(s, {}); closest = Math.min(closest, Math.hypot(s.enemies[0].pos.x - s.pos.x, s.enemies[0].pos.y - s.pos.y, s.enemies[0].pos.z - s.pos.z)); }
+    expect(closest).toBeLessThan(GUNNER.orbit + 60);
+  });
+  it("no debris is thrown at a linked pair", () => {
+    const s = quiet(); s.wave = 1; s.debrisIn = 0.01;
+    press(s, { link: true }); press(s, {}, 120);
+    expect(s.debris).toHaveLength(0);
   });
 });
 
