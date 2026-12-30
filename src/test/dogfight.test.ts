@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BAR_STEPS, barStep } from "@/components/dogfight/FlagPins";
-import { DF, GUNNER, HALOS, IDLE_INPUT, LANDMARKS, forward, gunSight, length, newDogfight, rotate, stepDogfight, toLocal, v3, waveSize, type Dogfight, type DogfightInput, type Enemy, type PerkKind } from "@/lib/dogfight";
+import { DF, GUNNER, HALOS, IDLE_INPUT, LANDMARKS, aimQuat, forward, gunSight, length, newDogfight, rotate, stepDogfight, toLocal, v3, waveSize, type Dogfight, type DogfightInput, type Enemy, type PerkKind } from "@/lib/dogfight";
 
 function seeded(seed = 7) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const STEP = 1 / 60;
@@ -814,14 +814,61 @@ describe("linked jets: the gunner seat", () => {
     const solo = newDogfight(seeded()); press(solo, { fire: true, alt: true }, 60 * 20);
     expect(solo.heat).toBeGreaterThan(0);
   });
-  it("the wingman flies the pair faster than one jet and the shared bubble halves each hit", () => {
+  it("the gunner seat stabilizes against wingman turns and hits targets in its wider aim cone", () => {
+    const s = quiet(); press(s, { link: true });
+    const before = forward(aimQuat(s));
+    press(s, {}, 60 * 2);
+    const after = forward(aimQuat(s));
+    // Wingman turns the craft underneath, yet the stabilized gunner sight stays nearly steady.
+    expect(before.x * after.x + before.y * after.y + before.z * after.z).toBeGreaterThan(0.95);
+    // A target outside the solo cone (0.2 rad) but inside GUNNER.assistCone (0.34 rad) gets a sight and takes hits.
+    const shot = quiet(); press(shot, { link: true });
+    shot.speed = 0; shot.throttle = 0;
+    const aimDir = forward(aimQuat(shot));
+    const off = rotate(aimQuat(shot), v3(Math.sin(0.27), 0, -Math.cos(0.27)));
+    shot.enemies.push(dummy(0, { pos: v3(shot.pos.x + off.x * 260, shot.pos.y + off.y * 260, shot.pos.z + off.z * 260), speed: 0 }));
+    press(shot, {}, 2);
+    expect(gunSight(shot)).not.toBeNull();
+    expect(aimDir.z).toBeGreaterThan(0.9);
+    for (let i = 0; i < 60 * 5 && shot.kills === 0; i++) press(shot, { fire: true });
+    expect(shot.kills).toBe(1);
+  });
+  it("the wingman flies the pair at a steady twin-engine pace and the shared bubble halves each hit", () => {
     const pair = newDogfight(seeded()), solo = newDogfight(seeded());
     press(pair, { link: true }); press(pair, {}, 60 * 6); press(solo, { throttle: 1 }, 60 * 6);
-    expect(pair.phase).toBe("fight"); expect(pair.speed).toBeGreaterThan(solo.speed * 1.8);
+    expect(pair.phase).toBe("fight");
+    expect(pair.speed).toBeGreaterThan(solo.speed * 1.1);
+    expect(pair.speed).toBeLessThan(solo.speed * 1.5);
     const boosted = newDogfight(seeded());
     press(boosted, { link: true }); press(boosted, { boost: true }, 60 * 6);
     expect(boosted.speed).toBeGreaterThan(pair.speed * 1.3);
     expect(GUNNER.shield).toBe(0.5);
+  });
+});
+
+describe("computer fighter flight spread and passes", () => {
+  it("breaks off earlier for longer wide passes and does not rubber-band at 900 units", () => {
+    const s = quiet(); s.speed = 0; s.throttle = 0;
+    s.enemies.push(dummy(-175, { mode: "attack", speed: DF.enemySpeed, dir: v3(0, 0, 1), phase: 0.4 }));
+    run(s, 0.2);
+    expect(s.enemies[0].mode).toBe("break");
+    expect(s.enemies[0].modeT).toBeGreaterThanOrEqual(DF.breakTime - 0.3);
+    // At 1000 units out, a computer pilot flies at normal speed instead of 2.5x catch-up.
+    const far = quiet(); far.speed = 0; far.throttle = 0;
+    far.enemies.push(dummy(-1000, { mode: "attack", speed: DF.enemySpeed, dir: v3(0, 0, 1), phase: 0 }));
+    const startZ = far.enemies[0].pos.z;
+    run(far, 1);
+    expect(Math.abs(far.enemies[0].pos.z - startZ)).toBeLessThan(DF.enemySpeed * 1.2);
+  });
+  it("multiple attacking fighters flank from different angles instead of stacking on one line", () => {
+    const s = quiet(); s.speed = 0; s.throttle = 0;
+    s.enemies.push(
+      dummy(-550, { id: 901, mode: "attack", speed: DF.enemySpeed, dir: v3(0, 0, 1), phase: 0 }),
+      dummy(-550, { id: 902, mode: "attack", speed: DF.enemySpeed, dir: v3(0, 0, 1), phase: Math.PI }),
+    );
+    run(s, 2.5);
+    const sep = length(v3(s.enemies[0].pos.x - s.enemies[1].pos.x, s.enemies[0].pos.y - s.enemies[1].pos.y, s.enemies[0].pos.z - s.enemies[1].pos.z));
+    expect(sep).toBeGreaterThan(40);
   });
 });
 

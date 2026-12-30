@@ -26,7 +26,7 @@ export const DF = {
   shield: 100, hull: 100, regenDelay: 3, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
   // Interceptors
   waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
-  enemyAim: 0.09, enemyRange: 460, breakAt: 125, radar: 800,
+  enemyAim: 0.09, enemyRange: 460, breakAt: 185, breakTime: 4.5, breakFar: 820, rejoinAt: 1400, rejoinSpeed: 1.45, radar: 800,
   // Asteroids
   rocks: 46, field: 520, maxSparks: 520,
   // Asteroid debris: a broken asteroid throws unguided crystal chunks at the interceptor on the fighter's tail, who tries to dodge them
@@ -34,7 +34,7 @@ export const DF = {
   // How far ahead (seconds of debris flight) the sharpest pilot reacts, how close a chunk must pass to matter, and how hard they turn away
   dodgeSee: 0.7, dodgeGap: 26, dodgeTurn: 2,
   // Jets that turn and run so the pilot can chase them: how long they run, how far they get, and how much slower they fly
-  runTime: 7, runFar: 600, runSpeed: 0.88,
+  runTime: 7, runFar: 820, runSpeed: 0.88,
   // Fast debris thrown at the fighter: unguided, aimed where the fighter is heading, so any change of course clears it
   debrisEvery: 6, debrisFrom: 540, debrisSpeed: 215, debrisLife: 6, debrisDamage: 12, debrisCount: 3, debrisSpread: 0.045, debrisNear: 70,
   // Enemy torpedoes: launched by an attacking interceptor (one on the tail first), they steer after the fighter until they arrive or burn out
@@ -105,9 +105,10 @@ export function resizeExplore(s: Dogfight, dt: number): void {
 /**
  * Linked jets: a wingman's craft locks on underneath and flies the pair while the player takes the glass gunner seat.
  * `turn` is how fast the seat swings (radians a second, all the way round), `pitch` how far it looks up or down, `speed` the pair's extra pace on two engines,
+ * `wingTurn` the heavier turn rate of the joined pair, `assistCone` the gunner's wider sight/lock cone,
  * `shield` the share of each hit that gets through the pair's bubble, `gap` the seconds between link and unlink presses.
  */
-export const GUNNER = { turn: 2.6, pitch: 1.35, speed: 2.1, shield: 0.5, gap: 0.6 } as const;
+export const GUNNER = { turn: 2.4, pitch: 1.35, speed: 1.25, wingTurn: 0.55, assistCone: 0.34, shield: 0.5, gap: 0.6 } as const;
 export const GAME = { beacons: 3, beaconFar: 620, beaconGrab: 45, zoneR: 130, zoneFar: 420, zoneHold: 45, zoneMove: 15, teamSize: 10, sky: 3, duelEvery: 9 } as const;
 
 /**
@@ -419,7 +420,7 @@ function throwShards(s: Dogfight, from: V3, random: () => number) {
 
 /** Where a shot must be sent to meet a jet: ahead of it by its own flight, less the shooter's own drift. */
 function leadPoint(from: V3, vel: V3, enemy: Enemy, speed: number): V3 { const time = length(sub(enemy.pos, from)) / speed; return add(add(enemy.pos, enemy.dir, enemy.speed * time), vel, -time); }
-const inAssist = (from: V3, ahead: V3, lead: V3) => Math.acos(clamp(dot(unit(sub(lead, from)), ahead), -1, 1)) < DF.assistCone;
+const inAssist = (from: V3, ahead: V3, lead: V3, cone: number = DF.assistCone) => Math.acos(clamp(dot(unit(sub(lead, from)), ahead), -1, 1)) < cone;
 /**
  * Where the aiming circle belongs: on the point the main guns will shoot at for the jet in the target box, or null when no jet is
  * in reach of the guns' aim (the circle then rests straight ahead). The guns use the same point, so the circle never lies.
@@ -431,21 +432,21 @@ export function gunSight(s: Dogfight): V3 | null {
   const ahead = forward(s.quat), right = rotate(s.quat, v3(1, 0, 0));
   const vel = add({ x: ahead.x * s.speed, y: ahead.y * s.speed, z: ahead.z * s.speed }, right, s.slide);
   const lead = leadPoint(s.pos, vel, target, s.ship.primary.speed);
-  return inAssist(s.pos, forward(aimQuat(s)), lead) ? lead : null;
+  return inAssist(s.pos, forward(aimQuat(s)), lead, s.linked ? GUNNER.assistCone : DF.assistCone) ? lead : null;
 }
 /** Where the guns point: the craft's nose, or wherever the gunner seat is turned while the jets are linked. */
 export function aimQuat(s: Pick<Dogfight, "quat" | "linked" | "turret">): Q {
   return s.linked ? qmul(s.quat, qmul(turn("y", -s.turret.yaw), turn("x", s.turret.pitch))) : s.quat;
 }
-/** The wingman's flying while the jets are linked: a wide, steady weave at good speed that turns away from anything solid ahead. It never fires; the guns are the gunner's. */
+/** The wingman's flying while the jets are linked: a wide, steady flight path that turns away from anything solid ahead. It never fires; the guns are the gunner's. */
 function wingman(s: Dogfight): DogfightInput {
-  let pitch = Math.sin(s.t * 0.23) * 0.16, yaw = Math.sin(s.t * 0.31) * 0.3;
+  let pitch = Math.sin(s.t * 0.14) * 0.08, yaw = Math.sin(s.t * 0.19) * 0.18;
   const solid = [...Object.values(LANDMARKS).map(mark => ({ at: mark.at, r: mark.r })), ...s.rocks.map(rock => ({ at: rock.pos, r: rock.r }))];
   for (const thing of solid) {
     const to = toLocal(s.quat, sub(thing.at, s.pos)), side = Math.hypot(to.x, to.y);
-    if (to.z < 0 && -to.z < thing.r + 260 && side < thing.r + 45) { yaw = to.x > 0 ? -1 : 1; pitch = to.y > 0 ? -0.7 : 0.7; break; }
+    if (to.z < 0 && -to.z < thing.r + 280 && side < thing.r + 55) { yaw = to.x > 0 ? -0.85 : 0.85; pitch = to.y > 0 ? -0.6 : 0.6; break; }
   }
-  return { ...IDLE_INPUT, pitch, yaw, throttle: 1 };
+  return { ...IDLE_INPUT, pitch, yaw, throttle: 0.65 };
 }
 
 /** What the craft is running low on, for the display: empty while all is well, on a pad, in explore flight or once the round is over. */
@@ -528,12 +529,6 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (!live) s.linked = false;
   else if (input.link && s.linkIn <= 0) { s.linked = !s.linked; s.linkIn = GUNNER.gap; s.turret = { yaw: s.linked ? Math.PI : 0, pitch: 0 }; s.events.push(s.linked ? "link" : "unlink"); }
   const gunner = s.linked, fly = gunner ? wingman(s) : stick;
-  if (gunner) {
-    const slow = input.zoom ? DF.zoomTurn : 1;
-    const round = s.turret.yaw + clamp(stick.yaw, -1, 1) * GUNNER.turn * slow * dt;
-    s.turret.yaw = round - Math.PI * 2 * Math.floor((round + Math.PI) / (Math.PI * 2));
-    s.turret.pitch = clamp(s.turret.pitch + clamp(stick.pitch, -1, 1) * GUNNER.turn * slow * dt, -GUNNER.pitch, GUNNER.pitch);
-  }
 
   // --- Fighter ---
   if (live && input.power !== null && input.power !== s.power) { s.power = input.power; s.events.push("power"); }
@@ -552,9 +547,18 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (sighted !== s.zoomed) { s.zoomed = sighted; if (live) s.events.push(sighted ? "zoomIn" : "zoomOut"); }
   const fine = s.zoomed ? DF.zoomTurn : 1;
   const snap = ease(DF.stickSnap, dt);
-  s.rates.p += (clamp(fly.pitch, -1, 1) * DF.pitch * s.ship.turn * (gunner ? 1 : fine) - s.rates.p) * snap;
-  s.rates.y += (clamp(fly.yaw, -1, 1) * DF.yaw * s.ship.turn * (gunner ? 1 : fine) - s.rates.y) * snap;
-  s.rates.r += (clamp(fly.roll, -1, 1) * DF.roll * s.ship.turn * (gunner ? 1 : fine) - s.rates.r) * snap;
+  const turnScale = gunner ? GUNNER.wingTurn : fine;
+  s.rates.p += (clamp(fly.pitch, -1, 1) * DF.pitch * s.ship.turn * turnScale - s.rates.p) * snap;
+  s.rates.y += (clamp(fly.yaw, -1, 1) * DF.yaw * s.ship.turn * turnScale - s.rates.y) * snap;
+  s.rates.r += (clamp(fly.roll, -1, 1) * DF.roll * s.ship.turn * turnScale - s.rates.r) * snap;
+  // Stabilize the gunner seat against the wingman's turn so banking does not jerk the crosshair off target.
+  if (gunner) {
+    const slow = input.zoom ? DF.zoomTurn : 1;
+    const round = s.turret.yaw + (clamp(stick.yaw, -1, 1) * GUNNER.turn * slow - s.rates.y) * dt;
+    s.turret.yaw = round - Math.PI * 2 * Math.floor((round + Math.PI) / (Math.PI * 2));
+    const pitchStep = (clamp(stick.pitch, -1, 1) * GUNNER.turn * slow - s.rates.p * Math.cos(s.turret.yaw)) * dt;
+    s.turret.pitch = clamp(s.turret.pitch + pitchStep, -GUNNER.pitch, GUNNER.pitch);
+  }
   // --- Backflip: the nose comes up and over, then the craft rolls level, facing the way it came ---
   s.flipIn = Math.max(0, s.flipIn - dt);
   if (live && input.flip && !gunner) {
@@ -639,11 +643,12 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // --- Target lock: the interceptor nearest the crosshair ---
   // The guns follow the gunner seat while the jets are linked, and the craft's nose otherwise.
   const eye = aimQuat(s), sight = gunner ? forward(eye) : ahead, sightRight = gunner ? rotate(eye, v3(1, 0, 0)) : right, sightUp = gunner ? rotate(eye, v3(0, 1, 0)) : up;
+  const aimCone = gunner ? GUNNER.assistCone : DF.lockCone;
   const aimAt = (enemy: Enemy) => { const to = sub(enemy.pos, s.pos), gap = length(to); return { gap, angle: Math.acos(clamp(dot(to, sight) / (gap || 1), -1, 1)) }; };
   let target = s.enemies.find(enemy => enemy.id === s.lockId);
-  if (target) { const held = aimAt(target); if (held.gap > DF.lockRange || held.angle > DF.lockCone * DF.lockHold) target = undefined; }
+  if (target) { const held = aimAt(target); if (held.gap > DF.lockRange || held.angle > aimCone * DF.lockHold) target = undefined; }
   if (!target && live) {
-    let best: number = DF.lockCone;
+    let best: number = aimCone;
     for (const enemy of s.enemies) { const seen = aimAt(enemy); if (seen.gap <= DF.lockRange && seen.angle < best) { best = seen.angle; target = enemy; } }
     s.lock = 0;
   }
@@ -670,7 +675,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       if (prey) aim = leadOn(prey, gun.speed);
     } else if (target) {
       const lead = leadOn(target, gun.speed);
-      if (inAssist(s.pos, sight, lead)) aim = lead;
+      if (inAssist(s.pos, sight, lead, aimCone)) aim = lead;
     }
     for (let i = 0; i < gun.barrels; i++) {
       const side = gun.barrels === 1 ? 0 : (i / (gun.barrels - 1)) * 2 - 1;
@@ -769,23 +774,26 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       if (length(off) < DF.dodgeGap) { clear = length(off) > 1 ? unit(off) : sideways; break; }
     }
     let want: V3;
+    const upSide = cross(line, sideways);
     if (clear) want = unit(add(clear, enemy.dir, 0.35));
     else if (enemy.mode === "attack") {
-      want = unit(add(add(line, sideways, weave), cross(line, sideways), 0.5 * weave * Math.cos(s.t + enemy.phase)));
+      // Spread out and flank from each pilot's own angle when far, curving into a firing run as they close.
+      const flank = clamp((gap - 240) / 360, 0, 1) * 0.55;
+      want = unit(add(add(line, sideways, weave + flank * Math.cos(enemy.phase)), upSide, 0.5 * weave * Math.cos(s.t + enemy.phase) + flank * 0.65 * Math.sin(enemy.phase)));
       if (gap < DF.breakAt) {
-        enemy.mode = "break"; enemy.modeT = 2 + random() * 1.6; enemy.passes = (enemy.passes ?? 0) + 1;
-        enemy.breakDir = unit(add(add(sideways, cross(line, sideways), random() * 2 - 1), line, -0.35));
+        enemy.mode = "break"; enemy.modeT = DF.breakTime + random() * 3; enemy.passes = (enemy.passes ?? 0) + 1;
+        enemy.breakDir = unit(add(add(sideways, upSide, (random() * 2 - 1) * 0.9), line, -0.55));
         if (random() < 0.5) enemy.breakDir = { x: -enemy.breakDir.x, y: -enemy.breakDir.y, z: -enemy.breakDir.z };
       }
     } else if (enemy.mode === "run") {
       // Running: straight away from the fighter with a weave, a little slower so a boosting pilot closes in.
-      want = unit(add(add({ x: -line.x, y: -line.y, z: -line.z }, sideways, weave * 0.8), cross(line, sideways), 0.4 * weave * Math.cos(s.t + enemy.phase)));
+      want = unit(add(add({ x: -line.x, y: -line.y, z: -line.z }, sideways, weave * 0.8), upSide, 0.4 * weave * Math.cos(s.t + enemy.phase)));
       enemy.modeT -= dt;
       if (enemy.modeT <= 0 || gap > DF.runFar) enemy.mode = "attack";
     } else {
       want = unit(add(enemy.breakDir, sideways, weave));
       enemy.modeT -= dt;
-      if (enemy.modeT <= 0 || gap > 520) {
+      if (enemy.modeT <= 0 || gap > DF.breakFar) {
         // Every second pass the pilot turns tail instead of coming straight back, so the fighter gets a jet to chase.
         if (enemy.mode === "break" && (enemy.passes ?? 0) % 2 === Math.floor(enemy.phase) % 2 && gap < DF.runFar) { enemy.mode = "run"; enemy.modeT = DF.runTime + (enemy.phase % 1) * 3; }
         else enemy.mode = "attack";
@@ -794,7 +802,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const before = enemy.dir;
     enemy.dir = steerDir(enemy.dir, want, DF.enemyTurn * (clear ? DF.dodgeTurn : hunted ? 1.3 : 1) * dt);
     enemy.bank += (clamp(dot(cross(before, enemy.dir), v3(0, 1, 0)) / (dt || 1), -1, 1) * 0.9 - enemy.bank) * ease(4, dt);
-    enemy.pos = add(enemy.pos, enemy.dir, enemy.speed * (gap > 900 ? 2.5 : enemy.mode === "run" ? DF.runSpeed : 1) * dt);
+    enemy.pos = add(enemy.pos, enemy.dir, enemy.speed * (gap > DF.rejoinAt ? DF.rejoinSpeed : enemy.mode === "run" ? DF.runSpeed : 1) * dt);
     enemy.fireIn -= dt;
     // Nobody opens fire on a craft they cannot see: an invisible fighter is searched for at its last glimpse, never shot at.
     if (live && !ghost && enemy.mode === "attack" && enemy.fireIn <= 0 && gap < DF.enemyRange && gap > 40 && dot(enemy.dir, line) > Math.cos(DF.enemyAim)) {
