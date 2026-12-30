@@ -175,7 +175,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
 
   const handleStartCheckout = async () => {
     if (isEntryPass && !entryOffer?.open) { setError("Customer entry checkout is not open."); return; }
-    if (!cryptoEnabled) { setError("TryBit payments are being prepared for launch; crypto checkout is not open yet."); return; }
+    if (!cryptoEnabled) { setError("Trybit payments are being prepared for launch; crypto checkout is not open yet."); return; }
     if (!allAgreed) { setError("Please confirm you agree to the policies before paying."); return; }
     if (!(await requireSession())) return;
     setStep("processing");
@@ -190,7 +190,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
       if (data?.error) throw new Error(data.error);
       setCheckout(data as Checkout);
       setStep("awaiting");
-      // Open the hosted CryptoCloud checkout in a new tab
+      // Open the hosted Trybit checkout in a new tab
       window.open((data as Checkout).invoice_url, "_blank", "noopener,noreferrer");
     } catch (err: any) {
       setError(err.message || "Checkout failed. Please try again.");
@@ -283,8 +283,8 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
                 onClick={() => setPayMethod("crypto")}
                 className={`h-auto flex-col whitespace-normal rounded-xl border-2 p-3 text-center transition-all ${payMethod === "crypto" ? "border-primary bg-primary/5 neon-glow-sm" : "border-border bg-secondary/50"}`}
               >
-                <p className="text-sm font-bold text-foreground">CRYPTO</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">LTC · USDT</p>
+                <p className="text-sm font-bold text-foreground">TRYBIT</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Crypto · LTC · USDT</p>
               </Button>
               {cardEnabled && <Button variant="outline"
                 onClick={() => setPayMethod("card")}
@@ -297,7 +297,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
             <p role="status" className="text-xs text-muted-foreground text-center">
               {checkingPayments ? "Checking payment availability…" : !cardEnabled && !cryptoEnabled
                 ? "We’re getting payments ready for launch. Checkout is not open yet; no payment will be taken."
-                : !cardEnabled ? "CCBill card payments are being prepared for launch; card checkout is not open yet." : !cryptoEnabled ? "TryBit payments are being prepared for launch; crypto checkout is not open yet." : ""}
+                : !cardEnabled ? "CCBill card payments are being prepared for launch; card checkout is not open yet." : !cryptoEnabled ? "Trybit payments are being prepared for launch; crypto checkout is not open yet." : ""}
             </p>
 
             {/* Order summary — shown for both methods */}
@@ -331,11 +331,12 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
               <>
                 <div className="bg-primary/5 border-2 border-primary rounded-xl p-4 text-center neon-glow-sm">
                   <p className="text-[10px] text-muted-foreground font-bold tracking-wider mb-1">PAYING WITH</p>
-                  <p className="text-2xl font-bold text-primary">LTC · USDT</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">TryBit · preparing for launch · test checkout</p>
+                  <p className="text-2xl font-bold text-primary">TRYBIT</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">LTC · USDT · preparing for launch · test checkout</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">Pay with cryptocurrency through Trybit. Supported coins: LTC and USDT. Any network charge appears on the Trybit payment page before you confirm.</p>
                 </div>
                 <div className="bg-secondary/50 border border-border rounded-lg p-3 text-center space-y-1">
-                  <p className="text-[10px] text-muted-foreground">TryBit payments are being prepared for launch. This checkout is for provider-authorized testing only, not live sales. Testing may use real funds; do not pay unless your test method is authorized by the provider.</p>
+                  <p className="text-[10px] text-muted-foreground">Trybit payments are being prepared for launch. This checkout is for provider-authorized testing only, not live sales. Testing may use real funds; do not pay unless your test method is authorized by the provider.</p>
                   <p className="text-[10px] text-muted-foreground">Crypto transactions are <span className="text-foreground font-bold">irreversible</span>. Refund exceptions follow the DTT Refund Policy and applicable law.</p>
                 </div>
               </>
@@ -429,7 +430,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
             </div>
             <h3 className="text-lg font-bold text-foreground font-display tracking-wider">COMPLETE YOUR PAYMENT</h3>
             <p className="text-xs text-muted-foreground">
-              Your TryBit checkout opened in a new tab. Your {isRequest ? "request is marked paid" : isEntryPass ? "pass activates" : "tokens credit"} only after payment is verified. You can keep this window open.
+              Your Trybit checkout opened in a new tab. Your {isRequest ? "request is marked paid" : isEntryPass ? "pass activates" : "tokens credit"} only after payment is verified. You can keep this window open.
             </p>
 
             <a href={checkout.invoice_url} target="_blank" rel="noopener noreferrer" className="block">

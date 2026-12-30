@@ -87,7 +87,7 @@ export default function LifetimeUpgradeStore({ creatorId }: { creatorId?: string
         ))}
       </div>
       <p className="text-xs font-semibold text-gold">🎂 New VIP pass batch every year on the founder's birthday — May 1 at midnight (New York time). Next batch: {nextVipBatch().toLocaleDateString(undefined, { dateStyle: "long" })}.</p>
-      <p className="text-[10px] text-muted-foreground">500 Pro and 500 Elite worldwide, 1,000 total. First come, first served. Pending invoices reserve a place; unpaid expiry must be confirmed by TryBit.</p>
+      <p className="text-[10px] text-muted-foreground">500 Pro and 500 Elite worldwide, 1,000 total. First come, first served. Pending invoices reserve a place; unpaid expiry must be confirmed by Trybit.</p>
       <p className="text-xs leading-relaxed text-muted-foreground">{REFUND_SUMMARY}</p>
       <Button variant="outline" size="sm" disabled={checking} onClick={() => setRefresh(n => n + 1)}>{checking ? "CHECKING…" : "CHECK PAYMENT & AVAILABILITY"}</Button>
       {selected && <VipCheckoutDialog pass={selected} onClose={() => setSelected(null)} onCreated={() => { setSelected(null); setRefresh(n => n + 1); }} />}

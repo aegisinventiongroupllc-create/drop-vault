@@ -478,7 +478,7 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
                   <RequestDelivery request={req} role="customer" onChange={refreshReqs} />
                   {req.status === "accepted" && (
                     <Button variant="neon" size="sm" className="w-full mt-2" disabled={reqBusy} onClick={() => setPayRequest(req)}>
-                      PAY ${(Number(req.amount_usd) + 5).toFixed(2)} WITH CRYPTO
+                      PAY ${(Number(req.amount_usd) + 5).toFixed(2)} WITH TRYBIT
                     </Button>
                   )}
                   {req.status === "declined" && (

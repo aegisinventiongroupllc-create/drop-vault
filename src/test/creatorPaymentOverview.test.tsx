@@ -13,6 +13,6 @@ describe("public creator payment overview", () => {
     render(<CreatorPaymentOverview />);
     expect(screen.queryByText(/Crypto or bank payouts · planned/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/payout process/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/We’re preparing TryBit crypto payments for launch\./)).toBeInTheDocument();
+    expect(screen.getByText(/We’re preparing Trybit crypto payments for launch\./)).toBeInTheDocument();
   });
 });

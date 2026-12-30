@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
     });
     if (body?.probe === true) return json({ enabled });
     if (!enabled || !SUPABASE_URL || !SERVICE_ROLE) {
-      return json({ error: "TryBit checkout is unavailable pending approval and verified checkout.", enabled: false }, 503);
+      return json({ error: "Trybit checkout is unavailable pending approval and verified checkout.", enabled: false }, 503);
     }
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
@@ -153,14 +153,14 @@ Deno.serve(async (req) => {
 
     const ccJson = await ccRes.json();
     if (!ccRes.ok || ccJson?.status !== "success") {
-      console.error("CryptoCloud error", ccJson);
+      console.error("Trybit error", ccJson);
       const detail = String(ccJson?.detail ?? "");
       const invalidToken = /токен|token/i.test(detail);
       return json(
         {
           error: invalidToken
             ? "Payments are temporarily unavailable: the payment provider rejected the store credentials."
-            : ccJson?.result?.message || "CryptoCloud invoice creation failed",
+            : ccJson?.result?.message || "Trybit invoice creation failed",
         },
         502
       );

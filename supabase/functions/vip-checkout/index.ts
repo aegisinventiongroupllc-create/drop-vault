@@ -57,7 +57,7 @@ Deno.serve(async req => {
       if (error) throw error;
       return json({ ...data, enabled: enabled() });
     }
-    if (!enabled()) return json({ error: "TryBit checkout is unavailable.", code: "unavailable" }, 503);
+    if (!enabled()) return json({ error: "Trybit checkout is unavailable.", code: "unavailable" }, 503);
     if (vipPrice(body.pass_type) === null) return json({ error: "Choose Pro or Elite." }, 400);
     if (!(await checkoutConsentValid(server, body.consent_receipt, userId))) return json({ error: "Fresh age and checkout affirmation required" }, 403);
     // Reconcile a bounded batch of expired invoices, never releasing payable
@@ -77,11 +77,11 @@ Deno.serve(async req => {
     if (!response.ok || result.status !== "success") {
       // Only an explicit provider rejection is safe to release.
       if (response.status >= 400 && response.status < 500) await server.rpc("release_vip_checkout", { _checkout: checkout.id });
-      return json({ error: "TryBit could not prepare this checkout. Please check status before retrying." }, 502);
+      return json({ error: "Trybit could not prepare this checkout. Please check status before retrying." }, 502);
     }
     const invoice = result.result;
     const url = new URL(invoice.link);
-    if (!invoiceKey(invoice.uuid) || url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid payment checkout returned by TryBit");
+    if (!invoiceKey(invoice.uuid) || url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid payment checkout returned by Trybit");
     const attached = await server.rpc("attach_vip_invoice", { _checkout: checkout.id, _payment: invoiceKey(invoice.uuid), _url: url.href });
     if (attached.error) throw new Error("Your checkout needs reconciliation. Do not pay or create another invoice; contact DTT support.");
     return json({ invoice_url: url.href, checkout_id: checkout.id });

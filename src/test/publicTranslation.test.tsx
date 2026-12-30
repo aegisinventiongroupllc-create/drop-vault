@@ -25,7 +25,7 @@ describe('public translations without paid AI or account access', () => {
     }
   });
   it('keeps the shortened public crypto-payment wording translated in every offered language', () => {
-    const source = 'We’re preparing TryBit crypto payments for launch. Live payments will open after approval and final checks. Free creator setup is open now; paid access and credits activate only after verified payment.';
+    const source = 'We’re preparing Trybit crypto payments for launch. Live payments will open after approval and final checks. Free creator setup is open now; paid access and credits activate only after verified payment.';
     for (const lang of ['es', 'pt', 'fr', ...Object.keys(EXTRA_LANGUAGES)]) {
       const translation = savedUiTranslations(lang.toLowerCase())[source];
       expect(translation, lang).toBeTruthy();

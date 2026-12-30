@@ -17,8 +17,8 @@ const CreatorPaymentOverview = () => (
           <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">We’re getting CCBill card payments ready for launch. Live card checkout is not open yet. You can create your account and complete free private setup now.</dd>
         </div>
         <div>
-          <dt className="text-sm font-semibold text-foreground">TryBit payments · preparing for launch</dt>
-          <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">We’re preparing TryBit crypto payments for launch. Live payments will open after approval and final checks. Free creator setup is open now; paid access and credits activate only after verified payment.</dd>
+          <dt className="text-sm font-semibold text-foreground">Trybit payments · preparing for launch</dt>
+          <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">We’re preparing Trybit crypto payments for launch. Live payments will open after approval and final checks. Free creator setup is open now; paid access and credits activate only after verified payment.</dd>
         </div>
         <div className="sm:col-span-2">
           <dt className="text-sm font-semibold text-foreground">Disputes and chargebacks</dt>
