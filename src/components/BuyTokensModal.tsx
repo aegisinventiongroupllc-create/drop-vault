@@ -13,6 +13,7 @@ import { affirmAgeConsent } from "@/lib/ageConsent";
 import { RefundDisputeNotice, REFUND_SUMMARY, DISPUTE_SUMMARY } from "@/components/RefundDisputeNotice";
 import { useCustomerEntryOffer } from "@/hooks/useCustomerEntryOffer";
 import RequestPriceSummary from "@/components/RequestPriceSummary";
+import trybitLogo from "@/assets/trybit-horizontal.png.asset.json";
 
 const FINAL_SALE_TEXT = `I agree to the DTT Refund Policy and understand that digital access begins only after payment is verified. ${REFUND_SUMMARY} My purchase consent may be retained with the transaction record and shared with the payment processor to resolve a dispute.`;
 
@@ -283,7 +284,10 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
                 onClick={() => setPayMethod("crypto")}
                 className={`h-auto flex-col whitespace-normal rounded-xl border-2 p-3 text-center transition-all ${payMethod === "crypto" ? "border-primary bg-primary/5 neon-glow-sm" : "border-border bg-secondary/50"}`}
               >
-                <p className="text-sm font-bold text-foreground">TRYBIT</p>
+                <span className="inline-flex rounded-full bg-white px-3 py-1.5">
+                  <img src={trybitLogo.url} alt="" width={455} height={155} className="h-8 w-auto" />
+                </span>
+                <span className="sr-only">TRYBIT</span>
                 <p className="text-[10px] text-muted-foreground mt-0.5">Crypto · LTC · USDT</p>
               </Button>
               {cardEnabled && <Button variant="outline"
@@ -331,7 +335,9 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
               <>
                 <div className="bg-primary/5 border-2 border-primary rounded-xl p-4 text-center neon-glow-sm">
                   <p className="text-[10px] text-muted-foreground font-bold tracking-wider mb-1">PAYING WITH</p>
-                  <p className="text-2xl font-bold text-primary">TRYBIT</p>
+                  <span className="inline-flex rounded-full bg-white px-4 py-2">
+                    <img src={trybitLogo.url} alt="Trybit" width={455} height={155} className="h-10 w-auto" />
+                  </span>
                   <p className="text-[10px] text-muted-foreground mt-1">LTC · USDT · preparing for launch · test checkout</p>
                   <p className="text-[10px] text-muted-foreground mt-1">Pay with cryptocurrency through Trybit. Supported coins: LTC and USDT. Any network charge appears on the Trybit payment page before you confirm.</p>
                 </div>
