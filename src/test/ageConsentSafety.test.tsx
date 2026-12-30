@@ -12,6 +12,12 @@ vi.mock("@/components/EntryPassGlobe",()=>({default:()=>null,ENTRY_GLOBE:{tone:"
 vi.mock("@/components/GalaxyReel",()=>({default:()=>null}));
 afterEach(()=>{cleanup();vi.clearAllMocks();});
 describe("entry consent persistence",()=>{
+  it("offers Explore directly to a new visitor without recording consent",()=>{
+    const enter=vi.fn();render(<MemoryRouter><AgeVerification onVerified={enter}/></MemoryRouter>);
+    expect(screen.getByTestId("visitor-explore")).toHaveAttribute("href","/galaxy?explore");
+    expect(screen.getByTestId("visitor-explore")).toHaveTextContent("EXPLORE THE GALAXY");
+    expect(enter).not.toHaveBeenCalled();expect(mocks.insert).not.toHaveBeenCalled();
+  });
   it("does not enter when consent cannot be recorded",async()=>{
     mocks.insert.mockResolvedValue({error:{message:"Unavailable"}});
     const enter=vi.fn();render(<MemoryRouter><AgeVerification onVerified={enter}/></MemoryRouter>);

@@ -25,6 +25,12 @@ describe("DTT Google callback", () => {
     expect(googleReturnOrigin(preview)).toBe(preview);
   });
 
+  it("offers peaceful Explore flight without requiring sign-in", () => {
+    render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
+    expect(screen.getByTestId("visitor-explore")).toHaveAttribute("href", "/galaxy?explore");
+    expect(screen.getByRole("link", { name: "DOGFIGHT IN THE CREATOR & FAN GALAXY" })).toHaveAttribute("href", "/galaxy");
+  });
+
   it("sends the current window's return address to Google sign-in", async () => {
     render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "CONTINUE WITH GOOGLE" }));

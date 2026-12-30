@@ -94,7 +94,11 @@ const AgeVerification = ({ onVerified }: { onVerified: (intent: EntryIntent) => 
       <InsideDttPreview />
       {/* The game invitation sits under the teaser feed preview, above the payment information. */}
       <div className="mx-auto mb-8 w-full max-w-sm px-6">
-        <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+        <div className="grid gap-2">
+          <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+          <Button variant="outline" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal border-primary/60 text-sm font-bold leading-snug text-primary"><Link to="/galaxy?explore" data-testid="visitor-explore">{GALAXY_COPY.explore}</Link></Button>
+          <p className="text-xs leading-relaxed text-muted-foreground">{GALAXY_COPY.exploreHelp}</p>
+        </div>
         <div className="mt-3"><StationGrowthNote /></div>
       </div>
       {/* Payment information stays public on this page, below the welcome and the 18+ confirmation. */}

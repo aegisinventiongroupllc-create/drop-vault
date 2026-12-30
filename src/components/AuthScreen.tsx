@@ -361,7 +361,10 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
           )}
         </div>
 
-        <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+        <div className="grid w-full gap-2">
+          <Button variant="neon" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal text-sm font-bold leading-snug"><Link to="/galaxy">{GALAXY_COPY.open}</Link></Button>
+          <Button variant="outline" size="lg" asChild className="h-auto min-h-12 w-full whitespace-normal border-primary/60 text-sm font-bold leading-snug text-primary"><Link to="/galaxy?explore" data-testid="visitor-explore">{GALAXY_COPY.explore}</Link></Button>
+        </div>
       </div>
       <LegalFooter />
       </div>
