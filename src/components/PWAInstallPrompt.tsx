@@ -36,9 +36,12 @@ const PWAInstallPrompt = () => {
     };
     try {
       localStorage.removeItem("dtt_pwa_dismissed");
-      installed.current = localStorage.getItem(INSTALL_KEY) === "1";
+      // A saved installation flag cannot tell whether the phone app was later deleted.
+      localStorage.removeItem(INSTALL_KEY);
     } catch { /* Keep detection working without storage. */ }
     if (isStandalone()) confirmInstalled();
+    else if (/Android|iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) setVisible(true);
 
     const handler = (e: Event) => {
       e.preventDefault();

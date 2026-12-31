@@ -27,7 +27,7 @@ beforeEach(() => {
   document.head.appendChild(link);
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
 });
-afterEach(() => { cleanup(); document.querySelectorAll('link[rel="manifest"]').forEach(link => link.remove()); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); document.querySelectorAll('link[rel="manifest"]').forEach(link => link.remove()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 describe("installation confirmation", () => {
   it.each([
     ["dropthatthing.com", true], ["www.dropthatthing.com", true],
@@ -88,12 +88,20 @@ describe("installation confirmation", () => {
     expect(localStorage.getItem("dtt_pwa_installed")).toBeNull();
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
   });
-  it("remembers confirmed installation across subsequent visits", () => {
+  it("does not let an old install flag hide the offer after returning in the browser", () => {
     const first = render(<PWAInstallPrompt />); offer();
     act(() => window.dispatchEvent(new Event("appinstalled")));
     expect(localStorage.getItem("dtt_pwa_installed")).toBe("1");
     first.unmount(); render(<PWAInstallPrompt />); login();
-    expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+    expect(localStorage.getItem("dtt_pwa_installed")).toBeNull();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
+  });
+  it("offers installation to a signed-out phone visitor without waiting for a native install event", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Android Chrome/131");
+    localStorage.setItem("dtt_pwa_installed", "1");
+    render(<PWAInstallPrompt />);
+    expect(screen.getByRole("button", { name: "SAVE TO HOME SCREEN" })).toBeTruthy();
+    expect(localStorage.getItem("dtt_pwa_installed")).toBeNull();
   });
   it("recognizes the installed standalone app", () => {
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));

@@ -13,6 +13,7 @@ import { HelmetProvider } from "react-helmet-async";
 import GeoGate from "@/components/GeoGate";
 import { VipFogMachine } from "@/components/VipBackdrop";
 import AppUpdateWatcher from "@/components/AppUpdateWatcher";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import BeRightBack from "@/components/BeRightBack";
 import LaunchIntro from "@/components/LaunchIntro";
 import NewYearFinale from "@/components/NewYearFinale";
@@ -65,6 +66,7 @@ const App = () => (
             <ExploreReturn />
             {/* Every page shares the teaser feed card look. */}
             <div className="dtt-page"><GeoGate>
+              <PWAInstallPrompt />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/index" element={<Index />} />
