@@ -13,6 +13,7 @@ import { logActivity } from "@/lib/activityLog";
 
 import { adminLoginDestination, clearAdminDashboardPreview, isAdminAccessCode, isAdminSignInShortcut } from "@/lib/adminSession";
 import LegalFooter from "@/components/LegalFooter";
+import GalaxyReel from "@/components/GalaxyReel";
 import MiniGlobe from "@/components/MiniGlobe";
 import { isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
 import { Link } from "react-router-dom";
@@ -181,25 +182,30 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
   return (
     <div className="dtt-auth-screen fixed inset-0 z-50 overflow-y-auto bg-background">
       <div className="flex min-h-full flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-border px-6 py-5">
-        <span className="font-display text-sm font-bold text-foreground notranslate" translate="no">DTT™<span className="text-primary">.</span></span>
-        <span className="text-xs text-muted-foreground">MEMBERS ONLY · 18+</span>
-      </header>
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-5 px-6 py-10 text-center">
-        <div className="mb-2 w-full">
+      <div className="relative isolate w-full overflow-hidden border-b border-primary/20">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="auth-galaxy">
+          <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/25 via-background/35 to-background/85" />
+        </div>
+        <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-border/60 px-6 py-5">
+          <span className="font-display text-sm font-bold text-foreground notranslate" translate="no">DTT™<span className="text-primary">.</span></span>
+          <span className="text-xs text-muted-foreground">MEMBERS ONLY · 18+</span>
+        </header>
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center px-6 pt-8 pb-7 text-center">
           <div className="mx-auto mb-5 flex justify-center" style={{ "--globe-tone": "#ff4da6" } as React.CSSProperties}>
             <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={124} speed={0.22} lights backdrop={false} dotScale={0.6} glintBoost={1.8} /></GlobeOverrideContext.Provider>
           </div>
           <h1 onClick={handleLogoTap} className="cursor-pointer select-none font-display text-2xl font-bold text-foreground notranslate">
             <span className="block">DROPTHAT</span><span className="block text-primary">THING™</span>
           </h1>
-          <p className="mt-5 text-muted-foreground text-sm">
+          <p className="mt-4 text-sm text-foreground/85">
             {mode === "login" && "Welcome back. Log in to continue."}
             {mode === "signup" && "Create your account to get started."}
             {mode === "forgot" && "Enter your email and we'll send you a reset link."}
           </p>
         </div>
-
+      </div>
+      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center gap-5 px-6 pt-6 pb-10 text-center">
         {mode === "signup" && (
           <div className="grid grid-cols-2 gap-2 w-full">
             <Button

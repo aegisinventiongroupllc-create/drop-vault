@@ -9,6 +9,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/activityLog", () => ({ logActivity: vi.fn() }));
 vi.mock("@/lib/adminSession", () => ({ verifyAdminPasscode: vi.fn(), clearAdminDashboardPreview: vi.fn() }));
 vi.mock("@/components/LegalFooter", () => ({ default: () => null }));
+vi.mock("@/components/GalaxyReel", () => ({ default: () => <div data-testid="mock-galaxy" /> }));
 vi.mock("@/components/MiniGlobe", () => ({ default: () => null }));
 
 afterEach(cleanup);
@@ -29,6 +30,15 @@ describe("DTT Google callback", () => {
     render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
     expect(screen.getByTestId("visitor-explore")).toHaveAttribute("href", "/galaxy?explore");
     expect(screen.getByRole("link", { name: "DOGFIGHT IN THE CREATOR & FAN GALAXY" })).toHaveAttribute("href", "/galaxy");
+  });
+
+  it("places the pink galaxy above the Email address field with no shooting stars", () => {
+    render(<MemoryRouter><AuthScreen onAdmin={() => {}} /></MemoryRouter>);
+    const galaxy = screen.getByTestId("auth-galaxy");
+    const emailLabel = screen.getByText("Email address");
+    expect(galaxy.compareDocumentPosition(emailLabel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(galaxy.contains(emailLabel)).toBe(false);
+    expect(screen.queryByTestId("footer-star-sky")).not.toBeInTheDocument();
   });
 
   it("sends the current window's return address to Google sign-in", async () => {

@@ -11,7 +11,6 @@ import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import MiniGlobe from "@/components/MiniGlobe";
 import GalaxyReel from "@/components/GalaxyReel";
-import ShootingStarCatch from "@/components/ShootingStarCatch";
 import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
 import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
 import { GameGuideContent } from "@/components/dogfight/GameGuide";
@@ -62,7 +61,7 @@ const LegalFooter = () => {
   return (
     <>
       <footer className="relative isolate overflow-hidden pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
-        {/* DTT pink galaxy fills the whole footer box; the shooting stars above it can be caught. */}
+        {/* DTT pink galaxy fills the whole footer box with no shooting stars. */}
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="footer-galaxy">
           <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
           <div className="absolute inset-0 bg-background/25" />
@@ -83,7 +82,6 @@ const LegalFooter = () => {
         >
           DTT Media LLC
         </a>
-        <ShootingStarCatch />
       </footer>
 
       {view && (

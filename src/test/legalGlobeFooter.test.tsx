@@ -123,4 +123,12 @@ describe("legal globe footer", () => {
     expect(companyLink).toHaveAttribute("target", "_blank");
     expect(companyLink).toHaveAttribute("rel", "noopener noreferrer");
   });
+
+  it("keeps the pink galaxy in the footer without shooting stars or catch-a-star wording", () => {
+    render(<LegalFooter />);
+    expect(screen.getByTestId("footer-galaxy")).toBeInTheDocument();
+    expect(screen.queryByTestId("footer-star-sky")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Catch a shooting star/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /CATCH A STAR/i })).not.toBeInTheDocument();
+  });
 });
