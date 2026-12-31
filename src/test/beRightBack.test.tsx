@@ -12,6 +12,14 @@ vi.mock("@/components/GalaxyReel", () => ({ default: () => {
 afterEach(() => { cleanup(); saveTheme({}); vi.useRealTimers(); });
 
 describe("Be Right Back", () => {
+  it("returns with one press of BACK, even during the globe opening hold", () => {
+    vi.useFakeTimers();
+    render(<BeRightBack />);
+    fireEvent(window, new Event("dtt-brb-preview"));
+    expect(screen.getByRole("status", { name: "Be right back" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^BACK$/ }));
+    expect(screen.queryByRole("status", { name: "Be right back" })).toBeNull();
+  });
   it("opens after exactly one minute and requires two clicks to return", () => {
     vi.useFakeTimers();
     saveTheme({ starStyle: "blueMeteor", galaxy: "#14b8a6" });

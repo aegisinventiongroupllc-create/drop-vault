@@ -11,6 +11,18 @@ afterEach(cleanup);
 beforeEach(() => { vi.spyOn(window, "scrollTo").mockImplementation(() => undefined); });
 
 describe("customer globe routing", () => {
+  it("returns to the last page from the globe without signing out", () => {
+    render(<CustomerGlobeHub renderPage={id => <p>{id} page</p>} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose requests" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to Globe" }));
+    fireEvent.click(screen.getByRole("button", { name: /^BACK$/ }));
+    expect(screen.getByText("requests page")).toBeInTheDocument();
+  });
+  it("opens the member profile when there is no previous page", () => {
+    render(<CustomerGlobeHub renderPage={id => <p>{id} page</p>} />);
+    fireEvent.click(screen.getByRole("button", { name: /^BACK$/ }));
+    expect(screen.getByText("profile page")).toBeInTheDocument();
+  });
   it("waits at the globe before mounting any customer destination", () => {
     const page = vi.fn(() => <div />);
     render(<CustomerGlobeHub renderPage={page} />);

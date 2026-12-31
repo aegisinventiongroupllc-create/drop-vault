@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
@@ -10,6 +10,8 @@ import { GLOBE_DESTINATIONS, GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT, isGlobeDestinati
 
 export default function CustomerGlobeHub({ renderPage, preview = false, start = null }: { renderPage: (id: string) => ReactNode; preview?: boolean; start?: string | null }) {
   const [destination, setDestination] = useState<string | null>(start);
+  const previous = useRef<string>(start ?? "profile");
+  if (destination) previous.current = destination;
   const tone = usePageTone();
   const back = () => { setDestination(null); window.scrollTo({ top: 0 }); };
   useEffect(() => {
@@ -24,6 +26,7 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
   if (!destination) return <main className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-background" aria-label="Customer globe entry" data-globe-hub="customer">
     <GalaxyReel seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
     <div className="absolute inset-0 bg-background/20" aria-hidden />
+    <Button variant="outline" className={`absolute left-4 ${preview ? "top-12" : "top-4"} z-10 min-h-11 font-bold`} onClick={() => setDestination(previous.current)}>BACK</Button>
     <div className={`absolute right-4 ${preview ? "top-12" : "top-4"}`}><LanguageToggle /></div>
     <GlobeOrbitMenu role="customer" tone={ENTRY_GLOBE.tone} size={220} onPick={setDestination}><EntryPassGlobe size={220} solid /></GlobeOrbitMenu>
   </main>;
