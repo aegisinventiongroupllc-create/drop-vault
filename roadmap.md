@@ -47,4 +47,4 @@
 - [x] Cover the jointed cockpit arms with continuous armored sleeves and solid gloves, retaining halo gestures.
 - [x] Rebalance combat for longer measured fights: comparable shields/hull, damage-based destruction and visible damage stages; keep linked jets stronger.
 
-- [ ] Globe look update: owner wants one look matched across every globe eventually. Six live renders built on /globe-options for comparison; waiting on their pick before wiring it in.
+- [x] Globe look update: owner picked A — keep the current pink country-outline globe with sparkling city lights, unchanged. Six comparison renders stay on /globe-options for later; no globe code changed.
