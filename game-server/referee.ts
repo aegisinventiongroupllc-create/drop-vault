@@ -3,7 +3,7 @@
  * It runs the rules in src/lib/liveMatch for every shared match. It keeps nothing: no accounts, no database, no files, no chat.
  * A match exists only while pilots are connected to it.
  */
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { LIVE, encodeServer, joinRoom, leaveRoom, newRoom, parseClient, snapshot, stepRoom, takeFire, takePose, takeTorp, welcome, type Room, type ServerMsg } from "../src/lib/liveMatch";
 
@@ -15,27 +15,42 @@ const LIMIT = { perSecond: 90, sockets: 2000, perAddress: 8, joinMs: 5000 } as c
 type Seat = { socket: WebSocket; room: Room | null; seat: number; count: number; address: string };
 export type Referee = { port: number; rooms: () => number; pilots: () => number; close: () => Promise<void> };
 
+/** Only the local HTTPS proxy may supply a visitor address; a direct client cannot spoof its rate-limit bucket. */
+function clientAddress(request: IncomingMessage): string {
+  const direct = request.socket.remoteAddress ?? "unknown";
+  const localProxy = direct === "127.0.0.1" || direct === "::1" || direct === "::ffff:127.0.0.1";
+  const forwarded = request.headers["x-forwarded-for"];
+  if (localProxy && typeof forwarded === "string") return forwarded.split(",")[0].trim().slice(0, 128) || direct;
+  return direct;
+}
+
 export function startReferee(options: { port?: number; host?: string; origins?: string[]; /** Accept pages from anywhere: for tests on this machine only. */ anyOrigin?: boolean } = {}): Promise<Referee> {
   const origins = new Set([...SITES, ...(options.origins ?? [])]);
   const rooms = new Map<string, Room>(), seats = new Set<Seat>(), perAddress = new Map<string, number>();
   const pilots = () => { let total = 0; for (const room of rooms.values()) total += room.pilots.size; return total; };
   const http: Server = createServer((request, response) => {
+    response.setHeader("x-content-type-options", "nosniff");
+    response.setHeader("referrer-policy", "no-referrer");
     // A plain page to check the referee is up. It shows counts only.
-    if (request.url === "/health") { response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); response.end(JSON.stringify({ ok: true, version: LIVE.version, matches: rooms.size, pilots: pilots() })); return; }
-    response.writeHead(404, { "content-type": "text/plain" }); response.end("DTT Space Galaxy referee");
+    if (request.method === "GET" && request.url === "/health") { response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); response.end(JSON.stringify({ ok: true, version: LIVE.version, matches: rooms.size, pilots: pilots() })); return; }
+    response.writeHead(404, { "content-type": "text/plain", "cache-control": "no-store" }); response.end("DTT Space Galaxy referee");
   });
+  http.headersTimeout = 10_000;
+  http.requestTimeout = 15_000;
+  http.keepAliveTimeout = 5_000;
   const wss = new WebSocketServer({ server: http, maxPayload: 2048, perMessageDeflate: false,
     verifyClient: info => options.anyOrigin || origins.has(info.origin ?? "") });
   const say = (socket: WebSocket, msg: ServerMsg) => { if (socket.readyState === socket.OPEN) socket.send(encodeServer(msg)); };
   const drop = (who: Seat) => {
     if (!seats.delete(who)) return;
-    perAddress.set(who.address, Math.max(0, (perAddress.get(who.address) ?? 1) - 1));
+    const remaining = Math.max(0, (perAddress.get(who.address) ?? 1) - 1);
+    if (remaining) perAddress.set(who.address, remaining); else perAddress.delete(who.address);
     if (who.room) { leaveRoom(who.room, who.seat); }
     try { who.socket.terminate(); } catch { /* already gone */ }
   };
   wss.on("connection", (socket, request) => {
     // Behind the web server in front of this program, the visitor's address arrives in a header it sets.
-    const address = String(request.headers["x-forwarded-for"] ?? request.socket.remoteAddress ?? "").split(",")[0].trim();
+    const address = clientAddress(request);
     if (seats.size >= LIMIT.sockets || (perAddress.get(address) ?? 0) >= LIMIT.perAddress) { say(socket, { k: "e", why: "busy" }); socket.close(); return; }
     const who: Seat = { socket, room: null, seat: -1, count: 0, address };
     seats.add(who); perAddress.set(address, (perAddress.get(address) ?? 0) + 1);

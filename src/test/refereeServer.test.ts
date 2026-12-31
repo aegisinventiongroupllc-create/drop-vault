@@ -24,6 +24,16 @@ describe("referee server", () => {
   beforeAll(async () => { referee = await startReferee({ port: 0 }); });
   afterAll(async () => { await referee.close(); });
 
+  it("serves a small health response with safe HTTP headers", async () => {
+    const response = await fetch(`http://127.0.0.1:${referee.port}/health`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(await response.json()).toMatchObject({ ok: true });
+    const missing = await fetch(`http://127.0.0.1:${referee.port}/`);
+    expect(missing.status).toBe(404);
+  });
+
   it("turns away pages from other sites and devices on another version", async () => {
     const stranger = device(referee.port, "https://example.com");
     expect(await stranger.open).toBe(false);
