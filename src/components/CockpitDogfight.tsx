@@ -11,6 +11,7 @@ import { gravityLean, mouseStick, newControls, screenLean, tapBoost, tapBrake, t
 import { DogfightAudio, savedLaserSound } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { beginFlight, loadMyRecord, loadStandings, loadStations, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
+import { recordSkill } from "@/lib/matchLobby";
 import { levelFor, mergeAccount, readCareer, recordCareerFlight, saveCareer, standing, type Career } from "@/lib/galaxyCareer";
 import { stationScale, type StationCount } from "@/lib/galaxyStations";
 import { CareerCard, FlightLog, ScoreTable } from "@/components/dogfight/CareerPanels";
@@ -240,7 +241,7 @@ export default function CockpitDogfight() {
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null);
       // The career is read before the old kill count is updated, so a first flight is not counted twice.
       const before = levelFor(readCareer().xp), next = recordCareerFlight(state.kills, event === "won"); setTally(recordFlight(state.kills));
-      setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
+      recordSkill(event === "won", state.kills, lastMatch.current.roster); setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
   };
 
   const switchView = () => { linkViewBefore.current = null; game.view = game.view === "cockpit" ? "aerial" : "cockpit"; setView(game.view); };

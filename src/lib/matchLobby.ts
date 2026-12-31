@@ -25,8 +25,40 @@ export function stationsFor(home?: string | null): string[] {
   return [...new Set([...own, ...STATIONS])];
 }
 
-export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean; /** Set when the roster locks: 0 is this pilot's own team, 1 the other team. */ side?: 0 | 1 };
+export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean; /** Hidden skill number used only to find fair matches; never shown and separate from rank. */ skill?: number; /** Set when the roster locks: 0 is this pilot's own team, 1 the other team. */ side?: 0 | 1 };
 const CALLSIGN = /^[A-Z]{3,8}-\d{2}$/;
+
+/**
+ * The hidden skill number: every pilot starts at `start`, it moves after each finished match (nextSkill) and is kept on the device.
+ * It only decides who is matched with whom and how teams are split. It comes from the device, so nothing may ever be won with it.
+ */
+export const SKILL = { start: 1000, min: 100, max: 3000, k: 32, killBonus: 8 } as const;
+/** Any skill value from storage or another device is outside data: out-of-range or malformed values become the starting skill. */
+export const cleanSkill = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value >= SKILL.min && value <= SKILL.max ? Math.round(value) : SKILL.start);
+/** A pilot's skill for matching; a computer pilot's follows its rank bars. */
+export const skillOf = (pilot: Pick<LobbyPilot, "skill" | "rank" | "ai">): number => (pilot.ai || pilot.skill === undefined ? 700 + 100 * pilot.rank : cleanSkill(pilot.skill));
+/**
+ * Skill after one finished match: a win against stronger opponents raises it most, a loss against weaker ones lowers it most,
+ * and each jet shot down adds a point (up to killBonus), so a hard-fought loss costs less.
+ */
+export function nextSkill(skill: number, won: boolean, kills: number, foes: number): number {
+  const mine = cleanSkill(skill), expected = 1 / (1 + 10 ** ((cleanSkill(foes) - mine) / 400));
+  const shots = Math.max(0, Math.min(SKILL.killBonus, Math.floor(Number.isFinite(kills) ? kills : 0)));
+  return Math.max(SKILL.min, Math.min(SKILL.max, Math.round(mine + SKILL.k * ((won ? 1 : 0) - expected) + shots)));
+}
+/** The average skill of the other team in a locked roster (side 1); the starting skill when there is none. */
+export function foeSkill(roster: LobbyPilot[] | undefined): number {
+  const foes = (roster ?? []).filter(pilot => pilot.side === 1);
+  return foes.length ? Math.round(foes.reduce((sum, pilot) => sum + skillOf(pilot), 0) / foes.length) : SKILL.start;
+}
+const SKILL_KEY = "dtt-galaxy-skill";
+export function readSkill(): number { try { const saved = window.localStorage.getItem(SKILL_KEY); return saved === null ? SKILL.start : cleanSkill(Number(saved)); } catch { return SKILL.start; } }
+/** Records one finished match against this roster and returns the new hidden skill. */
+export function recordSkill(won: boolean, kills: number, roster: LobbyPilot[] | undefined): number {
+  const next = nextSkill(readSkill(), won, kills, foeSkill(roster));
+  try { window.localStorage.setItem(SKILL_KEY, String(next)); } catch { /* lasts for this visit */ }
+  return next;
+}
 
 export type RosterGroup = { country: string; pilots: LobbyPilot[] };
 /**
@@ -47,7 +79,7 @@ export function parseLobbyRow(row: unknown): LobbyPilot | null {
   const craft = CRAFT.find(item => item.id === r.craft); if (!craft) return null;
   const rank = Number(r.pilot_rank);
   return { id: r.session_id, callsign: r.callsign, badge: r.badge === "creator" ? "creator" : "fan", craft: craft.id, rank: rank >= 1 && rank <= 5 ? Math.floor(rank) : 1,
-    country: typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country) ? r.country : "", ai: false };
+    country: typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country) ? r.country : "", ai: false, skill: cleanSkill(r.skill) };
 }
 
 /** How many computer wingmen from the pilot's own country join their team outside creators against fans. */
@@ -108,7 +140,14 @@ export function myCallsign(): string {
 }
 
 /** Live matchmaking: how long a pilot who is not first in line waits for the pilot ahead to call the match before calling it themselves. */
-export const MATCH = { grace: 4000 } as const;
+/**
+ * The matchmaking pulse: the pilot first in line sweeps the queue every `pulse` ms and takes only pilots within the allowed skill gap.
+ * The gap starts at `gap`, widens by `widen` each pulse, and from `open` ms anyone is taken; at `max` ms a pilot who was never
+ * called starts their own match, so nobody waits in a dead queue.
+ */
+export const MATCH = { pulse: 5000, gap: 150, widen: 150, open: 15000, max: 20000 } as const;
+/** The skill difference allowed after this long in the queue. */
+export const skillGap = (waitMs: number): number => (waitMs >= MATCH.open ? Infinity : MATCH.gap + MATCH.widen * Math.floor(Math.max(0, waitMs) / MATCH.pulse));
 /** A real pilot searching right now, with the moment they started. */
 export type Waiting = { pilot: LobbyPilot; at: number };
 /** The line: who started searching first, ties by id, so every device agrees on the order. */
@@ -122,12 +161,13 @@ export type MatchCall = { id: string; seed: number; home: string; members: Lobby
  * The real pilots the host takes into one match, in line order, up to the seats of the game. Creators against fans keeps at most
  * half the seats per kind. Everyone left over stays in line for the next match; empty seats go to computer pilots.
  */
-export function pickMatch(host: LobbyPilot, waiting: Waiting[], mode: ModeId): LobbyPilot[] {
+export function pickMatch(host: LobbyPilot, waiting: Waiting[], mode: ModeId, /** With a clock, only pilots inside the skill gap are taken; whoever has waited longer sets the gap. */ clock?: { now: number; since: number }): LobbyPilot[] {
   const size = seatsFor(mode), half = size / 2, out = [host], seen = new Set([host.id]);
   let same = 1, other = 0;
-  for (const { pilot } of [...waiting].sort(queueOrder)) {
+  for (const { pilot, at } of [...waiting].sort(queueOrder)) {
     if (out.length >= size) break;
     if (pilot.ai || seen.has(pilot.id)) continue;
+    if (clock && Math.abs(skillOf(pilot) - skillOf(host)) > skillGap(Math.max(clock.now - clock.since, clock.now - at))) continue;
     if (mode === "cvf") { const mine = pilot.badge === host.badge; if (mine ? same >= half : other >= half) continue; if (mine) same++; else other++; }
     seen.add(pilot.id); out.push(pilot);
   }
@@ -143,7 +183,7 @@ export function parseMatchCall(raw: unknown, mode: ModeId): MatchCall | null {
   return { id: r.id, seed: r.seed as number, home: typeof r.home === "string" && /^[A-Z]{2}$/.test(r.home) ? r.home : "", members };
 }
 /** What a pilot sends about themselves and inside a match call: the same fields a lobby row has. */
-export const lobbyRow = (pilot: LobbyPilot) => ({ session_id: pilot.id, callsign: pilot.callsign, badge: pilot.badge, craft: pilot.craft, pilot_rank: pilot.rank, country: pilot.country });
+export const lobbyRow = (pilot: LobbyPilot) => ({ session_id: pilot.id, callsign: pilot.callsign, badge: pilot.badge, craft: pilot.craft, pilot_rank: pilot.rank, country: pilot.country, skill: skillOf(pilot) });
 
 /** The same numbers on every device from one seed, so every pilot in a match sees the same computer pilots. */
 export function seededRandom(seed: number): () => number {
@@ -153,15 +193,17 @@ export function seededRandom(seed: number): () => number {
 
 /**
  * The roster of a called match as this pilot sees it: the same two teams on every device, with this pilot's own team as Alpha and
- * themselves first. Real pilots alternate teams in line order (creators against fans: creators on one team, fans on the other);
+ * themselves first. Real pilots are split so both teams carry close to the same total skill (creators against fans: creators on one team, fans on the other);
  * computer pilots from the match seed fill every empty seat. Null when this pilot has no seat in the call.
  */
 export function sharedRoster(meId: string, call: MatchCall, mode: ModeId): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } | null {
   const size = seatsFor(mode), half = size / 2, teams: [LobbyPilot[], LobbyPilot[]] = [[], []], names = new Set<string>();
-  call.members.forEach((pilot, place) => {
-    const want = mode === "cvf" ? (pilot.badge === "creator" ? 0 : 1) : place % 2, team = teams[want].length < half ? want : mode === "cvf" ? -1 : 1 - want;
+  // Outside creators against fans the strongest pilots are dealt first, each to the team with less total skill, so both sides come out close.
+  const total = [0, 0], order = mode === "cvf" ? call.members : call.members.map((pilot, place) => ({ pilot, place })).sort((a, b) => skillOf(b.pilot) - skillOf(a.pilot) || a.place - b.place).map(item => item.pilot);
+  order.forEach(pilot => {
+    const want = mode === "cvf" ? (pilot.badge === "creator" ? 0 : 1) : total[0] !== total[1] ? (total[0] < total[1] ? 0 : 1) : teams[0].length <= teams[1].length ? 0 : 1, team = teams[want].length < half ? want : mode === "cvf" ? -1 : 1 - want;
     if (team < 0 || teams[team].length >= half || names.has(pilot.callsign)) return;
-    names.add(pilot.callsign); teams[team].push({ ...pilot, ai: false });
+    names.add(pilot.callsign); teams[team].push({ ...pilot, ai: false }); total[team] += skillOf(pilot);
   });
   const mine: number = teams[0].some(pilot => pilot.id === meId) ? 0 : teams[1].some(pilot => pilot.id === meId) ? 1 : -1;
   if (mine < 0) return null;

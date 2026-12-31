@@ -53,3 +53,50 @@ describe("live matchmaking", () => {
     expect(sharedRoster(pilot(9).id, parseMatchCall(good, "tdm")!, "tdm")).toBeNull();
   });
 });
+
+import { MATCH, SKILL, cleanSkill, foeSkill, nextSkill, parseLobbyRow as parseRow, skillGap, skillOf } from "@/lib/matchLobby";
+
+describe("fair match finding", () => {
+  const flyer = (n: number, skill: number): LobbyPilot => ({ id: `s-${n}`, callsign: `ECHO-${10 + n}`, badge: "fan", craft: "viper", rank: 1, country: "US", ai: false, skill });
+
+  it("the allowed skill gap starts narrow, widens every 5-second pulse and opens to anyone after 15 seconds", () => {
+    expect(MATCH.pulse).toBe(5000);
+    expect(skillGap(0)).toBe(150); expect(skillGap(5000)).toBe(300); expect(skillGap(10000)).toBe(450);
+    expect(skillGap(15000)).toBe(Infinity);
+  });
+
+  it("a far stronger pilot is left in line at first and taken once the wait has widened the range", () => {
+    const host = flyer(0, 1000), near: Waiting = { pilot: flyer(1, 1100), at: 0 }, far: Waiting = { pilot: flyer(2, 1900), at: 0 };
+    expect(pickMatch(host, [near, far], "tdm", { now: 5000, since: 0 }).map(p => p.id)).toEqual(["s-0", "s-1"]);
+    expect(pickMatch(host, [near, far], "tdm", { now: 15000, since: 0 }).map(p => p.id)).toEqual(["s-0", "s-1", "s-2"]);
+    // The pilot who has waited longest sets the range, so a long-waiting pilot is not stranded by a fresh host.
+    expect(pickMatch(host, [{ pilot: far.pilot, at: -15000 }], "tdm", { now: 0, since: 0 })).toHaveLength(2);
+  });
+
+  it("teams are split so both carry close to the same total skill, the same on every device", () => {
+    const members = [flyer(0, 2000), flyer(1, 1900), flyer(2, 1000), flyer(3, 900)], call: MatchCall = { id: "match-0009", seed: 3, home: "US", members };
+    const view = sharedRoster("s-0", call, "tdm")!, real = (team: LobbyPilot[]) => team.filter(p => !p.ai);
+    const sum = (team: LobbyPilot[]) => real(team).reduce((n, p) => n + skillOf(p), 0);
+    expect(real(view.alpha).map(p => p.id).sort()).toEqual(["s-0", "s-3"]);
+    expect(Math.abs(sum(view.alpha) - sum(view.bravo))).toBeLessThanOrEqual(100);
+    const other = sharedRoster("s-1", call, "tdm")!;
+    expect(real(other.alpha).map(p => p.id).sort()).toEqual(["s-1", "s-2"]);
+  });
+
+  it("skill rises on a win, falls on a loss, moves more against the odds and stays in range", () => {
+    expect(nextSkill(1000, true, 0, 1000)).toBe(1016);
+    expect(nextSkill(1000, false, 0, 1000)).toBe(984);
+    expect(nextSkill(1000, true, 0, 1400) - 1000).toBeGreaterThan(nextSkill(1000, true, 0, 600) - 1000);
+    expect(nextSkill(1000, false, 99, 1000)).toBe(984 + SKILL.killBonus);
+    expect(nextSkill(SKILL.max, true, 8, 100)).toBe(SKILL.max);
+    expect(nextSkill(SKILL.min, false, 0, 3000)).toBe(SKILL.min);
+  });
+
+  it("a skill number from another device is bounded, and computer pilots follow their rank", () => {
+    expect(cleanSkill(999999)).toBe(SKILL.start); expect(cleanSkill("1500")).toBe(SKILL.start); expect(cleanSkill(1500.4)).toBe(1500);
+    expect(parseRow({ session_id: "x", callsign: "ECHO-11", craft: "storm", skill: -5 })?.skill).toBe(SKILL.start);
+    expect(skillOf({ ai: true, rank: 3, skill: 2900 })).toBe(1000);
+    expect(foeSkill([{ ...flyer(1, 1200), side: 1 }, { ...flyer(2, 1400), side: 1 }, { ...flyer(3, 3000), side: 0 }])).toBe(1300);
+    expect(foeSkill(undefined)).toBe(SKILL.start);
+  });
+});
