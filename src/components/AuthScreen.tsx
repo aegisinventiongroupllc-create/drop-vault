@@ -193,7 +193,7 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
         </header>
         <div className="mx-auto flex w-full max-w-sm flex-col items-center px-6 pt-8 pb-7 text-center">
           <div className="mx-auto mb-5 flex justify-center" style={{ "--globe-tone": "#ff4da6" } as React.CSSProperties}>
-            <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={124} speed={0.22} lights backdrop={false} dotScale={0.6} glintBoost={1.8} /></GlobeOverrideContext.Provider>
+            <GlobeOverrideContext.Provider value={ENTRY_GLOBE}><MiniGlobe size={190} speed={0.22} lights backdrop={false} dotScale={0.6} glintBoost={1.8} /></GlobeOverrideContext.Provider>
           </div>
           <h1 onClick={handleLogoTap} className="cursor-pointer select-none font-display text-2xl font-bold text-foreground notranslate">
             <span className="block">DROPTHAT</span><span className="block text-primary">THING™</span>

@@ -50,7 +50,7 @@ describe("installation confirmation", () => {
       addEventListener.mock.calls[0][1](event);
       expect(event.defaultPrevented).toBe(true);
     }
-    if (eligible) expect(appendChild).toHaveBeenCalledWith({ rel: "manifest", href: "/manifest.json?v=pink-halo-match" });
+    if (eligible) expect(appendChild).toHaveBeenCalledWith({ rel: "manifest", href: "/manifest.json?v=pink-globe-no-halo" });
   });
   it("suppresses browser and account install offers without the DTT-domain manifest", () => {
     document.querySelector('link[rel="manifest"]')?.remove();
@@ -66,6 +66,15 @@ describe("installation confirmation", () => {
   });
   it("allows the installed app to turn sideways for flight instead of locking portrait", () => {
     expect(manifest.orientation).toBe("any");
+  });
+  it("ships the home-screen icon with no outer halo ring", () => {
+    expect(manifest.icons.map((icon) => icon.src)).toEqual([
+      "/dtt-globe-icon-192.png",
+      "/dtt-globe-icon-512.png",
+      "/dtt-globe-icon-192-maskable.png",
+      "/dtt-globe-icon-512-maskable.png",
+    ]);
+    expect(manifest.icons.some((icon) => /halo/i.test(icon.src))).toBe(false);
   });
   it("clicking Save to Home Screen opens the available native install prompt", async () => {
     render(<PWAInstallPrompt />);
