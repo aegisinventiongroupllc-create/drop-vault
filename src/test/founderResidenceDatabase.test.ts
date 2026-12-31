@@ -4,7 +4,7 @@ import { afterAll, expect, it } from "vitest";
 import { CLEAN_TEMP_SCHEMA_SQL } from "./tempSchemaCleanup";
 const db = process.env.SUPABASE_DB_URL ? postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, connect_timeout: 30 }) : null;
 afterAll(async () => { await db?.end(); });
-it.skipIf(!db)("founding country follows verified ID residence, never the claimed profile country; five slots per side", async () => {
+it.skipIf(!db)("founding country follows verified ID residence, never the claimed profile country; ten slots per side", async () => {
   if (!db) throw Error("Database required");
   const rollback = Error("rollback");
   await db.begin(async sql => {
@@ -19,14 +19,14 @@ it.skipIf(!db)("founding country follows verified ID residence, never the claime
     expect((await sql`select * from pg_temp.founding_creators`)).toHaveLength(0);
     await sql`update pg_temp.creator_verifications set residence_id_confirmed=true`;
     await sql`select pg_temp.claim_founding_slot(${u})`;
-    expect((await sql`select country,slot,split_creator,split_platform from pg_temp.founding_creators`)[0]).toEqual({country:"US",slot:1,split_creator:91,split_platform:9});
-    for (let i=0;i<5;i++) {
+    expect((await sql`select country,slot,split_creator,split_platform from pg_temp.founding_creators`)[0]).toEqual({country:"US",slot:1,split_creator:100,split_platform:0});
+    for (let i=0;i<10;i++) {
       const c=crypto.randomUUID();
       await sql`insert into pg_temp.profiles(user_id,country,vault_side,verification_status) values(${c},'CA','men','approved')`;
       await sql`insert into pg_temp.creator_verifications values(${crypto.randomUUID()},${c},'approved',true,'US',true,${crypto.randomUUID()},now(),current_date+1,now())`;
       await sql`select pg_temp.claim_founding_slot(${c})`;
     }
-    expect((await sql`select * from pg_temp.founding_creators`)).toHaveLength(5);
+    expect((await sql`select * from pg_temp.founding_creators`)).toHaveLength(10);
     throw rollback;
   }).catch(e => { if (e !== rollback) throw e; });
 });
