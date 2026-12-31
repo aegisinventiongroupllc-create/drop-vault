@@ -36,3 +36,5 @@
 - [ ] Torpedoes on crystals and target drones: torpedoes need a locked jet today, so only lasers and the turret break them; needs the owner's go-ahead to let torpedoes lock onto targets in Explore.
 
 - [x] Lower the cockpit deck and replace sticks with animated halo hand controls for steering, STOP, flips and weapons. Checked on upright phone, landscape phone and desktop; real-phone smoothness not checked.
+
+- [x] Replace photographic halo hands with fully jointed 3D arms and fingers, retaining steering, STOP and weapon gestures; phone and desktop checked, real-phone smoothness not verified.
