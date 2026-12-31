@@ -7,9 +7,10 @@ import LegalFooter from "@/components/LegalFooter";
 import CreatorRevenueTerms from "@/components/CreatorRevenueTerms";
 import sky from "@/assets/dtt-pink-galaxy-share.jpg.asset.json";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { CREATOR_SIGNUP_URL, CUSTOMER_WAITLIST_URL, FOUNDING_INVITATION_URL, FOUNDING_OFFER } from "@/lib/foundingInvitation";
+import { CREATOR_SIGNUP_URL, CUSTOMER_WAITLIST_URL, FOUNDING_INVITATION_URL } from "@/lib/foundingInvitation";
+import { FOUNDING_OFFER_DETAILS, FOUNDING_OFFER_SUMMARY } from "@/lib/foundingCreators";
 
-const description = "Free private creator setup on DTT. Learn about limited lifetime 91/9 founding places, adult verification, residence eligibility and pre-launch readiness.";
+const description = `Free private creator setup on DTT. ${FOUNDING_OFFER_SUMMARY} Adult verification, residence eligibility and pre-launch readiness apply.`;
 
 export default function FoundingCreators() {
   const [shareStatus, setShareStatus] = useState("");
@@ -48,8 +49,8 @@ export default function FoundingCreators() {
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Build your creator profile before DTT’s global twerking feed opens. Free private setup is open now.</p>
           <div className="mt-7 rounded-2xl border border-primary/40 bg-card/85 p-5 backdrop-blur" style={{ boxShadow: "0 18px 50px hsl(var(--background) / .6), 0 0 22px hsl(var(--primary) / .14)" }}>
             <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">FOUNDING CREATORS</p>
-            <p className="mt-2 text-xl font-bold leading-snug"><span className="text-primary">91%</span> of eligible vault earnings. For life.</p>
-            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">First 5 qualifying approved creators per category, per country. Eligibility and available places apply.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm font-bold leading-relaxed text-foreground">{FOUNDING_OFFER_SUMMARY}</p>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">Eligibility and available places apply.</p>
             <Button variant="neon" size="lg" asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal rounded-xl font-bold"><Link to={CREATOR_SIGNUP_URL}>BECOME A CREATOR — FREE</Link></Button>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">18+ only · Private ID & content-consent review before publishing · No purchase to begin</p>
           </div>
@@ -70,16 +71,16 @@ export default function FoundingCreators() {
       </section>
       <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14" aria-labelledby="founding-offer">
         <p className="text-sm font-medium text-primary">The founding offer</p>
-        <h2 id="founding-offer" className="mt-2 text-3xl font-bold">{FOUNDING_OFFER.creatorPercent}% creator share. For life.</h2>
+        <h2 id="founding-offer" className="mt-2 text-3xl font-bold">The founding offer</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-            <p>Ahead of the January 1, 2027 public launch, eligible pre-launch creator signups may reserve up to 20 Founding Creator spots per country: the first {FOUNDING_OFFER.placesPerCategory} qualifying approved creators in each of DTT’s four categories.</p>
-            <p>Founding Creators receive a {FOUNDING_OFFER.creatorPercent}% creator / {FOUNDING_OFFER.platformPercent}% platform revenue split on eligible Bit-Token vault transactions for life. Custom requests and other transaction types follow their separately disclosed rates.</p>
+            <p>{FOUNDING_OFFER_DETAILS}</p>
+            <p>{FOUNDING_OFFER_SUMMARY}</p>
             <p>Signing up alone does not guarantee a spot or a VIP pass; identity, age, residence, category and content-clearance requirements and remaining availability apply. Pro and Elite passes are separate paid products. DTT has no recurring subscriptions or pay-per-view fees.</p>
           </div>
           <div className="border-l-2 border-primary pl-5">
-            <p className="text-lg font-semibold text-foreground">What 91% means</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">A Bit-Token has ${FOUNDING_OFFER.tokenValueUsd} spending value. A qualifying vault unlock at 91% allocates $18.20 to the creator and $1.80 to DTT, before applicable adjustments and your taxes. It is not 91% of the checkout price.</p>
+            <p className="text-lg font-semibold text-foreground">The founding offer</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{FOUNDING_OFFER_SUMMARY}</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">This is a revenue split, not a salary or promised income. Custom requests use 85/15, or 90/10 only for payment-verified Elite holders. Creator payouts are planned through a crypto processor, including Litecoin (LTC), or into the creator’s bank account, subject to provider approval, country availability and final payout checks. We’re preparing payments and payouts for launch; sales are not open yet.</p>
           </div>
         </div>

@@ -10,10 +10,18 @@ describe("founding invitation presentation", () => {
     expect(url.searchParams.has("verified")).toBe(false);
     expect(url.searchParams.has("paid")).toBe(false);
   });
-  it("retains five places per category and the lifetime 91/9 offer", () => {
-    expect(FOUNDING_OFFER.placesPerCategory).toBe(5);
+  it("retains ten places per category and the three founding payout stages", () => {
+    expect(FOUNDING_OFFER.placesPerCategory).toBe(10);
+    expect(FOUNDING_OFFER.placesPerCountry).toBe(40);
     expect(FOUNDING_OFFER.creatorPercent).toBe(91);
     expect(FOUNDING_OFFER.platformPercent).toBe(9);
+    expect(FOUNDING_OFFER.firstPlaceCreatorPercent).toBe(100);
+    expect(FOUNDING_OFFER.firstPlacePlatformPercent).toBe(0);
+    expect(FOUNDING_OFFER.firstPlaceYears).toBe(1);
+    expect(FOUNDING_OFFER.firstPlaceAfterCreatorPercent).toBe(95);
+    expect(FOUNDING_OFFER.firstPlaceAfterPlatformPercent).toBe(5);
+    expect(FOUNDING_OFFER.tokenValueUsd * FOUNDING_OFFER.firstPlaceCreatorPercent / 100).toBe(20);
+    expect(FOUNDING_OFFER.tokenValueUsd * FOUNDING_OFFER.firstPlaceAfterCreatorPercent / 100).toBe(19);
     expect(FOUNDING_OFFER.tokenValueUsd * FOUNDING_OFFER.creatorPercent / 100).toBe(18.2);
   });
   it("opens creator signup without skipping mandatory consent", () => {

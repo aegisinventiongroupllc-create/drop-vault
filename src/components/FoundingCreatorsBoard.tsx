@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { countryName as translatedCountryName } from "@/lib/siteTranslate";
 import { COUNTRIES } from "@/components/GlobalPassport";
-import { FOUNDING_SLOTS } from "@/lib/foundingCreators";
+import { FOUNDING_OFFER_SUMMARY, FOUNDING_SLOTS } from "@/lib/foundingCreators";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_LABELS, CREATOR_CATEGORIES } from "@/lib/creatorCategories";
 
@@ -39,7 +39,7 @@ const FoundingCreatorsBoard = ({ onCreatorClick, vaults = ["women", "men"] }: { 
   return (
     <div className="px-4 space-y-3">
       <h2 className="font-bold text-gold">FOUNDING CREATORS</h2>
-      <p className="text-xs text-muted-foreground">The first 5 qualifying approved creators in each category per country receive 91/9 for life.</p>
+      <p className="text-xs text-muted-foreground">{FOUNDING_OFFER_SUMMARY}</p>
       <Input aria-label="Search countries" placeholder="Search country…" value={query} onChange={(e) => setQuery(e.target.value)} />
       {loading && <p className="text-xs text-muted-foreground">Loading...</p>}
       {!loading && groups.length === 0 && <p className="text-xs text-muted-foreground">No founding creators yet.</p>}

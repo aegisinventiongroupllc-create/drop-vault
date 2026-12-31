@@ -3,6 +3,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import AutoTranslator from '@/components/AutoTranslator';
 import { savedUiTranslations } from '@/lib/uiTranslation';
 import { EXTRA_LANGUAGES } from '@/lib/siteTranslate';
+import { FOUNDING_LEGAL_PARAGRAPH, FOUNDING_OFFER_DETAILS, FOUNDING_OFFER_SUMMARY } from '@/lib/foundingCreators';
 
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
@@ -30,6 +31,21 @@ describe('public translations without paid AI or account access', () => {
       const translation = savedUiTranslations(lang.toLowerCase())[source];
       expect(translation, lang).toBeTruthy();
       expect(translation, lang).not.toBe(source);
+    }
+  });
+  it('keeps the founding offer and rollover translated in every offered language', () => {
+    for (const lang of ['es', 'pt', 'fr', ...Object.keys(EXTRA_LANGUAGES)]) {
+      const dict = savedUiTranslations(lang.toLowerCase());
+      for (const source of [FOUNDING_OFFER_SUMMARY, FOUNDING_OFFER_DETAILS, FOUNDING_LEGAL_PARAGRAPH]) {
+        const translation = dict[source];
+        expect(translation, `${lang}: ${source.slice(0, 60)}`).toBeTruthy();
+        expect(translation, lang).not.toBe(source);
+        if (source !== FOUNDING_OFFER_DETAILS) {
+          expect(translation, lang).toContain('100/0');
+          expect(translation, lang).toContain('95/5');
+          expect(translation, lang).toContain('91/9');
+        }
+      }
     }
   });
   it('translates public legal paragraphs without sending them or private input to AI', async () => {
