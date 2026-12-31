@@ -17,17 +17,17 @@ export const DF = {
   // boost is the double-tap surge: it multiplies the craft's top speed, so a locked-on boost flies near light speed without reaching it.
   minSpeed: 18, maxSpeed: 85, boost: 6.5, engineBoost: 1.3, strafe: 32, throttleRate: 0.7,
   // Cannons
-  fireEvery: 0.14, boltSpeed: 1100, boltLife: 0.845, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
-  boltDamage: 1, weaponBoost: 1.6, converge: 320, assistCone: 0.2,
+  fireEvery: 0.22, boltSpeed: 1100, boltLife: 0.845, heatPerShot: 0.085, cool: 0.34, coolFast: 0.5, heatResume: 0.35,
+  boltDamage: 12, weaponBoost: 1.2, converge: 320, assistCone: 0.2,
   // assistCone matches lockCone: while a jet is in the target box the guns aim at the point the aiming circle marks (gunSight).
   muzzle: { x: 1.1, y: -0.26, z: -3.7 },
   // Missiles
   missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
   lockRange: 850, lockCone: 0.2, lockHold: 1.6, lockTime: 3,
   // Defences
-  shield: 100, hull: 100, regenDelay: 3, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
+  shield: 100, hull: 100, regenDelay: 5, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
   // Interceptors
-  waves: 3, waveGap: 2.8, enemyHp: 4, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 5,
+  waves: 3, waveGap: 2.8, enemyHp: 100, enemyShield: 100, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 12,
   enemyAim: 0.09, enemyRange: 460, breakAt: 185, breakTime: 4.5, breakFar: 820, rejoinAt: 1400, rejoinSpeed: 1.45, radar: 800,
   // Asteroids
   rocks: 46, field: 520, maxSparks: 520,
@@ -40,10 +40,10 @@ export const DF = {
   // Fast debris thrown at the fighter: unguided, aimed where the fighter is heading, so any change of course clears it
   debrisEvery: 12, debrisFrom: 540, debrisSpeed: 215, debrisLife: 6, debrisDamage: 12, debrisCount: 3, debrisSpread: 0.045, debrisNear: 70,
   // Enemy torpedoes: launched by an attacking interceptor (one on the tail first), they steer after the fighter until they arrive or burn out
-  torpEvery: 10, torpNear: 160, torpRange: 520, torpSpeed: 185, torpTurn: 1.5, torpLife: 8, torpDamage: 26, torpReach: 4, torpMax: 2,
-  // Before launching, the interceptor needs torpLock seconds locking on; shooting it down or losing it breaks the lock. A craft hit by
-  // torpKill missiles explodes, whatever is left of its shield and hull. The winner then flies past the wreck from flybyFrom behind it.
-  torpLock: 3, torpKill: 2, flybyFrom: 210, flybySpeed: 150,
+  torpEvery: 10, torpNear: 160, torpRange: 520, torpSpeed: 185, torpTurn: 1.5, torpLife: 8, torpDamage: 50, torpReach: 4, torpMax: 2,
+  // Before launching, the interceptor needs torpLock seconds locking on; losing it breaks the lock.
+  // Damage drains shields before hull; missile counts never override remaining defenses.
+  torpLock: 3, flybyFrom: 210, flybySpeed: 150,
   // The spin: a roll lasting spinTime that throws off a torpedo only if it arrives during the roll; spinGap is the wait from one spin to the next,
   // so a spin made too early cannot be repeated in time. spinCue is the seconds-to-impact at which the display says to spin.
   spinTime: 0.5, spinGap: 1.6, spinCue: 0.42,
@@ -148,7 +148,7 @@ export type PerkKind = "armor" | "salvo" | "ghost";
 export const PERKS: readonly PerkKind[] = ["armor", "salvo", "ghost"];
 /** Who flies an interceptor. These are computer pilots: a call sign and a home flag. */
 export type Pilot = { name: string; country: string };
-export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; mode: "attack" | "break" | "run"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number; /** Missiles that have hit this craft; the second one destroys it. */ hits?: number; /** Break-aways so far; every second one becomes a run the pilot can chase. */ passes?: number };
+export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; shield?: number; sinceHit?: number; mode: "attack" | "break" | "run"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number; /** Missiles that have hit this craft (statistics only). */ hits?: number; /** Break-aways so far; every second one becomes a run the pilot can chase. */ passes?: number };
 /** A player's bolt carries its gun's damage and effects; `struck` lists the interceptors a piercing bolt already went through. */
 export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; /** Drawn as the second gun; looks only. */ alt?: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
 /** A chunk of asteroid debris. It flies straight; `target` only records who it was thrown toward (0 for nobody), `passed` that it has gone by them. */
@@ -349,7 +349,7 @@ function spawnWave(s: Dogfight, random: () => number, only?: Pilot) {
     const pilot = only ? { ...only } : s.foes.length ? { ...s.foes[s.spawned % s.foes.length] } : newPilot(random);
     s.spawned += 1; lineOf(s, pilot);
     s.enemies.push({
-      pilot, id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + wave * 5 + random() * 8, hp: DF.enemyHp,
+      pilot, id: s.nextId++, pos, dir: unit(sub(s.pos, pos)), speed: DF.enemySpeed + wave * 5 + random() * 8, hp: DF.enemyHp, shield: DF.enemyShield, sinceHit: 99,
       mode: "attack", modeT: 0, breakDir: v3(1, 0, 0), phase: random() * 6.28, fireIn: 1.5 + random() * 2, bank: 0,
     });
   }
@@ -397,6 +397,13 @@ function grantPerk(s: Dogfight, kind: PerkKind) {
   if (kind === "salvo") s.missiles += DF.perkMissiles;
 }
 
+/** All enemy damage paths share the same shield-first rule; absent shield means an unshielded fixture. */
+export function damageEnemy(enemy: Enemy, damage: number) {
+  const shield = Math.max(0, enemy.shield ?? 0), absorbed = Math.min(shield, damage);
+  enemy.shield = shield - absorbed; enemy.hp = Math.max(0, enemy.hp - (damage - absorbed)); enemy.sinceHit = 0;
+}
+export function enemyDefense(enemy: Enemy) { return enemy.hp + (enemy.shield ?? 0); }
+
 function destroy(s: Dogfight, enemy: Enemy, random: () => number) {
   enemy.hp = 0; s.kills += 1; lineOf(s, enemy.pilot).deaths += 1; s.lastDown = { ...enemy.pilot }; s.events.push("boom");
   burst(s, enemy.pos, 46, 85, 1, random, { x: enemy.dir.x * enemy.speed, y: enemy.dir.y * enemy.speed, z: enemy.dir.z * enemy.speed });
@@ -407,7 +414,7 @@ function explode(s: Dogfight, at: V3, radius: number, damage: number, stun: numb
   burst(s, at, 22, radius * 1.6, 2, random); s.events.push("flak");
   for (const enemy of s.enemies) {
     if (enemy.hp <= 0 || length(sub(enemy.pos, at)) > radius + DF.enemyR) continue;
-    enemy.hp -= damage; enemy.fireIn = Math.max(enemy.fireIn, stun);
+    damageEnemy(enemy, damage); enemy.fireIn = Math.max(enemy.fireIn, stun);
     if (enemy.hp <= 0) destroy(s, enemy, random);
   }
 }
@@ -768,8 +775,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const from = missile.pos; missile.pos = add(missile.pos, missile.dir, missile.speed * dt); missile.life -= dt;
     if (random() < 0.7) s.sparks.push({ pos: { ...from }, vel: randomDir(random), life: 0.35, max: 0.35, hue: 2 });
     if (prey && pathGap(from, missile.pos, prey.pos) < DF.missileReach) {
-      missile.life = 0; prey.hp -= missile.dmg; prey.hits = (prey.hits ?? 0) + 1;
-      if (prey.hp <= 0 || prey.hits >= DF.torpKill) destroy(s, prey, random); else { burst(s, prey.pos, 10, 40, 2, random); s.events.push("hit"); }
+      missile.life = 0; damageEnemy(prey, missile.dmg); prey.hits = (prey.hits ?? 0) + 1;
+      if (prey.hp <= 0) destroy(s, prey, random); else { burst(s, prey.pos, 10, 40, 2, random); s.events.push("hit"); }
       if (missile.blast) explode(s, prey.pos, missile.blast, missile.dmg, 0, random);
     }
   }
@@ -783,7 +790,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     const struck = s.enemies.find(enemy => enemy.hp > 0 && pathGap(from, shard.pos, enemy.pos) < DF.shardReach);
     if (struck) {
       const behind = dot(sub(struck.pos, s.pos), ahead) < 0;
-      shard.life = 0; s.shardKills += 1; s.events.push("shardHit"); destroy(s, struck, random);
+      shard.life = 0; s.events.push("shardHit"); damageEnemy(struck, 25); if (struck.hp <= 0) { s.shardKills += 1; destroy(s, struck, random); }
       if (behind) s.rearView = DF.rearHold;
       continue;
     }
@@ -800,6 +807,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // --- Interceptors: attack runs, weaving, then breaking away ---
   for (const enemy of s.enemies) {
     if (enemy.hp <= 0) continue;
+    enemy.sinceHit = (enemy.sinceHit ?? 99) + dt;
+    if (enemy.sinceHit >= DF.regenDelay && enemy.shield !== undefined) enemy.shield = Math.min(DF.enemyShield, enemy.shield + DF.regen * dt);
     // The winner's pass: straight by the wreck with a slow victory roll.
     if (s.flyby === enemy.id) { enemy.pos = add(enemy.pos, enemy.dir, DF.flybySpeed * dt); enemy.bank += dt * 2.4; continue; }
     const to = sub(seenAt, enemy.pos), gap = length(to), line = unit(to);
@@ -928,7 +937,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.
       if (s.spin > 0 || s.flip > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
       else if (s.perk === "armor" || s.inHalo) { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
-      else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, s.torpHits >= DF.torpKill ? Infinity : DF.torpDamage, random, torp.by, sub(s.pos, torp.dir)); }
+      else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, DF.torpDamage, random, torp.by, sub(s.pos, torp.dir)); }
       continue;
     }
     const closing = (dot(torp.dir, off) * DF.torpSpeed - dot(vel, off)) / (gap || 1);
@@ -946,7 +955,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (bolt.mine) {
       for (const enemy of s.enemies) {
         if (enemy.hp <= 0 || bolt.struck?.includes(enemy.id) || pathGap(from, bolt.pos, enemy.pos) > DF.enemyR) continue;
-        enemy.hp -= bolt.dmg ?? DF.boltDamage * (s.power === 0 ? DF.weaponBoost : 1);
+        damageEnemy(enemy, bolt.dmg ?? DF.boltDamage * (s.power === 0 ? DF.weaponBoost : 1));
         burst(s, enemy.pos, 6, 30, 0, random); s.events.push("hit");
         if (bolt.siphon) s.shield = Math.min(s.ship.shield, s.shield + bolt.siphon);
         if (enemy.hp <= 0) destroy(s, enemy, random);

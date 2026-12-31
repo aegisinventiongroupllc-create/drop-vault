@@ -69,7 +69,7 @@ describe("cockpit dogfight rules", () => {
     tap(s);
     expect(s.missilesOut).toHaveLength(1); expect(s.missiles).toBe(3); expect(s.lock).toBe(0);
     run(s, 4);
-    expect(s.kills).toBe(1);
+    expect(s.kills).toBe(0); expect(s.enemies[0].hp).toBe(50);
     // With no jet in the box, a press switches the weapon back off and nothing launches.
     const empty = quiet(); tap(empty); expect(empty.armed).toBe(true); tap(empty);
     expect(empty.armed).toBe(false); expect(empty.missilesOut).toHaveLength(0); expect(empty.missiles).toBe(4);
@@ -228,12 +228,12 @@ describe("crystal shards, the rear view and who shot whom", () => {
     return { s, opened, straight };
   };
 
-  it("debris from a broken asteroid flies straight at the pursuer, who sometimes dodges it and sometimes is destroyed", () => {
+  it("debris from a broken asteroid flies straight at the pursuer, who sometimes dodges it and sometimes takes measured damage", () => {
     let hit = 0, dodged = 0, watched = 0;
     for (let seed = 1; seed <= 120; seed++) {
       const { s, opened, straight } = volley(seed * 7919);
       expect(s.rocksBroken).toBe(1); expect(straight).toBe(true);
-      if (s.kills) { hit++; expect(s.shardKills).toBe(1); expect(s.lastDown).toEqual({ name: "NOVA-07", country: "BR" }); } else { dodged++; expect(s.dodges).toBe(1); }
+      if (s.events.includes("shardHit")) { hit++; expect(s.enemies[0]?.hp ?? 0).toBeLessThan(100); } else { dodged++; expect(s.dodges).toBe(1); }
       if (opened) watched++;
     }
     // Not every asteroid lands, and dodging is never guaranteed.
@@ -276,23 +276,20 @@ describe("crystal shards, the rear view and who shot whom", () => {
     expect(s.threat).toBeNull(); expect(s.torpedoes).toHaveLength(0); expect(s.alert).toBe(0);
   });
 
-  it("a second missile hit destroys the fighter whatever shield is left, and the winner flies by", () => {
-    const s = quiet(); s.enemies.push(dummy(900, { pilot: { name: "RAZOR-09", country: "BR" } }));
-    torpedoBehind(s); run(s, 3);
-    expect(s.torpHits).toBe(1); expect(s.phase).toBe("fight");
-    torpedoBehind(s); for (let i = 0; i < 600 && s.phase === "fight"; i++) stepDogfight(s, IDLE_INPUT, STEP, seeded());
-    expect(s.torpHits).toBe(2); expect(s.phase).toBe("down"); expect(s.downedBy).toEqual({ name: "RAZOR-09", country: "BR" });
-    expect(s.flyby).toBe(900);
-    const winner = s.enemies[0], before = length({ x: winner.pos.x - s.pos.x, y: winner.pos.y - s.pos.y, z: winner.pos.z - s.pos.z });
-    expect(before).toBeLessThan(DF.flybyFrom + 60);
-    run(s, 1); expect(length({ x: winner.pos.x - s.pos.x, y: winner.pos.y - s.pos.y, z: winner.pos.z - s.pos.z })).toBeLessThan(before);
+  it("two missile impacts do not bypass the player's remaining hull and shield", () => {
+    const s = quiet(); s.enemies.push(dummy(900));
+    for (let i = 0; i < 2; i++) {
+      s.torpedoes.push({ id: 77 + i, pos: { x: s.pos.x, y: s.pos.y, z: s.pos.z + 2 }, dir: v3(0, 0, -1), life: 1, by: { name: "RAZOR-09", country: "BR" } });
+      stepDogfight(s, IDLE_INPUT, STEP, seeded());
+    }
+    expect(s.torpHits).toBe(2); expect(s.phase).toBe("fight"); expect(s.hull).toBe(100);
+    expect(s.shield).toBe(0);
   });
 
-  it("an enemy craft explodes on its second missile hit", () => {
+  it("missile counts never destroy an enemy with remaining health", () => {
     const s = quiet(); s.enemies.push(dummy(-200, { hp: 1000 }));
-    const fire = () => { s.missilesOut.push({ pos: v3(0, 0, -150), dir: v3(0, 0, -1), target: 900, life: 3, dmg: 1, blast: 0, speed: 200, turn: 2 }); run(s, 1); };
-    fire(); expect(s.enemies).toHaveLength(1); expect(s.enemies[0].hits).toBe(1);
-    fire(); expect(s.kills).toBe(1);
+    for (let i = 0; i < 2; i++) s.missilesOut.push({ pos: v3(0, 0, -150), dir: v3(0, 0, -1), target: 900, life: 3, dmg: 1, blast: 0, speed: 200, turn: 2 });
+    run(s, 1); expect(s.kills).toBe(0); expect(s.enemies[0].hits).toBe(2); expect(s.enemies[0].hp).toBe(998);
   });
 
   it("a spin right before impact throws the torpedo off; the display says to spin only inside that window", () => {
@@ -440,7 +437,7 @@ describe("hangar: four DTT craft, each with three working weapons", () => {
 
   it("a rocket whose target is gone finds the interceptor ahead of it", () => {
     const s = quiet(); s.enemies.push(dummy(-200));
-    s.missilesOut.push({ pos: v3(0, 0, -5), dir: v3(0, 0, -1), target: 0, life: DF.missileLife, dmg: 99, blast: 0, speed: 240, turn: 3.2 });
+    s.missilesOut.push({ pos: v3(0, 0, -5), dir: v3(0, 0, -1), target: 0, life: DF.missileLife, dmg: 100, blast: 0, speed: 240, turn: 3.2 });
     run(s, 4);
     expect(s.kills).toBe(1);
   });
@@ -977,10 +974,10 @@ describe("recharge pads, low supplies, target sight and hit direction", () => {
     const s = from(v3(60, 0, 0)); run(s, DF.hitShow + 0.1, brake); expect(hitBearing(s)).toBeNull();
   });
 
-  it("the shield comes back fast once the craft has gone three seconds without a hit", () => {
+  it("the shield comes back fast once the craft has gone five seconds without a hit", () => {
     const s = still(); s.shield = 0; s.sinceHit = 0;
-    expect(DF.regenDelay).toBe(3);
-    run(s, 2.9, brake); expect(s.shield).toBe(0); expect(s.recharging).toBe(false);
+    expect(DF.regenDelay).toBe(5);
+    run(s, 4.9, brake); expect(s.shield).toBe(0); expect(s.recharging).toBe(false);
     run(s, 0.3, brake); expect(s.recharging).toBe(true); expect(s.events).toContain("regen");
     run(s, s.ship.shield / DF.regen + 0.2, brake);
     expect(s.shield).toBe(s.ship.shield); expect(s.recharging).toBe(false); expect(s.events.filter(event => event === "shieldFull").length).toBe(1);

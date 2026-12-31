@@ -8,7 +8,7 @@ import { isBlockedCountry } from "@/lib/restrictedCountries";
 /** A gun that fires bolts while its control is held. Both guns of a craft share one heat gauge. */
 export type Gun = {
   name: string; code: string;
-  /** Seconds between shots, damage per bolt (an interceptor has 4), heat per shot (1 overheats). */
+  /** Seconds between shots, damage per bolt (100 hull plus 100 shield on an interceptor), heat per shot (1 overheats). */
   fireEvery: number; damage: number; heat: number;
   /** Bolt speed, seconds a bolt lives, bolts per shot and how far out from the nose the outer barrels sit. */
   speed: number; life: number; barrels: number; offset: number;
@@ -46,11 +46,11 @@ export const PLASMA = ["#ff8ad0", "#ff3da5", "#ff5a5a", "#ff9a3d", "#ffd36e", "#
 
 /** Every craft's bullets fly at this one fast speed; a gun's reach is set by how long its bullets last. */
 export const BOLT_SPEED = 1100;
-const PULSE: Gun = { name: "PULSE CANNONS", code: "PULSE", fireEvery: 0.14, damage: 1, heat: 0.085, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.1, size: 1 };
-/** The plain fighter the flight rules are tested against: twin pulse cannons and four lock-on missiles that always kill. */
+const PULSE: Gun = { name: "PULSE CANNONS", code: "PULSE", fireEvery: 0.22, damage: 12, heat: 0.13, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.1, size: 1 };
+/** The plain fighter the flight rules are tested against: twin pulse cannons and four damage-based lock-on missiles. */
 export const STOCK: ShipStats = {
   craft: "stock", speed: 1, turn: 1, shield: 100, hull: 100, plasma: PLASMA[0], primary: PULSE, secondary: PULSE,
-  heavy: { name: "MISSILES", code: "MSL", kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 99, blast: 0, speed: 240, turn: 3.2 },
+  heavy: { name: "MISSILES", code: "MSL", kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 50, blast: 0, speed: 240, turn: 3.2 },
 };
 
 /** Every craft flies at the same fast speed (owner's rule). */
@@ -60,10 +60,10 @@ export const FLIGHT_SPEED = 1.3;
  * Craft differ only in looks, cockpit and the names painted on their weapons. Every gun is an energy weapon and never runs out.
  */
 export const LOADOUT = { speed: FLIGHT_SPEED, turn: 1.05, shield: 100, hull: 100 } as const;
-const MAIN = { fireEvery: 0.14, damage: 1, heat: 0.085, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.2, size: 1.5 } as const;
-const SIDE = { fireEvery: 0.08, damage: 0.5, heat: 0.045, speed: BOLT_SPEED, life: 0.75, barrels: 2, offset: 2, size: 1.2 } as const;
-/** A lock-on laser torpedo (a bolt of light, not a rocket: it is space): two hits destroy an interceptor. */
-const ROCKET: Omit<Heavy, "name" | "code"> = { kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 2.5, blast: 0, speed: 260, turn: 3.6 };
+const MAIN = { fireEvery: 0.22, damage: 12, heat: 0.13, speed: BOLT_SPEED, life: 0.845, barrels: 2, offset: 1.2, size: 1.5 } as const;
+const SIDE = { fireEvery: 0.14, damage: 8, heat: 0.045, speed: BOLT_SPEED, life: 0.75, barrels: 2, offset: 2, size: 1.2 } as const;
+/** A lock-on laser torpedo (a bolt of light, not a rocket: it is space): each impact deals 50 shield-first damage. */
+const ROCKET: Omit<Heavy, "name" | "code"> = { kind: "missile", rack: 4, reload: 7, salvo: 1, damage: 50, blast: 0, speed: 260, turn: 3.6 };
 /** Every hangar gauge sits at this share of its bar, leaving visible room for later advancements. */
 export const GAUGE_START = 0.6;
 

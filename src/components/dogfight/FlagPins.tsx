@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { paintPin } from "@/lib/dogfightArt";
 import { loadFlagArt } from "@/lib/flagArt";
 import type { Rig } from "@/lib/dogfightControls";
-import { DF } from "@/lib/dogfight";
+import { DF, enemyDefense } from "@/lib/dogfight";
 
 /** A location marker carrying the pilot's country flag above every fighter: the computer pilots', and the player's own in the view from above. View only. */
 /** Marker size as a share of the view's height: normal, and larger for the small look-back frame. */
@@ -57,7 +57,7 @@ const FlagPins = forwardRef<THREE.Group, { rig: Rig; count: number }>(({ rig, co
       const bar = own ? null : bars.current[i];
       if (bar) {
         bar.visible = !!enemy;
-        if (enemy) { const map = levels[barStep(enemy.hp)]; if (bar.material.map !== map) bar.material.map = map; bar.position.set(enemy.pos.x + up.x * PIN_LIFT, enemy.pos.y + up.y * PIN_LIFT, enemy.pos.z + up.z * PIN_LIFT); }
+        if (enemy) { const map = levels[barStep(enemyDefense(enemy), DF.enemyHp + DF.enemyShield)]; if (bar.material.map !== map) bar.material.map = map; bar.position.set(enemy.pos.x + up.x * PIN_LIFT, enemy.pos.y + up.y * PIN_LIFT, enemy.pos.z + up.z * PIN_LIFT); }
       }
       pin.visible = show; if (!show) continue;
       const at = own ? s.pos : enemy!.pos, lift = own ? 19 : PIN_LIFT, map = own ? kit.own.map : pinFor(enemy!.pilot.country);

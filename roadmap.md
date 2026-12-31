@@ -38,3 +38,6 @@
 - [x] Lower the cockpit deck and replace sticks with animated halo hand controls for steering, STOP, flips and weapons. Checked on upright phone, landscape phone and desktop; real-phone smoothness not checked.
 
 - [x] Replace photographic halo hands with fully jointed 3D arms and fingers, retaining steering, STOP and weapon gestures; phone and desktop checked, real-phone smoothness not verified.
+
+- [x] Cover the jointed cockpit arms with continuous armored sleeves and solid gloves, retaining halo gestures.
+- [x] Rebalance combat for longer measured fights: comparable shields/hull, damage-based destruction and visible damage stages; keep linked jets stronger.
