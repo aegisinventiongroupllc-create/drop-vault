@@ -1,7 +1,8 @@
 # Current work
 - [x] Globe screen: one-tap BACK returns from idle and to the last customer page; checked on phone and desktop without private records.
 - [x] Show the earlier Brazil, United States and Japan full country-color skies for comparison; current galaxy stays pink.
-- [ ] Optional full country-colored Explore sky: waits on the owner’s color-choice answer.
+- [x] Full country-colored Explore sky, matching feed board and swirling wormholes: owner's chosen look restored and checked.
+- [x] Spread Explore destinations across the galaxy; STOP holds the ship while asteroids drift. Phone check and flight regression tests passed.
 - [x] Admin portal: pink-globe command center with five existing destinations, side panels and wide-screen tool columns; hub navigation tested at 5120×1440, desktop and phone sizes without private records. Owner’s authenticated admin review remains untested.
 - [x] Upgrade the shared game guide and future-vision presentation; playable rules unchanged, saved translations reused, desktop/phone guide and future section checked.
 - [x] Customer IDs kept (no deletion after a decision) until Persona is on the gaming side; privacy wording updated in every language.

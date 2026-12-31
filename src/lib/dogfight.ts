@@ -74,7 +74,9 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
  * `glow` away. Flying into one is a `time`-second light-speed jump that pops the craft out at the middle of the next sector, facing the
  * big feed screen, with the landing pad under it.
  */
-export const WARP = { gates: 6, ring: 3600, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: 0, y: 2060, z: -9900 }, pad: { at: { x: 0, y: -110, z: -820 }, r: 280 } } as const;
+export const WARP = { gates: 6, ring: 16000, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: -6500, y: 2600, z: -14500 }, pad: { at: { x: -2500, y: -110, z: -1400 }, r: 280 } } as const;
+/** Peaceful asteroid drift is independent of the fighter's throttle and STOP switch. */
+export const EXPLORE_DRIFT = 18;
 /** Where the wormholes stand: evenly round the outer edge, beyond the station and the globe and clear of both, alternately above and below the flight level. */
 /** The last wormhole leads anywhere: flying in stops the craft at its mouth until the pilot picks a country or backs out. */
 export const ANY_GATE = WARP.gates;
@@ -131,6 +133,12 @@ export const LANDMARKS = {
   station: { at: { x: 1400, y: 220, z: -2600 }, r: 330 },
   globe: { at: { x: -420, y: 330, z: -2100 }, r: 330 },
 } as const;
+/** Explore destinations occupy separate bearings; combat keeps its original landmarks. */
+export const EXPLORE_LANDMARKS = {
+  station: { at: { x: 4500, y: 700, z: -5000 }, r: 330 },
+  globe: { at: { x: WARP.start.x, y: 1200, z: WARP.start.z + 18000 }, r: 1650 },
+} as const;
+export const landmarksFor = (s: Pick<Dogfight, "mode">) => s.mode === "explore" ? EXPLORE_LANDMARKS : LANDMARKS;
 
 /** armor: nothing damages the craft. salvo: twice the missiles and both guns together. ghost: unseen except for a faint pulse. */
 export type PerkKind = "armor" | "salvo" | "ghost";
@@ -501,13 +509,13 @@ export function padGuide(s: Pick<Dogfight, "pos" | "quat" | "linked" | "turret">
 
 /** Advance the fight by dt seconds. */
 /** A pilot can dock once their craft is close to the station's hull. */
-export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, LANDMARKS.station.at)) < LANDMARKS.station.r + DF.dockReach;
+export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docked && length(sub(s.pos, landmarksFor(s).station.at)) < landmarksFor(s).station.r + DF.dockReach;
 
 /**
  * Explore flight: the big DTT parts ships. Each stands still in the sector; a pilot within `r` of one can land on its deck,
  * where the latest parts will be shown once the shelves are stocked.
  */
-export const SUPPLY = { ships: [{ x: -2100, y: 240, z: -900 }, { x: 1900, y: -160, z: 1500 }], r: 460 } as const;
+export const SUPPLY = { ships: [{ x: -9500, y: 600, z: 1000 }, { x: 8000, y: -400, z: 6500 }], r: 460 } as const;
 /** The parts ship the pilot is close enough to land on, or -1. */
 export function shipNear(s: Pick<Dogfight, "mode" | "phase" | "docked" | "warp" | "choosing" | "pos">): number {
   if (s.mode !== "explore" || s.phase !== "fight" || s.docked || s.warp || s.choosing) return -1;
@@ -613,7 +621,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // path is checked against the rocks below, not just the point it lands on.
   const movedFrom = { ...s.pos };
   s.pos = add(s.pos, vel, dt);
-  for (const mark of Object.values(LANDMARKS)) {
+  for (const mark of Object.values(landmarksFor(s))) {
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
   }
@@ -960,11 +968,15 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.bolts = s.bolts.filter(bolt => bolt.life > 0);
   s.enemies = s.enemies.filter(enemy => enemy.hp > 0);
 
-  // --- Asteroid field travels with the fighter ---
+  // --- Asteroids drift through Explore even when STOP holds the fighter; the field stays bounded ---
   for (const rock of s.rocks) {
+    if (s.mode === "explore") {
+      const angle = rock.seed * Math.PI * 2;
+      rock.pos = add(rock.pos, { x: Math.cos(angle), y: Math.sin(angle * 2) * 0.3, z: Math.sin(angle) }, EXPLORE_DRIFT * dt);
+    }
     const away = sub(rock.pos, s.pos), gap = length(away);
     if (gap > DF.field * 1.15) placeRock(s, rock, random, true);
-    else if (live && (gap < rock.r + DF.playerR || pathGap(movedFrom, s.pos, rock.pos) < rock.r + DF.playerR)) {
+    else if (live && !(s.mode === "explore" && braking) && (gap < rock.r + DF.playerR || pathGap(movedFrom, s.pos, rock.pos) < rock.r + DF.playerR)) {
       const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
       // One crash, one hit: while the fighter is still scraping along the same rock it is pushed off without being hurt again.
       if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock", rock.pos); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }

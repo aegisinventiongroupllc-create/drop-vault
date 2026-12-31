@@ -6,6 +6,7 @@ import picture from "@/assets/cockpit/dtt-station.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
 
 import { STATION_AT } from "@/lib/dogfightRadar";
+import { landmarksFor } from "@/lib/dogfight";
 export { STATION_AT };
 const SIZE = [900, 600] as const, REACH = 3000, JETS = 9, LOOP = 11, RUN = 640;
 /** Each hangar mouth on the picture and the way its flight deck points: x, y, then direction. */
@@ -40,7 +41,8 @@ export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL OR
     const group = root.current; if (!group) return;
     const s = rig.state, { o, v } = tools;
     // Past the edge of sight the station is drawn closer and smaller, so it looks just as far away but never drops out of view.
-    v.set(STATION_AT[0] - s.pos.x, STATION_AT[1] - s.pos.y, STATION_AT[2] - s.pos.z);
+    const at = landmarksFor(s).station.at;
+    v.set(at.x - s.pos.x, at.y - s.pos.y, at.z - s.pos.z);
     const k = Math.min(1, REACH / (v.length() || 1));
     group.position.set(s.pos.x + v.x * k, s.pos.y + v.y * k, s.pos.z + v.z * k); group.scale.setScalar(k * grow);
     group.up.set(0, 1, 0); group.lookAt(camera.position);

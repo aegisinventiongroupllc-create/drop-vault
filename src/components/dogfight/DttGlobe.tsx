@@ -4,7 +4,7 @@ import * as THREE from "three";
 import WORLD_BORDERS from "@/lib/worldBorders";
 import { latLngToVec3 } from "@/components/HoloGlobe";
 import { US_GLOW_HUBS, WORLD_GLOW_HUBS } from "@/components/CityLights";
-import { LANDMARKS, WARP } from "@/lib/dogfight";
+import { LANDMARKS, EXPLORE_LANDMARKS } from "@/lib/dogfight";
 import { paintCountdown, paintGlobeName } from "@/lib/dogfightArt";
 import { countdownDigits, countdownUnit, launchCountdown } from "@/lib/launchCountdown";
 import type { Rig } from "@/lib/dogfightControls";
@@ -13,7 +13,7 @@ import NewYearSky from "@/components/dogfight/NewYearSky";
 const AT = LANDMARKS.globe.at, R = 300, REACH = 3000, SPIN = 0.07;
 // Deep space beyond even the widest wormhole ring, with clear air around it.
 // Keep its projected surface behind the gates (drawn at 3,600) and inside camera far.
-const EXPLORE_AT = { x: WARP.start.x, y: 1200, z: WARP.start.z + 18000 };
+const EXPLORE_AT = EXPLORE_LANDMARKS.globe.at;
 const EXPLORE_SIZE = 5, EXPLORE_REACH = 4400;
 const UNITS = ["day", "hour", "minute", "second"] as const;
 const SUN = new THREE.Vector3(0.62, 0.48, 0.62).normalize();

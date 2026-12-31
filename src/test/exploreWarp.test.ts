@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DF, exploreLayout, resizeExplore, IDLE_INPUT, WARP, canLand, chooseWarp, length, newDogfight, stepDogfight, warpGates } from "@/lib/dogfight";
+import { DF, exploreLayout, resizeExplore, IDLE_INPUT, WARP, SUPPLY, LANDMARKS, EXPLORE_LANDMARKS, canDock, canLand, chooseWarp, length, newDogfight, stepDogfight, warpGates } from "@/lib/dogfight";
 import { gateCountries } from "@/lib/stationVisit";
 import { newestFirst, screenState } from "@/lib/spaceFeed";
 
@@ -11,13 +11,42 @@ describe("explore flight and wormholes", () => {
   it("starts far back from the giant feed screen without moving the combat start", () => {
     const s = explore();
     expect(s.pos).toEqual(WARP.start);
-    expect(s.pos.z - WARP.screen.z).toBe(11700);
+    expect(s.pos.z - WARP.screen.z).toBe(16300);
     expect(newDogfight(seeded()).pos).toEqual({ x: 0, y: 0, z: 0 });
   });
   it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
     const s = explore(); run(s, 120);
     expect(s.enemies).toHaveLength(0); expect(s.torpedoes).toHaveLength(0); expect(s.debris).toHaveLength(0);
     expect(s.phase).toBe("fight"); expect(s.hull).toBe(s.ship.hull);
+  });
+
+  it("spreads destinations across the sector instead of clustering them at arrival", () => {
+    const spots = [...warpGates(), ...SUPPLY.ships, WARP.screen, WARP.pad.at, ...Object.values(EXPLORE_LANDMARKS).map(mark => mark.at)];
+    for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+      expect(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y, spots[i].z - spots[j].z)).toBeGreaterThan(3000);
+    }
+    expect(WARP.ring).toBeGreaterThan(DF.maxSpeed * 15);
+  });
+
+  it("docks at the moved Explore station, without moving combat docking", () => {
+    const s = explore(); s.pos = { ...EXPLORE_LANDMARKS.station.at };
+    expect(canDock(s)).toBe(true);
+    s.pos = { ...LANDMARKS.station.at }; expect(canDock(s)).toBe(false);
+    const fight = newDogfight(seeded()); fight.pos = { ...LANDMARKS.station.at };
+    expect(canDock(fight)).toBe(true);
+    fight.pos = { ...EXPLORE_LANDMARKS.station.at }; expect(canDock(fight)).toBe(false);
+  });
+
+  it("keeps asteroids drifting and tumbling while STOP holds the craft in place", () => {
+    const s = newDogfight(seeded(), undefined, [], "explore");
+    s.speed = 0; s.slide = 0;
+    s.rocks = [{ id: 1, pos: { ...s.pos, x: s.pos.x + 10 }, r: 14, hp: 3, spin: 0.2, seed: 0.25 }];
+    const ship = { ...s.pos }, rock = { ...s.rocks[0].pos }, startTime = s.t;
+    for (let i = 0; i < 120; i++) stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, seeded());
+    expect(s.speed).toBe(0); expect(s.pos).toEqual(ship);
+    expect(length({ x: s.rocks[0].pos.x - rock.x, y: s.rocks[0].pos.y - rock.y, z: s.rocks[0].pos.z - rock.z })).toBeGreaterThan(30);
+    expect((s.t - startTime) * s.rocks[0].spin).toBeGreaterThan(0.3);
+    expect(s.hull).toBe(s.ship.hull);
   });
 
   it("puts the wormholes on the outer edge, and battles have none", () => {
@@ -49,7 +78,7 @@ describe("explore flight and wormholes", () => {
     expect(events).toContain("warpOut"); expect(s.warp).toBeNull(); expect(s.arrived).toBe(1);
     expect(length({ x: s.pos.x - WARP.start.x, y: s.pos.y - WARP.start.y, z: s.pos.z - WARP.start.z })).toBeLessThan(DF.maxSpeed);
     expect(s.quat.w).toBeCloseTo(1, 1);
-    // The screen is straight ahead (the craft faces -z) and the landing pad lies between.
+    // The screen is ahead to port (the craft faces -z), with the landing pad nearer on that side.
     expect(WARP.screen.z).toBeLessThan(WARP.pad.at.z); expect(WARP.pad.at.z).toBeLessThan(0);
   });
 
@@ -81,7 +110,7 @@ describe("explore flight and wormholes", () => {
     expect(exploreLayout(1)).toEqual({ count: 3, radius: WARP.ring });
     expect(exploreLayout(50).count).toBe(6);
     expect(exploreLayout(50).radius).toBeGreaterThan(exploreLayout(5).radius);
-    expect(exploreLayout(1000000)).toEqual({ count: 7, radius: 7200 });
+    expect(exploreLayout(1000000)).toEqual({ count: 7, radius: WARP.ring + 3600 });
     expect(exploreLayout(NaN)).toEqual(exploreLayout(1));
     expect(exploreLayout(-3)).toEqual(exploreLayout(1));
   });
