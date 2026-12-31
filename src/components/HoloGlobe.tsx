@@ -23,7 +23,7 @@ export const latLngToVec3 = (lat: number, lng: number, radius: number): [number,
  *  - "earth": satellite day map with city lights glowing on the night side.
  * Both keep the same size and position, so switching is only a change of skin.
  */
-export const HoloSphere = ({ style = "brand" }: { style?: GlobeStyle }) => {
+export const HoloSphere = ({ style = "brand", toneAmount, oceanOpacity }: { style?: GlobeStyle; toneAmount?: number; oceanOpacity?: number }) => {
   const { tone, borderTone, borderNeon } = usePersonalGlobe();
   const borderMats = useRef<THREE.LineBasicMaterial[]>([]);
   const colors = useMemo(() => {
@@ -107,7 +107,7 @@ export const HoloSphere = ({ style = "brand" }: { style?: GlobeStyle }) => {
   }, []);
 
   earthMaterial.uniforms.personalTone.value.copy(colors.border);
-  earthMaterial.uniforms.toneAmount.value = tone ? 0.65 : 0;
+  earthMaterial.uniforms.toneAmount.value = toneAmount ?? (tone ? 0.65 : 0);
 
   if (style === "earth") {
     return (
@@ -129,7 +129,7 @@ export const HoloSphere = ({ style = "brand" }: { style?: GlobeStyle }) => {
       </mesh>
       <mesh>
         <sphereGeometry args={[R * 0.985, 48, 48]} />
-        <meshBasicMaterial color={colors.ocean} />
+        <meshBasicMaterial color={colors.ocean} transparent={oceanOpacity !== undefined} opacity={oceanOpacity ?? 1} />
       </mesh>
       {/* Real country borders */}
       {borders.map((g, i) => {

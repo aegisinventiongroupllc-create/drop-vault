@@ -31,6 +31,7 @@ import FoundingCreators from "./pages/FoundingCreators";
 import GalaxyPreview from "./pages/GalaxyPreview";
 import EmailVerification from "./components/EmailVerification";
 import InvestorPresentation from "./pages/InvestorPresentation";
+import GlobeOptions from "./pages/GlobeOptions";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,6 +83,7 @@ const App = () => (
                 <Route path="/verify-email" element={<EmailVerification />} />
 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/entry-pass-preview" element={<EntryPassGate onPurchased={() => { window.location.href = "/"; }} />} />
+                <Route path="/globe-options" element={<GlobeOptions />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
