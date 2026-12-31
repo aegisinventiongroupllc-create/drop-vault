@@ -9,6 +9,8 @@ import laserIon from "@/assets/dogfight-audio/laser-ion.asset.json";
 
 const RECORDINGS = { impact: impact.url, metal: metal.url, mechanism: mechanism.url, blaster: laserBlaster.url, cannon: laserCannon.url, plasma: laserPulse.url, railgun: laserIon.url };
 export const DOGFIGHT_AUDIO = { master: 0.48, maxVoices: 32 } as const;
+/** How loud the deep-space bed sits under everything else. */
+export const SPACE_LEVEL = 0.11;
 export type LaserSoundStyle = "cannon" | "blaster" | "plasma" | "railgun";
 export const LASER_SOUNDS: readonly { id: LaserSoundStyle; name: string }[] = [
   { id: "blaster", name: "Movie blaster" },
@@ -44,6 +46,8 @@ export class DogfightAudio {
   private turbine: AudioBufferSourceNode;
   private core: OscillatorNode;
   private voices = new Set<AudioScheduledSourceNode>();
+  /** Loops that run for the whole flight (the deep-space bed); stopped with everything else. */
+  private voicesKept: AudioScheduledSourceNode[] = [];
   private drive: WaveShaperNode;
   private echo: GainNode;
   private recordings: Partial<Record<keyof typeof RECORDINGS, AudioBuffer>> = {};
@@ -53,6 +57,8 @@ export class DogfightAudio {
   private last: Partial<Record<DogfightEvent, number>> = {};
   /** The shot still ringing: the next one fades it out, so rapid fire stays a row of clean shots instead of a wall of tails. */
   private ringing: GainNode | null = null;
+  private spaceGain: GainNode;
+  private spaceOn = false;
   private flying = false;
   private boosting = false;
   muted = false;
@@ -92,6 +98,17 @@ export class DogfightAudio {
     this.turbine.connect(this.turbineFilter).connect(this.turbineGain).connect(this.master); this.turbine.start();
     this.core = this.ctx.createOscillator(); this.core.type = "sine"; this.core.frequency.value = 36;
     this.core.connect(this.engineGain).connect(this.master); this.core.start();
+    // Deep space, for explore flight: two low tones a fifth apart under slow-breathing filtered noise. Silent until space(true).
+    this.spaceGain = this.ctx.createGain(); this.spaceGain.gain.value = 0; this.spaceGain.connect(this.master);
+    for (const [pitch, level] of [[55, 0.5], [82.6, 0.28], [110.4, 0.12]] as const) {
+      const tone = this.ctx.createOscillator(), part = this.ctx.createGain();
+      tone.type = "sine"; tone.frequency.value = pitch; part.gain.value = level;
+      tone.connect(part).connect(this.spaceGain); tone.start(); this.voicesKept.push(tone);
+    }
+    const air = this.ctx.createBufferSource(), airFilter = this.ctx.createBiquadFilter(), airGain = this.ctx.createGain(), breath = this.ctx.createOscillator(), depth = this.ctx.createGain();
+    air.buffer = this.rumble; air.loop = true; airFilter.type = "bandpass"; airFilter.frequency.value = 420; airFilter.Q.value = 0.6; airGain.gain.value = 0.9;
+    breath.type = "sine"; breath.frequency.value = 0.07; depth.gain.value = 170; breath.connect(depth).connect(airFilter.frequency);
+    air.connect(airFilter).connect(airGain).connect(this.spaceGain); air.start(); breath.start(); this.voicesKept.push(air, breath);
     // Loading never blocks combat; old browsers/offline flights retain the procedural mix.
     for (const [name, url] of Object.entries(RECORDINGS)) {
       this.loading[name as keyof typeof RECORDINGS] = fetch(url, { signal: this.abort.signal }).then(response => {
@@ -111,7 +128,7 @@ export class DogfightAudio {
   dispose() {
     if (this.disposed) return;
     this.disposed = true; this.abort.abort();
-    for (const voice of [this.core, this.turbine, ...this.voices]) { try { voice.stop(); } catch { /* already ended */ } }
+    for (const voice of [this.core, this.turbine, ...this.voicesKept, ...this.voices]) { try { voice.stop(); } catch { /* already ended */ } }
     this.voices.clear(); void this.ctx.close().catch(() => {});
   }
   /** Measured output, not a claim that the sandbox can hear the mix. */
@@ -142,6 +159,14 @@ export class DogfightAudio {
     this.core.frequency.setTargetAtTime(36 + throttle * 22 + (boost ? 12 : 0), now, 0.2);
     this.turbineFilter.frequency.setTargetAtTime(320 + throttle * 640 + (boost ? 800 : 0), now, 0.2);
     this.turbine.playbackRate.setTargetAtTime(0.8 + throttle * 0.4 + (boost ? 0.2 : 0), now, 0.2);
+  }
+
+  /** The deep-space bed of explore flight: eased in while exploring, eased out everywhere else and while the page is hidden. */
+  space(on: boolean) {
+    if (this.disposed) return;
+    const active = on && !document.hidden;
+    if (active === this.spaceOn) return;
+    this.spaceOn = active; this.spaceGain.gain.setTargetAtTime(active ? SPACE_LEVEL : 0, this.ctx.currentTime, active ? 1.2 : 0.4);
   }
 
   private voice(source: AudioScheduledSourceNode, tail: AudioNode[]) {
@@ -354,6 +379,12 @@ export class DogfightAudio {
       case "grab": case "capture": case "zone": case "wave": case "cleared": this.texture(900, 180, 0.35, 0.12, true); this.cue(); break;
       case "won": this.texture(1400, 220, 1.2, 0.21, true, 0, 0.12); this.cue(); break;
       case "down": this.explosion(0.95, 1.5); break;
+      // A speed gate: a rising synth whoosh with a deep push under it.
+      case "gate": this.texture(240, 5200, 0.75, 0.3, false, 0, 0.22); this.body(70, 260, 0.6, 0.22); this.body(520, 1560, 0.5, 0.05, 0.05); break;
+      // A crystal or target drone bursting: a bright glassy crack with two falling chimes.
+      case "shatter": this.texture(7200, 900, 0.32, 0.24); this.body(1760, 880, 0.26, 0.07); this.body(1320, 660, 0.3, 0.05, 0.06); this.body(110, 40, 0.22, 0.1); break;
+      // Passing a structure: one soft radar ping and its echo.
+      case "ping": this.body(1180, 1180, 0.16, 0.05); this.body(1180, 1180, 0.2, 0.022, 0.24); break;
     }
   }
 }

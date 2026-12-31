@@ -439,6 +439,35 @@
 /* Clean view (address ends ?clean): every control still works but is not drawn, for filming the flight. */
 [data-clean] [data-testid="flight-top"], [data-clean] [data-testid="thumb-buttons"], [data-clean] [data-testid="thumb-zone"], [data-clean] [data-testid="speed-scale"], [data-clean] .hud-label { opacity: 0; }
 [data-clean] .missile-alert { display: none; }
+/* Explore way markers: pink for the wormhole, gold for the landing pad and station. They never take a tap. */
+.explore-guide { position: absolute; inset: 0; z-index: 9; pointer-events: none; transition: opacity .3s; }
+.explore-guide[data-on="false"] { opacity: 0; }
+.guide-mark { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; opacity: 0; color: #ff2e93; text-shadow: 0 0 3px hsl(var(--background)), 0 0 2px hsl(var(--background)); will-change: transform; }
+.guide-mark[data-kind="pad"], .guide-mark[data-kind="station"] { color: #e9b949; }
+.guide-arrow { position: relative; display: block; width: 18px; height: 18px; filter: drop-shadow(0 0 4px currentColor); animation: guide-beat 1.8s ease-in-out infinite; }
+.guide-arrow::before, .guide-arrow::after { content: ""; position: absolute; left: 4px; width: 10px; height: 10px; border-top: 2px solid currentColor; border-left: 2px solid currentColor; transform: rotate(45deg); }
+.guide-arrow::before { top: 3px; }
+.guide-arrow::after { top: 9px; opacity: .55; }
+/* In view the arrow becomes a small diamond on the place itself. */
+.guide-mark[data-off="false"] .guide-arrow::before { top: 4px; border: 2px solid currentColor; }
+.guide-mark[data-off="false"] .guide-arrow::after { display: none; }
+.guide-name { max-width: 6.5rem; text-align: center; font-size: 8px; font-weight: 700; line-height: 1.1; letter-spacing: .14em; color: hsl(var(--foreground) / .82); }
+.guide-range { font-family: var(--font-display, inherit); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+@keyframes guide-beat { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+/* A speed gate's push: a pink glow closes in round the view for as long as it lasts. */
+.flight-lens { transition: box-shadow .35s; }
+[data-surge] .flight-lens { box-shadow: inset 0 0 90px rgb(255 46 147 / .5), inset 0 0 26px rgb(233 185 73 / .35); }
+/* Small screens: controls that are not in use sit at half strength, and after a few quiet seconds the secondary rows tuck back so the galaxy has the screen. Any press brings them out. */
+@media (max-width: 900px), (pointer: coarse) {
+  [data-testid="cockpit-dogfight"] .hud-key, [data-testid="cockpit-dogfight"] .hud-quiet { transition: opacity .25s; }
+  [data-testid="cockpit-dogfight"] .hud-key:not([data-locked]):not([data-fire]):not([data-state="now"]):not([data-lock="tracking"]):not([data-lock="locked"]):not(:active), [data-testid="cockpit-dogfight"] .hud-quiet:not(:active) { opacity: .5; }
+  [data-testid="cockpit-dogfight"] .hud-key[data-fire]:not(:active) { opacity: .82; }
+  [data-testid="flight-keys"], [data-testid="power-buttons"], [data-testid="move-buttons"] { transition: opacity .45s, transform .45s; }
+  [data-cruise] [data-testid="flight-keys"] { opacity: .55; transform: translateY(-5px) scale(.9); transform-origin: top center; }
+  [data-cruise] [data-testid="power-buttons"] { opacity: .55; transform: scale(.88); transform-origin: right center; }
+  [data-cruise] [data-testid="move-buttons"] { opacity: .7; transform: translateX(6px) scale(.86); transform-origin: bottom right; }
+}
+@media (prefers-reduced-motion: reduce) { .guide-arrow { animation: none; } .flight-lens, [data-testid="flight-keys"], [data-testid="power-buttons"], [data-testid="move-buttons"] { transition: none; } [data-cruise] [data-testid="flight-keys"], [data-cruise] [data-testid="power-buttons"], [data-cruise] [data-testid="move-buttons"] { transform: none; } }
 
 /* The language button steps aside only while a round is being flown: it sat on the fire buttons. It is back on the hangar and result screens. */
 body:has([data-testid="cockpit-dogfight"][data-phase="flying"]) [data-language-pill] { display: none; }

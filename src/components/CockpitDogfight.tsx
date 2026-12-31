@@ -34,6 +34,7 @@ import MatchLobby from "@/components/dogfight/MatchLobby";
 import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
 import RadarScope from "@/components/dogfight/RadarScope";
+import ExploreGuide from "@/components/dogfight/ExploreGuide";
 import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import PilotFace from "@/components/dogfight/PilotFace";
 import { countryFlag } from "@/lib/countryOptions";
@@ -48,6 +49,8 @@ const SHARE_URL = "https://dropthatthing.com/galaxy";
 type Phase = "ready" | "flying" | "won" | "down";
 /** How long after a full stop the pilot can still open comms, in milliseconds. */
 const TALK_WINDOW = 4000;
+/** Milliseconds without a press before the secondary controls tuck away. */
+const CRUISE_AFTER = 4000;
 const GAME_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "KeyB", "KeyZ", "ShiftLeft", "ShiftRight"]);
 /** Short markings that match the cockpit instruments, the same in every language. */
 const POWER_CODES = ["WPN", "SHD", "ENG"] as const;
@@ -190,6 +193,8 @@ export default function CockpitDogfight() {
   const [watching, setWatching] = useState(false);
   const watchTimer = useRef<number>();
 
+  /** When the pilot last pressed anything: the controls stay out for CRUISE_AFTER after it. */
+  const touchedAt = useRef(0);
   const dockRef = useRef<() => void>(() => undefined), boostRef = useRef<(at?: number) => void>(() => undefined), talkRef = useRef<() => void>(() => undefined);
   /** When the craft last stood completely still: comms can be opened for a few seconds after, so a thumb can leave STOP to press it. */
   const stoppedAt = useRef(-1e9);
@@ -252,7 +257,7 @@ export default function CockpitDogfight() {
   const meter = useRef<HTMLDivElement>(null), needle = useRef<HTMLSpanElement>(null), clock = useRef<HTMLSpanElement>(null), spinKey = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (phase !== "flying") return;
-    let frame = 0, was = "", warned = "", shown = "", refilling = false, sighted = false;
+    let frame = 0, was = "", warned = "", shown = "", refilling = false, sighted = false, cruising = false, surging = false;
     const tick = () => {
       const s = game.state, level = ALERTS[s.phase === "fight" ? s.alert : 0];
       if (level !== warned) { warned = level; alarm.current?.setAttribute("data-state", level); }
@@ -265,6 +270,11 @@ export default function CockpitDogfight() {
       const refill = s.phase === "fight" && s.recharging, zoom = s.phase === "fight" && s.zoomed;
       if (refill !== refilling) { refilling = refill; shieldGlow.current?.toggleAttribute("data-on", refill); }
       if (zoom !== sighted) { sighted = zoom; scope.current?.toggleAttribute("data-on", zoom); }
+      // Cruising: a few seconds with no press and nothing threatening. Secondary controls tuck back so the galaxy has the screen; any press brings them out.
+      const quiet = s.phase === "fight" && !s.docked && !s.choosing && s.alert === 0 && !s.zoomed && performance.now() - touchedAt.current > CRUISE_AFTER;
+      if (quiet !== cruising) { cruising = quiet; stage.current?.toggleAttribute("data-cruise", quiet); }
+      const pushed = s.phase === "fight" && s.surge > 0;
+      if (pushed !== surging) { surging = pushed; stage.current?.toggleAttribute("data-surge", pushed); }
       const eta = s.phase === "fight" ? s.eta : null, now = eta === null ? "clear" : eta <= DF.spinCue ? "now" : "wait";
       if (now !== was) { was = now; meter.current?.setAttribute("data-state", now); spinKey.current?.setAttribute("data-state", now); }
       if (eta !== null) {
@@ -325,6 +335,7 @@ export default function CockpitDogfight() {
     const flying = () => game.state.phase === "fight";
     const keyDown = (event: KeyboardEvent) => {
       if (!flying()) return;
+      touchedAt.current = performance.now();
       if (event.code === "Escape") {
         if (document.pointerLockElement) document.exitPointerLock();
         c.locked = false; c.keys.clear(); c.mouseFire = false;
@@ -568,10 +579,11 @@ export default function CockpitDogfight() {
 
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-explore-country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : undefined} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
-    onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
+    onPointerDownCapture={() => { touchedAt.current = performance.now(); stage.current?.removeAttribute("data-cruise"); }} onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
     <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && colorCode !== GLOBAL_STATION ? colorCode : null} sky={explore && sectorCode !== GLOBAL_STATION ? sectorCode : null} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
+    {flying && explore && <ExploreGuide rig={game} tall={tall} touch={touch} labels={{ gate: GALAXY_COPY.pickGate, pad: GALAXY_COPY.openFeed, station: GALAXY_COPY.station }} />}
     {flying && <div ref={shieldGlow} aria-hidden="true" data-testid="shield-glow" className="shield-glow" />}
     {flying && <div ref={scope} aria-hidden="true" data-testid="zoom-scope" className="zoom-scope" />}
     {flying && <div ref={hitArc} aria-hidden="true" data-testid="hit-arc" className="hit-arc" />}

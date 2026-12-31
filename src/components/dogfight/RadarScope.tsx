@@ -3,6 +3,7 @@ import type { Rig } from "@/lib/dogfightControls";
 import { rearHeld } from "@/lib/dogfightControls";
 import { RADAR_TURN, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
 import { DF, HALOS, landmarksFor, aimQuat } from "@/lib/dogfight";
+import { LIFE } from "@/lib/exploreLife";
 
 const TAU = Math.PI * 2;
 
@@ -108,6 +109,20 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       {
         const c = radarContact(s.pos, eye, landmarksFor(s).globe.at), x = c.x * (R - 4), y = -c.y * (R - 4);
         ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.strokeStyle = pink(1); ctx.fillStyle = pink(c.far ? 0.25 : 0.7); ctx.fill(); ctx.stroke();
+      }
+      // Explore flight: speed gates are gold hoops and things to shoot gold specks; coming close to a structure sends one ping out across the scope.
+      if (s.life) {
+        ctx.strokeStyle = "rgb(233 185 73)"; ctx.fillStyle = "rgb(233 185 73 / .85)"; ctx.lineWidth = 1.2;
+        for (const ring of s.life.rings) { const c = radarContact(s.pos, eye, ring.at), x = c.x * (R - 4), y = -c.y * (R - 4); ctx.globalAlpha = c.far ? 0.5 : 1; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        for (const prop of s.life.props) { if (prop.back > 0) continue; const c = radarContact(s.pos, eye, prop.pos); if (!c.far) ctx.fillRect(c.x * R - 1.2, -c.y * R - 1.2, 2.4, 2.4); }
+        const age = s.life.ping / LIFE.pingShow;
+        if (age < 1 && s.life.pingAt) {
+          const c = radarContact(s.pos, eye, s.life.pingAt), x = c.x * (R - 4), y = -c.y * (R - 4), out = rig.calm ? 0.6 : age;
+          ctx.strokeStyle = pink(1 - age); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, R * out), 0, TAU); ctx.stroke();
+          ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 4 + 6 * out, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
+          if (node.dataset.ping !== "1") node.dataset.ping = "1";
+        } else if (node.dataset.ping === "1") node.dataset.ping = "0";
       }
       // Interceptors.
       let live = 0;

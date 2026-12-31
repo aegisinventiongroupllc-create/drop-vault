@@ -3,6 +3,8 @@ import "@/lib/threeSourceTags";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import PartsShips from "@/components/dogfight/PartsShips";
+import GalaxyLife from "@/components/dogfight/GalaxyLife";
+import { stepLife } from "@/lib/exploreLife";
 import Wormholes from "@/components/dogfight/Wormholes";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -220,13 +222,15 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
   useEffect(() => {
     for (let i = 0; i < MAX_BOLTS; i++) bolts.current?.setColorAt(i, tools.mine);
     if (import.meta.env.DEV) {
-      (window as unknown as Record<string, unknown>).__dogfight = { rig, sim: (seconds: number, input: Partial<DogfightInput> = {}) => { for (let i = 0; i < seconds * 60; i++) stepDogfight(rig.state, { ...IDLE_INPUT, ...input }, 1 / 60); return rig.state; } };
+      (window as unknown as Record<string, unknown>).__dogfight = { rig, sim: (seconds: number, input: Partial<DogfightInput> = {}) => { for (let i = 0; i < seconds * 60; i++) { stepDogfight(rig.state, { ...IDLE_INPUT, ...input }, 1 / 60); stepLife(rig.state, 1 / 60); } return rig.state; } };
     }
   }, [rig, tools]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05), m = memo.current, c = rig.controls, { o, v, q } = tools;
     stepDogfight(rig.state, rig.state.phase === "fight" ? readInput(c, rig.state, dt) : IDLE_INPUT, dt);
+    // Explore flight's traffic, speed gates and targets move right after the craft, so their events are heard and felt this frame.
+    stepLife(rig.state, dt);
     const s = rig.state, live = s.phase === "fight", calm = rig.calm;
     m.contact = Math.max(0, m.contact - dt);
     if (m.dockT > 0) m.dockT = Math.max(0, m.dockT - dt);
@@ -254,6 +258,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       : 0;
     const dockFlash = m.dockT > 0 && !calm ? Math.max(0, 1 - Math.abs(dockElapsed - 0.88) / 0.18) : 0;
     rig.audio?.engine(Math.min(1, s.speed / 150), s.boosting, live);
+    rig.audio?.space(live && s.mode === "explore");
 
     // Camera: the pilot's eyes, or a chase camera above and behind the craft. The view never changes the fight.
     const cam = camera as THREE.PerspectiveCamera, aerial = rig.view === "aerial", { shipQ, chase, ahead } = tools;
@@ -368,7 +373,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
         }
       }
     }
-    m.kick += ((s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
+    m.kick += ((s.surge > 0 ? 1.5 : s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
     const fov = (m.baseFov + (calm ? 0 : m.kick * 7 + (s.linked ? 6 : 0) + (rig.warpFov ?? 0))) * (1 - (1 - SIGHT.fov) * m.zoom);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
@@ -669,6 +674,9 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     <Suspense fallback={null}><Wormholes rig={rig} dot={art.dot} colors={colors} /></Suspense>
     {/* Explore flight: the big DTT parts ships with their landing decks and the jets coming and going. */}
     <PartsShips rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} colors={colors} />
+
+    {/* Explore flight: shuttles on trade lanes, speed gates, crystals and target drones, drifting rocks and dust, and holograms over open pads. */}
+    <GalaxyLife rig={rig} dot={art.dot} colors={colors} />
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>

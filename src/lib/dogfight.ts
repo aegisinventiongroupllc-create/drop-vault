@@ -4,6 +4,7 @@
  * It is a free look at a future game: nothing is saved, bought or won.
  */
 import { STOCK, type Gun, type ShipStats } from "@/lib/shipBuild";
+import type { ExploreLife } from "@/lib/exploreLife";
 
 export type V3 = { x: number; y: number; z: number };
 export type Q = { x: number; y: number; z: number; w: number };
@@ -75,6 +76,8 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
  * big feed screen, with the landing pad under it.
  */
 export const WARP = { gates: 6, ring: 16000, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: -6500, y: 2600, z: -14500 }, pad: { at: { x: -2500, y: -110, z: -1400 }, r: 280 } } as const;
+/** A speed gate in explore flight: flying through one multiplies the craft's speed by `boost` for `time` seconds. */
+export const SURGE = { time: 2.4, boost: 2.2 } as const;
 /** Peaceful asteroid drift is independent of the fighter's throttle and STOP switch. */
 export const EXPLORE_DRIFT = 18;
 /** Where the wormholes stand: evenly round the outer edge, beyond the station and the globe and clear of both, alternately above and below the flight level. */
@@ -157,7 +160,7 @@ export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; s
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse";
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse" | "gate" | "shatter" | "ping";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean; /** Held: the target sight. */ zoom?: boolean };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
@@ -221,6 +224,8 @@ export type Dogfight = {
   choosing: boolean;
   /** Live, ephemeral presence count for this sector. No connection means one local explorer. */
   explorers: number; selectedGate: number;
+  /** Seconds left of a speed gate's push, and everything that makes an explore sector feel lived in (lib/exploreLife); null outside explore flight. */
+  surge: number; life: ExploreLife | null;
 };
 /** One pilot's line on the round's scoreboard. */
 export type ScoreLine = { pilot: Pilot; kills: number; deaths: number };
@@ -278,7 +283,7 @@ function pathGap(a: V3, b: V3, c: V3): number {
   return length(sub(c, add(a, ab, k)));
 }
 
-function burst(s: Dogfight, at: V3, count: number, power: number, hue: 0 | 1 | 2, random: () => number, drift: V3 = v3()) {
+export function burst(s: Dogfight, at: V3, count: number, power: number, hue: 0 | 1 | 2, random: () => number, drift: V3 = v3()) {
   for (let i = 0; i < count; i++) {
     const max = 0.3 + random() * 0.7;
     s.sparks.push({ pos: { ...at }, vel: add(drift, randomDir(random), power * (0.25 + random())), life: max, max, hue: i % 5 === 0 ? 2 : hue });
@@ -323,7 +328,7 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     mode, goal: null, carrying: false, score: 0, held: 0,
     team: mode === "cvf" ? team.slice(0, GAME.teamSize - 1) : [], reserve: mode === "cvf" ? foes.slice(0, GAME.teamSize) : [], duelIn: GAME.duelEvery,
     linked: false, turret: { yaw: 0, pitch: 0 }, linkIn: 0,
-    gates: mode === "explore" ? warpGates(exploreLayout(1).count) : [], warp: null, gateNear: 0, gateAt: -1, arrived: -1, choosing: false, explorers: 1, selectedGate: -1,
+    gates: mode === "explore" ? warpGates(exploreLayout(1).count) : [], warp: null, gateNear: 0, gateAt: -1, arrived: -1, choosing: false, explorers: 1, selectedGate: -1, surge: 0, life: null,
   };
   for (let i = 0; i < DF.rocks; i++) { const rock: Rock = { id: s.nextId++, pos: v3(), r: 8, hp: 1, spin: 0, seed: 0 }; placeRock(s, rock, random, false); s.rocks.push(rock); }
   if (mode === "ctf") placeGoal(s, random, GAME.beaconFar); else if (mode === "hardpoint") placeGoal(s, random, GAME.zoneFar);
@@ -607,7 +612,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.quat = q;
   const ahead = forward(q), right = rotate(q, v3(1, 0, 0)), up = rotate(q, v3(0, 1, 0));
   s.boosting = live && (gunner ? stick.boost : fly.boost);
-  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) * (gunner ? GUNNER.speed : 1) : 14;
+  const cruise = live ? (DF.minSpeed + (DF.maxSpeed - DF.minSpeed) * s.throttle) * s.ship.speed * (s.power === 2 ? DF.engineBoost : 1) * (s.boosting ? DF.boost : 1) * (gunner ? GUNNER.speed : 1) * (s.surge > 0 ? SURGE.boost : 1) : 14;
+  s.surge = Math.max(0, s.surge - dt);
   // The brake overrides throttle and boost: the craft stops quickly, stays still while it is held and flies on when it is let go.
   // A recharge pad that is still holding the craft does the same: its engines must not creep the craft off the middle before it is handed back.
   const braking = live && !!fly.brake;

@@ -12,6 +12,8 @@ export const BUZZ: Partial<Record<DogfightEvent, number | number[]>> = {
   // The light-speed jump: a hard rumble that builds for the whole trip (it ends just before the jump does), then the thump of arriving.
   warpIn: [180, 40, 260, 35, 360, 30, 480, 25, 620, 20, 760, 15, 1100],
   warpOut: [260, 50, 420],
+  gate: [40, 30, 90],       // through a speed gate
+  shatter: 30,             // a crystal or target drone bursts
 };
 /** Light bullet buzzes are spaced out so rapid fire does not become one long hum; heavy hits always come through. */
 const GAP = 70;
