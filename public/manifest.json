@@ -10,25 +10,25 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/dtt-globe-slim-halo-icon-192.png",
+      "src": "/dtt-globe-match-halo-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/dtt-globe-slim-halo-icon-512.png",
+      "src": "/dtt-globe-match-halo-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/dtt-globe-slim-halo-icon-192-maskable.png",
+      "src": "/dtt-globe-match-halo-icon-192-maskable.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/dtt-globe-slim-halo-icon-512-maskable.png",
+      "src": "/dtt-globe-match-halo-icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
