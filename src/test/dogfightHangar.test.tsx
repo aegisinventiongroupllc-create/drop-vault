@@ -6,11 +6,16 @@ import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { CRAFT, shipStats } from "@/lib/shipBuild";
 import CockpitDogfight from "@/components/CockpitDogfight";
 
-const mocks = vi.hoisted(() => ({ rig: null as Rig | null, save: vi.fn(), tally: vi.fn(), dispose: vi.fn() }));
-vi.mock("@/components/dogfight/DogfightScene", () => ({ default: ({ rig }: { rig: Rig }) => { mocks.rig = rig; return null; } }));
+const mocks = vi.hoisted(() => ({ rig: null as Rig | null, ready: null as (() => void) | null, save: vi.fn(), tally: vi.fn(), dispose: vi.fn() }));
+vi.mock("@/components/dogfight/DogfightScene", () => ({ default: ({ rig, onReady }: { rig: Rig; onReady: () => void }) => { mocks.rig = rig; mocks.ready = onReady; return null; } }));
 vi.mock("@/components/dogfight/RadarScope", () => ({ default: () => null }));
 vi.mock("@/components/dogfight/ShipHangar", () => ({ default: ({ build, onChange }: any) => <div>{CRAFT.map(craft => <button key={craft.id} onClick={() => onChange({ ...build, craft: craft.id })}>{craft.name}</button>)}</div> }));
 vi.mock("@/lib/flagArt", () => ({ loadFlagArt: async () => null }));
+vi.mock("@/lib/spaceFeed", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/spaceFeed")>(),
+  paintFeedScreen: vi.fn(), paintFeedStrip: vi.fn(),
+  loadSpaceFeed: async () => ({ state: "guest", posts: [] }),
+}));
 vi.mock("@/lib/shootingStars", () => ({ visitorCountry: () => undefined }));
 vi.mock("@/lib/galaxyRecords", () => ({ saveFlight: mocks.save, loadStandings: async () => [], standingsFor: () => [], beginFlight: async () => undefined, loadMyRecord: async () => null, loadStations: async () => [] }));
 vi.mock("@/lib/dogfightTally", () => ({ readTally: () => ({ total: 0, best: 0 }), recordFlight: mocks.tally }));
@@ -24,7 +29,41 @@ vi.mock("@/lib/dogfightAudio", () => ({
 describe("return to ship selection", () => {
   beforeEach(() => {
     vi.clearAllMocks(); localStorage.clear();
+    window.history.replaceState({}, "", "/galaxy");
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as any);
+  });
+  it("keeps a visitor's Explore hangar open after the scene loads and launches only the chosen craft on a press", async () => {
+    window.history.replaceState({}, "", "/galaxy?explore");
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    await screen.findByTestId("hangar-launch");
+    act(() => mocks.ready!());
+    vi.useFakeTimers();
+    try {
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "ready");
+      for (const craft of CRAFT) {
+        fireEvent.click(screen.getByRole("button", { name: craft.name }));
+        expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "ready");
+      }
+      const selected = CRAFT[CRAFT.length - 1];
+      expect(screen.getByTestId("hangar-launch")).toHaveTextContent(GALAXY_COPY.explore);
+      fireEvent.click(screen.getByTestId("hangar-launch"));
+      expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "flying");
+      expect(mocks.rig!.state.mode).toBe("explore");
+      expect(mocks.rig!.state.ship).toEqual(shipStats({ craft: selected.id, plasma: 0, glow: null, country: null }));
+      expect(mocks.save).not.toHaveBeenCalled();
+      expect(mocks.tally).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it("still resumes a country-specific return from the feed when the scene is ready", async () => {
+    window.history.replaceState({}, "", "/galaxy?explore=JP");
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    await screen.findByTestId("hangar-launch");
+    expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "ready");
+    act(() => mocks.ready!());
+    expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "flying");
+    expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-explore-country", "JP");
+    expect(mocks.rig!.state.mode).toBe("explore");
   });
   it.each(["cockpit", "aerial"])("allows changing every craft during %s flight without scoring an abandoned round", async view => {
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);

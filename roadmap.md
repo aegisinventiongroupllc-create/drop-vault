@@ -1,4 +1,5 @@
 # Current work
+- [x] Public Explore entry keeps craft selection open until the visitor launches; the lower launch button uses Explore and the chosen craft. Regression tests and phone-sized browser check passed; country-specific feed returns still resume flight.
 - [x] Globe screen: one-tap BACK returns from idle and to the last customer page; checked on phone and desktop without private records.
 - [x] Show the earlier Brazil, United States and Japan full country-color skies for comparison; current galaxy stays pink.
 - [x] Full country-colored Explore sky, matching feed board and swirling wormholes: owner's chosen look restored and checked.

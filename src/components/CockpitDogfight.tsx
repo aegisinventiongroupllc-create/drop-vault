@@ -111,8 +111,12 @@ function parked(): Dogfight { const state = newDogfight(); state.phase = "won"; 
  * The view never leaves the pilot's seat. Phones without 3D support get the simple flight instead.
  */
 /** Filming view: with ?clean in the address the controls work but are not drawn. It changes nothing about the fight. */
-/** `/galaxy?explore=CA` (the feed page's way back) opens straight into explore flight in that country's sector; `?explore` alone uses the pilot's own. */
-const exploreLink = () => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("explore") ? { code: stationVisit(`?station=${new URLSearchParams(window.location.search).get("explore") ?? ""}`) } : null);
+/** Only a country-specific return from the feed resumes flight. A visitor's bare ?explore keeps the hangar open until they launch. */
+const exploreLink = () => {
+  if (typeof window === "undefined") return null;
+  const code = new URLSearchParams(window.location.search).get("explore");
+  return code ? { code: stationVisit(`?station=${code}`) } : null;
+};
 const CLEAN_VIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("clean");
 
 export default function CockpitDogfight() {
@@ -120,6 +124,7 @@ export default function CockpitDogfight() {
   const touch = useMemo(() => window.matchMedia?.("(pointer: coarse)").matches ?? false, []);
   const stage = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("ready");
+  const [exploreEntry] = useState(() => new URLSearchParams(window.location.search).has("explore"));
   const [ready, setReady] = useState(false);
   const [banner, setBanner] = useState("");
   const [bannerPilot, setBannerPilot] = useState<Pilot | null>(null);
@@ -803,7 +808,7 @@ export default function CockpitDogfight() {
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
           <ShipHangar build={build} home={home} career={career} onChange={changeBuild} />
-          <Button type="button" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => start()}>{GALAXY_COPY.start}</Button>
+          <Button type="button" data-testid="hangar-launch" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => exploreEntry ? startExplore() : start()}>{exploreEntry ? GALAXY_COPY.explore : GALAXY_COPY.start}</Button>
         </div>
         {/* Ideas from creators and fans go to the same staff inbox as the rest of DTT, marked as game ideas. */}
         <div data-testid="game-suggestions" className="mt-4 w-full max-w-sm text-left">
