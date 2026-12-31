@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import picture from "@/assets/cockpit/dtt-parts-ship.webp.asset.json";
 import type { Rig } from "@/lib/dogfightControls";
 import { SUPPLY } from "@/lib/dogfight";
+import { tintNeon } from "@/lib/dogfightArt";
 
 const SIZE = [1900, 1069] as const, REACH = 3200, JETS = 5, LOOP = 26;
 /** Places on the ship's picture, measured from its middle: the two engine mouths and the two ends of the landing deck. */
@@ -14,22 +15,28 @@ const ENGINES = [[-876, 150], [-876, -66]] as const, DECK = { from: 300, to: 720
  * lights along its landing deck and jets coming and going. Where a pilot can land is decided by the rules (SUPPLY, shipNear):
  * this component draws only.
  */
-export default function PartsShips({ rig, dot, jet, skin }: { rig: Rig; dot: THREE.Texture; jet: THREE.BufferGeometry; skin?: THREE.Texture }) {
+export default function PartsShips({ rig, dot, jet, skin, colors = null }: { rig: Rig; dot: THREE.Texture; jet: THREE.BufferGeometry; skin?: THREE.Texture; colors?: readonly [string, string, string] | null }) {
   // A failed picture never throws through the whole scene: the ship's lights stay, and the hull appears when the picture arrives.
   const map = useMemo(() => { const texture = new THREE.Texture(dot.image); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture; }, [dot]);
-  const loaded = useRef(false);
+  const loaded = useRef(false), source = useRef<HTMLImageElement | null>(null), [arrived, setArrived] = useState(0);
   useEffect(() => {
     let active = true, attempt = 0, timer: ReturnType<typeof setTimeout>;
     let image: HTMLImageElement;
     const load = () => {
       image = new Image(); image.crossOrigin = "anonymous";
-      image.onload = () => { if (active) { map.image = image; map.needsUpdate = true; loaded.current = true; } };
+      image.onload = () => { if (active) { source.current = image; map.image = image; map.needsUpdate = true; loaded.current = true; setArrived(n => n + 1); } };
       image.onerror = () => { if (active && attempt < 2) timer = setTimeout(load, [1200, 4000][attempt++]); };
       image.src = picture.url;
     };
     load();
     return () => { active = false; clearTimeout(timer); image.onload = image.onerror = null; map.dispose(); };
   }, [map]);
+  // In a country's sector the hull's lit windows and neon wear that country's colours; the repaint waits a moment so it never lands on the same frame as the others.
+  useEffect(() => {
+    const image = source.current; if (!image) return;
+    const timer = setTimeout(() => { const next = (colors && tintNeon(image, colors)) || image; if (map.image !== next) { map.dispose(); map.image = next; map.needsUpdate = true; } }, colors ? 220 : 0);
+    return () => clearTimeout(timer);
+  }, [map, arrived, colors]);
   const root = useRef<THREE.Group>(null), ships = useRef<(THREE.Group | null)[]>([]), jets = useRef<(THREE.InstancedMesh | null)[]>([]);
   const tools = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3() }), []);
   useFrame(({ camera, clock }) => {
@@ -64,10 +71,10 @@ export default function PartsShips({ rig, dot, jet, skin }: { rig: Rig; dot: THR
   });
   return <group ref={root} visible={false}>
     {SUPPLY.ships.map((at, i) => <group key={i} ref={node => { ships.current[i] = node; }} position={[at.x, at.y, at.z]}>
-      <sprite scale={[2700, 1500, 1]} position={[0, 0, -30]} renderOrder={-7}><spriteMaterial map={dot} color="#ff2d95" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+      <sprite scale={[2700, 1500, 1]} position={[0, 0, -30]} renderOrder={-7}><spriteMaterial map={dot} color={colors?.[0] ?? "#ff2d95"} opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       <mesh><planeGeometry args={[SIZE[0], SIZE[1]]} /><meshBasicMaterial map={map} alphaTest={0.5} toneMapped={false} /></mesh>
-      {ENGINES.map(([x, y]) => <sprite key={y} position={[x, y, 8]} scale={[420, 420, 1]}><spriteMaterial map={dot} color="#ff5fb4" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>)}
-      {Array.from({ length: LAMPS }, (_, n) => <sprite key={n} position={[DECK.from + (DECK.to - DECK.from) * n / (LAMPS - 1), DECK.y, 10]} scale={[58, 58, 1]}><spriteMaterial map={dot} color="#ffffff" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>)}
+      {ENGINES.map(([x, y]) => <sprite key={y} position={[x, y, 8]} scale={[420, 420, 1]}><spriteMaterial map={dot} color={colors?.[1] ?? "#ff5fb4"} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>)}
+      {Array.from({ length: LAMPS }, (_, n) => <sprite key={n} position={[DECK.from + (DECK.to - DECK.from) * n / (LAMPS - 1), DECK.y, 10]} scale={[58, 58, 1]}><spriteMaterial map={dot} color={colors?.[n % 3] ?? "#ffffff"} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>)}
       <instancedMesh ref={node => { jets.current[i] = node; }} args={[jet, undefined, JETS]} frustumCulled={false}>
         <meshStandardMaterial vertexColors map={skin} roughness={0.42} metalness={0.45} envMapIntensity={1.6} emissive="#aeb4c4" emissiveIntensity={0.12} side={THREE.DoubleSide} />
       </instancedMesh>

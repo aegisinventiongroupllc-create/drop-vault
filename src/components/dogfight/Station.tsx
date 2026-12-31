@@ -28,7 +28,7 @@ function paintBillboard(sector: string): HTMLCanvasElement {
 }
 
 /** `grow` is the size the country has earned through its active members: 1 is full size. */
-export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL ORBIT", grow = 1 }: { rig: Rig; jet: THREE.BufferGeometry; skin?: THREE.Texture; dot: THREE.Texture; flag: THREE.Texture; sector?: string; grow?: number }) {
+export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL ORBIT", grow = 1, glow = "#ff2d95" }: { glow?: string; rig: Rig; jet: THREE.BufferGeometry; skin?: THREE.Texture; dot: THREE.Texture; flag: THREE.Texture; sector?: string; grow?: number }) {
   const board = useMemo(() => { const texture = new THREE.CanvasTexture(paintBillboard(sector)); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture; }, [sector]);
   useEffect(() => () => board.dispose(), [board]);
   const map = useTexture(picture.url) as THREE.Texture;
@@ -58,7 +58,7 @@ export default function Station({ rig, jet, skin, dot, flag, sector = "GLOBAL OR
     jets.current.instanceMatrix.needsUpdate = true; spots.needsUpdate = true;
   });
   return <group ref={root} position={[STATION_AT[0], STATION_AT[1], STATION_AT[2]]}>
-    <sprite scale={[1500, 1100, 1]} position={[0, 0, -30]} renderOrder={-7}><spriteMaterial map={dot} color="#ff2d95" opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+    <sprite scale={[1500, 1100, 1]} position={[0, 0, -30]} renderOrder={-7}><spriteMaterial map={dot} color={glow} opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
     <mesh><planeGeometry args={[SIZE[0], SIZE[1]]} /><meshBasicMaterial map={map} alphaTest={0.5} toneMapped={false} /></mesh>
     <mesh position={[0, 352, 4]}><planeGeometry args={[132, 82]} /><meshBasicMaterial map={flag} transparent opacity={0.92} depthWrite={false} toneMapped={false} /></mesh>
     {([[640, 285], [-640, 5]] as const).map(([x, y]) => <mesh key={x} position={[x, y, 6]}><planeGeometry args={[300, 140]} /><meshBasicMaterial map={board} toneMapped={false} /></mesh>)}

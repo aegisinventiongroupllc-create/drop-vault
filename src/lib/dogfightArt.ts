@@ -14,23 +14,22 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
 }
 
 /** Whole-sky wrap: deep violet space, pink and magenta nebula clouds, star clusters. */
-export function paintSky(size = 2048, palette?: readonly [string, string, string]): HTMLCanvasElement {
+export function paintSky(size = 2048): HTMLCanvasElement {
   const w = size, h = size / 2, [canvas, ctx] = board(w, h), random = rng(41);
   const base = ctx.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, "#0b0318"); base.addColorStop(0.5, "#1a0626"); base.addColorStop(1, "#090214");
   ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = "lighter";
-  const tints = palette ? [...palette, palette[0], palette[1], palette[2]] : ["#ff2d95", "#d81b7a", "#ff6ac1", "#8a2be2", "#b0128f", "#ff9ad5", "#4b3cff"];
+  const tints = ["#ff2d95", "#d81b7a", "#ff6ac1", "#8a2be2", "#b0128f", "#ff9ad5", "#4b3cff"];
   // Clouds gather along a wavy band, like a galaxy seen from inside.
   for (let i = 0; i < 210; i++) {
     const x = random() * w, band = h * (0.5 + 0.2 * Math.sin(x / w * Math.PI * 2 + 0.6)), y = band + (random() - 0.5) * h * (random() < 0.7 ? 0.42 : 0.95);
     const r = (40 + random() * random() * 300) * size / 2048, tint = tints[Math.floor(random() * tints.length)], alpha = 0.07 + random() * 0.17;
     for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, tint, alpha);
   }
-  const knot = palette ? palette[0] : "#ff5cb8";
   for (let i = 0; i < 26; i++) { // bright knots
     const x = random() * w, y = h * (0.25 + random() * 0.5), r = (14 + random() * 46) * size / 2048;
-    for (const shift of [-w, 0, w]) { glow(ctx, x + shift, y, r * 3, knot, 0.16); glow(ctx, x + shift, y, r, "#ffe3f4", 0.3); }
+    for (const shift of [-w, 0, w]) { glow(ctx, x + shift, y, r * 3, "#ff5cb8", 0.16); glow(ctx, x + shift, y, r, "#ffe3f4", 0.3); }
   }
   for (let i = 0; i < 5200; i++) {
     const x = random() * w, y = random() * h, bright = random(), r = bright > 0.985 ? 1.7 : bright > 0.9 ? 1.1 : 0.6;
@@ -44,10 +43,9 @@ export function paintSky(size = 2048, palette?: readonly [string, string, string
 
 /**
  * DTT's galaxy for the whole sky: the star photo coloured DTT pink the same way the rest of the app colours it.
- * When given a country's 3-color palette (Explore mode), sweeps those flag colors seamlessly around the 360-degree sky.
  * The photo sits unflipped along the horizon; mirrored copies continue it so no edge shows, and the far top and bottom fade to black.
  */
-export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone: string | readonly [string, string, string] = PINK): HTMLCanvasElement {
+export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone = PINK): HTMLCanvasElement {
   const w = width, h = w / 2, [canvas, ctx] = board(w, h), tw = w / 2, th = h / 2;
   const sw = Math.min(photo.naturalWidth, photo.naturalHeight * 2), sh = sw / 2, sx = (photo.naturalWidth - sw) / 2, sy = (photo.naturalHeight - sh) / 2;
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
@@ -56,31 +54,9 @@ export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone: strin
     ctx.save(); ctx.translate(x + (flipX ? tw : 0), y + (flipY ? th : 0)); ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
     ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, tw, th); ctx.restore();
   }
-  if (typeof tone === "string") {
-    ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
-    // Deep-space contrast: the dark between the clouds goes near black while the bright cores and stars stay hot.
-    ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.42; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
-  } else {
-    // Seamless 360-degree tricolor cosmic wash over the star photo, plus soft billowing flag-color nebula clouds.
-    const [c0, c1, c2] = tone;
-    const sweep = ctx.createLinearGradient(0, 0, w, 0);
-    sweep.addColorStop(0, c0); sweep.addColorStop(0.28, c1); sweep.addColorStop(0.55, c2); sweep.addColorStop(0.82, c1); sweep.addColorStop(1, c0);
-    ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.92; ctx.fillStyle = sweep; ctx.fillRect(0, 0, w, h);
-    // Vertical cosmic veil so looking up and down shifts gracefully between the flag's colors too.
-    const band = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.86);
-    band.addColorStop(0, c0); band.addColorStop(0.5, c1); band.addColorStop(1, c2);
-    ctx.globalAlpha = 0.45; ctx.fillStyle = band; ctx.fillRect(0, 0, w, h);
-    // Luminous nebula blooms wrapped across the horizontal seam so every flag color glows richly in space.
-    ctx.globalCompositeOperation = "screen";
-    const random = rng(73);
-    for (let i = 0; i < 36; i++) {
-      const x = random() * w, y = h * (0.22 + random() * 0.56);
-      const r = (140 + random() * 280) * (w / 2048);
-      const color = tone[i % 3];
-      for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, color, 0.16 + random() * 0.14);
-    }
-    ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.36; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
-  }
+  ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
+  // Deep-space contrast: the dark between the clouds goes near black while the bright cores and stars stay hot.
+  ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.42; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   for (const top of [true, false]) {
     const fade = ctx.createLinearGradient(0, top ? 0 : h, 0, top ? h * 0.16 : h * 0.84);
@@ -266,4 +242,41 @@ export function paintCountdown(canvas: HTMLCanvasElement, cells: readonly (reado
     ctx.font = `700 ${Math.round(h * 0.5)}px Arial, sans-serif`; ctx.fillText(value, x, h * 0.36, col * 0.9);
     if (label) { ctx.font = `700 ${Math.round(h * 0.15)}px Arial, sans-serif`; ctx.fillText(label.toLocaleUpperCase(), x, h * 0.8, col * 0.9); }
   });
+}
+
+/**
+ * A photographed structure with its glowing parts recoloured: every strongly coloured pixel (neon strips, lit windows, engine light)
+ * takes one of the three colours, which blend into each other across the picture, and keeps its own brightness; bare metal is untouched.
+ * Returns null when the picture cannot be read, so the caller keeps the original.
+ */
+export function tintNeon(picture: HTMLImageElement, colors: readonly [string, string, string], limit = 2048): HTMLCanvasElement | null {
+  const scale = Math.min(1, limit / Math.max(picture.naturalWidth, picture.naturalHeight, 1));
+  const w = Math.max(1, Math.round(picture.naturalWidth * scale)), h = Math.max(1, Math.round(picture.naturalHeight * scale)), [canvas, ctx] = board(w, h);
+  try {
+    ctx.drawImage(picture, 0, 0, w, h);
+    const shot = ctx.getImageData(0, 0, w, h);
+    recolorNeon(shot.data, w, h, colors);
+    ctx.putImageData(shot, 0, 0);
+  } catch { return null; }
+  return canvas;
+}
+
+/** The pixel rule behind tintNeon, kept apart so it can be checked without a picture. */
+export function recolorNeon(data: Uint8ClampedArray, w: number, h: number, colors: readonly [string, string, string]): void {
+  const rgb = colors.map(hex => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; });
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+    if (data[i + 3] < 8) continue;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    // How coloured the pixel is: grey metal scores near 0 and stays as photographed.
+    const vivid = max < 40 ? 0 : (max - min) / max, keep = Math.min(1, Math.max(0, (vivid - 0.3) / 0.25));
+    if (!keep) continue;
+    // The three colours run across the picture on a slant and fade into one another.
+    const at = ((x / w) * 2 + (y / h) * 0.6) % 3, a = Math.floor(at) % 3, c = (a + 1) % 3, mix = at - Math.floor(at), blend = mix * mix * (3 - 2 * mix);
+    const tr = rgb[a][0] + (rgb[c][0] - rgb[a][0]) * blend, tg = rgb[a][1] + (rgb[c][1] - rgb[a][1]) * blend, tb = rgb[a][2] + (rgb[c][2] - rgb[a][2]) * blend;
+    // Same brightness as the photographed light, in the new colour; the hottest cores stay white.
+    const top = Math.max(tr, tg, tb, 1), lit = max / top, white = Math.max(0, (min - 150) / 105);
+    const nr = tr * lit + (255 - tr * lit) * white, ng = tg * lit + (255 - tg * lit) * white, nb = tb * lit + (255 - tb * lit) * white;
+    data[i] = r + (nr - r) * keep; data[i + 1] = g + (ng - g) * keep; data[i + 2] = b + (nb - b) * keep;
+  }
 }

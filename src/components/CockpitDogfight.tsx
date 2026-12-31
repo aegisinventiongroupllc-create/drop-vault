@@ -143,6 +143,9 @@ export default function CockpitDogfight() {
   /** The station the pilot deployed from; its name is on the orbital billboards. */
   const [sector, setSector] = useState<string | null>(null);
   const sectorCode = sector ?? home ?? GLOBAL_STATION;
+  // The country a wormhole jump is heading for: its colours fill the tunnel and are already on the far side's structures at arrival.
+  const [jump, setJump] = useState<string | null>(null);
+  const colorCode = jump ?? sectorCode;
   const sectorName = sectorCode === GLOBAL_STATION ? "GLOBAL ORBIT" : `${countryName(sectorCode, sectorCode).toUpperCase()} STATION`;
   const [shareNote, setShareNote] = useState("");
   const [records, setRecords] = useState<CountryRecord[]>([]);
@@ -223,6 +226,7 @@ export default function CockpitDogfight() {
     else if (event === "warpOut") {
       const code = game.explore?.codes[state.arrived];
       if (code) { setSector(code); openGates(); announce(countryFeedTitle(code)); }
+      setJump(null);
       if (viewBefore.current) { game.view = viewBefore.current; setView(viewBefore.current); viewBefore.current = null; }
     }
     else if (event === "grab") announce(GALAXY_COPY.objCarry);
@@ -472,7 +476,7 @@ export default function CockpitDogfight() {
   /** The pick-any-country wormhole: jump to the chosen country, or back out of its mouth. */
   const jumpTo = (code: string | null) => {
     if (code) {
-      void loadCountryPalette(code);
+      void loadCountryPalette(code); setJump(code);
       if (game.explore) { game.explore.codes[game.state.selectedGate] = code; game.explore.version += 1; }
     }
     chooseWarp(game.state, !!code); setChoosing(false); grabMouse();
@@ -562,7 +566,7 @@ export default function CockpitDogfight() {
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-explore-country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : undefined} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
-    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : null} onReady={() => setReady(true)} /></Suspense>
+    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && colorCode !== GLOBAL_STATION ? colorCode : null} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={shieldGlow} aria-hidden="true" data-testid="shield-glow" className="shield-glow" />}

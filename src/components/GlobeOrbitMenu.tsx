@@ -52,7 +52,8 @@ const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = 
   return (
     <div ref={root} className="relative text-center" data-idle-interactive
       style={{ touchAction: open ? (compact ? "pan-y" : "none") : undefined, ...(compact ? { width: trackWidth, marginTop: 30, marginBottom: open ? (still ? 336 : 96) : 8, scrollMarginTop: 40, scrollMarginBottom: still ? 350 : 116 } : {}) }}
-      onPointerDown={e => { if (open) holdUntil.current = performance.now() + 2500; if (!compact && (e.target as Element).closest("[data-orbit-item]")) return; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
+      onPointerDown={e => { // A swipe may start on an option as well as on the globe; a swipe never counts as picking that option.
+        if (open) holdUntil.current = performance.now() + 2500; drag.current = { x: e.clientX, r: rotation, moved: false }; }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 6) { d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId); } if (open) setRotation(compact ? legalSwipeOffset(d.r, dx) : d.r - dx / 110); }}
       onPointerCancel={() => { drag.current = null; }}
       onPointerUp={e => {

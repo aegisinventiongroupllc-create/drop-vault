@@ -68,3 +68,16 @@ describe("countryColors", () => {
     expect(extractFlagPalette(blank, 48, 32)).toEqual(DTT_SKY_PALETTE);
   });
 });
+describe("recolorNeon", () => {
+  it("gives coloured light the country's colours and leaves grey metal and empty space alone", async () => {
+    const { recolorNeon } = await import("@/lib/dogfightArt");
+    // One row: DTT pink neon, grey hull metal, black space, a fully clear pixel.
+    const data = new Uint8ClampedArray([255, 45, 149, 255, 120, 124, 130, 255, 0, 0, 0, 255, 255, 45, 149, 0]);
+    recolorNeon(data, 4, 1, ["#00c853", "#ffd600", "#2962ff"]);
+    expect(data[1]).toBeGreaterThan(data[0]); // the pink light is now green
+    expect(data[1]).toBeGreaterThan(data[2]);
+    expect([...data.slice(4, 8)]).toEqual([120, 124, 130, 255]);
+    expect([...data.slice(8, 12)]).toEqual([0, 0, 0, 255]);
+    expect([...data.slice(12, 16)]).toEqual([255, 45, 149, 0]);
+  });
+});

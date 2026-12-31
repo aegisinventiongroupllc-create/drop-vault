@@ -14,7 +14,7 @@ import Objective from "@/components/dogfight/Objective";
 import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
-import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
+import { cachedCountryPalette, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import { makeCinema } from "./cinema";
@@ -92,39 +92,30 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
   const [linked, setLinked] = useState(false);
   const layout = useMemo(() => cockpitLayout(size.width, size.height, linked ? GUNNER_SEAT : craft), [size.width, size.height, craft, linked]);
   // The same pink galaxy as the rest of DTT: its star photo in DTT pink, wrapped sharply around the whole battle.
-  const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
-  const [pinkPhoto, setPinkPhoto] = useState<THREE.CanvasTexture | null>(null);
-  const [countryPhoto, setCountryPhoto] = useState<THREE.CanvasTexture | null>(null);
-  const [skyPalette, setSkyPalette] = useState<CountrySkyPalette>(() => cachedCountryPalette(country) ?? DTT_SKY_PALETTE);
+  const [photo, setPhoto] = useState<THREE.CanvasTexture | null>(null);
+  // The galaxy itself always stays DTT pink. In explore flight only the things floating in it (wormholes, billboards, the feed tower,
+  // the landing pad, the parts ships and the station's glow) wear the visited country's flag colours.
+  const [palette, setPalette] = useState<CountrySkyPalette | null>(() => cachedCountryPalette(country));
+  useEffect(() => {
+    if (!country) { setPalette(null); return; }
+    const hit = cachedCountryPalette(country);
+    if (hit) { setPalette(hit); return; }
+    let current = true;
+    void loadCountryPalette(country).then(found => { if (current) setPalette(found); });
+    return () => { current = false; };
+  }, [country]);
+  const colors = palette?.colors ?? null;
   useEffect(() => {
     let current = true, made: THREE.CanvasTexture | null = null;
     const picture = new Image();
     picture.onload = () => {
       if (!current) return;
-      setPhotoImg(picture);
       made = texture(paintPhotoSky(picture, Math.min(4096, gl.capabilities.maxTextureSize))); made.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-      setPinkPhoto(made);
+      setPhoto(made);
     };
     picture.src = galaxyPhoto;
     return () => { current = false; made?.dispose(); };
   }, [gl]);
-  // Explore mode paints the galaxy in the visited country's flag colors; combat and Global Orbit stay DTT pink.
-  useEffect(() => {
-    if (!country) { setSkyPalette(DTT_SKY_PALETTE); return; }
-    const hit = cachedCountryPalette(country);
-    if (hit) { setSkyPalette(hit); return; }
-    let current = true;
-    void loadCountryPalette(country).then(found => { if (current) setSkyPalette(found); });
-    return () => { current = false; };
-  }, [country]);
-  useEffect(() => {
-    if (!photoImg || !country || skyPalette === DTT_SKY_PALETTE) { setCountryPhoto(null); return; }
-    const made = texture(paintPhotoSky(photoImg, Math.min(2048, gl.capabilities.maxTextureSize), skyPalette.colors));
-    made.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-    setCountryPhoto(made);
-    return () => { made.dispose(); };
-  }, [photoImg, country, skyPalette, gl]);
-  const photo = countryPhoto ?? pinkPhoto;
   const rightPanel = useMemo(() => texture(paintPanel(512, 256, [{ text: "HEAT", x: 34, y: 88, size: 40, color: HOLO }, { text: heavyCode.slice(0, 5), x: 34, y: 176, size: 30, color: PINK_SOFT }], true)), [heavyCode]);
   useEffect(() => () => rightPanel.dispose(), [rightPanel]);
   const art = useMemo(() => {
@@ -171,19 +162,6 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(place, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(tint, 3));
     return geometry;
   }, []);
-  useEffect(() => {
-    const attr = stars.getAttribute("color") as THREE.BufferAttribute | undefined;
-    if (!attr) return;
-    const arr = attr.array as Float32Array, c1 = new THREE.Color(skyPalette.primary), c2 = new THREE.Color(skyPalette.secondary);
-    for (let i = 0; i < attr.count; i++) {
-      const bright = 0.3 + ((i * 2654435761) >>> 0) / 4294967295 * 0.7;
-      const pick = i % 5;
-      if (pick < 2) { arr[i * 3] = bright * (0.45 + 0.55 * c1.r); arr[i * 3 + 1] = bright * (0.45 + 0.55 * c1.g); arr[i * 3 + 2] = bright * (0.45 + 0.55 * c1.b); }
-      else if (pick === 2) { arr[i * 3] = bright * (0.45 + 0.55 * c2.r); arr[i * 3 + 1] = bright * (0.45 + 0.55 * c2.g); arr[i * 3 + 2] = bright * (0.45 + 0.55 * c2.b); }
-      else { arr[i * 3] = bright; arr[i * 3 + 1] = bright * 0.97; arr[i * 3 + 2] = bright; }
-    }
-    attr.needsUpdate = true;
-  }, [stars, skyPalette]);
   useEffect(() => () => stars.dispose(), [stars]);
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
@@ -569,7 +547,7 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
       m.flagVersion = rig.flagVersion;
       art.flagCanvas.getContext("2d")!.drawImage(paintFlag(rig.stationFlag ?? rig.flag), 0, 0); art.flag.needsUpdate = true;
     }
-    if (!m.ready && pinkPhoto && scene.environment && scene.getObjectByName("combat-cockpit-interior")) { m.ready = true; onReady(); }
+    if (!m.ready && photo && scene.environment && scene.getObjectByName("combat-cockpit-interior")) { m.ready = true; onReady(); }
   });
 
   // Rear view: a second look straight back from the craft, drawn into its on-screen frame.
@@ -615,9 +593,9 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
   return <>
     {/* One hard warm sun and a pink light off the galaxy from the far side: metal and rock get a lit face, a dark face and a pink edge. */}
     <ambientLight color="#c9b3e6" intensity={0.34} />
-    <hemisphereLight args={[skyPalette.glow, "#1a0626", 0.52]} />
+    <hemisphereLight args={["#ffb3dd", "#1a0626", 0.5]} />
     <directionalLight color="#fff1e6" intensity={2.5} position={[0.55, 0.8, 0.6]} />
-    <directionalLight color={skyPalette.primary} intensity={1.25} position={[-0.6, -0.25, -0.8]} />
+    <directionalLight color="#ff4fb0" intensity={1.25} position={[-0.6, -0.25, -0.8]} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={3} color="#ff5cb8" position={[0, 4, -6]} scale={[12, 6, 1]} />
       <Lightformer intensity={1.2} color="#8a5cff" position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[10, 6, 1]} />
@@ -639,19 +617,19 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
     <DttGlobe rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} />
 
     {/* The home station, flying the pilot's flag, with fighters launching and landing. The pilot can fly to it and around it. */}
-    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} skin={art.jetSkin} dot={art.dot} flag={art.flag} sector={sector} grow={grow} /></Suspense>
+    <Suspense fallback={null}><Station rig={rig} jet={art.enemy} skin={art.jetSkin} dot={art.dot} flag={art.flag} sector={sector} grow={grow} glow={colors?.[0]} /></Suspense>
 
     {/* Health and ammo hubs on the outer edge: they catch a craft, shield it, repair and rearm it. */}
     <HealthHubs rig={rig} dot={art.dot} />
     <Objective rig={rig} dot={art.dot} />
     {/* Explore flight: country wormholes on the outer edge with their billboards, the feed screen and landing pad, and the light-speed jump. */}
-    <Suspense fallback={null}><Wormholes rig={rig} dot={art.dot} accent={skyPalette.primary} /></Suspense>
+    <Suspense fallback={null}><Wormholes rig={rig} dot={art.dot} colors={colors} /></Suspense>
     {/* Explore flight: the big DTT parts ships with their landing decks and the jets coming and going. */}
-    <PartsShips rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} />
+    <PartsShips rig={rig} dot={art.dot} jet={art.enemy} skin={art.jetSkin} colors={colors} />
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>
-      <lineBasicMaterial color={skyPalette.glow} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <lineBasicMaterial color="#ffd6ee" transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </lineSegments>
 
     {/* Blasts, smoke, hull plates and engine trails. */}
