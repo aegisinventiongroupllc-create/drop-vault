@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-// @ts-expect-error a plain build script without types
 import { stamp } from "../../game-server/build.mjs";
 
 describe("referee server download", () => {

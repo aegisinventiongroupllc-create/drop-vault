@@ -1,0 +1,2 @@
+# Referee server rules
+- game-server/ is the Space Galaxy referee, a separate always-on program for the owner's own machine (never part of the site or Lovable Cloud). It runs src/lib/liveMatch unchanged; `bun run build:referee` packs it into public/game-server/referee.mjs, which the machine downloads and re-checks by itself (setup.sh). Rebuild after any change to the files game-server/build.mjs lists. It holds no accounts, keys, database or chat. Why: shared matches need one judge that never sleeps, and Lovable cannot host one.

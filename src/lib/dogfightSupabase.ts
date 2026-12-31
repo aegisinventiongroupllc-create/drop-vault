@@ -44,7 +44,8 @@ export function joinLobby(me: LobbyPilot, station: string, mode: ModeId, onMatch
     let open = true, settled = false;
     const began = performance.now(), at = Date.now();
     const channel = db.channel(`lobby:${station}:${mode}`, { config: { presence: { key: me.id }, broadcast: { self: false } } });
-    const leave = () => { open = false; void db.removeChannel(channel); };
+    // Leaving closes the room, which reports CLOSED back to the listener below: leave only once.
+    const leave = () => { if (!open) return; open = false; void db.removeChannel(channel); };
     const settle = (seat: LobbySeat) => { if (settled) return; settled = true; window.clearTimeout(timer); resolve(seat); };
     const timer = window.setTimeout(() => { leave(); settle(LOCAL); }, JOIN_MS);
     const waiting = (): Waiting[] => {
@@ -64,7 +65,7 @@ export function joinLobby(me: LobbyPilot, station: string, mode: ModeId, onMatch
         if (status === "SUBSCRIBED") {
           void channel.track({ ...lobbyRow(me), at }).then(() => settle({ ping: Math.round(performance.now() - began), waiting, leave,
             call: match => { if (open) void channel.send({ type: "broadcast", event: "match", payload: { id: match.id, seed: match.seed, home: match.home, members: match.members.map(lobbyRow) } }); } }));
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { if (!settled) { leave(); settle(LOCAL); } }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { if (!settled) { settle(LOCAL); leave(); } }
       });
   });
 }

@@ -15,8 +15,11 @@
 - [x] Refresh the shared Space Galaxy announcement with country cities, theaters, community events and ongoing visual polish; distinguish the free preview from future concepts and save every menu language.
 - [x] Suit setup: reference hangar with pink galaxy behind the pilot and readable controls; checked both suits and phone-sized controls.
 - [x] Fair match finding: hidden skill number, 5-second queue sweep with a widening skill range, skill-balanced teams, skill updated after each match.
-- [ ] Live players seeing each other's jets in the same sky (shared room, each device still decides its own hits), and linking with a real pilot.
-- [ ] Referee game server (decides positions and hits for everyone): needs a game-server host outside Lovable chosen and paid for by the owner; also parties, refilling a match in progress and rematch with the same lobby.
+- [x] Shared match, first step: real opposing pilots fly and shoot in one fight, with a referee server deciding hits, shields, hull and who is down. Rules tested; two browsers flown through the packed referee on this machine.
+- [ ] Referee server go-live: waits on the owner creating the DigitalOcean droplet, pointing game.dropthatthing.com at it (GoDaddy), publishing the site and pasting the setup line. Not yet tried on real phones or the real server.
+- [ ] Shared match, next: real teammates shown in the sky, linking with a real pilot, shared computer pilots and asteroids, objectives (beacons, zone) judged by the referee, respawns.
+- [ ] Parties, refilling a match in progress and rematch with the same lobby (the referee server they need now exists).
+- [ ] Match queue: a pilot alone is given computer pilots after about 4 seconds, so two friends must press Find Match together at the same station; a longer wait for real pilots needs the owner's go-ahead.
 - [ ] Private chat reveal: per-request consent; blocked on protected two-person media delivery.
 - [ ] Feed screen as live TV: it scrolls the real feed as pictures today; playing live video on it waits for live feeds to be connected.
 - [ ] A roamable DTT world (owner sent the picture Dec 23): pilots land and walk around, one world per country, people connect there, members build and create things, storefronts for businesses. Owner said Dec 23: no build right now, it is for the future; only a concept picture was made (Files: dtt-world-concept.png). Do not start building until the owner asks.
