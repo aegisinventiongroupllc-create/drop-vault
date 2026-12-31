@@ -146,6 +146,7 @@ export const GALAXY_COPY = {
   wave: "WAVE",
   waveCleared: "WAVE CLEARED",
   downed: "ENEMIES DOWN",
+  liveMatch: "REAL PILOTS IN THIS FIGHT",
   lost: "FIGHTER DOWN",
   sideways: "Turn your phone sideways for the full cockpit.",
   sound: "SOUND",

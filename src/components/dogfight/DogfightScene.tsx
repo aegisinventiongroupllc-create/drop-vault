@@ -232,6 +232,8 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     stepDogfight(rig.state, rig.state.phase === "fight" ? readInput(c, rig.state, dt) : IDLE_INPUT, dt);
     // Explore flight's traffic, speed gates and targets move right after the craft, so their events are heard and felt this frame.
     stepLife(rig.state, dt);
+    // A shared match: report this jet and show what the referee server ruled, before this frame's events are heard.
+    rig.live?.sync(rig.state, dt);
     const s = rig.state, live = s.phase === "fight", calm = rig.calm;
     m.contact = Math.max(0, m.contact - dt);
     if (m.dockT > 0) m.dockT = Math.max(0, m.dockT - dt);

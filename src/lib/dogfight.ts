@@ -148,16 +148,16 @@ export type PerkKind = "armor" | "salvo" | "ghost";
 export const PERKS: readonly PerkKind[] = ["armor", "salvo", "ghost"];
 /** Who flies an interceptor. These are computer pilots: a call sign and a home flag. */
 export type Pilot = { name: string; country: string };
-export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; shield?: number; sinceHit?: number; mode: "attack" | "break" | "run"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number; /** Missiles that have hit this craft (statistics only). */ hits?: number; /** Break-aways so far; every second one becomes a run the pilot can chase. */ passes?: number };
+export type Enemy = { pilot: Pilot; id: number; pos: V3; dir: V3; speed: number; hp: number; shield?: number; sinceHit?: number; mode: "attack" | "break" | "run"; modeT: number; breakDir: V3; phase: number; fireIn: number; bank: number; /** Missiles that have hit this craft (statistics only). */ hits?: number; /** Break-aways so far; every second one becomes a run the pilot can chase. */ passes?: number; /** A real pilot in a shared match (their seat number): the referee server moves this jet and decides its damage, never this device. */ live?: number };
 /** A player's bolt carries its gun's damage and effects; `struck` lists the interceptors a piercing bolt already went through. */
-export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; /** Drawn as the second gun; looks only. */ alt?: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[] };
+export type Bolt = { pos: V3; vel: V3; life: number; mine: boolean; /** Drawn as the second gun; looks only. */ alt?: boolean; by?: Pilot; dmg?: number; size?: number; pierce?: boolean; blast?: number; stun?: number; siphon?: number; struck?: number[]; /** A real pilot's shot shown on this device: looks only, the referee server decides whether it hit. */ ghost?: boolean; /** Already reported to the referee server. */ sent?: boolean };
 /** A chunk of asteroid debris. It flies straight; `target` only records who it was thrown toward (0 for nobody), `passed` that it has gone by them. */
 export type Shard = { pos: V3; dir: V3; target: number; life: number; passed?: boolean };
 /** A fast chunk of debris on a straight path toward where the fighter was heading. It never steers. */
 export type Debris = { id: number; pos: V3; vel: V3; r: number; life: number; seed: number; passed?: boolean };
 /** An enemy torpedo chasing the fighter. `spent` means a well-timed spin threw it off: it flies on straight and burns out. */
-export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; spent?: boolean };
-export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number };
+export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; spent?: boolean; /** A real pilot's torpedo shown on this device: it warns and can be thrown off, but only the referee server decides its damage. */ ghost?: boolean };
+export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number; /** Already reported to the referee server. */ sent?: boolean };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
 export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse" | "gate" | "shatter" | "ping";
@@ -383,7 +383,7 @@ function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "ro
 }
 /** The pilot who won is brought round behind the wreck and sent straight past it, close enough to watch. */
 function startFlyby(s: Dogfight, by: Pilot) {
-  const winner = s.enemies.find(enemy => enemy.hp > 0 && enemy.pilot.name === by.name);
+  const winner = s.enemies.find(enemy => enemy.hp > 0 && enemy.live === undefined && enemy.pilot.name === by.name);
   if (!winner) return;
   const ahead = forward(s.quat);
   winner.pos = add(add(add(s.pos, ahead, -DF.flybyFrom), rotate(s.quat, v3(1, 0, 0)), 34), rotate(s.quat, v3(0, 1, 0)), 13); winner.dir = ahead; winner.bank = 0;
@@ -399,9 +399,40 @@ function grantPerk(s: Dogfight, kind: PerkKind) {
 
 /** All enemy damage paths share the same shield-first rule; absent shield means an unshielded fixture. */
 export function damageEnemy(enemy: Enemy, damage: number) {
+  // A real pilot's shield and hull belong to the referee server: this device only shows the hit.
+  if (enemy.live !== undefined) return;
   const shield = Math.max(0, enemy.shield ?? 0), absorbed = Math.min(shield, damage);
   enemy.shield = shield - absorbed; enemy.hp = Math.max(0, enemy.hp - (damage - absorbed)); enemy.sinceHit = 0;
 }
+/** Computer jets still flying: waves and wins count these, never a real pilot flown from another device. */
+const botsUp = (s: Dogfight) => s.enemies.reduce((count, enemy) => count + (enemy.live === undefined ? 1 : 0), 0);
+
+// --- Shared matches: a real pilot's jet on this device. The referee server (lib/liveMatch) decides where it is, what hit and who is down; these only show it ---
+/** Puts a real opposing pilot's jet in the sky. It never steers, fires or takes damage by this device's rules. */
+export function liveEnemy(s: Dogfight, pilot: Pilot, seat: number, pos: V3, dir: V3): Enemy {
+  const enemy: Enemy = { pilot: { ...pilot }, id: s.nextId++, pos: { ...pos }, dir: { ...dir }, speed: 0, hp: DF.hull, shield: DF.shield, sinceHit: 99, mode: "break", modeT: 0, breakDir: v3(1, 0, 0), phase: 0, fireIn: Infinity, bank: 0, live: seat };
+  lineOf(s, pilot); s.enemies.push(enemy);
+  return enemy;
+}
+/** The referee ruled a hit on this craft: the same feedback a local hit gives, with the referee's own shield and hull numbers. */
+export function liveHit(s: Dogfight, shield: number, hull: number, from: V3 | null) {
+  if (s.phase !== "fight") return;
+  if (from) { const way = sub(from, s.pos); if (length(way) > 1e-6) { s.hitFrom = unit(way); s.hitAge = 0; } }
+  const onShield = s.shield > 0;
+  s.shield = clamp(shield, 0, s.ship.shield); s.hull = clamp(hull, 0, s.ship.hull); s.sinceHit = 0; s.jolt = 1; s.joltKind = onShield ? 0 : 1; s.events.push(onShield ? "shield" : "hull");
+}
+/** The referee ruled this craft shot down, by a real pilot or by nobody it tracks. */
+export function liveDown(s: Dogfight, by: Pilot | null, random: () => number = Math.random) {
+  if (s.phase !== "fight") return;
+  s.hull = 0; s.shield = 0; s.phase = "down"; s.downedBy = by ? { ...by } : "rock"; if (by) lineOf(s, by).kills += 1; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random);
+}
+/** The referee ruled a real pilot shot down: by this pilot (a kill on the board) or by someone else (the jet just blows up). */
+export function liveKill(s: Dogfight, enemy: Enemy, mine: boolean, random: () => number = Math.random) {
+  if (enemy.hp <= 0) return;
+  if (mine) destroy(s, enemy, random);
+  else { enemy.hp = 0; lineOf(s, enemy.pilot).deaths += 1; s.events.push("boom"); burst(s, enemy.pos, 46, 85, 1, random); }
+}
+
 export function enemyDefense(enemy: Enemy) { return enemy.hp + (enemy.shield ?? 0); }
 
 function destroy(s: Dogfight, enemy: Enemy, random: () => number) {
@@ -807,6 +838,8 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   // --- Interceptors: attack runs, weaving, then breaking away ---
   for (const enemy of s.enemies) {
     if (enemy.hp <= 0) continue;
+    // A real pilot flies their own jet: no computer steering, firing or shield refill on this device.
+    if (enemy.live !== undefined) continue;
     enemy.sinceHit = (enemy.sinceHit ?? 99) + dt;
     if (enemy.sinceHit >= DF.regenDelay && enemy.shield !== undefined) enemy.shield = Math.min(DF.enemyShield, enemy.shield + DF.regen * dt);
     // The winner's pass: straight by the wreck with a slow victory roll.
@@ -936,7 +969,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     if (pathGap(from, torp.pos, s.pos) < reach) {
       // Arriving during a spin or a backflip it slides past and loses the fighter; at any other moment it hits.
       if (s.spin > 0 || s.flip > 0) { torp.spent = true; torp.life = Math.min(torp.life, 0.7); s.evaded += 1; s.events.push("spun"); }
-      else if (s.perk === "armor" || s.inHalo) { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
+      else if (torp.ghost || s.perk === "armor" || s.inHalo) { torp.life = 0; s.events.push("flak"); burst(s, torp.pos, 18, 46, 2, random); }
       else { torp.life = 0; s.torpHits += 1; s.events.push("torpHit"); burst(s, torp.pos, 18, 46, 1, random); hurt(s, DF.torpDamage, random, torp.by, sub(s.pos, torp.dir)); }
       continue;
     }
@@ -965,7 +998,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
       }
       // A flak shell that reaches the end of its range bursts there.
       if (bolt.blast && bolt.life <= 0 && bolt.life > -1) { explode(s, bolt.pos, bolt.blast, bolt.dmg ?? 1, bolt.stun ?? 0, random); bolt.life = -2; }
-    } else if (live && !ghost && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }, sub(s.pos, bolt.vel)); }
+    } else if (!bolt.ghost && live && !ghost && pathGap(from, bolt.pos, s.pos) < DF.playerR) { bolt.life = 0; hurt(s, DF.enemyDamage, random, bolt.by ?? { name: "INTERCEPTOR", country: "" }, sub(s.pos, bolt.vel)); }
     if (bolt.life <= 0) continue;
     // The pilot's guns can break incoming debris apart.
     const chunk = bolt.mine ? s.debris.find(item => item.life > 0 && pathGap(from, bolt.pos, item.pos) < item.r + 2) : undefined;
@@ -1020,9 +1053,9 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   if (s.mode === "explore") return;
   // --- Creators vs Fans: nobody comes back. A few opposing jets fight the pilot at a time; the rest trade pilots with the pilot's team ---
   if (live && s.mode === "cvf") {
-    if (!s.enemies.length && !s.reserve.length) { s.phase = "won"; s.events.push("won"); return; }
+    if (!botsUp(s) && !s.reserve.length) { s.phase = "won"; s.events.push("won"); return; }
     s.waveIn -= dt;
-    if (s.waveIn <= 0 && s.reserve.length && s.enemies.length < GAME.sky) {
+    if (s.waveIn <= 0 && s.reserve.length && botsUp(s) < GAME.sky) {
       const first = s.wave === 0; s.wave = 1;
       for (let i = 0; i < (first ? GAME.sky : 1) && s.reserve.length; i++) spawnWave(s, random, s.reserve.shift());
       s.waveIn = DF.waveGap; if (first) s.events.push("wave");
@@ -1040,7 +1073,7 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   }
 
   // --- Waves ---
-  if (live && s.enemies.length === 0) {
+  if (live && botsUp(s) === 0) {
     if (s.waveIn < 0) {
       if (s.wave >= DF.waves && s.mode === "tdm") { s.phase = "won"; s.events.push("won"); return; }
       s.waveIn = DF.waveGap; s.events.push("cleared");

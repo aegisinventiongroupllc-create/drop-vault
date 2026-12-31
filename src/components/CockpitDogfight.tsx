@@ -33,7 +33,8 @@ import ShipHangar from "@/components/dogfight/ShipHangar";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
 import GameGuide from "@/components/dogfight/GameGuide";
-import { GLOBAL_STATION, aiPool, myCallsign, type LobbyPilot } from "@/lib/matchLobby";
+import { GLOBAL_STATION, aiPool, myCallsign, seededRandom, type LobbyPilot } from "@/lib/matchLobby";
+import { openLive, type LiveSeat } from "@/lib/liveClient";
 import RadarScope from "@/components/dogfight/RadarScope";
 import ExploreGuide from "@/components/dogfight/ExploreGuide";
 import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
@@ -139,7 +140,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null, low: [] as Supply[], padDist: 0, padTurn: 0 });
+  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null, low: [] as Supply[], padDist: 0, padTurn: 0, rivals: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -248,7 +249,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), rivals: game.live?.rivals() ?? 0, ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -457,6 +458,7 @@ export default function CockpitDogfight() {
     if (document.pointerLockElement) document.exitPointerLock();
     window.clearTimeout(bannerTimer.current); window.clearTimeout(watchTimer.current); setWatching(false);
     setThumb(null); setBanner(""); setBannerPilot(null); setKiller(null); setKills(0);
+    game.live?.close(); game.live = null;
     setShareNote(""); setGain(null); setBoard([]); setPhase("ready");
   };
   /** Sound may only begin from a press, so Find Match wakes it for the lock-in pulse. */
@@ -465,8 +467,10 @@ export default function CockpitDogfight() {
     game.audio?.resume();
   };
   /** The match roster's computer pilots fly the interceptors; a flight started without a lobby gets its own. Real pilots are never shown as targets. */
-  const start = (roster: LobbyPilot[] | undefined = lastMatch.current.roster, mode: GameMode = lastMatch.current.mode) => {
+  const start = (roster: LobbyPilot[] | undefined = lastMatch.current.roster, mode: GameMode = lastMatch.current.mode, live?: LiveSeat) => {
     lastMatch.current = { roster, mode };
+    // A match called with other real pilots is flown through the referee server; every other flight, and FLY AGAIN, is this device's own.
+    game.live?.close(); game.live = live && mode !== "explore" ? openLive(live) : null;
     // Creators against fans: the other team's computer pilots are the opponents and this team's are the wingmen. Elsewhere every computer pilot is an opponent.
     const cvf = mode === "cvf", seats = roster ?? [], flown = (seat: LobbyPilot) => ({ name: seat.callsign, country: seat.country });
     const foes = seats.filter(seat => seat.ai && (!cvf || seat.side === 1)).map(flown), mates = cvf ? seats.filter(seat => seat.ai && seat.side === 0).map(flown) : [];
@@ -477,7 +481,7 @@ export default function CockpitDogfight() {
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
     const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = c.brakeLock = false; c.powerQ = null; setZoomOn(false); setStopOn(false);
-    game.state = newDogfight(Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
+    game.state = newDogfight(live ? seededRandom(live.seed) : Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
   /** Peaceful flight among the country wormholes, in the given country's sector or the pilot's own. */
@@ -570,6 +574,7 @@ export default function CockpitDogfight() {
     {gauges.linked && <p data-testid="gunner-seat" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))" }}>{GALAXY_COPY.gunnerSeat}</p>}
     {gauges.stopped && !comms && !docked && <button type="button" data-testid="talk-now" onClick={talk} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.talkNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[T]</span>}</button>}
     {gauges.dock && !docked && <button type="button" data-testid="dock-now" onClick={dock} className="hud-panel pointer-events-auto min-h-11 px-3 py-1 text-[11px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.dockNow}{!touch && <span translate="no" className="notranslate ml-1 text-primary">[L]</span>}</button>}
+    {gauges.rivals > 0 && <p data-testid="live-chip" role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--primary))", boxShadow: "0 0 12px hsl(var(--primary))" }}>{GALAXY_COPY.liveMatch} <span translate="no" className="notranslate font-display text-primary">{gauges.rivals}</span></p>}
     {goal && <p data-testid="goal-chip" data-mode={goal.mode} role="status" className="hud-panel px-2 py-1 text-[10px] font-bold leading-tight tracking-wider text-foreground" style={{ borderColor: "hsl(var(--gold))" }}>
       {goal.mode === "cvf" ? <>{creatorSide ? GALAXY_COPY.teamCreators : GALAXY_COPY.teamFans} <span translate="no" className="notranslate font-display text-primary">{goal.mine}</span> · {creatorSide ? GALAXY_COPY.teamFans : GALAXY_COPY.teamCreators} <span translate="no" className="notranslate font-display text-primary">{goal.theirs}</span></>
         : <>{goal.mode === "hardpoint" ? GALAXY_COPY.objZone : goal.carrying ? GALAXY_COPY.objCarry : GALAXY_COPY.objBeacon} <span translate="no" className="notranslate font-display text-primary">{goal.mode === "hardpoint" ? `${goal.held}/${GAME.zoneHold}` : `${goal.score}/${GAME.beacons}`} · {goal.dist} M</span></>}
@@ -751,7 +756,7 @@ export default function CockpitDogfight() {
         {/* Keep the existing matchmaking rules, roster and countdown; this is a visual command deck. */}
         <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
           stats={<CareerCard career={career} />}
-          onDeploy={(station, mode, roster) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode); }} />
+          onDeploy={(station, mode, roster, live) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode, live); }} />
         </div>
         <div className="galaxy-command-support">
         <div className="mt-4 grid w-full max-w-sm gap-3">

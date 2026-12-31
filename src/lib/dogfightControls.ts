@@ -56,6 +56,8 @@ export type Rig = {
   explore?: { codes: string[]; version: number; screen: HTMLCanvasElement | null; strip?: HTMLCanvasElement | null; screenVersion: number };
   /** Extra view angle during a light-speed jump, set by the wormhole effect. Looks only. */
   warpFov?: number;
+  /** The line to the referee server during a shared match with real pilots; absent in every other flight. */
+  live?: import("@/lib/liveClient").LiveLink | null;
   onEvent: (event: DogfightEvent, state: Dogfight) => void;
 };
 

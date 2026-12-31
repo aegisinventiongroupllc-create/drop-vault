@@ -196,7 +196,8 @@ export function seededRandom(seed: number): () => number {
  * themselves first. Real pilots are split so both teams carry close to the same total skill (creators against fans: creators on one team, fans on the other);
  * computer pilots from the match seed fill every empty seat. Null when this pilot has no seat in the call.
  */
-export function sharedRoster(meId: string, call: MatchCall, mode: ModeId): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } | null {
+/** The two teams of a called match with only its real pilots seated: the same on every device, before computer pilots fill in. */
+function dealReal(call: MatchCall, mode: ModeId): { teams: [LobbyPilot[], LobbyPilot[]]; names: Set<string> } {
   const size = seatsFor(mode), half = size / 2, teams: [LobbyPilot[], LobbyPilot[]] = [[], []], names = new Set<string>();
   // Outside creators against fans the strongest pilots are dealt first, each to the team with less total skill, so both sides come out close.
   const total = [0, 0], order = mode === "cvf" ? call.members : call.members.map((pilot, place) => ({ pilot, place })).sort((a, b) => skillOf(b.pilot) - skillOf(a.pilot) || a.place - b.place).map(item => item.pilot);
@@ -205,6 +206,19 @@ export function sharedRoster(meId: string, call: MatchCall, mode: ModeId): { all
     if (team < 0 || teams[team].length >= half || names.has(pilot.callsign)) return;
     names.add(pilot.callsign); teams[team].push({ ...pilot, ai: false }); total[team] += skillOf(pilot);
   });
+  return { teams, names };
+}
+/**
+ * This pilot's place in a shared match with at least one other real pilot: which of the match's two teams they fly for, the same
+ * answer on every device. Null when they have no seat or nobody real is with them (that match is flown against computer pilots only).
+ */
+export function liveTeam(meId: string, call: MatchCall, mode: ModeId): 0 | 1 | null {
+  const { teams } = dealReal(call, mode);
+  if (teams[0].length + teams[1].length < 2) return null;
+  return teams[0].some(pilot => pilot.id === meId) ? 0 : teams[1].some(pilot => pilot.id === meId) ? 1 : null;
+}
+export function sharedRoster(meId: string, call: MatchCall, mode: ModeId): { all: LobbyPilot[]; alpha: LobbyPilot[]; bravo: LobbyPilot[] } | null {
+  const size = seatsFor(mode), half = size / 2, { teams, names } = dealReal(call, mode);
   const mine: number = teams[0].some(pilot => pilot.id === meId) ? 0 : teams[1].some(pilot => pilot.id === meId) ? 1 : -1;
   if (mine < 0) return null;
   for (const pilot of aiPool(seededRandom(call.seed), size, mode, call.home || null)) {
