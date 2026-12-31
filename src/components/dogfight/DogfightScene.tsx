@@ -17,7 +17,7 @@ import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky, paintVeil } from "@/lib/dogfightArt";
 import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
-import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
+import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitCover, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import { makeCinema } from "./cinema";
 import { gunLook } from "@/lib/gunLooks";
@@ -376,7 +376,9 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     m.kick += ((s.surge > 0 ? 1.5 : s.boosting ? 1 : 0) - m.kick) * (1 - Math.exp(-5 * dt));
     const fov = (m.baseFov + (calm ? 0 : m.kick * 7 + (s.linked ? 6 : 0) + (rig.warpFov ?? 0))) * (1 - (1 - SIGHT.fov) * m.zoom);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
+    // The cabin keeps filling the screen while the view widens (boost, speed gate, light speed) or narrows (target sight): only its width and
+    // height follow the view angle. Scaling its depth too would push it away by the same amount and leave it small in the middle of the screen.
+    if (skin.current) { const fill = Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)); skin.current.scale.set(fill, fill, 1); }
     skyBox.current?.position.copy(cam.position);
     // The colour clouds of a country's galaxy drift slowly across its stars; they hold still for visitors who asked for less motion.
     if (veil.current && !calm) { veil.current.rotation.y += dt * 0.016; veil.current.rotation.x = 0.3 + Math.sin(veil.current.rotation.y * 0.7) * 0.08; }
@@ -386,11 +388,11 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       cockpit.current.position.copy(cam.position); cockpit.current.quaternion.copy(cam.quaternion);
       const push = THREE.MathUtils.clamp((s.speed - m.speed) * 0.004, -0.03, 0.03); m.speed += (s.speed - m.speed) * (1 - Math.exp(-3 * dt));
       const shake = calm ? 0 : s.jolt * 0.035 + fxShake.v * 0.02 + dockPulse * 0.048;
-      // Drawn a little oversize while it sways, so a hard turn never shows the edge of the cockpit picture.
-      sway.current.scale.set(calm ? 1 : 1.07, calm ? 1 : 1.07, 1);
-      if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); }
+      if (calm) { sway.current.rotation.set(0, 0, 0); sway.current.position.set(0, 0, 0); sway.current.scale.set(1, 1, 1); }
       else {
         if (s.linked) sway.current.rotation.set(0, 0, 0); else sway.current.rotation.set(s.rates.p * 0.03, -s.rates.y * 0.035, -s.rates.y * 0.06 - s.rates.r * 0.045);
+        // Drawn as much oversize as its lean needs, so a hard turn never shows the edge of the cockpit picture, even on an upright phone.
+        const cover = cockpitCover(layout, sway.current.rotation.z); sway.current.scale.set(cover, cover, 1);
         sway.current.position.set((Math.random() - 0.5) * shake, Math.sin(s.t * 1.7) * 0.004 + (Math.random() - 0.5) * shake, push);
       }
     }
@@ -807,7 +809,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
 
           {/* The live 3D radar sits inside the central armored display. */}
           <group position={[0, layout.radarY, glassZ + 0.003]} scale={layout.radarScale} renderOrder={5}>
-            <mesh><sphereGeometry args={[0.075, 20, 14]} /><meshBasicMaterial color={HOLO} transparent opacity={0.08} {...holo} /></mesh>
+            <mesh><sphereGeometry args={[0.075, 20, 14]} /><meshBasicMaterial color={HOLO} transparent opacity={0.045} {...holo} /></mesh>
             <group ref={radar}>
               {[[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]].map((turn, i) => <mesh key={i} rotation={turn as Vec}><torusGeometry args={[0.075, 0.0012, 4, 40]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>)}
             </group>

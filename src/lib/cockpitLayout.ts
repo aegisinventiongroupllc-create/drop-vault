@@ -14,20 +14,20 @@ export function baseCockpitFov(aspect: number) {
 type Spots = { radarY: number; radarScale: number; dashX: number; dashY: number; dashW: number; powerY: number; muzzleX: number; muzzleY: number };
 const SPOTS: Record<string, [Spots, Spots]> = {
   aegis: [
-    { radarY: 0.672, radarScale: 0.65, dashX: 0.25, dashY: 0.672, dashW: 0.09, powerY: 0.79, muzzleX: 0.115, muzzleY: 0.44 },
-    { radarY: 0.713, radarScale: 0.65, dashX: 0.265, dashY: 0.713, dashW: 0.14, powerY: 0.82, muzzleX: 0.3, muzzleY: 0.59 },
+    { radarY: 0.645, radarScale: 0.8, dashX: 0.226, dashY: 0.613, dashW: 0.075, powerY: 0.9, muzzleX: 0.2, muzzleY: 0.45 },
+    { radarY: 0.654, radarScale: 1.4, dashX: 0.375, dashY: 0.638, dashW: 0.15, powerY: 0.805, muzzleX: 0.3, muzzleY: 0.53 },
   ],
   viper: [
-    { radarY: 0.812, radarScale: 0.85, dashX: 0.185, dashY: 0.83, dashW: 0.085, powerY: 0.955, muzzleX: 0.11, muzzleY: 0.592 },
-    { radarY: 0.74, radarScale: 1.55, dashX: 0.285, dashY: 0.74, dashW: 0.15, powerY: 0.865, muzzleX: 0.148, muzzleY: 0.578 },
+    { radarY: 0.628, radarScale: 0.77, dashX: 0.222, dashY: 0.61, dashW: 0.075, powerY: 0.89, muzzleX: 0.2, muzzleY: 0.425 },
+    { radarY: 0.632, radarScale: 1.18, dashX: 0.352, dashY: 0.625, dashW: 0.15, powerY: 0.79, muzzleX: 0.3, muzzleY: 0.5 },
   ],
   storm: [
-    { radarY: 0.808, radarScale: 0.85, dashX: 0.19, dashY: 0.815, dashW: 0.09, powerY: 0.96, muzzleX: 0, muzzleY: 0.44 },
-    { radarY: 0.789, radarScale: 1.55, dashX: 0.265, dashY: 0.772, dashW: 0.14, powerY: 0.905, muzzleX: 0, muzzleY: 0.5 },
+    { radarY: 0.628, radarScale: 0.8, dashX: 0.244, dashY: 0.61, dashW: 0.075, powerY: 0.89, muzzleX: 0, muzzleY: 0.415 },
+    { radarY: 0.601, radarScale: 1.5, dashX: 0.352, dashY: 0.573, dashW: 0.15, powerY: 0.765, muzzleX: 0, muzzleY: 0.45 },
   ],
   solnova: [
-    { radarY: 0.84, radarScale: 0.62, dashX: 0.165, dashY: 0.865, dashW: 0.06, powerY: 0.965, muzzleX: 0.25, muzzleY: 0.645 },
-    { radarY: 0.79, radarScale: 1.15, dashX: 0.24, dashY: 0.795, dashW: 0.11, powerY: 0.9, muzzleX: 0.23, muzzleY: 0.64 },
+    { radarY: 0.632, radarScale: 0.8, dashX: 0.222, dashY: 0.6, dashW: 0.075, powerY: 0.89, muzzleX: 0.2, muzzleY: 0.425 },
+    { radarY: 0.622, radarScale: 1.6, dashX: 0.361, dashY: 0.612, dashW: 0.15, powerY: 0.79, muzzleX: 0.3, muzzleY: 0.5 },
   ],
 };
 /** The glass gunner seat under a linked pair: its own interior, used for any craft while the jets are joined. Its side screen is left out. */
@@ -44,10 +44,10 @@ export const COCKPIT_CRAFT = Object.keys(SPOTS).filter(craft => craft !== GUNNER
  */
 export type HandSpot = { x: number; y: number; rx: number; ry: number };
 export const HANDS: Record<string, [HandSpot, HandSpot]> = {
-  aegis: [{ x: 0.23, y: 0.82, rx: 0.12, ry: 0.2 }, { x: 0.22, y: 0.88, rx: 0.19, ry: 0.13 }],
-  solnova: [{ x: 0.17, y: 0.87, rx: 0.1, ry: 0.17 }, { x: 0.15, y: 0.89, rx: 0.16, ry: 0.12 }],
-  storm: [{ x: 0.16, y: 0.88, rx: 0.11, ry: 0.16 }, { x: 0.14, y: 0.87, rx: 0.16, ry: 0.13 }],
-  viper: [{ x: 0.15, y: 0.87, rx: 0.1, ry: 0.16 }, { x: 0.15, y: 0.85, rx: 0.16, ry: 0.13 }],
+  aegis: [{ x: 0.13, y: 0.83, rx: 0.12, ry: 0.17 }, { x: 0.13, y: 0.85, rx: 0.15, ry: 0.1 }],
+  solnova: [{ x: 0.15, y: 0.84, rx: 0.12, ry: 0.16 }, { x: 0.11, y: 0.83, rx: 0.14, ry: 0.1 }],
+  storm: [{ x: 0.15, y: 0.8, rx: 0.12, ry: 0.17 }, { x: 0.13, y: 0.81, rx: 0.15, ry: 0.1 }],
+  viper: [{ x: 0.146, y: 0.82, rx: 0.12, ry: 0.17 }, { x: 0.134, y: 0.81, rx: 0.15, ry: 0.1 }],
 };
 /** The gunner seat picture has no gloves to move. */
 const NO_HANDS: HandSpot = { x: -1, y: -1, rx: 0.01, ry: 0.01 };
@@ -73,6 +73,15 @@ export function cockpitPose(act: PilotAct) {
   };
 }
 
+/**
+ * How much larger than its resting size the cockpit picture must be drawn so it still covers the whole screen while it leans by `roll`
+ * radians, with `margin` spare for its small tilt and shake. Never under `least`. Looks only.
+ */
+export function cockpitCover(layout: { viewW: number; viewH: number; imageW: number; imageH: number }, roll: number, least = 1.07, margin = 1.06) {
+  const turn = Math.min(Math.PI / 2, Math.abs(roll)), c = Math.cos(turn), s = Math.sin(turn);
+  return Math.max(least, margin * Math.max((layout.viewW * c + layout.viewH * s) / layout.imageW, (layout.viewH * c + layout.viewW * s) / layout.imageH));
+}
+
 export type CockpitLayout = ReturnType<typeof cockpitLayout>;
 export function cockpitLayout(width: number, height: number, craft = "aegis") {
   const aspect = width / Math.max(1, height), portrait = aspect < 0.85;
@@ -81,7 +90,7 @@ export function cockpitLayout(width: number, height: number, craft = "aegis") {
   const imageW = Math.max(viewW, viewH * imageAspect), imageH = imageW / imageAspect;
   const holoW = imageW * (portrait ? 0.24 : 0.16), spot = (SPOTS[craft] ?? SPOTS.aegis)[portrait ? 1 : 0];
   return {
-    craft: SPOTS[craft] ? craft : "aegis", portrait, fov, imageW, imageH,
+    craft: SPOTS[craft] ? craft : "aegis", portrait, fov, viewW, viewH, imageW, imageH,
     holoX: imageW * 0.225, holoY: imageH * 0.27, holoW, holoH: holoW * 0.5,
     radarY: imageH * (0.5 - spot.radarY), radarScale: imageW * spot.radarScale,
     dashX: imageW * spot.dashX, dashY: imageH * (0.5 - spot.dashY), dashW: imageW * spot.dashW,

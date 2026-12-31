@@ -53,7 +53,8 @@ void main() {
   if (t.a < 0.015) discard;
   float top = max(t.r, max(t.g, t.b));
   float low = min(t.r, min(t.g, t.b));
-  float pink = smoothstep(0.5, 0.8, (top - low) / max(top, 0.02)) * smoothstep(0.1, 0.32, top);
+  // The cool-coloured lights and screens take the pilot's colour; the small amber warning lamps keep their own.
+  float pink = smoothstep(0.5, 0.8, (top - low) / max(top, 0.02)) * smoothstep(0.1, 0.32, top) * smoothstep(-0.05, 0.2, (t.b - t.r) / max(top, 0.02));
   // Screens and light strips: brighter with the engines, a pulse running outward from the middle, and a slow scanning line.
   float pulse = 0.5 + 0.5 * sin(time * 7.0 - abs(vUv.x - 0.5) * 46.0);
   float scan = smoothstep(0.03, 0.0, abs(fract(vUv.y * 1.3 - time * 0.11) - 0.5));
@@ -73,7 +74,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** Original high-detail interior of the chosen craft. Its transparent canopy reveals the live 3D battle; its lights follow the pilot's neon colour. */
+/** The panoramic interior of the chosen craft: one wide glass canopy over a low deck with a round centre console. Its clear canopy reveals the live 3D battle; its lights follow the pilot's neon colour. */
 export default function DetailedCockpit({ layout, glow = "#ff8ad0", rig }: { layout: CockpitLayout; glow?: string; rig?: Rig }) {
   const map = useTexture((INTERIORS[layout.craft] ?? INTERIORS.aegis)[layout.portrait ? 1 : 0]) as THREE.Texture;
   useEffect(() => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; }, [map]);
