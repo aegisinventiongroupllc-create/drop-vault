@@ -34,3 +34,5 @@
 - [x] Google search and link-preview description refreshed to the owner's chosen wording: no subscriptions, no pay-per-view, real creators organized by country, free teasers, simple 14-day Bit-Token vaults.
 - [x] Living Explore galaxy: shuttle traffic with engine trails, drifting rocks and dust, meteors/flares/beacons/warp echoes, pink-and-gold holograms on open pads, way markers, speed gates, shootable crystals and target drones, radar ping, deep-space sound bed and quieter phone controls. Rules tested; flown on phone and desktop sizes. Smoothness and sound on a real phone not checked here.
 - [ ] Torpedoes on crystals and target drones: torpedoes need a locked jet today, so only lasers and the turret break them; needs the owner's go-ahead to let torpedoes lock onto targets in Explore.
+
+- [x] Lower the cockpit deck and replace sticks with animated halo hand controls for steering, STOP, flips and weapons. Checked on upright phone, landscape phone and desktop; real-phone smoothness not checked.

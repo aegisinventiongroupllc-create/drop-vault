@@ -54,7 +54,7 @@ const NO_HANDS: HandSpot = { x: -1, y: -1, rx: 0.01, ry: 0.01 };
 export const handSpot = (craft: string, portrait: boolean): HandSpot => craft === GUNNER_SEAT ? NO_HANDS : (HANDS[craft] ?? HANDS.aegis)[portrait ? 1 : 0];
 
 /** What the pilot is doing this instant, as the cockpit needs it. Speeds and turn rates are -1..1 or 0..1. */
-export type PilotAct = { throttle: number; boosting: boolean; braking: boolean; pitch: number; yaw: number; firing: boolean; /** 1 right after a missile leaves, fading to 0. */ launch: number; t: number };
+export type PilotAct = { throttle: number; boosting: boolean; braking: boolean; pitch: number; yaw: number; firing: boolean; spin?: number; flip?: number; armed?: boolean; /** 1 right after a missile leaves, fading to 0. */ launch: number; t: number };
 /**
  * Where the pilot's hands go, as fractions of the artwork (x right, y up). Left hand on the throttle: forward (up) with speed and boost,
  * pulled back when braking. Right hand on the stick: follows pitch and yaw, kicks with every burst of the guns, and jabs forward as a
@@ -70,6 +70,24 @@ export function cockpitPose(act: PilotAct) {
     left: { x: act.braking ? -0.004 : throttle * 0.006 + (act.boosting ? 0.004 : 0), y: leftY },
     right: { x: yaw * 0.014 + kick * 0.5, y: pitch * 0.012 - Math.abs(kick) + launch * 0.012 },
     drive: act.braking ? 0 : clamp(throttle * 0.6 + (act.boosting ? 0.4 : 0), 0, 1),
+  };
+}
+
+/** Lower the photographed deck without shrinking the edge-to-edge canopy. Inverse of the shader's deck projection. */
+export const deckY = (y: number) => y < 0.58 ? y * 0.42 / 0.58 : 0.42 + (y - 0.58) * 0.58 / 0.42;
+
+/** Halo gestures are visual only: they never fire a weapon or change flight rules. */
+export function haloPose(act: PilotAct) {
+  const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+  const spin = clamp(act.spin ?? 0), flip = Math.max(0, Math.min(1, act.flip ?? 0));
+  const x = clamp(act.yaw) * 0.035 + spin * 0.065;
+  const y = clamp(act.pitch) * 0.024 + flip * 0.07;
+  const launch = Math.max(0, Math.min(1, act.launch));
+  const weapon = launch > 0 || (!!act.armed && !act.firing);
+  return {
+    left: { x: act.braking ? 0.135 : x, y: act.braking ? 0.075 : y, turn: act.braking ? -0.28 : -spin * 0.5, pose: act.braking ? 2 : act.firing ? 1 : 0 },
+    right: { x: weapon ? -0.115 : x, y: weapon ? 0.065 + launch * 0.015 : y, turn: weapon ? 0.28 : -spin * 0.5, pose: weapon ? 2 : act.firing ? 1 : 0 },
+    stop: act.braking, weapon,
   };
 }
 
@@ -92,9 +110,9 @@ export function cockpitLayout(width: number, height: number, craft = "aegis") {
   return {
     craft: SPOTS[craft] ? craft : "aegis", portrait, fov, viewW, viewH, imageW, imageH,
     holoX: imageW * 0.225, holoY: imageH * 0.27, holoW, holoH: holoW * 0.5,
-    radarY: imageH * (0.5 - spot.radarY), radarScale: imageW * spot.radarScale,
-    dashX: imageW * spot.dashX, dashY: imageH * (0.5 - spot.dashY), dashW: imageW * spot.dashW,
-    powerY: imageH * (0.5 - spot.powerY), powerW: imageW * (portrait ? 0.047 : 0.036),
+    radarY: imageH * ((craft === GUNNER_SEAT ? 1 - spot.radarY : deckY(1 - spot.radarY)) - 0.5), radarScale: imageW * spot.radarScale * (craft === GUNNER_SEAT ? 1 : 0.85),
+    dashX: imageW * spot.dashX, dashY: imageH * ((craft === GUNNER_SEAT ? 1 - spot.dashY : deckY(1 - spot.dashY)) - 0.5), dashW: imageW * spot.dashW,
+    powerY: imageH * ((craft === GUNNER_SEAT ? 1 - spot.powerY : deckY(1 - spot.powerY)) - 0.5), powerW: imageW * (portrait ? 0.047 : 0.036),
     muzzleX: imageW * spot.muzzleX, muzzleY: imageH * (0.5 - spot.muzzleY),
   };
 }

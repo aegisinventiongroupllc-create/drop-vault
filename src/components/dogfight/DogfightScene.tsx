@@ -18,6 +18,7 @@ import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls"
 import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky, paintVeil } from "@/lib/dogfightArt";
 import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitCover, cockpitLayout } from "@/lib/cockpitLayout";
+import HaloControls from "./HaloControls";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import { makeCinema } from "./cinema";
 import { gunLook } from "@/lib/gunLooks";
@@ -777,6 +778,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
         <pointLight color="#dce8ff" intensity={2.2} distance={3} decay={1.2} position={[0, 0.12, 0.15]} />
         <group ref={skin}>
           <Suspense fallback={null}><DetailedCockpit layout={layout} glow={glow} rig={rig} /></Suspense>
+          {!linked && <Suspense fallback={null}><HaloControls layout={layout} rig={rig} glow={glow} /></Suspense>}
 
           {/* Live muzzle flashes sit on the detailed nose cannons. */}
           {[-1, 1].map((side, index) => <sprite key={side} ref={node => { muzzles.current[index] = node; }} position={[side * layout.muzzleX, layout.muzzleY, glassZ + 0.004]} scale={[layout.imageW * 0.09, layout.imageW * 0.09, 1]} visible={false} renderOrder={6}>
@@ -808,7 +810,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
           </group>
 
           {/* The live 3D radar sits inside the central armored display. */}
-          <group position={[0, layout.radarY, glassZ + 0.003]} scale={layout.radarScale} renderOrder={5}>
+          <group position={[0, layout.radarY, glassZ + 0.003]} rotation={[-0.16, 0, 0]} scale={layout.radarScale} renderOrder={5}>
             <mesh><sphereGeometry args={[0.075, 20, 14]} /><meshBasicMaterial color={HOLO} transparent opacity={0.045} {...holo} /></mesh>
             <group ref={radar}>
               {[[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]].map((turn, i) => <mesh key={i} rotation={turn as Vec}><torusGeometry args={[0.075, 0.0012, 4, 40]} /><meshBasicMaterial color={HOLO} {...holo} /></mesh>)}
