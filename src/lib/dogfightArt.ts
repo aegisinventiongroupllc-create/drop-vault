@@ -1,3 +1,5 @@
+import { blendFlag, flagRgb, skyFlow, swirlFlow } from "@/lib/countryColors";
+
 /** Painted textures for the cockpit dogfight: sky, spiral galaxy, glows and instrument labels. Drawn once on the device, so nothing is downloaded. */
 export const PINK = "#ff2d95", PINK_SOFT = "#ff8cc6", HOLO = "#8fefff";
 export const GUNMETAL = "#343945", DARK_METAL = "#171b25", STEEL_EDGE = "#747b8c";
@@ -11,6 +13,54 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
   const paint = ctx.createRadialGradient(x, y, 0, x, y, r);
   paint.addColorStop(0, color); paint.addColorStop(1, "rgba(0,0,0,0)");
   ctx.globalAlpha = alpha; ctx.fillStyle = paint; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+}
+
+type Flag = readonly [string, string, string];
+/** A small picture of three colours flowing into each other; `where` says which colour sits at each spot (0-1 across and down). Stretched over a bigger picture it stays soft. */
+export function paintFlow(w: number, h: number, colors: Flag, where: (u: number, v: number) => number): HTMLCanvasElement {
+  const [canvas, ctx] = board(w, h), shot = ctx.createImageData(w, h), rgb = flagRgb(colors);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const [r, g, b] = blendFlag(rgb, where((x + 0.5) / w, (y + 0.5) / h)), i = (y * w + x) * 4;
+    shot.data[i] = r; shot.data[i + 1] = g; shot.data[i + 2] = b; shot.data[i + 3] = 255;
+  }
+  ctx.putImageData(shot, 0, 0);
+  return canvas;
+}
+/**
+ * Drifting clouds of a country's three colours on black, laid over its galaxy as light and turned slowly, so the colours move
+ * across the stars. Joins left to right, and thins to nothing at the top and bottom.
+ */
+export function paintVeil(colors: Flag, size = 1024): HTMLCanvasElement {
+  const w = size, h = size / 2, [canvas, ctx] = board(w, h), random = rng(97), k = size / 1024;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 70; i++) {
+    const x = random() * w, band = h * (0.5 + 0.22 * Math.sin(x / w * Math.PI * 4 + 1.3)), y = band + (random() - 0.5) * h * 0.5, r = (36 + random() * random() * 170) * k;
+    for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, colors[i % 3], 0.1 + random() * 0.16);
+  }
+  ctx.globalCompositeOperation = "source-over";
+  for (const top of [true, false]) {
+    const fade = ctx.createLinearGradient(0, top ? 0 : h, 0, top ? h * 0.22 : h * 0.78);
+    fade.addColorStop(0, "#000"); fade.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fade; ctx.fillRect(0, top ? 0 : h * 0.78, w, h * 0.22);
+  }
+  return canvas;
+}
+/** Three glowing spiral arms of light on black, one per colour, melting into each other toward the middle: laid over a wormhole and turned. */
+export function paintArms(colors: Flag, size = 512): HTMLCanvasElement {
+  const [canvas, ctx] = board(size, size), shot = ctx.createImageData(size, size), rgb = flagRgb(colors);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (x + 0.5) / size - 0.5, dy = (y + 0.5) / size - 0.5, reach = Math.hypot(dx, dy), i = (y * size + x) * 4;
+    shot.data[i + 3] = 255;
+    if (reach >= 0.5) continue;
+    const wind = Math.atan2(dy, dx) * 3 + 6.5 * Math.log(reach * 8 + 1), arm = (0.5 + 0.5 * Math.cos(wind)) ** 3;
+    // Bright in a ring between the dark heart and the soft outer edge.
+    const ring = Math.min(1, reach / 0.12) * Math.min(1, (0.5 - reach) / 0.2), lit = arm * ring * ring, [r, g, b] = blendFlag(rgb, swirlFlow(dx, dy, 2.2));
+    const hot = Math.max(0, lit - 0.75) * 2.2;
+    shot.data[i] = Math.min(255, r * lit + 255 * hot); shot.data[i + 1] = Math.min(255, g * lit + 255 * hot); shot.data[i + 2] = Math.min(255, b * lit + 255 * hot);
+  }
+  ctx.putImageData(shot, 0, 0);
+  return canvas;
 }
 
 /** Whole-sky wrap: deep violet space, pink and magenta nebula clouds, star clusters. */
@@ -43,9 +93,10 @@ export function paintSky(size = 2048): HTMLCanvasElement {
 
 /**
  * DTT's galaxy for the whole sky: the star photo coloured DTT pink the same way the rest of the app colours it.
+ * Given a country's three colours instead (its Explore sector), those colours flow through the same star clouds.
  * The photo sits unflipped along the horizon; mirrored copies continue it so no edge shows, and the far top and bottom fade to black.
  */
-export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone = PINK): HTMLCanvasElement {
+export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone: string | Flag = PINK): HTMLCanvasElement {
   const w = width, h = w / 2, [canvas, ctx] = board(w, h), tw = w / 2, th = h / 2;
   const sw = Math.min(photo.naturalWidth, photo.naturalHeight * 2), sh = sw / 2, sx = (photo.naturalWidth - sw) / 2, sy = (photo.naturalHeight - sh) / 2;
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
@@ -54,9 +105,26 @@ export function paintPhotoSky(photo: HTMLImageElement, width = 4096, tone = PINK
     ctx.save(); ctx.translate(x + (flipX ? tw : 0), y + (flipY ? th : 0)); ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
     ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, tw, th); ctx.restore();
   }
-  ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
-  // Deep-space contrast: the dark between the clouds goes near black while the bright cores and stars stay hot.
-  ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.42; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+  if (typeof tone === "string") {
+    ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.85; ctx.fillStyle = tone; ctx.fillRect(0, 0, w, h);
+    // Deep-space contrast: the dark between the clouds goes near black while the bright cores and stars stay hot.
+    ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.42; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+  } else {
+    // A country's galaxy: its three colours flow through the star clouds in folding ribbons that meet again where the sky wraps round.
+    ctx.globalCompositeOperation = "color"; ctx.globalAlpha = 0.94; ctx.drawImage(paintFlow(256, 128, tone, skyFlow), 0, 0, w, h);
+    // Glowing clouds gather along the ribbons, each in the colour of the ribbon it sits in, with a few white-hot hearts.
+    ctx.globalCompositeOperation = "screen";
+    const random = rng(73), k = w / 2048;
+    for (let i = 0; i < 54; i++) {
+      const x = random() * w, y = h * (0.2 + random() * 0.6), r = (110 + random() * 300) * k, color = tone[Math.floor(skyFlow(x / w, y / h) + 0.5) % 3], alpha = 0.12 + random() * 0.16;
+      for (const shift of [-w, 0, w]) glow(ctx, x + shift, y, r, color, alpha);
+    }
+    for (let i = 0; i < 14; i++) {
+      const x = random() * w, y = h * (0.28 + random() * 0.44), r = (16 + random() * 34) * k, color = tone[Math.floor(skyFlow(x / w, y / h) + 0.5) % 3];
+      for (const shift of [-w, 0, w]) { glow(ctx, x + shift, y, r * 4, color, 0.3); glow(ctx, x + shift, y, r, "#ffffff", 0.5); }
+    }
+    ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.38; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+  }
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   for (const top of [true, false]) {
     const fade = ctx.createLinearGradient(0, top ? 0 : h, 0, top ? h * 0.16 : h * 0.84);

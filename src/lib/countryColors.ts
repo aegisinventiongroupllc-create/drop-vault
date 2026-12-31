@@ -180,3 +180,30 @@ export function loadCountryPalette(code: string | null | undefined): Promise<Cou
   pending.set(key, task);
   return task;
 }
+
+const TURN = Math.PI * 2;
+/** Three hex colours as red, green, blue numbers (0-255). */
+export function flagRgb(colors: readonly [string, string, string]): [number, number, number][] {
+  return colors.map(hex => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as [number, number, number]; });
+}
+/** The colour at `at` on the endless loop first -> second -> third -> first (one colour per whole number), eased so each melts into the next. */
+export function blendFlag(rgb: readonly (readonly [number, number, number])[], at: number): [number, number, number] {
+  const turn = ((at % 3) + 3) % 3, a = Math.floor(turn) % 3, b = (a + 1) % 3, mix = turn - Math.floor(turn), ease = mix * mix * (3 - 2 * mix);
+  return [rgb[a][0] + (rgb[b][0] - rgb[a][0]) * ease, rgb[a][1] + (rgb[b][1] - rgb[a][1]) * ease, rgb[a][2] + (rgb[b][2] - rgb[a][2]) * ease];
+}
+/**
+ * Where the sky sits on the three-colour loop at (u across, v down), both 0-1: flowing ribbons that fold into each other instead of
+ * straight bands, and the left edge meets the right edge exactly so the wrapped sky has no seam.
+ */
+export function skyFlow(u: number, v: number): number {
+  const fold = 0.55 * Math.sin(TURN * (u * 2 + 0.35 * Math.sin(TURN * v * 1.5))) + 0.35 * Math.sin(TURN * (v * 2.2 + u));
+  return (((u * 3 + fold + v * 0.9) % 3) + 3) % 3;
+}
+/**
+ * Where a wormhole sits on the three-colour loop at (x, y) from its middle (edge at 0.5): every colour winds round twice and
+ * leans further the nearer it gets to the middle, so the colours spiral into each other.
+ */
+export function swirlFlow(x: number, y: number, lean = 1.6): number {
+  const angle = Math.atan2(y, x) / TURN, reach = Math.hypot(x, y);
+  return (((angle * 6 + lean * Math.log(reach * 8 + 1)) % 3) + 3) % 3;
+}

@@ -13,8 +13,8 @@ import HealthHubs from "@/components/dogfight/HealthHubs";
 import Objective from "@/components/dogfight/Objective";
 import CombatFx, { fxShake } from "@/components/dogfight/CombatFx";
 import { readInput, rearHeld, rearOpen, type Rig } from "@/lib/dogfightControls";
-import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky } from "@/lib/dogfightArt";
-import { cachedCountryPalette, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
+import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, paintPhotoSky, paintReticle, paintSky, paintVeil } from "@/lib/dogfightArt";
+import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitLayout } from "@/lib/cockpitLayout";
 import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
 import { makeCinema } from "./cinema";
@@ -79,7 +79,21 @@ function rocket() {
 
 type Vec = [number, number, number];
 
-function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () => void; sector?: string; grow?: number; country?: string | null }) {
+/** A country's flag colours once they have been read from its flag; null for no country, while loading, or when the flag cannot be read. */
+function useCountryPalette(code: string | null | undefined): CountrySkyPalette | null {
+  const [palette, setPalette] = useState<CountrySkyPalette | null>(() => cachedCountryPalette(code));
+  useEffect(() => {
+    if (!code) { setPalette(null); return; }
+    const hit = cachedCountryPalette(code);
+    if (hit) { setPalette(hit); return; }
+    let current = true;
+    void loadCountryPalette(code).then(found => { if (current) setPalette(found === DTT_SKY_PALETTE ? null : found); });
+    return () => { current = false; };
+  }, [code]);
+  return palette;
+}
+
+function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady: () => void; sector?: string; grow?: number; country?: string | null; sky?: string | null }) {
   const { camera, size, gl, scene } = useThree();
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -92,18 +106,11 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
   const [linked, setLinked] = useState(false);
   const layout = useMemo(() => cockpitLayout(size.width, size.height, linked ? GUNNER_SEAT : craft), [size.width, size.height, craft, linked]);
   // The same pink galaxy as the rest of DTT: its star photo in DTT pink, wrapped sharply around the whole battle.
-  const [photo, setPhoto] = useState<THREE.CanvasTexture | null>(null);
-  // The galaxy itself always stays DTT pink. In explore flight only the things floating in it (wormholes, billboards, the feed tower,
-  // the landing pad, the parts ships and the station's glow) wear the visited country's flag colours.
-  const [palette, setPalette] = useState<CountrySkyPalette | null>(() => cachedCountryPalette(country));
-  useEffect(() => {
-    if (!country) { setPalette(null); return; }
-    const hit = cachedCountryPalette(country);
-    if (hit) { setPalette(hit); return; }
-    let current = true;
-    void loadCountryPalette(country).then(found => { if (current) setPalette(found); });
-    return () => { current = false; };
-  }, [country]);
+  const [pinkPhoto, setPinkPhoto] = useState<THREE.CanvasTexture | null>(null), [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
+  // Combat and Global Orbit keep DTT's pink galaxy. In explore flight the sector's own galaxy (`sky`) wears that country's flag colours:
+  // sky, drifting colour clouds, stars, speed dust and the light on every hull. The things floating in it (`country`) take the colours
+  // of the country a jump is heading for as soon as it is picked.
+  const palette = useCountryPalette(country), skyPalette = useCountryPalette(sky);
   const colors = palette?.colors ?? null;
   useEffect(() => {
     let current = true, made: THREE.CanvasTexture | null = null;
@@ -111,11 +118,29 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
     picture.onload = () => {
       if (!current) return;
       made = texture(paintPhotoSky(picture, Math.min(4096, gl.capabilities.maxTextureSize))); made.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-      setPhoto(made);
+      setPinkPhoto(made); setPhotoImg(picture);
     };
     picture.src = galaxyPhoto;
     return () => { current = false; made?.dispose(); };
   }, [gl]);
+  // Each country's galaxy is painted once, when it is first needed: the one being flown and the one a jump is heading for, so the
+  // new sky is already waiting when the craft pops out of the wormhole.
+  const skies = useRef(new Map<string, { map: THREE.CanvasTexture; veil: THREE.CanvasTexture }>()), [, setPainted] = useState(0);
+  useEffect(() => {
+    if (!photoImg) return;
+    const want = [sky, country].filter((code): code is string => !!code), kept = skies.current;
+    for (const [code, made] of kept) if (!want.includes(code)) { made.map.dispose(); made.veil.dispose(); kept.delete(code); }
+    let current = true;
+    for (const code of want) if (!kept.has(code)) void loadCountryPalette(code).then(found => {
+      if (!current || kept.has(code) || found === DTT_SKY_PALETTE) return;
+      const map = texture(paintPhotoSky(photoImg, Math.min(2048, gl.capabilities.maxTextureSize), found.colors)); map.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+      const veil = texture(paintVeil(found.colors)); veil.wrapS = THREE.RepeatWrapping;
+      kept.set(code, { map, veil }); setPainted(n => n + 1);
+    });
+    return () => { current = false; };
+  }, [photoImg, sky, country, gl]);
+  useEffect(() => { const kept = skies.current; return () => { kept.forEach(made => { made.map.dispose(); made.veil.dispose(); }); kept.clear(); }; }, []);
+  const worn = sky ? skies.current.get(sky) : undefined, photo = worn?.map ?? pinkPhoto;
   const rightPanel = useMemo(() => texture(paintPanel(512, 256, [{ text: "HEAT", x: 34, y: 88, size: 40, color: HOLO }, { text: heavyCode.slice(0, 5), x: 34, y: 176, size: 30, color: PINK_SOFT }], true)), [heavyCode]);
   useEffect(() => () => rightPanel.dispose(), [rightPanel]);
   const art = useMemo(() => {
@@ -139,7 +164,7 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
   }, []);
   useEffect(() => () => { for (const item of Object.values(art)) { if (Array.isArray(item)) item.forEach(map => map.dispose()); else if ("dispose" in item && typeof item.dispose === "function") item.dispose(); } }, [art]);
 
-  const skyBox = useRef<THREE.Group>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
+  const skyBox = useRef<THREE.Group>(null), veil = useRef<THREE.Mesh>(null), cockpit = useRef<THREE.Group>(null), sway = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null);
   const enemies = useRef<THREE.InstancedMesh>(null), bolts = useRef<THREE.InstancedMesh>(null), missiles = useRef<THREE.InstancedMesh>(null), shards = useRef<THREE.InstancedMesh>(null), debris = useRef<THREE.InstancedMesh>(null), rocks = useRef<THREE.InstancedMesh>(null), blips = useRef<THREE.InstancedMesh>(null);
   const cores = useRef<THREE.InstancedMesh>(null), ship = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), marks = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null), flames = useRef<THREE.Group>(null), burn = useRef<THREE.Points>(null), trail = useRef<THREE.Points>(null);
   const perkGlows = useRef<THREE.Points>(null), aura = useRef<THREE.Sprite>(null), shipLight = useRef<THREE.PointLight>(null);
@@ -162,6 +187,20 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(place, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(tint, 3));
     return geometry;
   }, []);
+  // The pin-sharp stars take the country's colours too; back in the pink galaxy they return to exactly what they were.
+  const pinkStars = useMemo(() => Float32Array.from((stars.getAttribute("color") as THREE.BufferAttribute).array as Float32Array), [stars]);
+  useEffect(() => {
+    const tint = stars.getAttribute("color") as THREE.BufferAttribute, to = tint.array as Float32Array;
+    if (!worn || !skyPalette) to.set(pinkStars);
+    else {
+      const shades = skyPalette.colors.map(color => new THREE.Color(color));
+      for (let i = 0; i < tint.count; i++) {
+        const bright = Math.max(pinkStars[i * 3], pinkStars[i * 3 + 1], pinkStars[i * 3 + 2]), shade = i % 4 === 3 ? null : shades[i % 4];
+        to[i * 3] = bright * (shade ? 0.4 + 0.6 * shade.r : 1); to[i * 3 + 1] = bright * (shade ? 0.4 + 0.6 * shade.g : 1); to[i * 3 + 2] = bright * (shade ? 0.4 + 0.6 * shade.b : 1);
+      }
+    }
+    tint.needsUpdate = true;
+  }, [stars, pinkStars, worn, skyPalette]);
   useEffect(() => () => stars.dispose(), [stars]);
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
@@ -334,6 +373,8 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     skin.current?.scale.setScalar(Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(m.baseFov / 2)));
     skyBox.current?.position.copy(cam.position);
+    // The colour clouds of a country's galaxy drift slowly across its stars; they hold still for visitors who asked for less motion.
+    if (veil.current && !calm) { veil.current.rotation.y += dt * 0.016; veil.current.rotation.x = 0.3 + Math.sin(veil.current.rotation.y * 0.7) * 0.08; }
 
     // Cockpit follows the head with a little lag, so turns, thrust and hits are felt.
     if (cockpit.current && sway.current) {
@@ -547,7 +588,7 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
       m.flagVersion = rig.flagVersion;
       art.flagCanvas.getContext("2d")!.drawImage(paintFlag(rig.stationFlag ?? rig.flag), 0, 0); art.flag.needsUpdate = true;
     }
-    if (!m.ready && photo && scene.environment && scene.getObjectByName("combat-cockpit-interior")) { m.ready = true; onReady(); }
+    if (!m.ready && pinkPhoto && scene.environment && scene.getObjectByName("combat-cockpit-interior")) { m.ready = true; onReady(); }
   });
 
   // Rear view: a second look straight back from the craft, drawn into its on-screen frame.
@@ -593,9 +634,9 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
   return <>
     {/* One hard warm sun and a pink light off the galaxy from the far side: metal and rock get a lit face, a dark face and a pink edge. */}
     <ambientLight color="#c9b3e6" intensity={0.34} />
-    <hemisphereLight args={["#ffb3dd", "#1a0626", 0.5]} />
+    <hemisphereLight color={worn && skyPalette ? skyPalette.glow : "#ffb3dd"} groundColor="#1a0626" intensity={0.5} />
     <directionalLight color="#fff1e6" intensity={2.5} position={[0.55, 0.8, 0.6]} />
-    <directionalLight color="#ff4fb0" intensity={1.25} position={[-0.6, -0.25, -0.8]} />
+    <directionalLight color={worn && skyPalette ? skyPalette.primary : "#ff4fb0"} intensity={1.25} position={[-0.6, -0.25, -0.8]} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={3} color="#ff5cb8" position={[0, 4, -6]} scale={[12, 6, 1]} />
       <Lightformer intensity={1.2} color="#8a5cff" position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[10, 6, 1]} />
@@ -607,6 +648,8 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
       {photo
         ? <mesh renderOrder={-10} rotation={[0.3, 0.9, 0.12]}><sphereGeometry args={[4200, 64, 32]} /><meshBasicMaterial map={photo} color={SKY_DIM} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
         : <mesh renderOrder={-10}><sphereGeometry args={[4200, 40, 20]} /><meshBasicMaterial map={art.sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>}
+      {/* A country's galaxy only: clouds of its colours laid over the stars as light, drifting slowly. */}
+      {worn && <mesh ref={veil} renderOrder={-9.6} rotation={[0.3, 2.1, -0.2]}><sphereGeometry args={[4120, 48, 24]} /><meshBasicMaterial map={worn.veil} transparent opacity={0.42} blending={THREE.AdditiveBlending} side={THREE.BackSide} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></mesh>}
       {/* The sun the key light comes from: a hot core inside a wide soft glare, so lit faces have a visible source. */}
       <sprite position={[2194, 3191, 2393]} scale={[2300, 2300, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#ffb98a" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
       <sprite position={[2194, 3191, 2393]} scale={[430, 430, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#fff6e8" blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
@@ -629,7 +672,7 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
 
     <lineSegments ref={dust} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array(DUST * 6), 3]} /></bufferGeometry>
-      <lineBasicMaterial color="#ffd6ee" transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <lineBasicMaterial color={worn && skyPalette ? skyPalette.glow : "#ffd6ee"} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </lineSegments>
 
     {/* Blasts, smoke, hull plates and engine trails. */}
@@ -775,9 +818,9 @@ function World({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () 
 }
 
 /** The 3D view: from the pilot's seat, or from above and behind the craft. */
-export default function DogfightScene({ rig, onReady, sector, grow, country }: { rig: Rig; onReady: () => void; sector?: string; grow?: number; country?: string | null }) {
+export default function DogfightScene({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady: () => void; sector?: string; grow?: number; country?: string | null; sky?: string | null }) {
   const dpr = useMemo(() => Math.min(window.devicePixelRatio || 1, 2), []);
   return <Canvas dpr={dpr} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.5, far: 5000 }} style={{ position: "absolute", inset: 0 }}>
-    <World rig={rig} onReady={onReady} sector={sector} grow={grow} country={country} />
+    <World rig={rig} onReady={onReady} sector={sector} grow={grow} country={country} sky={sky} />
   </Canvas>;
 }

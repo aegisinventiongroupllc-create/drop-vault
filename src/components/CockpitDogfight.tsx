@@ -22,7 +22,7 @@ import { canDock, canLand, chooseWarp, hitBearing, lowSupplies, padGuide, shipNe
 import StationSelect from "@/components/dogfight/StationSelect";
 import { countryFeedTitle } from "@/lib/feed";
 import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
-import { loadCountryPalette } from "@/lib/countryColors";
+import { DTT_SKY_PALETTE, loadCountryPalette } from "@/lib/countryColors";
 import { stationFeedLink, stationVisit } from "@/lib/stationVisit";
 import { watchExplorers } from "@/lib/dogfightSupabase";
 import { uiTranslation } from "@/lib/uiTranslation";
@@ -490,8 +490,11 @@ export default function CockpitDogfight() {
     let current = true, feed: ScreenFeed = { state: "guest", posts: [] }, flag: HTMLImageElement | null = null;
     const canvas = document.createElement("canvas"), strip = document.createElement("canvas"), global = sectorCode === GLOBAL_STATION;
     const say = (text: string) => uiTranslation(text, getAutoLang() || "en");
-    const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), say(GALAXY_COPY.screenNote), flag); paintFeedStrip(strip, feed, { land: say(GALAXY_COPY.landPad), open: say(GALAXY_COPY.screenOpen), note: say(GALAXY_COPY.screenNote) }); if (game.explore) { game.explore.screen = canvas; game.explore.strip = strip; game.explore.screenVersion += 1; } };
+    // The screen wears the sector's flag colours, like everything else floating in that country's galaxy.
+    let colors: readonly [string, string, string] | null = null;
+    const show = () => { if (!current) return; paintFeedScreen(canvas, countryFeedTitle(global ? "GLOBAL" : sectorCode), say(GALAXY_COPY.screenNote), flag, colors); paintFeedStrip(strip, feed, { land: say(GALAXY_COPY.landPad), open: say(GALAXY_COPY.screenOpen), note: say(GALAXY_COPY.screenNote) }, colors); if (game.explore) { game.explore.screen = canvas; game.explore.strip = strip; game.explore.screenVersion += 1; } };
     show();
+    if (!global) void loadCountryPalette(sectorCode).then(found => { if (current && found !== DTT_SKY_PALETTE) { colors = found.colors; show(); } });
     if (!global) void loadScreenFlag(sectorCode).then(url => { if (!url || !current) return; const picture = new Image(); picture.onload = () => { flag = picture; show(); }; picture.src = url; });
     // The feed is read again every minute while exploring, so new posts reach the screen during a flight. A failed read keeps what is showing.
     const read = (first: boolean) => void loadSpaceFeed(global ? null : sectorCode).then(found => { if (first || found.state === "ok") { feed = found; show(); } });
@@ -566,7 +569,7 @@ export default function CockpitDogfight() {
   return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-explore-country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : undefined} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
-    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && colorCode !== GLOBAL_STATION ? colorCode : null} onReady={() => setReady(true)} /></Suspense>
+    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && colorCode !== GLOBAL_STATION ? colorCode : null} sky={explore && sectorCode !== GLOBAL_STATION ? sectorCode : null} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={shieldGlow} aria-hidden="true" data-testid="shield-glow" className="shield-glow" />}

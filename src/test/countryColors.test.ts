@@ -81,3 +81,28 @@ describe("recolorNeon", () => {
     expect([...data.slice(12, 16)]).toEqual([255, 45, 149, 0]);
   });
 });
+
+describe("country colour flow", () => {
+  it("wraps the sky with no seam and runs through all three colours", async () => {
+    const { skyFlow, blendFlag, flagRgb } = await import("@/lib/countryColors");
+    const seen = new Set<number>();
+    for (let v = 0.05; v < 1; v += 0.1) {
+      const gap = Math.abs(skyFlow(0, v) - skyFlow(1, v));
+      expect(Math.min(gap, 3 - gap)).toBeLessThan(1e-6);
+      for (let u = 0; u < 1; u += 0.02) seen.add(Math.floor(skyFlow(u, v)));
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2]);
+    const rgb = flagRgb(["#ff0000", "#00ff00", "#0000ff"]);
+    expect(blendFlag(rgb, 1)).toEqual([0, 255, 0]);
+    expect(blendFlag(rgb, 3)).toEqual([255, 0, 0]);
+    expect(blendFlag(rgb, 2.5)[0]).toBeCloseTo(127.5, 0);
+  });
+  it("winds every colour round a wormhole and joins up after a full turn", async () => {
+    const { swirlFlow } = await import("@/lib/countryColors");
+    const seen = new Set<number>();
+    for (let a = 0; a < Math.PI * 2; a += 0.05) seen.add(Math.floor(swirlFlow(0.3 * Math.cos(a), 0.3 * Math.sin(a))));
+    expect([...seen].sort()).toEqual([0, 1, 2]);
+    const before = swirlFlow(-0.3, 1e-9), after = swirlFlow(-0.3, -1e-9), gap = Math.abs(before - after);
+    expect(Math.min(gap, 3 - gap)).toBeLessThan(1e-3);
+  });
+});

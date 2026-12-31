@@ -11,7 +11,8 @@ import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { uiTranslation } from "@/lib/uiTranslation";
 import { SCREEN as FEED_SCREEN } from "@/lib/spaceFeed";
-import { tintNeon } from "@/lib/dogfightArt";
+import { paintArms, paintFlow, tintNeon } from "@/lib/dogfightArt";
+import { swirlFlow } from "@/lib/countryColors";
 
 /** Three flag colours of the country being visited; null keeps DTT's own pink and the rainbow jump. */
 type Colors = readonly [string, string, string] | null;
@@ -117,15 +118,13 @@ function paintClouds(colors: Colors = null): HTMLCanvasElement {
   return canvas;
 }
 
-/** The wormhole's own picture with the country's three colours wound round its middle, twice over, so they swirl into each other as it turns. */
+/** The wormhole's own picture with the country's three colours spiralling into its middle, each melting into the next, so they swirl together as it turns. */
 function paintSwirl(picture: HTMLImageElement, colors: readonly [string, string, string]): HTMLCanvasElement | null {
   const size = Math.min(1024, Math.max(picture.naturalWidth, 2)), canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d"); if (!ctx) return null;
   try {
     ctx.drawImage(picture, 0, 0, size, size);
-    const wheel = typeof ctx.createConicGradient === "function" ? ctx.createConicGradient(0, size / 2, size / 2) : ctx.createLinearGradient(0, 0, size, size);
-    [0, 1, 2, 0, 1, 2, 0].forEach((pick, i) => wheel.addColorStop(i / 6, colors[pick]));
-    ctx.globalCompositeOperation = "color"; ctx.fillStyle = wheel; ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = "color"; ctx.drawImage(paintFlow(256, 256, colors, (u, v) => swirlFlow(u - 0.5, v - 0.5)), 0, 0, size, size);
     // The colour wash must not spill past the picture's own outline.
     ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(picture, 0, 0, size, size);
     ctx.getImageData(0, 0, 1, 1);
@@ -160,6 +159,9 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
     const next = (colors && paintSwirl(image, colors)) || image;
     if (swirl.image !== next) { swirl.dispose(); swirl.image = next; swirl.needsUpdate = true; }
   }, [swirl, whirled, colors]);
+  // Three arms of coloured light laid over each wormhole and turned against it, so the country's colours are seen winding into the middle.
+  const arms = useMemo(() => { if (!colors) return null; const map = new THREE.CanvasTexture(paintArms(colors)); map.colorSpace = THREE.SRGBColorSpace; return map; }, [colors]);
+  useEffect(() => () => arms?.dispose(), [arms]);
   const frame = usePicture(boardFrame.url, colors, 60), tower = usePicture(towerFrame.url, colors, 120), deck = usePicture(padPicture.url, colors, 180);
   // The light-speed tunnel: every colour of the rainbow, or the three colours of the country the jump is heading for.
   const jumpArt = useMemo(() => {
@@ -227,7 +229,11 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
       group.position.set(camera.position.x + (at.x - camera.position.x) * scale, camera.position.y + (at.y - camera.position.y) * scale, camera.position.z + (at.z - camera.position.z) * scale);
       group.scale.setScalar(scale); group.up.set(0, 1, 0); group.lookAt(camera.position);
       const near = i === s.gateAt ? s.gateNear : 0, beat = rig.calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 4.2);
-      const [outer, inner, pulse, left, right] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Object3D, THREE.Object3D];
+      const [outer, inner, pulse, left, right, spiral] = group.children as [THREE.Mesh, THREE.Mesh, THREE.Sprite, THREE.Object3D, THREE.Object3D, THREE.Mesh];
+      // The arms of light turn the other way, faster, and breathe; they flare as the craft closes in.
+      spiral.visible = !!tint; spiral.rotation.z = -t * 0.85 - i * 1.3;
+      if (tint) { (spiral.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.25 * near + (rig.calm ? 0 : 0.12 * Math.sin(t * 1.3 + i)); spiral.scale.setScalar(0.9 + (rig.calm ? 0 : 0.04 * Math.sin(t * 0.9 + i * 2))); pulse.material.color.copy(tint[(Math.floor(t * 0.8) + i) % 3]).lerp(WHITE, 0.6); }
+      else pulse.material.color.copy(WHITE);
       outer.rotation.z = t * 0.22 + i; inner.rotation.z = -t * 0.5 - i * 2;
       (outer.material as THREE.MeshBasicMaterial).color.setScalar(0.85 + 0.5 * near); (inner.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.4 * near;
       if (tint) (inner.material as THREE.MeshBasicMaterial).color.setScalar(1); else if (!rig.calm) (inner.material as THREE.MeshBasicMaterial).color.setHSL((t * 0.07 + i * 0.19) % 1, 0.85, 0.66);
@@ -282,6 +288,7 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
           <mesh position={[0, -BOARD_FRAME.lift * BOARD_OUT[1], -8]}><planeGeometry args={[BOARD_OUT[0], BOARD_OUT[1]]} /><meshBasicMaterial map={frame} alphaTest={0.5} toneMapped={false} /></mesh>
           <mesh><planeGeometry args={[BOARD[0], BOARD[1]]} /><meshBasicMaterial map={map} toneMapped={false} /></mesh>
         </group>)}
+        <mesh renderOrder={2.5} position={[0, 0, 6]} visible={false}><planeGeometry args={[SWIRL, SWIRL]} /><meshBasicMaterial map={arms ?? dot} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
       </group>)}
     </group>
     {/* Where a jump ends: the sector's feed on a giant screen, and the landing pad under it. */}
