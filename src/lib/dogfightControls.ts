@@ -16,6 +16,8 @@ export type Controls = {
   boostTap: number;
   /** Held to stop and stand still. */
   brakeBtn: boolean;
+  /** STOP switched on by its button: the craft stays stopped with no finger on it until the button is pressed again. */
+  brakeLock: boolean;
   /** The target sight, switched on and off by its button; holding Z does the same on a keyboard. */
   zoomBtn: boolean;
   /** Held to open the rear view. View only: it never changes the fight. */
@@ -34,7 +36,7 @@ export type Controls = {
   cruise: number;
 };
 const TOUCH_CRUISE = 0.72;
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, boostLock: false, boostTap: -1e9, brakeBtn: false, zoomBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, flipQ: false, linkQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, boostLock: false, boostTap: -1e9, brakeBtn: false, brakeLock: false, zoomBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, flipQ: false, linkQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
@@ -57,6 +59,8 @@ export type Rig = {
   onEvent: (event: DogfightEvent, state: Dogfight) => void;
 };
 
+/** One press of STOP: the craft stops and stays stopped until the next press. Returns whether it is now stopped. */
+export function tapBrake(c: Pick<Controls, "brakeLock">): boolean { c.brakeLock = !c.brakeLock; return c.brakeLock; }
 /** Two presses of boost closer together than this are a double tap. */
 export const DOUBLE_TAP = 450;
 /** One press of boost at time `now` (ms). A double tap locks boost on; the next double tap lets it go. Returns whether it is locked. */
@@ -86,7 +90,7 @@ export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: nu
     boost: c.boostLock || c.boostBtn || c.keys.has("ShiftLeft") || c.keys.has("ShiftRight"),
     fire: c.fireBtn || c.mouseFire || c.keys.has("Space"),
     alt: c.altBtn || c.keys.has("KeyR"),
-    missile: c.missileQ, spin: c.spinQ, brake: c.brakeBtn || c.keys.has("KeyB"), flip: c.flipQ, power: c.powerQ, link: c.linkQ, zoom: c.zoomBtn || c.keys.has("KeyZ"),
+    missile: c.missileQ, spin: c.spinQ, brake: c.brakeLock || c.brakeBtn || c.keys.has("KeyB"), flip: c.flipQ, power: c.powerQ, link: c.linkQ, zoom: c.zoomBtn || c.keys.has("KeyZ"),
   };
   c.missileQ = false; c.spinQ = false; c.flipQ = false; c.linkQ = false; c.powerQ = null;
   return input;

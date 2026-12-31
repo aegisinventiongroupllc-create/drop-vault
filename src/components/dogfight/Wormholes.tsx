@@ -21,6 +21,8 @@ const faded = (hex: string, alpha: number) => { const n = parseInt(hex.slice(1),
 // The owner wants all of this huge: a wormhole fills the sky up close, and the billboards and screen read from far away.
 const SWIRL = WARP.r * 4.4, BOARD = [1180, 553] as const, TV = 1200 / FEED_SCREEN.width, SCREEN = [1200, (FEED_SCREEN.head + FEED_SCREEN.view) * TV] as const, HEAD = FEED_SCREEN.head * TV, ROLL = 46, TUNNEL = { r: 70, length: 2200 } as const, RINGS = 7;
 const GATES = WARP.gates + 1;
+/** The feed screen is the giant of every sector: this many times the size of anything else floating there (the owner's rule). It stands far behind the landing pad so the whole of it can be seen. */
+const TV_BIG = 5, TV_REACH = 3900;
 /**
  * The photographed structures the displays sit in. Each frame picture has a dark display; these say how much of the picture that display
  * takes and how far above the picture's middle it sits, so the frame is sized and placed around a display of any size.
@@ -217,8 +219,8 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
     if (on && !rig.calm) art.strip.offset.y = (art.strip.offset.y - dt * ROLL / (FEED_SCREEN.card * FEED_SCREEN.cards) + 1) % 1;
     // From far away the TV is drawn closer and smaller, so it looks just as far and just as big but never drops out of sight.
     if (on && tv.current) {
-      const dx = WARP.screen.x - camera.position.x, dy = WARP.screen.y - camera.position.y, dz = WARP.screen.z - camera.position.z, scale = Math.min(1, 3600 / Math.max(1, Math.hypot(dx, dy, dz)));
-      tv.current.position.set(camera.position.x + dx * scale, camera.position.y + dy * scale, camera.position.z + dz * scale); tv.current.scale.setScalar(scale);
+      const dx = WARP.screen.x - camera.position.x, dy = WARP.screen.y - camera.position.y, dz = WARP.screen.z - camera.position.z, scale = Math.min(1, TV_REACH / Math.max(1, Math.hypot(dx, dy, dz)));
+      tv.current.position.set(camera.position.x + dx * scale, camera.position.y + dy * scale, camera.position.z + dz * scale); tv.current.scale.setScalar(scale * TV_BIG);
     }
     // --- Each wormhole faces the pilot, turns slowly, and the nearest one pulses white as the craft closes in ---
     if (on) gates.current.forEach((group, i) => {
@@ -293,7 +295,7 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
     </group>
     {/* Where a jump ends: the sector's feed on a giant screen, and the landing pad under it. */}
     <group ref={place} visible={false}>
-      <group ref={tv} position={[WARP.screen.x, WARP.screen.y, WARP.screen.z]}>
+      <group ref={tv} position={[WARP.screen.x, WARP.screen.y, WARP.screen.z]} scale={TV_BIG}>
       <mesh position={[0, -TOWER_FRAME.lift * TOWER_OUT[1], -8]}><planeGeometry args={[TOWER_OUT[0], TOWER_OUT[1]]} /><meshBasicMaterial map={tower} alphaTest={0.5} toneMapped={false} /></mesh>
       <mesh position={[0, (SCREEN[1] - HEAD) / 2, 0]}><planeGeometry args={[SCREEN[0], HEAD]} /><meshBasicMaterial map={art.screen} toneMapped={false} /></mesh>
       <mesh position={[0, -HEAD / 2, 0]}><planeGeometry args={[SCREEN[0], SCREEN[1] - HEAD]} /><meshBasicMaterial map={art.strip} toneMapped={false} /></mesh>

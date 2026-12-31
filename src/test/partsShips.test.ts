@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SUPPLY, newDogfight, shipNear, LANDMARKS, WARP } from "@/lib/dogfight";
-import { DOUBLE_TAP, newControls, readInput, tapBoost } from "@/lib/dogfightControls";
+import { SUPPLY, newDogfight, stepDogfight, shipNear, LANDMARKS, WARP } from "@/lib/dogfight";
+import { DOUBLE_TAP, newControls, readInput, tapBoost, tapBrake } from "@/lib/dogfightControls";
 
 describe("boost lock", () => {
   it("one tap holds nothing; a double tap keeps boost on until the next double tap", () => {
@@ -50,5 +50,18 @@ describe("light-speed rumble", () => {
     expect(total).toBeLessThanOrEqual(WARP.time * 1000); expect(total).toBeGreaterThan(WARP.time * 1000 * 0.85);
     expect(shaking / total).toBeGreaterThan(0.9);
     expect(BUZZ.warpOut).toBeDefined();
+  });
+});
+
+describe("the STOP button", () => {
+  it("stops the craft on one press and keeps it stopped until it is pressed again", () => {
+    const c = newControls(true), s = newDogfight(() => 0.5);
+    expect(readInput(c, s, 1 / 60).brake).toBe(false);
+    expect(tapBrake(c)).toBe(true);
+    for (let i = 0; i < 300; i++) stepDogfight(s, readInput(c, s, 1 / 60), 1 / 60, () => 0.5);
+    expect(s.speed).toBe(0);
+    expect(tapBrake(c)).toBe(false);
+    for (let i = 0; i < 120; i++) stepDogfight(s, readInput(c, s, 1 / 60), 1 / 60, () => 0.5);
+    expect(s.speed).toBeGreaterThan(0);
   });
 });

@@ -7,7 +7,7 @@ import { loadFlagArt } from "@/lib/flagArt";
 import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, GAME, HALOS, newDogfight, scoreboard, teamsLeft, type Dogfight, type GameMode, type DogfightEvent, type PerkKind, type Pilot, type Power, type ScoreRow } from "@/lib/dogfight";
-import { gravityLean, mouseStick, newControls, screenLean, tapBoost, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
+import { gravityLean, mouseStick, newControls, screenLean, tapBoost, tapBrake, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
 import { DogfightAudio, savedLaserSound } from "@/lib/dogfightAudio";
 import { readTally, recordFlight, type Tally } from "@/lib/dogfightTally";
 import { beginFlight, loadMyRecord, loadStandings, loadStations, saveFlight, standingsFor, type CountryRecord } from "@/lib/galaxyRecords";
@@ -218,7 +218,7 @@ export default function CockpitDogfight() {
     else if (event === "perk" && state.perk) announce(PERK_CODES[state.perk]);
     else if (event === "haloIn") announce(GALAXY_COPY.halo);
     else if (event === "low") announce(GALAXY_COPY.lowSupplies);
-    else if (event === "link") { linkViewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); }
+    else if (event === "link") { game.controls.brakeLock = false; setStopOn(false); linkViewBefore.current = game.view; game.view = "cockpit"; setView("cockpit"); }
     else if (event === "unlink") { if (linkViewBefore.current) { game.view = linkViewBefore.current; setView(linkViewBefore.current); linkViewBefore.current = null; } }
     // A wormhole jump is always watched from the pilot's seat, like a film; the view chosen before comes back on the far side.
     else if (event === "warpPick") { if (document.pointerLockElement) document.exitPointerLock(); setThumb(null); setPick(""); setChoosing(true); }
@@ -409,7 +409,7 @@ export default function CockpitDogfight() {
   };
   dockRef.current = dock;
   /** Landing on a parts ship stands the flight still and opens its counter; the shelves are empty until the owner stocks them. */
-  const [ship, setShip] = useState(false), [restock, setRestock] = useState(false), [boostLock, setBoostLock] = useState(false), [zoomOn, setZoomOn] = useState(false);
+  const [ship, setShip] = useState(false), [restock, setRestock] = useState(false), [boostLock, setBoostLock] = useState(false), [stopOn, setStopOn] = useState(false), [zoomOn, setZoomOn] = useState(false);
   /** The target sight's button switches it on and off, so a thumb is free to steer and shoot while it is up. */
   const zoomTapped = () => { const next = !game.controls.zoomBtn; game.controls.zoomBtn = next; setZoomOn(next); };
   const landShip = () => {
@@ -437,7 +437,7 @@ export default function CockpitDogfight() {
   const hangUp = () => { game.state.docked = false; setComms(false); grabMouse(); };
   const deploy = (code: string) => { setSector(code); game.state.docked = false; setDocked(false); grabMouse(); };
   const returnToHangar = () => {
-    setDocked(false); setComms(false); setRestock(false); game.controls.boostLock = false; setBoostLock(false); setZoomOn(false);
+    setDocked(false); setComms(false); setRestock(false); game.controls.boostLock = false; setBoostLock(false); game.controls.brakeLock = false; setStopOn(false); setZoomOn(false);
     // Abandon, never finish or score, the current round. Keep the pilot's chosen look.
     game.state = parked();
     Object.assign(game.controls, newControls(touch));
@@ -464,7 +464,7 @@ export default function CockpitDogfight() {
     if (mode !== "explore") void beginFlight();
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = false; c.powerQ = null; setZoomOn(false);
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = c.brakeLock = false; c.powerQ = null; setZoomOn(false); setStopOn(false);
     game.state = newDogfight(Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
@@ -689,7 +689,7 @@ export default function CockpitDogfight() {
             <button type="button" data-testid="rear-button" {...hold("rearBtn")} className={`${round} h-12 w-12 px-1 text-[8px] leading-tight`}>{GALAXY_COPY.rear}</button>
             <button type="button" ref={spinKey} data-testid="spin-button" data-state="clear" onPointerDown={() => { game.controls.spinQ = true; }} className={`${round} spin-key h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.spin}</button>
             {!gauges.linked && <button type="button" data-testid="flip-button" onPointerDown={() => { game.controls.flipQ = true; }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.flip}</button>}
-            {!gauges.linked && <button type="button" data-testid="stop-button" {...hold("brakeBtn")} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>}
+            {!gauges.linked && <button type="button" data-testid="stop-button" data-locked={stopOn ? "" : undefined} aria-pressed={stopOn} onPointerDown={() => setStopOn(tapBrake(game.controls))} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.stop}</button>}
             <button type="button" data-testid="zoom-button" data-locked={zoomOn ? "" : undefined} aria-pressed={zoomOn} onPointerDown={zoomTapped} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.zoom}</button>
             <button type="button" data-testid="boost-button" data-locked={boostLock ? "" : undefined} aria-pressed={boostLock} {...hold("boostBtn")} onPointerDown={event => { hold("boostBtn").onPointerDown(event); boostTapped(event.timeStamp); }} className={`${round} h-12 w-12 px-1 text-[9px] leading-tight`}>{GALAXY_COPY.boost}</button>
           </div>

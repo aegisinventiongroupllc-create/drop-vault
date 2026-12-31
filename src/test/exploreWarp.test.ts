@@ -8,10 +8,10 @@ const explore = () => { const s = newDogfight(seeded(), undefined, [], "explore"
 const run = (s: ReturnType<typeof explore>, seconds: number, random = seeded()) => { for (let t = 0; t < seconds; t += 1 / 60) stepDogfight(s, IDLE_INPUT, 1 / 60, random); };
 
 describe("explore flight and wormholes", () => {
-  it("starts farther back from the screen without moving the combat start", () => {
+  it("starts far back from the giant feed screen without moving the combat start", () => {
     const s = explore();
     expect(s.pos).toEqual(WARP.start);
-    expect(s.pos.z - WARP.screen.z).toBe(3500);
+    expect(s.pos.z - WARP.screen.z).toBe(11700);
     expect(newDogfight(seeded()).pos).toEqual({ x: 0, y: 0, z: 0 });
   });
   it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
