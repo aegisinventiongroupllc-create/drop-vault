@@ -10,7 +10,7 @@
       if (["dropthatthing.com", "www.dropthatthing.com"].includes(window.location.hostname.toLowerCase())) {
         const manifest = document.createElement("link");
         manifest.rel = "manifest";
-        manifest.href = "/manifest.json?v=pink-halo";
+        manifest.href = "/manifest.json?v=pink-halo-slim";
         document.head.appendChild(manifest);
       } else {
         window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Drop That Thing" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=pink-halo" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=pink-halo-slim" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" />
     <title>Drop That Thing</title>
     <meta name="description" content="Drop That Thing (18+): No subscriptions. No pay-per-view. Real creators organized by country, free teasers, and simple 14-day Bit-Token vaults.">

@@ -50,7 +50,7 @@ describe("installation confirmation", () => {
       addEventListener.mock.calls[0][1](event);
       expect(event.defaultPrevented).toBe(true);
     }
-    if (eligible) expect(appendChild).toHaveBeenCalledWith({ rel: "manifest", href: "/manifest.json?v=pink-halo" });
+    if (eligible) expect(appendChild).toHaveBeenCalledWith({ rel: "manifest", href: "/manifest.json?v=pink-halo-slim" });
   });
   it("suppresses browser and account install offers without the DTT-domain manifest", () => {
     document.querySelector('link[rel="manifest"]')?.remove();
