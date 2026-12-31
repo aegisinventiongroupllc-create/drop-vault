@@ -22,6 +22,7 @@ import { canDock, canLand, chooseWarp, hitBearing, lowSupplies, padGuide, shipNe
 import StationSelect from "@/components/dogfight/StationSelect";
 import { countryFeedTitle } from "@/lib/feed";
 import { loadFlagArt as loadScreenFlag } from "@/lib/flagArt";
+import { loadCountryPalette } from "@/lib/countryColors";
 import { stationFeedLink, stationVisit } from "@/lib/stationVisit";
 import { watchExplorers } from "@/lib/dogfightSupabase";
 import { uiTranslation } from "@/lib/uiTranslation";
@@ -470,7 +471,10 @@ export default function CockpitDogfight() {
   };
   /** The pick-any-country wormhole: jump to the chosen country, or back out of its mouth. */
   const jumpTo = (code: string | null) => {
-    if (code && game.explore) { game.explore.codes[game.state.selectedGate] = code; game.explore.version += 1; }
+    if (code) {
+      void loadCountryPalette(code);
+      if (game.explore) { game.explore.codes[game.state.selectedGate] = code; game.explore.version += 1; }
+    }
     chooseWarp(game.state, !!code); setChoosing(false); grabMouse();
   };
   // Coming back from a feed page lands straight in explore flight, once the scene has drawn.
@@ -555,10 +559,10 @@ export default function CockpitDogfight() {
     {gauges.perk && <p data-testid="perk-active" data-perk={gauges.perk} translate="no" role="status" className="hud-panel notranslate pointer-events-none px-2 py-1 text-[10px] font-bold tracking-wider" style={{ borderColor: buildGlow(build), boxShadow: `0 0 12px ${buildGlow(build)}` }}>{PERK_CODES[gauges.perk]} <span className="font-display text-primary">{Math.ceil(gauges.perkLeft)}</span></p>}
   </div>;
 
-  return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
+  return <div ref={stage} data-testid="cockpit-dogfight" data-phase={phase} data-explore-country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : undefined} data-clean={CLEAN_VIEW ? "" : undefined} data-scene-ready={ready ? "" : undefined}
     className={`relative h-full w-full select-none overflow-hidden ${flying && !touch ? "cursor-crosshair" : ""}`}
     onPointerDown={sceneDown} onPointerUp={sceneUp} onContextMenu={event => event.preventDefault()}>
-    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} onReady={() => setReady(true)} /></Suspense>
+    <Suspense fallback={null}><DogfightScene rig={game} sector={sectorName} grow={grow} country={explore && sectorCode !== GLOBAL_STATION ? sectorCode : null} onReady={() => setReady(true)} /></Suspense>
     <div aria-hidden="true" className="flight-lens" />
     {/* Red warning over the whole view: a slow blink while an enemy locks on, a fast one with the alarm once the missile is in flight. */}
     {flying && <div ref={shieldGlow} aria-hidden="true" data-testid="shield-glow" className="shield-glow" />}

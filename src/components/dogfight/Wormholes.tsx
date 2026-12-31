@@ -102,7 +102,7 @@ function paintClouds(): HTMLCanvasElement {
  * flying in runs the light-speed tunnel; the sector's feed screen and landing pad wait at the far end. Everything here is drawn from the
  * rules' state (gates, gateNear, warp): this component decides nothing.
  */
-export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }) {
+export default function Wormholes({ rig, dot, accent = "#ff2d95" }: { rig: Rig; dot: THREE.Texture; accent?: string }) {
   // Keep a visible glow while loading. Unlike useTexture, a failed image never throws through the whole Canvas.
   const swirl = useMemo(() => { const texture = new THREE.Texture(dot.image); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; return texture; }, [dot]);
   useEffect(() => {
@@ -236,7 +236,7 @@ export default function Wormholes({ rig, dot }: { rig: Rig; dot: THREE.Texture }
       <mesh position={[0, -TOWER_FRAME.lift * TOWER_OUT[1], -8]}><planeGeometry args={[TOWER_OUT[0], TOWER_OUT[1]]} /><meshBasicMaterial map={tower} alphaTest={0.5} toneMapped={false} /></mesh>
       <mesh position={[0, (SCREEN[1] - HEAD) / 2, 0]}><planeGeometry args={[SCREEN[0], HEAD]} /><meshBasicMaterial map={art.screen} toneMapped={false} /></mesh>
       <mesh position={[0, -HEAD / 2, 0]}><planeGeometry args={[SCREEN[0], SCREEN[1] - HEAD]} /><meshBasicMaterial map={art.strip} toneMapped={false} /></mesh>
-      <sprite position={[0, 0, -40]} scale={[SCREEN[0] * 2, SCREEN[1] * 2.2, 1]} renderOrder={-6}><spriteMaterial map={dot} color="#ff2d95" opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
+      <sprite position={[0, 0, -40]} scale={[SCREEN[0] * 2, SCREEN[1] * 2.2, 1]} renderOrder={-6}><spriteMaterial map={dot} color={accent} opacity={0.32} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
       </group>
       <group position={[WARP.pad.at.x, WARP.pad.at.y - 30, WARP.pad.at.z]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh><planeGeometry args={[WARP.pad.r * 2.08, WARP.pad.r * 2.08]} /><meshBasicMaterial map={deck} alphaTest={0.5} side={THREE.DoubleSide} toneMapped={false} /></mesh>
