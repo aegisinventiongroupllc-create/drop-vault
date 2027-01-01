@@ -2,15 +2,37 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CustomerGlobeHub from "@/components/CustomerGlobeHub";
 import { GLOBE_NAV_EVENT, GLOBE_OPEN_EVENT } from "@/lib/globeMenu";
+import { saveTheme, usePersonalGlobe } from "@/lib/userTheme";
 
 vi.mock("@/components/EntryPassGlobe", () => ({ default: () => null, ENTRY_GLOBE: { tone: "pink" } }));
+vi.mock("@/components/MiniGlobe", () => ({ default: () => {
+  const globe = usePersonalGlobe();
+  return <div data-testid="rendered-personal-globe" data-tone={globe.tone} data-border={globe.borderTone} />;
+} }));
 vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/LanguageToggle", () => ({ default: () => null }));
-vi.mock("@/components/GlobeOrbitMenu", () => ({ default: ({ onPick }: { onPick: (id: string) => void }) => <button onClick={() => onPick("requests")}>Choose requests</button> }));
+vi.mock("@/components/GlobeOrbitMenu", () => ({ default: ({ onPick, children }: { onPick: (id: string) => void; children: React.ReactNode }) => <div>{children}<button onClick={() => onPick("requests")}>Choose requests</button></div> }));
 afterEach(cleanup);
-beforeEach(() => { vi.spyOn(window, "scrollTo").mockImplementation(() => undefined); });
+beforeEach(() => { saveTheme({}); vi.spyOn(window, "scrollTo").mockImplementation(() => undefined); });
 
 describe("customer globe routing", () => {
+  it("renders saved globe and country-outline colors after returning from the feed", () => {
+    saveTheme({ globe: "#2255ff", globeBorder: "#22ffaa" });
+    render(<CustomerGlobeHub start="feed" renderPage={id => <p>{id} page</p>} />);
+    fireEvent.click(screen.getByRole("button", { name: "Back to Globe" }));
+    expect(screen.getByTestId("rendered-personal-globe")).toHaveAttribute("data-tone", "#2255ff");
+    expect(screen.getByTestId("rendered-personal-globe")).toHaveAttribute("data-border", "#22ffaa");
+    expect(screen.getByTestId("customer-personal-globe")).toHaveAttribute("data-globe-tone", "#2255ff");
+  });
+  it("keeps untouched customer globes pink", () => {
+    render(<CustomerGlobeHub renderPage={() => null} />);
+    expect(screen.getByTestId("rendered-personal-globe")).toHaveAttribute("data-tone", "#ff4da6");
+  });
+  it("keeps staff Customer View pink despite saved member colors", () => {
+    saveTheme({ globe: "#2255ff" });
+    render(<CustomerGlobeHub preview renderPage={() => null} />);
+    expect(screen.queryByTestId("rendered-personal-globe")).not.toBeInTheDocument();
+  });
   it("returns to the last page from the globe without signing out", () => {
     render(<CustomerGlobeHub renderPage={id => <p>{id} page</p>} />);
     fireEvent.click(screen.getByRole("button", { name: "Choose requests" }));

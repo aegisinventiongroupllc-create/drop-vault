@@ -1,4 +1,5 @@
 # Current work
+- [x] Personal globe colors: customer Back to Globe uses saved globe and country-outline colors; creator idle globe listens for look changes. Both-role tests passed; creator desktop/phone browser check passed with temporary local colors restored. Customer authenticated phone walkthrough remains untested; staff previews stay pink.
 - [x] Radar asteroid avoidance: oncoming rocks are highlighted, the active warning is pinned on the dashboard radar, and dragging the radar steers the ship; release recenters. Unit tests and a phone-sized browser drag/warning check passed.
 - [x] Explore and regular local flights: solid-object crashes explode, four asteroid hits destroy a fresh ship, a three-second wormhole respawn restores the craft, and fast-flight asteroid warnings point to the rock. Focused tests and phone-sized browser checks passed; referee-owned shared-match respawns remain in the shared-match next step.
 - [x] Public Explore entry keeps craft selection open until the visitor launches; the lower launch button uses Explore and the chosen craft. Regression tests and phone-sized browser check passed; country-specific feed returns still resume flight.

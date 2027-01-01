@@ -11,7 +11,7 @@ import brbCatalog from "@/i18n/brbCatalog.json";
 import { QRCodeSVG } from "qrcode.react";
 import { createQrSwipe, QR_SWIPE } from "@/lib/qrSwipe";
 import { creatorShareUrl } from "@/lib/creatorSharing";
-import { hasPersonalLook, loadTheme } from "@/lib/userTheme";
+import { activeTheme, hasPersonalLook } from "@/lib/userTheme";
 import PinkUntilPersonal from "@/components/PinkUntilPersonal";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import { openGlobeDestination, displayedGlobeRole, type GlobeRole } from "@/lib/globeMenu";
@@ -30,6 +30,12 @@ const IDLE_MS = 60_000;
 const BeRightBack = () => {
   const [away, setAway] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("brb"));
   const [signedIn, setSignedIn] = useState(false);
+  const [saved, setSaved] = useState(activeTheme);
+  useEffect(() => {
+    const update = () => setSaved(activeTheme());
+    window.addEventListener("dtt-theme", update);
+    return () => window.removeEventListener("dtt-theme", update);
+  }, []);
   const [language, setLanguage] = useState(getTargetLang);
   const copy = (brbCatalog as Record<string, Record<string, string>>)[language] || brbCatalog.en;
   useEffect(() => {
@@ -45,8 +51,7 @@ const BeRightBack = () => {
   const [showQr, setShowQr] = useState(false);
   const [role, setRole] = useState<GlobeRole | null>(null);
   const menuRole = displayedGlobeRole(role, localStorage.getItem("dtt_admin_view_as_creator") === "1", localStorage.getItem("dtt_admin_view_as_customer") === "1");
-  const qrTone = (signedIn && loadTheme().globe) || ENTRY_GLOBE.tone;
-  const saved = loadTheme();
+  const qrTone = (signedIn && saved.globe) || ENTRY_GLOBE.tone;
   const ownSky = hasPersonalLook(saved) || !!saved.brbStyle || !!saved.brbTone;
 
   // Creators only: look up their own share link for the corner-swipe QR.

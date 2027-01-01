@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
+import MiniGlobe from "@/components/MiniGlobe";
+import PinkUntilPersonal from "@/components/PinkUntilPersonal";
+import { usePersonalGlobe } from "@/lib/userTheme";
 import GalaxyReel from "@/components/GalaxyReel";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -13,6 +16,8 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
   const previous = useRef<string>(start ?? "feed");
   if (destination) previous.current = destination;
   const tone = usePageTone();
+  const personalGlobe = usePersonalGlobe();
+  const globeTone = preview ? ENTRY_GLOBE.tone : personalGlobe.tone ?? ENTRY_GLOBE.tone;
   const back = () => { setDestination(null); window.scrollTo({ top: 0 }); };
   useEffect(() => {
     const go = (event: Event) => {
@@ -29,7 +34,12 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
     <Button variant="outline" className={`absolute left-4 ${preview ? "top-12" : "top-4"} z-10 min-h-11 font-bold`} onClick={() => setDestination(previous.current)}>BACK</Button>
     <div className={`absolute right-4 ${preview ? "top-12" : "top-4"}`}><LanguageToggle /></div>
     {/* A new customer sees every destination at once: no hidden double-tap. */}
-    <GlobeOrbitMenu role="customer" tone={ENTRY_GLOBE.tone} size={220} singleTap startOpen onPick={setDestination}><EntryPassGlobe size={220} solid /></GlobeOrbitMenu>
+    <GlobeOrbitMenu role="customer" tone={globeTone} size={220} singleTap startOpen onPick={setDestination}>
+      {preview ? <EntryPassGlobe size={220} solid /> : <div className="relative inline-flex shrink-0 select-none globe-breathe" data-testid="customer-personal-globe" data-globe-tone={globeTone}>
+        <PinkUntilPersonal><MiniGlobe size={220} speed={0.15} lights backdrop={false} cameraDistance={3.8} /></PinkUntilPersonal>
+        <p translate="no" className="notranslate absolute inset-0 flex items-center justify-center font-display text-3xl font-bold tracking-[0.35em] text-primary">DTT<sup className="self-center text-[10px] tracking-normal -translate-y-2">™</sup></p>
+      </div>}
+    </GlobeOrbitMenu>
   </main>;
   const title = GLOBE_DESTINATIONS.customer.find(item => item.id === destination)?.label;
   // The feed carries its own title card; every other page opens with the same one.
