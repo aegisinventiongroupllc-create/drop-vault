@@ -138,6 +138,39 @@ export function previewTheme(theme: UserTheme) {
   window.dispatchEvent(new Event("dtt-theme"));
 }
 
+/** Ends an unsaved example and shows the saved look again. */
+export function endPreview() {
+  if (!previewing) return;
+  revision += 1;
+  previewing = null;
+  applyTheme(loadTheme());
+  window.dispatchEvent(new Event("dtt-theme"));
+}
+
+/** Reset clears colors only; sky pictures, stars on/off and sign-in choices stay. */
+export function resetColors(theme: UserTheme): UserTheme {
+  const next = { ...validateTheme(theme) };
+  for (const p of THEME_PARTS) delete next[p.key];
+  delete next.brbTone;
+  delete next.dashboardStarTone;
+  delete next.globeNeon;
+  delete next.globeBorderNeon;
+  return next;
+}
+
+/** Applies only what the person changed since they started onto the latest saved look, so a choice saved elsewhere meanwhile survives. */
+export function mergeLook(latest: UserTheme, started: UserTheme, draft: UserTheme): UserTheme {
+  const from = validateTheme(started) as Record<string, unknown>;
+  const to = validateTheme(draft) as Record<string, unknown>;
+  const next = { ...validateTheme(latest) } as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(from), ...Object.keys(to)])) {
+    if (from[key] === to[key]) continue;
+    if (to[key] === undefined) delete next[key];
+    else next[key] = to[key];
+  }
+  return validateTheme(next);
+}
+
 /** A separate idle sky overrides the main galaxy only after an explicit selection. */
 export function resolveIdleSky(theme: UserTheme): { style: StarStyle; tone?: string } {
   return {
@@ -199,8 +232,10 @@ export function usePersonalGlobe() {
 
 // ---- Account sync: colors follow the person to every device ----
 
-export async function saveThemeToAccount(theme: UserTheme) {
-  saving += 1;
+// Account writes run one after another in the order they were asked for, so an older look never lands on top of a newer one.
+let writes: Promise<unknown> = Promise.resolve();
+
+async function writeTheme(theme: UserTheme) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return false;
@@ -213,7 +248,14 @@ export async function saveThemeToAccount(theme: UserTheme) {
     return !error;
   } catch {
     return false;
-  } finally { saving -= 1; }
+  }
+}
+
+export function saveThemeToAccount(theme: UserTheme): Promise<boolean> {
+  saving += 1;
+  const run = writes.then(() => writeTheme(theme));
+  writes = run;
+  return run.finally(() => { saving -= 1; });
 }
 
 export function startThemeSync() {

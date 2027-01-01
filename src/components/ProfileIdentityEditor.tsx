@@ -11,8 +11,8 @@ import { normalizeSelfie } from "@/lib/normalizeSelfie";
 import SelfieCamera from "@/components/SelfieCamera";
 import { streamPortrait } from "@/lib/streamPortrait";
 import { clearPortraitDraft, readPortraitDraft, savePortraitDraft } from "@/lib/avatarDraft";
-import { parseDttColors } from "@/lib/dttIcon";
-import DttColorWheel from "@/components/DttColorWheel";
+import { dttColorHex, parseDttColors, type DttColor } from "@/lib/dttIcon";
+import { HANDLE_PATTERN, openHandles } from "@/lib/handleIdeas";
 import ProfileAvatar, {
   DEFAULT_AVATAR, parseAvatarConfig, type AvatarConfig,
 } from "@/components/ProfileAvatar";
@@ -24,7 +24,12 @@ import { useProfileBackdrop } from "@/hooks/useProfileBackdrop";
 import LivingProfileBackdrop from "@/components/LivingProfileBackdrop";
 import CreatorCategorySetting from "@/components/CreatorCategorySetting";
 
-const HANDLE_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_.]{2,23}$/;
+const LETTERS = ["D", "first T", "second T"] as const;
+const nameFree = async (name: string) => {
+  const { data, error } = await supabase.rpc("display_name_available", { _name: name });
+  if (error || typeof data !== "boolean") throw new Error("unavailable");
+  return data;
+};
 
 const DRAFT_KEY = "dtt_avatar_draft";
 const PROFILE_COUNTRIES = selectableCountries(true);
@@ -54,8 +59,10 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   const [portraitPreview, setPortraitPreview] = useState<string>();
   const [portraitBlob, setPortraitBlob] = useState<Blob>();
   const [photoStage, setPhotoStage] = useState("");
-  const [letterIndex, setLetterIndex] = useState(0);
-  const [wheelOpen, setWheelOpen] = useState(true);
+  // Name check while typing: taken names are caught before Save, with open alternatives offered.
+  const [nameState, setNameState] = useState<"idle" | "checking" | "free" | "taken">("idle");
+  const [ideas, setIdeas] = useState<string[]>([]);
+  const [nameEdited, setNameEdited] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [handleError, setHandleError] = useState("");
@@ -100,13 +107,34 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   }, [handle, avatar, loading]);
 
   const updateAvatar: typeof setAvatar = (value) => { dirty.current = true; setAvatar(value); };
-  const updateHandle = (value: string) => { dirty.current = true; setHandleError(""); setHandle(value); };
+  const updateHandle = (value: string) => { dirty.current = true; setHandleError(""); setNameEdited(true); setHandle(value); };
+  const showTaken = async (name: string) => {
+    setNameState("taken");
+    setIdeas(await openHandles(name, nameFree));
+  };
+
+  useEffect(() => {
+    if (!nameEdited) return;
+    const clean = handle.trim();
+    setIdeas([]);
+    if (!HANDLE_PATTERN.test(clean)) { setNameState("idle"); return; }
+    setNameState("checking");
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const free = await nameFree(clean);
+        if (!active) return;
+        if (free) setNameState("free"); else await showTaken(clean);
+      } catch { if (active) setNameState("idle"); }
+    }, 450);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [handle, nameEdited]);
 
   const save = async (blobOverride?: Blob, avatarOverride?: AvatarConfig) => {
     // Personal colors never depend on changing a public identity.
-    const galaxySaved = await colorPicker.current?.saveGalaxy();
+    const lookSaved = await colorPicker.current?.saveLook();
     if (!dirty.current && !blobOverride && !avatarOverride) {
-      if (!galaxySaved) toast({ title: "No identity changes to save" });
+      if (!lookSaved) toast({ title: "Nothing new to save" });
       return;
     }
     const currentAvatar = avatarOverride ?? avatar;
@@ -114,6 +142,11 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
     const clean = handle.trim().replace(/^@/, "");
     if (!HANDLE_PATTERN.test(clean)) {
       setHandleError("Use 3–24 letters, numbers, underscores, or periods. Start with a letter, number, or underscore.");
+      handleInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      handleInput.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (nameState === "taken") {
       handleInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       handleInput.current?.focus({ preventScroll: true });
       return;
@@ -151,7 +184,11 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
     if (error) {
       if (uploadedPortraitPath) void supabase.storage.from("profile-avatars").remove([uploadedPortraitPath]);
       const duplicate = "code" in error && error.code === "23505";
-      toast({ title: duplicate ? "Handle already taken" : "Couldn't save profile", description: duplicate ? "Try another handle." : error.message, variant: "destructive" });
+      if (duplicate) {
+        void showTaken(clean);
+        handleInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        toast({ title: "That name is taken", description: "Pick one of the open names shown under the name box.", variant: "destructive" });
+      } else toast({ title: "Couldn't save profile", description: error.message, variant: "destructive" });
       return;
     }
     setHandle(clean);
@@ -161,12 +198,13 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
       void supabase.storage.from("profile-avatars").remove([previousPortraitPath]);
     }
     dirty.current = false;
-    setWheelOpen(false);
+    setNameEdited(false);
+    setNameState("idle");
     try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
     void clearPortraitDraft().catch(() => undefined);
     onSaved?.(clean, avatarToSave);
     window.dispatchEvent(new Event("dtt-profile-changed"));
-    toast({ title: "Private identity saved", description: `Your emoji is saved to @${clean}.` });
+    toast({ title: "Profile saved", description: `Saved to @${clean}.` });
   };
 
   const saveRef = useRef(save);
@@ -241,28 +279,20 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
         <label htmlFor="display-handle" className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Public avatar name</label>
         <Input ref={handleInput} id="display-handle" value={handle} maxLength={24} autoComplete="nickname" placeholder="neon_player" aria-invalid={!!handleError} aria-describedby={handleError ? "display-handle-error" : undefined} onChange={(event) => updateHandle(event.target.value.replace(/[^A-Za-z0-9_.]/g, ""))} />
         {handleError && <p id="display-handle-error" role="alert" className="mt-2 text-xs text-destructive">{handleError}</p>}
+        {nameState === "checking" && <p className="mt-2 text-xs text-muted-foreground">Checking that name…</p>}
+        {nameState === "free" && <p role="status" className="mt-2 text-xs font-bold text-primary">@{handle.trim()} is available.</p>}
+        {nameState === "taken" && <div role="alert" className="mt-2 space-y-2 text-xs text-destructive">
+          <p>@{handle.trim()} is already taken. Capital letters don't make a name different.</p>
+          {ideas.length > 0 && <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-muted-foreground">Open names:</span>
+            {ideas.map((idea) => <button key={idea} type="button" onClick={() => updateHandle(idea)} className="min-h-9 rounded-full border border-primary/60 bg-primary/10 px-3 text-xs font-bold text-primary">@{idea}</button>)}
+          </div>}
+        </div>}
       </div>
 
       {isCreator && <p className="dtt-panel p-3 text-left text-xs text-muted-foreground">Creators use real photos and videos. Choose your profile photo in your photo gallery.</p>}
       {!isCreator && <div className="dtt-panel space-y-4 p-3 text-left sm:p-4">
-        {avatar.useDttIcon && <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Your DTT colors</p>
-            <button type="button" onClick={() => setWheelOpen((open) => !open)} aria-expanded={wheelOpen} className="text-[10px] font-black uppercase tracking-widest text-primary">
-              {wheelOpen ? "HIDE COLORS" : "SHOW COLORS"}
-            </button>
-          </div>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Select DTT letter">
-            {(["D", "First T", "Second T"] as const).map((letter, index) => (
-              <Button key={letter} type="button" variant={letterIndex === index ? "default" : "outline"} aria-pressed={letterIndex === index} onClick={() => { setLetterIndex(index); setWheelOpen(true); }}>{letter}</Button>
-            ))}
-          </div>
-          {wheelOpen && <DttColorWheel letter={["D", "first T", "second T"][letterIndex]} color={parseDttColors(avatar.dttLetterColors)[letterIndex]} onChange={(color) => updateAvatar((current) => {
-                const colors = parseDttColors(current.dttLetterColors);
-                colors[letterIndex] = color;
-                return { ...current, dttLetterColors: colors, useDttIcon: true };
-              })} />}
-        </div>}
+        {avatar.useDttIcon && <p className="text-xs leading-relaxed text-muted-foreground">Color your DTT letters in “Your colors & look” below — pick D, first T or second T, then a color.</p>}
         {!avatar.useDttIcon && <div>
           <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">Choose your emoji style</p>
           <div className="grid grid-cols-2 rounded-md border border-border bg-background p-1" role="group" aria-label="Emoji style">
@@ -318,7 +348,16 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
         </p>
       </div>}
 
-      <DashboardColorPicker ref={colorPicker} />
+      <DashboardColorPicker ref={colorPicker} embedded extraParts={!isCreator && avatar.useDttIcon ? LETTERS.map((letter, index) => ({
+        id: `dtt-letter-${index}`,
+        label: `DTT logo · ${letter}`,
+        color: dttColorHex(parseDttColors(avatar.dttLetterColors)[index]),
+        onChange: (color: string) => updateAvatar((current) => {
+          const colors = parseDttColors(current.dttLetterColors);
+          colors[index] = color as DttColor;
+          return { ...current, dttLetterColors: colors, useDttIcon: true };
+        }),
+      })) : []} />
 
       {isCreator && (
       <div className="space-y-3 rounded-lg border border-border bg-card/50 p-3 text-left sm:p-4">
@@ -376,10 +415,12 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
       </div>
       )}
 
-      <Button variant="neon" className="w-full" onClick={() => void save()} disabled={saving || processingPhoto}>
-        {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-        SAVE PRIVATE IDENTITY
-      </Button>
+      <div className="sticky bottom-3 z-20">
+        <Button variant="neon" className="w-full shadow-lg" onClick={() => void save()} disabled={saving || processingPhoto}>
+          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+          SAVE PROFILE & LOOK
+        </Button>
+      </div>
     </section>
   );
 };

@@ -18,8 +18,7 @@ vi.mock("@/components/HexColorWheel", () => ({ default: ({ label }: { label: str
 vi.mock("@/components/LockScreenWallpaper", () => ({ default: () => null }));
 vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/MiniGlobe", () => ({ default: () => null }));
-vi.mock("@/components/SkyGalleryPicker", () => ({ default: () => null }));
-vi.mock("@/components/DashboardStarsPicker", () => ({ default: () => null }));
+vi.mock("@/components/TwinklingStars", () => ({ default: () => null }));
 afterEach(cleanup);
 
 const props = { balance: 0, bitCents: 0, preference: ["women"] as "women"[], vault: "women" as const, adaptiveTags: [], country: "GLOBAL", onCountry: vi.fn(), onBuyTokens: vi.fn(), onPreferences: vi.fn(), onSignOut: vi.fn() };

@@ -3768,6 +3768,7 @@ export type Database = {
         }[]
       }
       customer_waitlist_flag: { Args: { _user: string }; Returns: string }
+      display_name_available: { Args: { _name: string }; Returns: boolean }
       dtt_evidence_referenced: {
         Args: { _bucket: string; _path: string }
         Returns: boolean
