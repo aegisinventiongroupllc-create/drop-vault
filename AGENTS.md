@@ -61,4 +61,4 @@
 - admin-finance requires the administrator role and the server-checked dashboard code on every call; the dashboard opens only with both, and admins cannot lift their own ban. Why: one stolen admin sign-in must not expose finance records or self-clear a lockout.
 
 - The game is built on three.js with the `3d-game` skill. Before any change to the game, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
-- Customer entry is free; adult media, posting and paid unlocks require the server's verified-adult check (has_active_entry_pass now also accepts customer_identity_approved; can_view_feed, adultAccess.ts and unlock triggers reuse it), and unverified customers get placeholders only. Why: owner dropped the entry charge; unverified users must never receive adult media or post.
+- Customer entry is free; adult media, posting and unlocks need the server's verified-adult check (details: supabase/functions/_shared/AGENTS.md). Why: unverified users must never get adult media.
