@@ -56,3 +56,5 @@
 - [x] Be Right Back: full current local date and saved translations for every menu language. Twelve tests pass, including local midnight rollover; English, Spanish, Arabic and Japanese checked in a phone-sized browser.
 
 - [x] Remove New Year page celebration, greetings and celebration jets; repeat only the game fireworks for January 1 in New York. Twelve timing/overlay tests pass and phone-sized Explore renders without the overlay. Real-phone sound and smoothness not checked.
+
+- [x] Add original Diamond Dust star option and /star-options comparison; site and phone game checked in pink Global Orbit and Brazil. Preserve current default and saved colors; stars glow, not independently twinkle. Real-phone smoothness remains unchecked.

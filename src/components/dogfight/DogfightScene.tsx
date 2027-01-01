@@ -19,7 +19,7 @@ import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, pain
 import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitCover, cockpitLayout } from "@/lib/cockpitLayout";
 import HaloControls from "./HaloControls";
-import galaxyPhoto from "@/assets/brb/stars-cluster.jpg";
+import { gameSkyPicture } from "@/lib/skyBackdrops";
 import { makeCinema } from "./cinema";
 import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
@@ -123,7 +123,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       made = texture(paintPhotoSky(picture, Math.min(4096, gl.capabilities.maxTextureSize))); made.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       setPinkPhoto(made); setPhotoImg(picture);
     };
-    picture.src = galaxyPhoto;
+    picture.src = gameSkyPicture(window.location.search);
     return () => { current = false; made?.dispose(); };
   }, [gl]);
   // Each country's galaxy is painted once, when it is first needed: the one being flown and the one a jump is heading for, so the

@@ -32,6 +32,7 @@ import GalaxyPreview from "./pages/GalaxyPreview";
 import EmailVerification from "./components/EmailVerification";
 import InvestorPresentation from "./pages/InvestorPresentation";
 import GlobeOptions from "./pages/GlobeOptions";
+import StarOptions from "./pages/StarOptions";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -84,6 +85,7 @@ const App = () => (
 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/entry-pass-preview" element={<EntryPassGate onPurchased={() => { window.location.href = "/"; }} />} />
                 <Route path="/globe-options" element={<GlobeOptions />} />
+                <Route path="/star-options" element={<StarOptions />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

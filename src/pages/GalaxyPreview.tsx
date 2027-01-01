@@ -3,7 +3,7 @@ import SharedPilotCard from "@/components/dogfight/SharedPilotCard";
 import { PILOT_PARAM, parsePilotShare } from "@/lib/pilotShare";
 import { Helmet } from "react-helmet-async";
 import CockpitDogfight from "@/components/CockpitDogfight";
-import sky from "@/assets/brb/stars-cluster.jpg";
+import { gameSkyPicture } from "@/lib/skyBackdrops";
 import { getAutoLang } from "@/lib/siteTranslate";
 import { uiTranslation } from "@/lib/uiTranslation";
 
@@ -23,7 +23,7 @@ export default function GalaxyPreview() {
       <meta property="og:url" content="https://dropthatthing.com/galaxy" />
       <link rel="canonical" href="https://dropthatthing.com/galaxy" />
     </Helmet>
-    <img src={sky} alt="" className="absolute inset-0 h-full w-full object-cover" />
+    <img src={gameSkyPicture(params.toString())} alt="" className="absolute inset-0 h-full w-full object-cover" />
     <div className="absolute inset-0 bg-background/35" aria-hidden="true" />
     <header className="relative z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-primary/30 bg-background/90 px-4 pt-[env(safe-area-inset-top)]">
       <Link to="/?nointro=1" data-testid="game-back" translate="no" className="notranslate flex min-h-11 items-center rounded-lg border border-primary/60 px-4 font-display text-sm font-bold tracking-widest text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">

@@ -8,7 +8,13 @@ import violetWorld from "@/assets/brb/sky-violet-world.jpg";
 import celestialStorm from "@/assets/brb/sky-celestial-storm.jpg";
 import goldenMoon from "@/assets/brb/sky-golden-moon.jpg";
 import type { StarStyle } from "@/lib/userTheme";
+import diamondAsset from "@/assets/brb/diamond-dust.jpg.asset.json";
 
 export const SKY_BACKDROPS: Record<Exclude<StarStyle, "living">, string> = {
-  deepfield, milkyway, cluster, blueMeteor, crescent, cosmicGold, violetWorld, celestialStorm, goldenMoon,
+  deepfield, milkyway, cluster, diamond: diamondAsset.url, blueMeteor, crescent, cosmicGold, violetWorld, celestialStorm, goldenMoon,
 };
+
+/** Comparison-only selection; never changes account appearance or game rules. */
+export function gameSkyPicture(search: string): string {
+  return new URLSearchParams(search).get("stars") === "diamond" ? SKY_BACKDROPS.diamond : SKY_BACKDROPS.cluster;
+}

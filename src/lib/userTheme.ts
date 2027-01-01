@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createContext, useContext, useEffect, useState } from "react";
 // Personal dashboard colors, saved on this device. Display-only.
 export type ThemeKey = "primary" | "background" | "card" | "outline" | "foreground" | "globe" | "globeBorder" | "galaxy";
-export type StarStyle = "living" | "deepfield" | "milkyway" | "cluster" | "blueMeteor" | "crescent" | "cosmicGold" | "violetWorld" | "celestialStorm" | "goldenMoon";
+export type StarStyle = "living" | "deepfield" | "milkyway" | "cluster" | "diamond" | "blueMeteor" | "crescent" | "cosmicGold" | "violetWorld" | "celestialStorm" | "goldenMoon";
 export const DEFAULT_STAR_STYLE: StarStyle = "cluster";
 export type UserTheme = Partial<Record<ThemeKey, string>> & { globeNeon?: boolean; globeBorderNeon?: boolean; starStyle?: StarStyle; brbStyle?: StarStyle; brbTone?: string; dashboardSky?: boolean; dashboardStars?: boolean; dashboardStarTone?: string; welcomePopup?: boolean };
 
@@ -11,6 +11,7 @@ export const STAR_STYLES: { id: StarStyle; label: string }[] = [
   { id: "deepfield", label: "Deep field" },
   { id: "milkyway", label: "Milky Way" },
   { id: "cluster", label: "Star cluster" },
+  { id: "diamond", label: "Diamond Dust" },
   { id: "blueMeteor", label: "Blue meteor" },
   { id: "crescent", label: "Crescent stars" },
   { id: "cosmicGold", label: "Cosmic gold" },
