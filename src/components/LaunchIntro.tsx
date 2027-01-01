@@ -315,13 +315,13 @@ export default function LaunchIntro() {
       {!reduced && <Sparkles />}
       <div className="dtt-intro-content relative flex flex-col items-center gap-5 px-6 text-center">
         <div ref={globeRef} className="dtt-intro-globe">
-          <div className="dtt-intro-launch" data-intro-keep>
+          {!countdown.complete && <div className="dtt-intro-launch" data-intro-keep>
             <p className="font-display text-sm font-bold text-primary">{countdown.complete ? "HAPPY NEW YEAR!" : "NEW YEAR’S LAUNCH"}</p>
             {!countdown.complete && <div role="timer" aria-label="New Year's launch countdown, New York midnight" className="mx-auto mt-2 grid max-w-xs grid-cols-4 gap-3 tabular-nums">
               {([[countdown.days, "DAYS"], [countdown.hours, "HOURS"], [countdown.minutes, "MINUTES"], [countdown.seconds, "SECONDS"]] as const).map(([value, label]) => <div key={label}><span className="diamond-digit block text-3xl font-extrabold">{countdownDigits(value)}</span><span className="text-[9px] text-foreground/80">{label}</span></div>)}
             </div>}
             <p className="mt-2 text-[10px] text-foreground/80">January 1, 2027 · Midnight in New York</p>
-          </div>
+          </div>}
           <EntryPassGlobe key={size} size={size} solid sharp motionless={reduced} />
         </div>
         <div className="flex flex-col items-center gap-2">

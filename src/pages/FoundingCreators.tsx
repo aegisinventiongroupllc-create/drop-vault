@@ -111,7 +111,7 @@ export default function FoundingCreators() {
             ["03", "Get reviewed", "DTT reviews your evidence and founding eligibility. Public content and paid access remain gated until the required approvals are complete."],
           ].map(([number, title, text]) => <div key={number} className="border-t border-border pt-4"><span className="text-sm font-semibold text-primary">{number}</span><h3 className="mt-2 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text}</p></div>)}
         </div>
-        <p className="mt-8 text-sm leading-relaxed text-muted-foreground">Launching January 1, 2027 at midnight in New York. Start your free private creator setup now while we get payments and payouts ready for launch. Sales will open after payment approval and final checks; publishing also requires identity and content clearance.</p>
+        <p className="mt-8 text-sm leading-relaxed text-muted-foreground">Start your free private creator setup now while we get payments and payouts ready for launch. Sales will open after payment approval and final checks; publishing also requires identity and content clearance.</p>
         <div className="mt-8 flex flex-col items-start gap-4">
           <Button variant="neon" size="lg" asChild className="h-auto min-h-12 max-w-full whitespace-normal"><Link to={CREATOR_SIGNUP_URL}>START FREE CREATOR SETUP</Link></Button>
           <p className="text-sm text-muted-foreground">Questions or feedback? <a className="break-all text-primary underline" href="mailto:admin@dttmediallc.com">admin@dttmediallc.com</a></p>

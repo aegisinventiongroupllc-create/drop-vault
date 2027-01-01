@@ -556,6 +556,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         user_agent: navigator.userAgent,
       });
       if (error) throw error;
+      // A creator who just agreed starts on ID verification; the idle-looking globe would read as the site being down.
+      openedGlobe.current = true;
       setCreatorAgreed(true);
     }} />;
   }
@@ -902,7 +904,15 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       )}
 
       {/* My Page — how customers see this creator */}
-      {activeSection === "mypage" && (profileUsername ? (
+      {activeSection === "mypage" && (kycStatus !== "approved" && !adminPreview ? (
+        <div className="px-4">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+            <h3 className="text-base font-semibold text-foreground">Your public page is not live yet</h3>
+            <p className="text-sm text-muted-foreground">Customers can see your page once your ID is approved. Until then you can set up your name, picture and private drafts.</p>
+            <Button variant="neon" className="w-full" onClick={() => setActiveSection("verification")}>GO TO VERIFY ID</Button>
+          </div>
+        </div>
+      ) : profileUsername ? (
         <div className="fixed inset-0 z-[80] overflow-y-auto bg-background">
           <CreatorProfile creatorName={profileUsername} onBack={() => { setActiveSection("profile"); window.dispatchEvent(new Event(GLOBE_OPEN_EVENT)); }} />
         </div>

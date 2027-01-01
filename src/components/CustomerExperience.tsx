@@ -45,7 +45,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   const [requestSection, setRequestSection] = useState<"requests" | "messages">("requests");
   // The globe is navigation only. Prelaunch, preferences and verified entry still gate every destination.
   if (id === "settings" && props.settingsContent) return <>{props.settingsContent}</>;
-  if (props.lockedContent && id !== "settings" && id !== "profile") return <>{props.lockedContent}</>;
+  if (props.lockedContent && id !== "settings" && id !== "profile" && id !== "galaxy") return <>{props.lockedContent}</>;
   if (creator) return <CreatorProfile creatorName={creator} onBack={() => setCreator(null)} />;
   const dashboard = (section: "library" | "permanent" | "requests" | "messages") => <MemberDashboard
     section={section} balance={props.balance} bitCents={props.bitCents} onBuyTokens={props.onBuyTokens} vault={props.vault} preference={props.preference}

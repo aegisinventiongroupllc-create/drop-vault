@@ -8,6 +8,7 @@ import { ENTRY_SUMMARY } from "@/i18n/entryCatalog";
 import { useCustomerEntryOffer } from "@/hooks/useCustomerEntryOffer";
 import { Link } from "react-router-dom";
 import CustomerPaymentInvitation from "./CustomerPaymentInvitation";
+import { openGlobeDestination } from "@/lib/globeMenu";
 
 const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
   const [open, setOpen] = useState(false);
@@ -73,6 +74,14 @@ const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
         <Button variant="neon" disabled={!offer?.open} className="w-full font-bold tracking-wider" onClick={() => setOpen(true)}>
           {`GET MY ENTRY PASS — $${price}`}
         </Button>
+
+        {/* The pass page must never be a dead end: these stay free without a pass. */}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5 text-left" data-testid="entry-free-options">
+          <p className="text-[10px] font-bold tracking-wider text-muted-foreground">FREE WITHOUT A PASS</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">Payments are still being prepared, so you may not be able to buy a pass yet. Nothing is charged until you choose to pay. You can already do these for free:</p>
+          <Button variant="outline" asChild className="h-auto min-h-11 w-full whitespace-normal font-bold"><Link to="/galaxy">PLAY DTT SPACE GALAXY</Link></Button>
+          <Button variant="outline" className="h-auto min-h-11 w-full whitespace-normal font-bold" onClick={() => openGlobeDestination("profile")}>SET UP MY PROFILE</Button>
+        </div>
 
         <Link to="/pricing" className="block py-3 text-[11px] font-semibold uppercase text-primary underline">
           SEE FULL PRICING

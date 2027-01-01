@@ -14,6 +14,7 @@ export default function CreatorLaunchCountdown({ compact = false, audience = "cr
     document.addEventListener("visibilitychange", update);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
   }, []);
+  if (time.complete) return null;
   return <section className={`creator-launch ${compact ? "creator-launch-compact" : ""} relative isolate overflow-hidden py-6 text-center`} aria-label="New Year launch countdown">
     {time.complete && <div className="launch-galaxy absolute inset-0 -z-10" aria-hidden="true"><GalaxyReel scope="brb" styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} seconds={240} /></div>}
     <p className="mb-2 text-xs font-semibold launch-dark-pink">{time.complete ? "2027" : "NEW YEAR’S LAUNCH · NEW YORK MIDNIGHT"}</p>

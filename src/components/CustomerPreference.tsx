@@ -39,9 +39,9 @@ const CustomerPreference = ({ onSelect, initial, initialAdaptiveTags = [], onCan
             <summary className="cursor-pointer text-sm text-foreground">Specialized browsing preferences (Optional){adaptiveTags.length ? ` · ${adaptiveTags.length}` : ""}</summary>
             <div className="pt-3"><AdaptiveTagChoices filtering value={adaptiveTags} onChange={setAdaptiveTags} disabled={busy} /></div>
           </details>
-          {!selected.length && <p className="text-xs text-muted-foreground">No categories selected. Your feed will stay empty.</p>}
+          {!selected.length && <p className="text-xs text-muted-foreground">{initial == null ? "Pick at least one to continue." : "No categories selected. Your feed will stay empty."}</p>}
           {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-          <Button variant="neon" disabled={busy} className="w-full" onClick={async () => { setBusy(true); setError(""); try { await onSelect(selected, adaptiveTags); } catch { setError("Couldn’t save preferences. Please retry."); } finally { setBusy(false); } }}>SAVE PREFERENCES</Button>
+          <Button variant="neon" disabled={busy || (initial == null && !selected.length)} className="w-full" onClick={async () => { setBusy(true); setError(""); try { await onSelect(selected, adaptiveTags); } catch { setError("Couldn’t save preferences. Please retry."); } finally { setBusy(false); } }}>SAVE PREFERENCES</Button>
           {onCancel && <Button variant="ghost" className="w-full" onClick={onCancel}>CANCEL</Button>}
         </div>
 

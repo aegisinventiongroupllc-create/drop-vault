@@ -97,6 +97,7 @@ const Index = () => {
   const [verified, setVerified] = useState(false);
   // New visitors pick the feed or the game once after the 18+ confirmation; kept for the visit so the game's BACK returns here.
   const [entryFork, setEntryFork] = useState(() => { try { return sessionStorage.getItem("dtt_entry_fork") === "1"; } catch { return false; } });
+  const [newVisitor, setNewVisitor] = useState(false);
   useEffect(()=>{let active=true;void verifyEntryConsent().then(valid=>{if(active)setVerified(valid);});return()=>{active=false;};},[]);
   const [role, setRole] = useState<UserRole | null>(savedPrefs?.role ?? null);
   const [email, setEmail] = useState(savedPrefs?.email ?? "");
@@ -383,11 +384,11 @@ const Index = () => {
 
   // Not signed in → a new visitor first picks the feed or the game, then sign-in.
   if (!authedUserId && entryFork) {
-    const leaveFork = () => { try { sessionStorage.removeItem("dtt_entry_fork"); } catch { /* ignore */ } setEntryFork(false); };
+    const leaveFork = () => { try { sessionStorage.removeItem("dtt_entry_fork"); } catch { /* ignore */ } setNewVisitor(true); setEntryFork(false); };
     return <EntryFork onFeed={leaveFork} onGalaxy={() => navigate("/galaxy")} />;
   }
   if (!authedUserId) {
-    return <AuthScreen onAdmin={() => navigate("/admin-portal")} />;
+    return <AuthScreen startSignup={newVisitor} onAdmin={() => navigate("/admin-portal")} />;
   }
 
   // Owner shortcut: sign-in page preview (triple-tapped DTT logo)

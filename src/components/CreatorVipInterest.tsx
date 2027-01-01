@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { LAUNCH_AT } from "@/lib/launchCountdown";
 import { vipInterestTicket, vipInterestTicketText, type VipInterestEntry } from "@/lib/vipInterestTicket";
 
 type Pass = "PRO_PASS" | "ELITE_PASS";
@@ -11,11 +10,6 @@ export default function CreatorVipInterest({ creatorId }: { creatorId: string | 
   const [status, setStatus] = useState<Interest | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [newYear, setNewYear] = useState(() => Date.now() >= LAUNCH_AT);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNewYear(Date.now() >= LAUNCH_AT), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
   useEffect(() => {
     let cancelled = false;
     setStatus(null); setError("");
@@ -57,7 +51,7 @@ export default function CreatorVipInterest({ creatorId }: { creatorId: string | 
       <p className="text-xs text-muted-foreground">Free waiting-list receipt · Not an invoice or active VIP pass.</p>
       <Button variant="outline" className="w-full" disabled={busy} onClick={downloadTicket}>SAVE MY VIP TICKET</Button>
     </article>}
-    <p className="text-xs text-foreground">{newYear ? "Happy New Year! " : ""}Payment invitations and the one-hour deadline are not active. Joining does not start a payment timer. Crypto or debit availability will depend on approved payment options; your place will not expire while payment is unavailable.</p>
+    <p className="text-xs text-foreground">Payment invitations and the one-hour deadline are not active. Joining does not start a payment timer. Crypto or debit availability will depend on approved payment options; your place will not expire while payment is unavailable.</p>
     {status && !status.entry && <p className="text-xs text-muted-foreground">{status.joined.toLocaleString()} / {status.capacity.toLocaleString()} waiting-list places taken.</p>}
     {full && <p role="status" className="text-sm text-gold">The VIP waiting list is full.</p>}
     <div className="grid grid-cols-2 gap-2">

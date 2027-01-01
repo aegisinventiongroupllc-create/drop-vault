@@ -23,7 +23,7 @@ export default function StationGrowthNote({ home, className = "" }: { home?: str
   return <>
     <button type="button" data-testid="station-note" onClick={() => setOpen(true)}
       className={`flex w-full flex-col items-center gap-1.5 rounded-lg border border-primary/50 bg-background/50 px-3 py-2.5 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${className}`}>
-      {own && <span data-testid="station-own" className="flex items-center justify-center gap-2 text-[11px] font-bold tracking-widest text-foreground">
+      {own && (!counts || own.members > 0) && <span data-testid="station-own" className="flex items-center justify-center gap-2 text-[11px] font-bold tracking-widest text-foreground">
         <FlagArt code={own.country} className="h-5 w-7" />
         <span translate="no" className="notranslate font-display text-base text-primary">{counts ? own.members.toLocaleString() : "…"}</span>
         <span>{GALAXY_COPY.activeMembers}</span>

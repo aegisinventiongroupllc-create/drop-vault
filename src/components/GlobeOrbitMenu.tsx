@@ -10,7 +10,8 @@ interface Props { role: GlobeRole | null; tone: string; size: number; children: 
 /** Options travel a tilted orbit around the globe: near ones large and bright, far ones small and dim; swipe left or right to spin them. */
 const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = false, singleTap = false, startOpen = false }: Props) => {
   const [open, setOpen] = useState(startOpen);
-  const [rotation, setRotation] = useState(-Math.PI / 2);
+  // Non-compact menus open with the first destinations in front of the globe, never hidden behind it.
+  const [rotation, setRotation] = useState(compact ? -Math.PI / 2 : Math.PI / 2);
   const [width, setWidth] = useState(() => window.innerWidth);
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastTap = useRef(0);

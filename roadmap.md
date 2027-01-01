@@ -71,3 +71,22 @@
 - [ ] Entry pricing decision: owner is choosing between free feed access with blurred previews, a small card-on-file charge, or the standard $20. The $10 offer is gone from every page; the server still quotes $10 to the 12 waiting-list accounts until the owner confirms.
 
 - [x] Email privacy concern: screenshot is the owner-only signup progress notice for the synthetic test account, not a public company name or a notice sent to customers.
+
+# Pre-share fix list (Jan 1, 2027 review, worst first)
+- [ ] 1. New customer (owner says "customer", not "fan") dead end: pass screen now offers the free game and profile setup; whether the teaser feed is free before payments are approved waits on the owner's answer (question card "Customer entry"). Pricing-page wording ("coins", "Fill your vault", pass vs "no subscriptions") follows that answer.
+- [x] 2. Space Galaxy opens from the customer menu without a pass (signed-in check not run: test session expired).
+- [x] 3. Stale "Happy New Year" / "Launching January 1, 2027" wording removed from the opening screen, founding page, creator setup, dashboard and VIP note; shortened founding line saved in all 35 languages. Visitor phone check passed.
+- [x] 4. A creator who just accepted the agreement starts on Verify ID, not the idle globe (signed-in check not run).
+- [x] 5. Creator My Page before approval says the page is not live yet and links to Verify ID (signed-in check not run).
+- [x] 6. New accounts start as member_xxxxxxxx, never the email prefix. Six existing email-derived names unchanged: renaming waits on the owner.
+- [x] 7. Terms of Service and Privacy Policy open in place from the 18+ screen and sign-up. Phone check passed.
+- [x] 8. A new visitor choosing the teaser feed starts on Create account; LOG IN still opens log-in. Phone check passed.
+- [x] 9. Globe menus open with their first choices in front of the globe.
+- [x] 11. First-time browsing preferences need at least one pick; later edits may still be empty.
+- [x] 13. Zero member count hidden on the front card. Country lookup service still refuses some requests (GeoGate fails open).
+- [x] 16a. Referee download repacked; its check passes.
+- [ ] 10. Opening screen ignores taps for three seconds: a tested rule, left unchanged pending the owner's say.
+- [ ] 12. Profile Save bar overlapping the add photo/video button while scrolling.
+- [ ] 15. Mixed feed names (Twerk/Teaser/Global Teaser Feed) and a few English labels in Spanish.
+- [ ] 16b. Seven failing checks: six expect the retired customer waiting list; one customer-ID approval check fails on a permission error in the test setup and needs a proper look.
+- [ ] 17. 42 leftover test profiles: removal waits on the owner's yes.

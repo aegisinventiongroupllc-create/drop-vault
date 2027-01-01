@@ -1,3 +1,4 @@
+import LegalLinks from "@/components/LegalLinks";
 import StationGrowthNote from "@/components/dogfight/StationGrowthNote";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,7 @@ const AgeVerification = ({ onVerified }: { onVerified: (intent: EntryIntent) => 
             <li key={statement} className="p-3 text-xs leading-relaxed text-muted-foreground">{statement}</li>
           ))}
         </ul>
+        <LegalLinks className="-my-2" />
 
         <div className="flex flex-col gap-3 w-full">
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

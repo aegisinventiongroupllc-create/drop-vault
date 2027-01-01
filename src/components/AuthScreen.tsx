@@ -1,3 +1,4 @@
+import LegalLinks from "@/components/LegalLinks";
 import { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import { GlobeOverrideContext } from "@/lib/userTheme";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +26,8 @@ import EmailVerification, { EMAIL_VERIFICATION_RETURN } from "./EmailVerificatio
 interface AuthScreenProps {
   onAdmin: () => void;
   onExitPreview?: () => void;
+  /** A first-time visitor arriving from the feed-or-game choice starts on account creation. */
+  startSignup?: boolean;
 }
 
 type Mode = "login" | "signup" | "forgot";
@@ -44,8 +47,8 @@ export const googleReturnOrigin = (origin: string = window.location.origin): str
   return origin;
 };
 
-const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
-  const [mode, setMode] = useState<Mode>(() => ["creator", "customer"].includes(new URLSearchParams(window.location.search).get("signup") ?? "") ? "signup" : "login");
+const AuthScreen = ({ onAdmin, onExitPreview, startSignup }: AuthScreenProps) => {
+  const [mode, setMode] = useState<Mode>(() => ["creator", "customer"].includes(new URLSearchParams(window.location.search).get("signup") ?? "") || startSignup ? "signup" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -275,6 +278,7 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
         </div>
 
         {mode === "signup" && <label className="flex items-start gap-3 text-left text-sm text-muted-foreground"><Checkbox checked={registrationConsent} onCheckedChange={value=>setRegistrationConsent(value===true)} /><span>I confirm I’m 18 or older and agree to DTT’s Terms of Service.</span></label>}
+        {mode === "signup" && <LegalLinks />}
         {adminError && <p role="alert" className="text-sm text-destructive">{adminError}</p>}
         <Button
           variant="neon"
