@@ -25,7 +25,11 @@ export const DF = {
   missileGap: 0.6, missileLife: 6, missileReach: 13, seekRange: 320,
   lockRange: 850, lockCone: 0.2, lockHold: 1.6, lockTime: 3,
   // Defences
-  shield: 100, hull: 100, regenDelay: 5, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5, rockDamage: 22, rockGrace: 1,
+  shield: 100, hull: 100, regenDelay: 5, regen: 16, shieldBoost: 2.6, shieldArmor: 0.6, playerR: 4.5,
+  // A fresh ship has 100 shield and 100 hull: four separate asteroid impacts take it down.
+  rockDamage: 50, rockGrace: 1, solidDamage: 10000, respawn: 3,
+  // Fast-flight warning: enough time to shoot or steer, without marking every rock in the normal view.
+  rockWarnTime: 2.4, rockWarnRange: 1800, rockWarnLane: 42,
   // Interceptors
   waves: 3, waveGap: 2.8, enemyHp: 100, enemyShield: 100, enemyR: 8.5, enemySpeed: 62, enemyTurn: 1.05, enemyBolt: 300, enemyDamage: 12,
   enemyAim: 0.09, enemyRange: 460, breakAt: 185, breakTime: 4.5, breakFar: 820, rejoinAt: 1400, rejoinSpeed: 1.45, radar: 800,
@@ -132,7 +136,7 @@ export const HALOS: readonly V3[] = [0, 1, 2].map(i => { const a = -Math.PI / 2 
 
 /**
  * The two places a pilot can fly to and circle: the home station and the pink DTT globe. Each is solid out to `r`,
- * so a fighter that reaches one slides around it instead of passing through. They never shoot, score or end a round.
+ * so a fighter that reaches one crashes instead of passing through. They never shoot or score.
  */
 export const LANDMARKS = {
   station: { at: { x: 1400, y: 220, z: -2600 }, r: 330 },
@@ -161,8 +165,10 @@ export type Debris = { id: number; pos: V3; vel: V3; r: number; life: number; se
 export type Torpedo = { id: number; pos: V3; dir: V3; life: number; by: Pilot; spent?: boolean; /** A real pilot's torpedo shown on this device: it warns and can be thrown off, but only the referee server decides its damage. */ ghost?: boolean };
 export type Missile = { pos: V3; dir: V3; target: number; life: number; dmg: number; blast: number; speed: number; turn: number; /** Already reported to the referee server. */ sent?: boolean };
 export type Rock = { id: number; pos: V3; r: number; hp: number; spin: number; seed: number; /** The one perk hidden in this asteroid, if any. */ perk?: PerkKind };
+export type RockWarning = { id: number; pos: V3; distance: number; eta: number };
+export type Respawn = { left: number; total: number };
 export type Spark = { pos: V3; vel: V3; life: number; max: number; hue: 0 | 1 | 2 };
-export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse" | "gate" | "shatter" | "ping";
+export type DogfightEvent = "grab" | "capture" | "zone" | "mateDown" | "foeDown" | "link" | "unlink" | "warpIn" | "warpOut" | "warpPick" | "haloIn" | "haloOut" | "low" | "regen" | "shieldFull" | "zoomIn" | "zoomOut" | "fire" | "alt" | "flak" | "enemyFire" | "hit" | "boom" | "rock" | "shard" | "shardHit" | "dodge" | "missile" | "deny" | "arm" | "lock" | "incoming" | "evade" | "torpedo" | "spin" | "spun" | "torpHit" | "locking" | "lockTick" | "alarm" | "shield" | "hull" | "crash" | "overheat" | "power" | "wave" | "cleared" | "won" | "down" | "perk" | "perkEnd" | "pulse" | "gate" | "shatter" | "ping" | "hazard" | "respawn";
 export type DogfightInput = { pitch: number; yaw: number; roll: number; throttle: number; strafe: number; boost: boolean; fire: boolean; alt: boolean; missile: boolean; /** One press starts a spin. */ spin?: boolean; /** Held: stop and stand still. */ brake?: boolean; /** One press starts a backflip. */ flip?: boolean; power: Power | null; /** One press links with the wingman or lets go. */ link?: boolean; /** Held: the target sight. */ zoom?: boolean };
 export const IDLE_INPUT: DogfightInput = { pitch: 0, yaw: 0, roll: 0, throttle: 0, strafe: 0, boost: false, fire: false, alt: false, missile: false, spin: false, brake: false, flip: false, power: null };
 
@@ -196,11 +202,17 @@ export type Dogfight = {
   bumpIn: number;
   /** Seconds until the nearest torpedo arrives if nothing changes, or null when none is closing. For the display only. */
   eta: number | null;
-  wave: number; waveIn: number; kills: number; rocksBroken: number;
+  wave: number; waveIn: number; kills: number; deaths: number; rocksBroken: number;
   /** Debris in flight, kills it scored, volleys the pursuer dodged, and seconds the rear view stays open to watch. */
   shards: Shard[]; shardKills: number; dodges: number; rearView: number;
-  /** The last interceptor shot down, and what ended the round: a pilot, an asteroid, or nothing yet. */
-  lastDown: Pilot | null; downedBy: Pilot | "rock" | null;
+  /** The last interceptor shot down, and what ended the round: a pilot, an asteroid, a solid structure, or nothing yet. */
+  lastDown: Pilot | null; downedBy: Pilot | "rock" | "solid" | null;
+  /** An environment crash holds the craft for three seconds, then returns it through a wormhole. */
+  respawn: Respawn | null;
+  /** The nearest asteroid on a collision course during fast flight; the HUD and scene only display it. */
+  hazard: RockWarning | null;
+  /** A referee-owned shared match keeps its own down rules until referee respawns are implemented. */
+  shared: boolean;
   enemies: Enemy[]; bolts: Bolt[]; missilesOut: Missile[]; rocks: Rock[]; sparks: Spark[]; events: DogfightEvent[]; nextId: number;
   /** The pilots flying the interceptors this round (taken in turn when given), how many have launched, and each one's kills and deaths. */
   foes: Pilot[]; spawned: number; board: Record<string, ScoreLine>;
@@ -322,8 +334,9 @@ export function newDogfight(random: () => number = Math.random, ship: ShipStats 
     debris: [], debrisIn: DF.debrisEvery, evaded: 0,
     torpedoes: [], torpIn: 8, threat: null, torpHits: 0, alarmIn: 0, alert: 0, flyby: null, spin: 0, spinIn: 0, spinDir: 1, flip: 0, flipIn: 0, eta: null, bumpIn: 0,
     perk: null, perkT: 0, ghostSeen: v3(), pulse: 99,
-    wave: 0, waveIn: 1.5, kills: 0, rocksBroken: 0,
+    wave: 0, waveIn: 1.5, kills: 0, deaths: 0, rocksBroken: 0,
     shards: [], shardKills: 0, dodges: 0, rearView: 0, lastDown: null, downedBy: null,
+    respawn: null, hazard: null, shared: false,
     enemies: [], bolts: [], missilesOut: [], rocks: [], sparks: [], events: [], nextId: 1,
     foes, spawned: 0, board: {}, inHalo: false, haloFill: 0, haloAt: -1, haloHold: 0, haloHit: 0,
     zoomed: false, recharging: false, low: false, hitFrom: null, hitAge: 99,
@@ -365,13 +378,11 @@ function lineOf(s: Dogfight, pilot: Pilot): ScoreLine { return s.board[pilot.nam
  * A pilot shot down by an asteroid still counts one death.
  */
 export function scoreboard(s: Dogfight, me: Pilot): ScoreRow[] {
-  const rows: ScoreRow[] = [{ pilot: me, kills: s.kills, deaths: s.phase === "down" ? 1 : 0, you: true }, ...Object.values(s.board).map(line => ({ ...line, you: false }))];
+  const rows: ScoreRow[] = [{ pilot: me, kills: s.kills, deaths: s.deaths || (s.phase === "down" ? 1 : 0), you: true }, ...Object.values(s.board).map(line => ({ ...line, you: false }))];
   return rows.sort((a, b) => b.kills - a.kills || a.deaths - b.deaths || Number(b.you) - Number(a.you) || a.pilot.name.localeCompare(b.pilot.name));
 }
 
-function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock", from?: V3) {
-  // Explore flight is peaceful: nothing damages the craft.
-  if (s.mode === "explore") return;
+function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "rock" | "solid", from?: V3) {
   if (s.phase !== "fight" || s.perk === "armor" || s.inHalo) return;
   // Where the hit came from is kept for the display, so the pilot knows which way to break.
   if (from) { const way = sub(from, s.pos); if (length(way) > 1e-6) { s.hitFrom = unit(way); s.hitAge = 0; } }
@@ -381,7 +392,38 @@ function hurt(s: Dogfight, damage: number, random: () => number, by: Pilot | "ro
     s.shield -= taken; s.joltKind = 0; s.events.push("shield");
     if (s.shield < 0) { s.hull += s.shield; s.shield = 0; }
   } else { s.hull -= taken; s.joltKind = 1; s.events.push("hull"); }
-  if (s.hull <= 0) { s.hull = 0; s.phase = "down"; s.downedBy = by === "rock" ? by : { ...by }; if (by !== "rock") lineOf(s, by).kills += 1; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random); if (by !== "rock") startFlyby(s, by); }
+  if (s.hull <= 0) {
+    s.hull = 0; s.phase = "down"; s.downedBy = by === "rock" || by === "solid" ? by : { ...by }; s.deaths += 1; s.hazard = null;
+    const environment = by === "rock" || by === "solid";
+    const pilot = environment ? null : by;
+    if (environment && s.mode !== "cvf" && !s.shared) s.respawn = { left: DF.respawn, total: DF.respawn };
+    if (pilot) lineOf(s, pilot).kills += 1;
+    s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random);
+    if (pilot) startFlyby(s, pilot);
+  }
+}
+
+/** A solid structure is not a bumper: the craft explodes instead of being pushed away. Armor still protects the pilot. */
+function solidCrash(s: Dogfight, at: V3, random: () => number) {
+  if (s.phase !== "fight") return;
+  if (s.perk === "armor") { s.speed = 0; s.slide = 0; return; }
+  s.events.push("crash"); hurt(s, DF.solidDamage, random, "solid", at); s.speed = 0; s.slide = 0;
+}
+
+/** Return from an environment crash with a fresh ship, keeping the sector and the round's objectives. */
+function respawnPlayer(s: Dogfight, random: () => number) {
+  s.pos = s.mode === "explore" ? { ...WARP.start } : v3(); s.quat = { x: 0, y: 0, z: 0, w: 1 };
+  // Do not drop the new ship back inside the rock that just destroyed it.
+  for (const rock of s.rocks) placeRock(s, rock, random, true);
+  s.rates = { p: 0, y: 0, r: 0 }; s.speed = DF.minSpeed; s.throttle = 0.2; s.slide = 0; s.boosting = false;
+  s.shield = s.ship.shield; s.hull = s.ship.hull; s.sinceHit = 99; s.jolt = 0; s.hitFrom = null; s.hitAge = 99;
+  s.heat = 0; s.overheated = false; s.fireIn = 0; s.altIn = 0; s.missiles = DF.missileRack; s.missileIn = 0; s.reloadIn = s.ship.heavy.reload;
+  s.lockId = 0; s.lock = 0; s.armed = false; s.threat = null; s.torpIn = 8; s.torpHits = 0; s.alarmIn = 0; s.alert = 0;
+  s.spin = 0; s.spinIn = 0; s.flip = 0; s.flipIn = 0; s.bumpIn = DF.rockGrace; s.perk = null; s.perkT = 0; s.surge = 0;
+  s.linked = false; s.turret = { yaw: 0, pitch: 0 }; s.linkIn = 0; s.inHalo = false; s.haloAt = -1; s.haloHold = 0; s.haloFill = 0;
+  s.bolts = []; s.missilesOut = []; s.torpedoes = []; s.debris = []; s.shards = []; s.sparks = []; s.hazard = null;
+  s.warp = null; s.choosing = false; s.docked = false; s.flyby = null; s.downedBy = null; s.respawn = null; s.phase = "fight";
+  s.events.push("respawn");
 }
 /** The pilot who won is brought round behind the wreck and sent straight past it, close enough to watch. */
 function startFlyby(s: Dogfight, by: Pilot) {
@@ -426,7 +468,7 @@ export function liveHit(s: Dogfight, shield: number, hull: number, from: V3 | nu
 /** The referee ruled this craft shot down, by a real pilot or by nobody it tracks. */
 export function liveDown(s: Dogfight, by: Pilot | null, random: () => number = Math.random) {
   if (s.phase !== "fight") return;
-  s.hull = 0; s.shield = 0; s.phase = "down"; s.downedBy = by ? { ...by } : "rock"; if (by) lineOf(s, by).kills += 1; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random);
+  s.hull = 0; s.shield = 0; s.phase = "down"; s.downedBy = by ? { ...by } : "rock"; s.deaths += 1; s.respawn = null; s.hazard = null; if (by) lineOf(s, by).kills += 1; s.events.push("down"); burst(s, add(s.pos, forward(s.quat), 6), 60, 60, 1, random);
 }
 /** The referee ruled a real pilot shot down: by this pilot (a kill on the board) or by someone else (the jet just blows up). */
 export function liveKill(s: Dogfight, enemy: Enemy, mine: boolean, random: () => number = Math.random) {
@@ -583,8 +625,32 @@ export function chooseWarp(s: Dogfight, go: boolean): void {
   s.pos = add(s.gates[s.selectedGate], forward(s.quat), WARP.r + 160);
 }
 
+/** The closest asteroid in the craft's forward collision lane during boost or another very fast surge. */
+export function asteroidWarning(s: Dogfight): RockWarning | null {
+  if (s.phase !== "fight" || s.docked || s.choosing || s.warp) return null;
+  if (!(s.boosting || s.surge > 0 || s.speed > DF.maxSpeed * 1.5)) return null;
+  const ahead = forward(s.quat), speed = Math.max(1, s.speed);
+  const reach = Math.min(DF.rockWarnRange, Math.max(500, speed * DF.rockWarnTime));
+  let best: RockWarning | null = null;
+  for (const rock of s.rocks) {
+    const off = sub(rock.pos, s.pos), along = dot(off, ahead);
+    if (along <= 0 || along > reach) continue;
+    const side = length(sub(off, { x: ahead.x * along, y: ahead.y * along, z: ahead.z * along }));
+    if (side > rock.r + DF.playerR + DF.rockWarnLane) continue;
+    const eta = Math.max(0, (along - rock.r - DF.playerR) / speed);
+    if (eta > DF.rockWarnTime || (best && eta >= best.eta)) continue;
+    best = { id: rock.id, pos: { ...rock.pos }, distance: along, eta };
+  }
+  return best;
+}
+
 export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, random: () => number = Math.random): void {
-  if (s.docked || s.choosing) return;
+  if (s.docked || s.choosing) { s.hazard = null; return; }
+  if (s.phase === "down" && s.respawn) {
+    s.t += dt; s.respawn.left = Math.max(0, s.respawn.left - dt);
+    if (s.respawn.left <= 0) respawnPlayer(s, random);
+    return;
+  }
   s.t += dt;
   resizeExplore(s, dt);
   // --- Light-speed jump: the craft is out of the pilot's hands until it pops out at the middle of the next sector, facing the feed screen ---
@@ -670,18 +736,21 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   s.pos = add(s.pos, vel, dt);
   for (const mark of Object.values(landmarksFor(s))) {
     const off = sub(s.pos, mark.at), gap = length(off);
-    if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+    if (live && (gap < mark.r || pathGap(movedFrom, s.pos, mark.at) < mark.r)) { solidCrash(s, mark.at, random); if (s.phase !== "fight") return; }
   }
   if (s.mode === "explore") {
-    // Parts ships are solid in the middle, and the landing deck is a floor: neither can be flown through.
-    for (const at of SUPPLY.ships) { const off = sub(s.pos, at), gap = length(off); if (gap < SUPPLY.hull) s.pos = add(at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? SUPPLY.hull / gap : SUPPLY.hull); }
+    // Parts ships, the landing deck and the feed board are solid: a collision destroys the craft.
+    for (const at of SUPPLY.ships) {
+      const gap = length(sub(s.pos, at));
+      if (live && (gap < SUPPLY.hull || pathGap(movedFrom, s.pos, at) < SUPPLY.hull)) { solidCrash(s, at, random); return; }
+    }
     const deck = WARP.pad.at.y - 30, was = movedFrom.y - deck, now = s.pos.y - deck;
-    if (Math.hypot(s.pos.x - WARP.pad.at.x, s.pos.z - WARP.pad.at.z) < WARP.pad.r && (was * now <= 0 || Math.abs(now) < 12)) s.pos.y = deck + (was < 0 ? -12 : 12);
+    if (live && Math.hypot(s.pos.x - WARP.pad.at.x, s.pos.z - WARP.pad.at.z) < WARP.pad.r && (was * now <= 0 || Math.abs(now) < 12)) { solidCrash(s, { x: s.pos.x, y: deck, z: s.pos.z }, random); return; }
   }
-  // The giant feed board cannot be flown through: a craft reaching its face, from either side, is held just off it.
-  if (s.mode === "explore" && Math.abs(s.pos.x - WARP.screen.x) < WARP.wall.wide && s.pos.y > WARP.screen.y - WARP.wall.low && s.pos.y < WARP.screen.y + WARP.wall.high) {
+  // The giant feed board is a wall, not a doorway. Its front and back are both lethal to a craft that reaches it.
+  if (live && s.mode === "explore" && Math.abs(s.pos.x - WARP.screen.x) < WARP.wall.wide && s.pos.y > WARP.screen.y - WARP.wall.low && s.pos.y < WARP.screen.y + WARP.wall.high) {
     const was = movedFrom.z - WARP.screen.z, now = s.pos.z - WARP.screen.z;
-    if (was * now <= 0 || Math.abs(now) < WARP.wall.gap) { s.pos.z = WARP.screen.z + (was < 0 ? -1 : 1) * WARP.wall.gap; s.speed = Math.min(s.speed, DF.minSpeed); }
+    if (was * now <= 0 || Math.abs(now) < WARP.wall.gap) { solidCrash(s, WARP.screen, random); return; }
   }
   // --- Wormholes: the nearest one glows as the craft closes in, and flying into its mouth starts the jump ---
   if (live && s.gates.length) {
@@ -1038,16 +1107,22 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
     }
     const away = sub(rock.pos, s.pos), gap = length(away);
     if (gap > DF.field * 1.15) placeRock(s, rock, random, true);
-    else if (live && !(s.mode === "explore" && braking) && (gap < rock.r + DF.playerR || pathGap(movedFrom, s.pos, rock.pos) < rock.r + DF.playerR)) {
-      const out = unit(away); s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35;
+    else if (live && (gap < rock.r + DF.playerR || pathGap(movedFrom, s.pos, rock.pos) < rock.r + DF.playerR)) {
+      const out = unit(away);
       // One crash, one hit: while the fighter is still scraping along the same rock it is pushed off without being hurt again.
       if (s.bumpIn <= 0) { s.events.push("crash"); hurt(s, DF.rockDamage, random, "rock", rock.pos); burst(s, add(s.pos, out, DF.playerR), 14, 30, 0, random); }
-      s.bumpIn = DF.rockGrace;
+      if (s.phase !== "fight") return;
+      s.pos = add(rock.pos, out, -(rock.r + DF.playerR + 0.5)); s.speed *= 0.35; s.bumpIn = DF.rockGrace;
     }
   }
 
   for (const spark of s.sparks) { spark.pos = add(spark.pos, spark.vel, dt); spark.life -= dt; }
   s.sparks = s.sparks.filter(spark => spark.life > 0);
+
+  // Only fast flight needs a warning. The scene and HUD read this; neither decides a collision.
+  const warning = asteroidWarning(s);
+  if (warning && warning.id !== s.hazard?.id) s.events.push("hazard");
+  s.hazard = warning;
 
   // --- The game's own goal ---
   if (live && s.mode === "ctf") {

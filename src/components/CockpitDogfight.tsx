@@ -128,7 +128,7 @@ export default function CockpitDogfight() {
   const [ready, setReady] = useState(false);
   const [banner, setBanner] = useState("");
   const [bannerPilot, setBannerPilot] = useState<Pilot | null>(null);
-  const [killer, setKiller] = useState<Pilot | "rock" | null>(null);
+  const [killer, setKiller] = useState<Pilot | "rock" | "solid" | null>(null);
   const [tally, setTally] = useState<Tally>(() => readTally());
   const [kills, setKills] = useState(0);
   /** The pilot's level, rank and flight history; what the last flight added; and that round's scoreboard. */
@@ -145,7 +145,7 @@ export default function CockpitDogfight() {
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
   const [view, setView] = useState<"cockpit" | "aerial">("cockpit");
-  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null, low: [] as Supply[], padDist: 0, padTurn: 0, rivals: 0 });
+  const [gauges, setGauges] = useState({ linked: false, shield: 1, hull: 1, heat: 0, heavy: 0, speed: 0, throttle: 0, armed: false, lock: 0, target: null as TargetRead | null, perk: null as PerkKind | null, perkLeft: 0, halo: false, charge: 1, dock: false, stopped: false, goal: null as GoalRead | null, low: [] as Supply[], padDist: 0, padTurn: 0, rivals: 0, hazard: null as { distance: number; eta: number } | null, respawn: 0 });
   const [tall, setTall] = useState(false);
   const [located, setHome] = useState<string | undefined>(() => visitorCountry());
   /** The flag this pilot flies for: their own pick, otherwise the country the device is in. */
@@ -244,7 +244,13 @@ export default function CockpitDogfight() {
     else if (event === "grab") announce(GALAXY_COPY.objCarry);
     else if (event === "capture") announce(`${GALAXY_COPY.objBeacon} ${state.score}/${GAME.beacons}`);
     else if (event === "zone") announce(GALAXY_COPY.objZone);
+    else if (event === "respawn") {
+      game.controls.keys.clear(); game.controls.boostLock = false; game.controls.brakeLock = false; game.controls.boostBtn = false; game.controls.brakeBtn = false; game.controls.fireBtn = false; game.controls.altBtn = false; game.controls.missileQ = false; game.controls.zoomBtn = false;
+      setBoostLock(false); setStopOn(false); setZoomOn(false); setKiller(null); setBanner("");
+    }
     else if (event === "won" || event === "down") { setKills(state.kills); setKiller(event === "down" ? state.downedBy : null);
+      // An environment crash is a short return, not the end of the flight or a career loss.
+      if (event === "down" && state.respawn) { setBanner(""); return; }
       // The career is read before the old kill count is updated, so a first flight is not counted twice.
       const before = levelFor(readCareer().xp), next = recordCareerFlight(state.kills, event === "won"); setTally(recordFlight(state.kills));
       recordSkill(event === "won", state.kills, lastMatch.current.roster); setCareer(next); setGain({ xp: next.log[0]?.xp ?? 0, leveled: levelFor(next.xp) > before }); setBoard(scoreboard(state, { name: callsign, country: homeRef.current ?? "" })); fileFlight(state.kills, event === "won"); setBanner(""); if (document.pointerLockElement) document.exitPointerLock(); if (event === "down" && state.flyby !== null) { setWatching(true); window.clearTimeout(watchTimer.current); watchTimer.current = window.setTimeout(() => setWatching(false), FLYBY_MS); } setPhase(event); }
@@ -254,7 +260,7 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), rivals: game.live?.rivals() ?? 0, ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), rivals: game.live?.rivals() ?? 0, hazard: s.hazard ? { distance: s.hazard.distance, eta: s.hazard.eta } : null, respawn: s.respawn?.left ?? 0, ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -330,7 +336,7 @@ export default function CockpitDogfight() {
     // Turning the phone re-fits the cockpit and the thumb controls; a held thumb is let go so the stick cannot stay stuck.
     const fit = () => {
       const next = window.innerHeight > window.innerWidth;
-      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = 0; c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false; } return next; });
+      setTall(was => { if (was !== next) { setThumb(null); const c = game.controls; c.pad.x = c.pad.y = c.radar.x = c.radar.y = 0; c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false; } return next; });
     };
     fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
     return () => { window.removeEventListener("resize", fit); window.removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit); };
@@ -346,7 +352,7 @@ export default function CockpitDogfight() {
       if (event.code === "Escape") {
         if (document.pointerLockElement) document.exitPointerLock();
         c.locked = false; c.keys.clear(); c.mouseFire = false;
-        c.stick.x = c.stick.y = 0;
+        c.stick.x = c.stick.y = c.radar.x = c.radar.y = 0;
         return;
       }
       if (event.code === "KeyT" && !event.repeat) { event.preventDefault(); talkRef.current(); return; }
@@ -364,7 +370,7 @@ export default function CockpitDogfight() {
     const keyUp = (event: KeyboardEvent) => c.keys.delete(event.code);
     const move = (event: MouseEvent) => { if (flying() && !c.touch) mouseStick(c, event, window.innerWidth, window.innerHeight); };
     const lock = () => { c.locked = document.pointerLockElement === stage.current; if (!c.locked) { c.stick.x = 0; c.stick.y = 0; } };
-    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.altBtn = false; c.boostBtn = false; c.brakeBtn = false; c.rearBtn = false; };
+    const blur = () => { c.keys.clear(); c.mouseFire = false; c.fireBtn = false; c.altBtn = false; c.boostBtn = false; c.brakeBtn = false; c.rearBtn = false; c.radar.x = c.radar.y = 0; };
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp); window.addEventListener("mousemove", move);
     document.addEventListener("pointerlockchange", lock); window.addEventListener("blur", blur);
     return () => {
@@ -421,7 +427,7 @@ export default function CockpitDogfight() {
   const dock = () => {
     if (!canDock(game.state)) return;
     game.state.docked = true;
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = c.radar.x = c.radar.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
     if (document.pointerLockElement) document.exitPointerLock();
     setThumb(null); setDocked(true);
   };
@@ -433,7 +439,7 @@ export default function CockpitDogfight() {
   const landShip = () => {
     if (shipNear(game.state) < 0) return;
     game.state.docked = true;
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = c.radar.x = c.radar.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
     if (document.pointerLockElement) document.exitPointerLock();
     setThumb(null); setRestock(true);
   };
@@ -447,7 +453,7 @@ export default function CockpitDogfight() {
     const s = game.state;
     if (s.phase !== "fight" || s.docked || performance.now() - stoppedAt.current > TALK_WINDOW) return;
     s.docked = true;
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = c.radar.x = c.radar.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = false;
     if (document.pointerLockElement) document.exitPointerLock();
     setThumb(null); setComms(true);
   };
@@ -485,7 +491,7 @@ export default function CockpitDogfight() {
     if (mode !== "explore") void beginFlight();
     window.clearTimeout(watchTimer.current); setWatching(false);
     primeAudio(); askTilt();
-    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = c.brakeLock = false; c.powerQ = null; setZoomOn(false); setStopOn(false);
+    const c = game.controls; c.keys.clear(); c.stick.x = c.stick.y = c.pad.x = c.pad.y = c.radar.x = c.radar.y = 0; c.mouseFire = c.fireBtn = c.altBtn = c.boostBtn = c.brakeBtn = c.rearBtn = c.zoomBtn = c.missileQ = c.spinQ = c.flipQ = c.brakeLock = false; c.powerQ = null; setZoomOn(false); setStopOn(false);
     game.state = newDogfight(live ? seededRandom(live.seed) : Math.random, shipStats(build), mode === "explore" ? [] : foes.length ? foes : aiPool(Math.random, undefined, mode, homeRef.current).filter(seat => seat.callsign !== callsign).map(seat => ({ name: seat.callsign, country: seat.country })), mode, mates); setGain(null); setBoard([]); if (game.audio) { game.audio.craft = build.craft; game.audio.laserStyle = savedLaserSound(); } setPower(0); setKills(0); setShareNote(""); setBanner(""); setBannerPilot(null); setKiller(null); setThumb(null);
     setPhase("flying"); grabMouse();
   };
@@ -618,7 +624,7 @@ export default function CockpitDogfight() {
     </div>}
     {flying && docked && <StationDock code={sectorCode} members={stations.find(row => row.country === sectorCode)?.members ?? 0} onDeploy={deploy} />}
     {flying && <div ref={alarm} aria-hidden="true" data-testid="missile-alert" data-state="clear" className="missile-alert" />}
-    {watching && phase === "down" && killer && killer !== "rock" && <div data-testid="flyby" role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4 text-center">
+    {watching && phase === "down" && killer && killer !== "rock" && killer !== "solid" && <div data-testid="flyby" role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4 text-center">
       <p className="galaxy-neon font-display text-lg font-bold tracking-widest">{GALAXY_COPY.shotBy}</p>
       <div className="text-foreground"><PilotTag pilot={killer} large /></div>
     </div>}
@@ -665,6 +671,10 @@ export default function CockpitDogfight() {
           </div>
           <div className="flex flex-col items-center gap-1">
             <p role="status" className={`galaxy-neon flex flex-wrap items-center justify-center gap-x-3 text-center font-display text-base font-bold transition-opacity duration-300 ${banner ? "opacity-100" : "opacity-0"}`}><span>{banner}</span>{bannerPilot && <PilotTag pilot={bannerPilot} />}</p>
+            {gauges.hazard && <p data-testid="asteroid-warning" role="status" className="asteroid-warning flex max-w-[min(92vw,28rem)] flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-center font-display text-[11px] font-bold tracking-wider">
+              <span>{GALAXY_COPY.asteroidWarning}</span>
+              <span className="notranslate" translate="no">{Math.round(gauges.hazard.distance)} M · {gauges.hazard.eta.toFixed(1)} S</span>
+            </p>}
             {/* Running low on what only a pad gives back: what is short, and an arrow and distance to the nearest recharge pad. */}
             {gauges.low.length > 0 && !docked && !comms && <p data-testid="low-supplies" role="status" className="hud-panel low-supply flex max-w-[min(92vw,26rem)] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-2.5 py-1 text-center text-[10px] font-bold leading-tight tracking-wider text-foreground">
               <span aria-hidden="true" data-testid="pad-arrow" className="pad-arrow" style={{ transform: `rotate(${gauges.padTurn}rad)` }} />
@@ -683,6 +693,11 @@ export default function CockpitDogfight() {
           </div>
         </div>;
       })()}
+      {gauges.respawn > 0 && <div data-testid="respawn" role="status" className="respawn-panel pointer-events-none absolute inset-x-0 top-[38%] z-30 mx-auto flex w-fit max-w-[92vw] flex-col items-center gap-1 rounded-xl px-5 py-4 text-center">
+        <p className="font-display text-sm font-bold tracking-[.18em] text-primary">{GALAXY_COPY.respawning}</p>
+        <p className="notranslate font-display text-4xl font-bold text-foreground" translate="no">{Math.ceil(gauges.respawn)}</p>
+        <p className="max-w-xs text-xs font-semibold text-foreground">{killer === "solid" ? GALAXY_COPY.solidCrash : GALAXY_COPY.rockCrash}</p>
+      </div>}
       {/* Speed scale: upright it sits on the left edge above the stick; sideways on a phone it stands beside the stick. */}
       <div data-testid="speed-scale" className={`pointer-events-none absolute z-10 flex items-center gap-1.5 ${!tall && touch ? "bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[calc(max(1rem,env(safe-area-inset-left))+8rem)]" : "left-[max(0.6rem,env(safe-area-inset-left))] top-[44%]"}`}>
         <div data-testid="speed-bar" role={touch ? "slider" : undefined} aria-label={touch ? GALAXY_COPY.speed : undefined} aria-valuemin={touch ? 0 : undefined} aria-valuemax={touch ? 100 : undefined} aria-valuenow={touch ? Math.round(gauges.throttle * 100) : undefined}
@@ -830,7 +845,7 @@ export default function CockpitDogfight() {
           <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no"><PilotFace glow={buildGlow(build)} className="mr-2 h-9 w-9 align-middle" />{place}</p>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
           {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
-            {killer === "rock" ? <p className="text-sm font-bold text-foreground">{GALAXY_COPY.rockCrash}</p> : <>
+            {killer === "rock" || killer === "solid" ? <p className="text-sm font-bold text-foreground">{killer === "solid" ? GALAXY_COPY.solidCrash : GALAXY_COPY.rockCrash}</p> : <>
               <p className="text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.shotBy}</p>
               <div className="mt-2 text-foreground"><PilotTag pilot={killer} large /></div>
               <p className="mt-1 text-xs text-foreground">{GALAXY_COPY.cpu}</p>

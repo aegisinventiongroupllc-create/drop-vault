@@ -9,6 +9,8 @@ export type Controls = {
   stick: { x: number; y: number };
   /** Touch thumb stick, -1..1. x right, y up. */
   pad: { x: number; y: number };
+  /** Dashboard radar steering pad, -1..1. x right, y up; independent of the thumb stick. */
+  radar: { x: number; y: number };
   mouseFire: boolean; fireBtn: boolean; altBtn: boolean; boostBtn: boolean;
   /** Boost locked on by a double tap: it stays on with no finger on it until the next double tap. */
   boostLock: boolean;
@@ -36,7 +38,7 @@ export type Controls = {
   cruise: number;
 };
 const TOUCH_CRUISE = 0.72;
-export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, boostLock: false, boostTap: -1e9, brakeBtn: false, brakeLock: false, zoomBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, flipQ: false, linkQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
+export const newControls = (touch = false): Controls => ({ keys: new Set(), stick: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, radar: { x: 0, y: 0 }, mouseFire: false, fireBtn: false, altBtn: false, boostBtn: false, boostLock: false, boostTap: -1e9, brakeBtn: false, brakeLock: false, zoomBtn: false, rearBtn: false, missileQ: false, powerQ: null, spinQ: false, flipQ: false, linkQ: false, touch, locked: false, tilt: null, cruise: TOUCH_CRUISE });
 
 /** Everything the 3D scene and the page share for one visit. */
 export type Rig = {
@@ -79,13 +81,13 @@ export const rearHeld = (c: Controls) => c.rearBtn || c.keys.has("KeyC");
 /** The rear view opens while its button or C is held, or while asteroid debris closes on an interceptor behind the fighter. */
 export const rearOpen = (c: Controls, state: Pick<Dogfight, "phase" | "rearView">) => state.phase === "fight" && (state.rearView > 0 || c.rearBtn || c.keys.has("KeyC"));
 
-/** One merged input per frame from mouse, keyboard and touch. Up on any stick lifts the nose; right turns right. */
+/** One merged input per frame from mouse, keyboard, touch and the radar pad. Up on any stick lifts the nose; right turns right. */
 export function readInput(c: Controls, state: Pick<Dogfight, "throttle">, dt: number): DogfightInput {
   // A locked mouse stick drifts back to centre so the fighter settles when the hand rests.
   if (c.locked) { const back = Math.exp(-1.3 * dt); c.stick.x *= back; c.stick.y *= back; }
   const input: DogfightInput = {
-    pitch: curve(c.stick.y + c.pad.y) + axis(c.keys, ["ArrowUp"], ["ArrowDown"]),
-    yaw: curve(c.stick.x + c.pad.x) + axis(c.keys, ["ArrowRight"], ["ArrowLeft"]),
+    pitch: curve(c.stick.y + c.pad.y + c.radar.y) + axis(c.keys, ["ArrowUp"], ["ArrowDown"]),
+    yaw: curve(c.stick.x + c.pad.x + c.radar.x) + axis(c.keys, ["ArrowRight"], ["ArrowLeft"]),
     roll: axis(c.keys, ["KeyE"], ["KeyQ"]),
     throttle: c.touch && !c.keys.size ? Math.max(-1, Math.min(1, ((c.tilt ?? c.cruise) - state.throttle) * 4)) : axis(c.keys, ["KeyW"], ["KeyS"]),
     strafe: axis(c.keys, ["KeyD"], ["KeyA"]),
@@ -111,6 +113,12 @@ export function thumbStick(c: Controls, dx: number, dy: number, reach = 56): voi
   let x = dx / reach, y = -dy / reach; const size = Math.hypot(x, y);
   if (size > 1) { x /= size; y /= size; }
   c.pad.x = x; c.pad.y = y;
+}
+
+/** Radar pad: x/y are offsets from its centre in the -1..1 range. Release by passing zeroes. */
+export function radarStick(c: Controls, x: number, y: number): void {
+  const size = Math.hypot(x, y), scale = size > 1 ? 1 / size : 1;
+  c.radar.x = x * scale; c.radar.y = y * scale;
 }
 
 /** How far the screen leans back, in degrees: 90 lying flat face-up, 0 standing upright. Works sideways or upright. */

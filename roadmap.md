@@ -1,4 +1,6 @@
 # Current work
+- [x] Radar asteroid avoidance: oncoming rocks are highlighted, the active warning is pinned on the dashboard radar, and dragging the radar steers the ship; release recenters. Unit tests and a phone-sized browser drag/warning check passed.
+- [x] Explore and regular local flights: solid-object crashes explode, four asteroid hits destroy a fresh ship, a three-second wormhole respawn restores the craft, and fast-flight asteroid warnings point to the rock. Focused tests and phone-sized browser checks passed; referee-owned shared-match respawns remain in the shared-match next step.
 - [x] Public Explore entry keeps craft selection open until the visitor launches; the lower launch button uses Explore and the chosen craft. Regression tests and phone-sized browser check passed; country-specific feed returns still resume flight.
 - [x] Globe screen: one-tap BACK returns from idle and to the last customer page; checked on phone and desktop without private records.
 - [x] Show the earlier Brazil, United States and Japan full country-color skies for comparison; current galaxy stays pink.

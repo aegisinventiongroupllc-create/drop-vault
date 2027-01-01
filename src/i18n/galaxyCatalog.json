@@ -252,7 +252,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vuela a la baliza dorada para recogerla y llévala a cualquier plataforma de recarga. Entrega 3 balizas para ganar.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA A BORDO: VUELA A UNA PLATAFORMA DE RECARGA",
     "BACK TO MY DTT PROFILE": "VOLVER A MI PERFIL DTT",
-    "REAL PILOTS IN THIS FIGHT": "PILOTOS REALES EN ESTE COMBATE"
+    "REAL PILOTS IN THIS FIGHT": "PILOTOS REALES EN ESTE COMBATE",
+    "You crashed into a solid object.": "Chocaste contra un objeto sólido.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDE ADELANTE · DISPARA",
+    "WORMHOLE RESPAWN": "REAPARICIÓN EN EL AGUJERO DE GUSANO",
+    "DRAG RADAR TO STEER": "ARRASTRA EL RADAR PARA DIRIGIR"
   },
   "pt": {
     "A LOOK AT WHAT'S COMING": "UMA PRÉVIA DO QUE VEM AÍ",
@@ -507,7 +511,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Voe até o farol dourado para pegá-lo e leve-o a qualquer plataforma de recarga. Entregue 3 faróis para vencer.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FAROL A BORDO: VOE ATÉ UMA PLATAFORMA DE RECARGA",
     "BACK TO MY DTT PROFILE": "VOLTAR AO MEU PERFIL DTT",
-    "REAL PILOTS IN THIS FIGHT": "PILOTOS REAIS NESTE COMBATE"
+    "REAL PILOTS IN THIS FIGHT": "PILOTOS REAIS NESTE COMBATE",
+    "You crashed into a solid object.": "Você colidiu com um objeto sólido.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDE À FRENTE · FOGO",
+    "WORMHOLE RESPAWN": "RETORNO PELO BURACO DE MINHOCA",
+    "DRAG RADAR TO STEER": "ARRASTE O RADAR PARA PILOTAR"
   },
   "fr": {
     "A LOOK AT WHAT'S COMING": "UN APERÇU DE CE QUI ARRIVE",
@@ -762,7 +770,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Volez jusqu'à la balise dorée pour la prendre, puis portez-la sur n'importe quelle plateforme de recharge. Livrez 3 balises pour gagner.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALISE À BORD : VOLEZ VERS UNE PLATEFORME DE RECHARGE",
     "BACK TO MY DTT PROFILE": "RETOUR À MON PROFIL DTT",
-    "REAL PILOTS IN THIS FIGHT": "PILOTES RÉELS DANS CE COMBAT"
+    "REAL PILOTS IN THIS FIGHT": "PILOTES RÉELS DANS CE COMBAT",
+    "You crashed into a solid object.": "Vous avez percuté un objet solide.",
+    "ASTEROID AHEAD · FIRE": "ASTÉROÏDE DEVANT · FEU",
+    "WORMHOLE RESPAWN": "RÉAPPARITION PAR LE TROU DE VER",
+    "DRAG RADAR TO STEER": "GLISSEZ LE RADAR POUR PILOTER"
   },
   "de": {
     "A LOOK AT WHAT'S COMING": "EIN BLICK AUF DAS, WAS KOMMT",
@@ -1017,7 +1029,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flieg zur goldenen Bake, um sie aufzunehmen, und bring sie auf eine beliebige Ladeplattform. Liefere 3 Baken ab, um zu gewinnen.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKE AN BORD: FLIEGE ZU EINER LADEPLATTFORM",
     "BACK TO MY DTT PROFILE": "ZURÜCK ZU MEINEM DTT-PROFIL",
-    "REAL PILOTS IN THIS FIGHT": "ECHTE PILOTEN IN DIESEM KAMPF"
+    "REAL PILOTS IN THIS FIGHT": "ECHTE PILOTEN IN DIESEM KAMPF",
+    "You crashed into a solid object.": "Du bist mit einem festen Objekt kollidiert.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID VORAUS · FEUER",
+    "WORMHOLE RESPAWN": "WURMLOCH-RÜCKKEHR",
+    "DRAG RADAR TO STEER": "ZIEHE ZUM STEUERN AM RADAR"
   },
   "it": {
     "A LOOK AT WHAT'S COMING": "UNO SGUARDO A CIÒ CHE ARRIVA",
@@ -1272,7 +1288,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vola al faro dorato per raccoglierlo, poi portalo su una qualsiasi piattaforma di ricarica. Consegna 3 fari per vincere.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FARO A BORDO: VOLA A UNA PIATTAFORMA DI RICARICA",
     "BACK TO MY DTT PROFILE": "TORNA AL MIO PROFILO DTT",
-    "REAL PILOTS IN THIS FIGHT": "PILOTI REALI IN QUESTO SCONTRO"
+    "REAL PILOTS IN THIS FIGHT": "PILOTI REALI IN QUESTO SCONTRO",
+    "You crashed into a solid object.": "Hai colpito un oggetto solido.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDE DAVANTI · FUOCO",
+    "WORMHOLE RESPAWN": "RITORNO DAL WORMHOLE",
+    "DRAG RADAR TO STEER": "TRASCINA IL RADAR PER GUIDARE"
   },
   "nl": {
     "A LOOK AT WHAT'S COMING": "EEN BLIK OP WAT KOMT",
@@ -1527,7 +1547,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg naar het gouden baken om het op te pakken en breng het naar een oplaadplatform. Lever 3 bakens af om te winnen.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NAAR EEN OPLAADPLATFORM",
     "BACK TO MY DTT PROFILE": "TERUG NAAR MIJN DTT-PROFIEL",
-    "REAL PILOTS IN THIS FIGHT": "ECHTE PILOTEN IN DIT GEVECHT"
+    "REAL PILOTS IN THIS FIGHT": "ECHTE PILOTEN IN DIT GEVECHT",
+    "You crashed into a solid object.": "Je botste tegen een vast object.",
+    "ASTEROID AHEAD · FIRE": "ASTEROÏDE VOORUIT · VUUR",
+    "WORMHOLE RESPAWN": "TERUGKEER VIA WORMGAT",
+    "DRAG RADAR TO STEER": "SLEEP AAN DE RADAR OM TE STUREN"
   },
   "ru": {
     "A LOOK AT WHAT'S COMING": "ВЗГЛЯД НА ТО, ЧТО БУДЕТ",
@@ -1782,7 +1806,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетите до золотого маяка, чтобы забрать его, затем доставьте на любую площадку подзарядки. Доставьте 3 маяка для победы.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТИТЕ К ПЛОЩАДКЕ ПОДЗАРЯДКИ",
     "BACK TO MY DTT PROFILE": "НАЗАД В МОЙ ПРОФИЛЬ DTT",
-    "REAL PILOTS IN THIS FIGHT": "РЕАЛЬНЫЕ ПИЛОТЫ В ЭТОМ БОЮ"
+    "REAL PILOTS IN THIS FIGHT": "РЕАЛЬНЫЕ ПИЛОТЫ В ЭТОМ БОЮ",
+    "You crashed into a solid object.": "Вы врезались в твёрдый объект.",
+    "ASTEROID AHEAD · FIRE": "АСТЕРОИД ВПЕРЕДИ · ОГОНЬ",
+    "WORMHOLE RESPAWN": "ВОЗВРАЩЕНИЕ ЧЕРЕЗ ЧЕРВОТОЧИНУ",
+    "DRAG RADAR TO STEER": "ТЯНИТЕ РАДАР, ЧТОБЫ УПРАВЛЯТЬ"
   },
   "pl": {
     "A LOOK AT WHAT'S COMING": "SPÓJRZ, CO NADCHODZI",
@@ -2037,7 +2065,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleć do złotego znacznika, by go zabrać, a potem zanieś go na dowolną platformę ładowania. Dostarcz 3 znaczniki, aby wygrać.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ZNACZNIK NA POKŁADZIE: LEĆ NA PLATFORMĘ ŁADOWANIA",
     "BACK TO MY DTT PROFILE": "WRÓĆ DO MOJEGO PROFILU DTT",
-    "REAL PILOTS IN THIS FIGHT": "PRAWDZIWI PILOCI W TEJ WALCE"
+    "REAL PILOTS IN THIS FIGHT": "PRAWDZIWI PILOCI W TEJ WALCE",
+    "You crashed into a solid object.": "Uderzyłeś w solidny obiekt.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDA PRZED TOBĄ · OGIEŃ",
+    "WORMHOLE RESPAWN": "POWRÓT PRZEZ TUNEL CZASOPRZESTRZENNY",
+    "DRAG RADAR TO STEER": "PRZECIĄGNIJ RADAR, ABY STEROWAĆ"
   },
   "uk": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЯД НА ТЕ, ЩО БУДЕ",
@@ -2292,7 +2324,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долетіть до золотого маяка, щоб забрати його, потім доставте на будь-який майданчик підзарядки. Доставте 3 маяки, щоб перемогти.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯК НА БОРТУ: ЛЕТІТЬ ДО МАЙДАНЧИКА ПІДЗАРЯДКИ",
     "BACK TO MY DTT PROFILE": "НАЗАД ДО МОГО ПРОФІЛЮ DTT",
-    "REAL PILOTS IN THIS FIGHT": "РЕАЛЬНІ ПІЛОТИ В ЦЬОМУ БОЮ"
+    "REAL PILOTS IN THIS FIGHT": "РЕАЛЬНІ ПІЛОТИ В ЦЬОМУ БОЮ",
+    "You crashed into a solid object.": "Ви врізалися в твердий об'єкт.",
+    "ASTEROID AHEAD · FIRE": "АСТЕРОЇД ПОПЕРЕДУ · ВОГОНЬ",
+    "WORMHOLE RESPAWN": "ПОВЕРНЕННЯ ЧЕРЕЗ ЧЕРВОТОЧИНУ",
+    "DRAG RADAR TO STEER": "ТЯГНІТЬ РАДАР, ЩОБ КЕРУВАТИ"
   },
   "tr": {
     "A LOOK AT WHAT'S COMING": "GELECEK OLANA BİR BAKIŞ",
@@ -2547,7 +2583,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Altın işarete uçup onu al, sonra herhangi bir şarj pistine taşı. Kazanmak için 3 işaret teslim et.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "İŞARET UÇAKTA: BİR ŞARJ PİSTİNE UÇ",
     "BACK TO MY DTT PROFILE": "DTT PROFİLİME DÖN",
-    "REAL PILOTS IN THIS FIGHT": "BU SAVAŞTAKİ GERÇEK PİLOTLAR"
+    "REAL PILOTS IN THIS FIGHT": "BU SAVAŞTAKİ GERÇEK PİLOTLAR",
+    "You crashed into a solid object.": "Katı bir nesneye çarptın.",
+    "ASTEROID AHEAD · FIRE": "ÖNDE ASTEROID · ATEŞ",
+    "WORMHOLE RESPAWN": "SOLUCAN DELİĞİNDEN DÖNÜŞ",
+    "DRAG RADAR TO STEER": "YÖNLENDİRMEK İÇİN RADARI SÜRÜKLE"
   },
   "ar": {
     "A LOOK AT WHAT'S COMING": "نظرة على ما هو قادم",
@@ -2802,7 +2842,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "طِر إلى المنارة الذهبية لالتقاطها ثم احملها إلى أي منصة إعادة شحن. سلّم 3 منارات لتفوز.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "المنارة معك: طِر إلى منصة إعادة الشحن",
     "BACK TO MY DTT PROFILE": "العودة إلى ملفي في DTT",
-    "REAL PILOTS IN THIS FIGHT": "طيارون حقيقيون في هذه المعركة"
+    "REAL PILOTS IN THIS FIGHT": "طيارون حقيقيون في هذه المعركة",
+    "You crashed into a solid object.": "لقد اصطدمت بجسم صلب.",
+    "ASTEROID AHEAD · FIRE": "كويكب أمامك · أطلق النار",
+    "WORMHOLE RESPAWN": "العودة عبر الثقب الدودي",
+    "DRAG RADAR TO STEER": "اسحب الرادار للتوجيه"
   },
   "he": {
     "A LOOK AT WHAT'S COMING": "הצצה למה שמגיע",
@@ -3057,7 +3101,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "טוסו אל המשואה הזהובה כדי לאסוף אותה, ואז שאו אותה אל כל משטח טעינה. מסרו 3 משואות כדי לנצח.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "המשואה אצלכם: טוסו אל משטח טעינה",
     "BACK TO MY DTT PROFILE": "חזרה לפרופיל ה-DTT שלי",
-    "REAL PILOTS IN THIS FIGHT": "טייסים אמיתיים בקרב הזה"
+    "REAL PILOTS IN THIS FIGHT": "טייסים אמיתיים בקרב הזה",
+    "You crashed into a solid object.": "התנגשת בעצם מוצק.",
+    "ASTEROID AHEAD · FIRE": "אסטרואיד לפניך · ירי",
+    "WORMHOLE RESPAWN": "חזרה דרך חור התולעת",
+    "DRAG RADAR TO STEER": "גרור את הרדאר כדי לטוס"
   },
   "hi": {
     "A LOOK AT WHAT'S COMING": "आने वाले की एक झलक",
@@ -3312,7 +3360,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "सुनहरे बीकन तक उड़कर उसे उठाएँ, फिर किसी भी रिचार्ज पैड पर ले जाएँ। जीतने के लिए 3 बीकन पहुँचाएँ।",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "बीकन आपके पास: रिचार्ज पैड तक उड़ें",
     "BACK TO MY DTT PROFILE": "मेरी DTT प्रोफ़ाइल पर वापस जाएँ",
-    "REAL PILOTS IN THIS FIGHT": "इस लड़ाई में असली पायलट"
+    "REAL PILOTS IN THIS FIGHT": "इस लड़ाई में असली पायलट",
+    "You crashed into a solid object.": "आप एक ठोस वस्तु से टकरा गए।",
+    "ASTEROID AHEAD · FIRE": "आगे क्षुद्रग्रह · गोली चलाएँ",
+    "WORMHOLE RESPAWN": "वर्महोल से पुनः प्रवेश",
+    "DRAG RADAR TO STEER": "रडार को खींचकर दिशा बदलें"
   },
   "zh-cn": {
     "A LOOK AT WHAT'S COMING": "抢先看看即将到来的内容",
@@ -3567,7 +3619,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飞到金色信标处将其拾取，然后带到任意充能平台。送达 3 个信标即可获胜。",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信标已到手：飞往充能平台",
     "BACK TO MY DTT PROFILE": "返回我的 DTT 个人资料",
-    "REAL PILOTS IN THIS FIGHT": "本场战斗中的真实飞行员"
+    "REAL PILOTS IN THIS FIGHT": "本场战斗中的真实飞行员",
+    "You crashed into a solid object.": "你撞上了坚固物体。",
+    "ASTEROID AHEAD · FIRE": "前方小行星 · 开火",
+    "WORMHOLE RESPAWN": "虫洞重生",
+    "DRAG RADAR TO STEER": "拖动雷达来转向"
   },
   "ko": {
     "A LOOK AT WHAT'S COMING": "곧 만나게 될 모습 미리 보기",
@@ -3822,7 +3878,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "금색 비콘으로 날아가 획득한 뒤 아무 충전 패드로 운반하세요. 비콘 3개를 전달하면 승리합니다.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "비콘 획득: 충전 패드로 비행하세요",
     "BACK TO MY DTT PROFILE": "내 DTT 프로필로 돌아가기",
-    "REAL PILOTS IN THIS FIGHT": "이 전투의 실제 파일럿"
+    "REAL PILOTS IN THIS FIGHT": "이 전투의 실제 파일럿",
+    "You crashed into a solid object.": "단단한 물체와 충돌했습니다.",
+    "ASTEROID AHEAD · FIRE": "전방 소행성 · 발사",
+    "WORMHOLE RESPAWN": "웜홀 재출격",
+    "DRAG RADAR TO STEER": "레이더를 끌어 조종하세요"
   },
   "ja": {
     "A LOOK AT WHAT'S COMING": "これから登場する内容を先取り",
@@ -4077,7 +4137,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "金色のビーコンまで飛んで回収し、好きなリチャージパッドへ運びましょう。ビーコンを3個届ければ勝利です。",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ビーコン回収：リチャージパッドへ飛べ",
     "BACK TO MY DTT PROFILE": "自分のDTTプロフィールに戻る",
-    "REAL PILOTS IN THIS FIGHT": "この戦闘の実在パイロット"
+    "REAL PILOTS IN THIS FIGHT": "この戦闘の実在パイロット",
+    "You crashed into a solid object.": "固い物体に衝突しました。",
+    "ASTEROID AHEAD · FIRE": "前方に小惑星 · 発射",
+    "WORMHOLE RESPAWN": "ワームホールから復帰",
+    "DRAG RADAR TO STEER": "レーダーをドラッグして操縦"
   },
   "id": {
     "A LOOK AT WHAT'S COMING": "SEKILAS TENTANG YANG AKAN DATANG",
@@ -4332,7 +4396,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, lalu bawa ke landasan isi ulang mana pun. Antarkan 3 suar untuk menang.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE LANDASAN ISI ULANG",
     "BACK TO MY DTT PROFILE": "KEMBALI KE PROFIL DTT SAYA",
-    "REAL PILOTS IN THIS FIGHT": "PILOT ASLI DI PERTEMPURAN INI"
+    "REAL PILOTS IN THIS FIGHT": "PILOT ASLI DI PERTEMPURAN INI",
+    "You crashed into a solid object.": "Kamu menabrak benda padat.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID DI DEPAN · TEMBAK",
+    "WORMHOLE RESPAWN": "MUNCUL KEMBALI DI LUBANG CACING",
+    "DRAG RADAR TO STEER": "SERET RADAR UNTUK MENGARAHKAN"
   },
   "vi": {
     "A LOOK AT WHAT'S COMING": "XEM TRƯỚC ĐIỀU SẮP ĐẾN",
@@ -4587,7 +4655,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Bay đến đèn hiệu vàng để nhặt, rồi mang nó tới bất kỳ bãi nạp năng lượng nào. Giao 3 đèn hiệu để thắng.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ĐÃ CÓ ĐÈN HIỆU: BAY ĐẾN BÃI NẠP NĂNG LƯỢNG",
     "BACK TO MY DTT PROFILE": "QUAY LẠI HỒ SƠ DTT CỦA TÔI",
-    "REAL PILOTS IN THIS FIGHT": "PHI CÔNG THẬT TRONG TRẬN NÀY"
+    "REAL PILOTS IN THIS FIGHT": "PHI CÔNG THẬT TRONG TRẬN NÀY",
+    "You crashed into a solid object.": "Bạn đã đâm vào một vật thể rắn.",
+    "ASTEROID AHEAD · FIRE": "TIỂU HÀNH TINH PHÍA TRƯỚC · BẮN",
+    "WORMHOLE RESPAWN": "HỒI SINH QUA LỖ SÂU",
+    "DRAG RADAR TO STEER": "KÉO RA-ĐA ĐỂ ĐIỀU KHIỂN"
   },
   "zh-tw": {
     "A LOOK AT WHAT'S COMING": "搶先看看即將到來的內容",
@@ -4842,7 +4914,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "飛到金色信標處將其拾取，然後帶到任意充能平台。送達 3 個信標即可獲勝。",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "信標已到手：飛往充能平台",
     "BACK TO MY DTT PROFILE": "返回我的 DTT 個人檔案",
-    "REAL PILOTS IN THIS FIGHT": "本場戰鬥中的真實飛行員"
+    "REAL PILOTS IN THIS FIGHT": "本場戰鬥中的真實飛行員",
+    "You crashed into a solid object.": "你撞上了堅固物體。",
+    "ASTEROID AHEAD · FIRE": "前方小行星 · 開火",
+    "WORMHOLE RESPAWN": "蟲洞重生",
+    "DRAG RADAR TO STEER": "拖動雷達來轉向"
   },
   "th": {
     "A LOOK AT WHAT'S COMING": "ชมก่อนสิ่งที่กำลังจะมา",
@@ -5097,7 +5173,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "บินไปที่บีคอนสีทองเพื่อเก็บ แล้วนำไปยังแท่นชาร์จใดก็ได้ ส่งบีคอนให้ครบ 3 อันเพื่อชนะ",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "ได้บีคอนแล้ว: บินไปแท่นชาร์จ",
     "BACK TO MY DTT PROFILE": "กลับไปที่โปรไฟล์ DTT ของฉัน",
-    "REAL PILOTS IN THIS FIGHT": "นักบินจริงในการต่อสู้นี้"
+    "REAL PILOTS IN THIS FIGHT": "นักบินจริงในการต่อสู้นี้",
+    "You crashed into a solid object.": "คุณชนกับวัตถุแข็ง",
+    "ASTEROID AHEAD · FIRE": "ดาวเคราะห์น้อยข้างหน้า · ยิง",
+    "WORMHOLE RESPAWN": "กลับมาผ่านวอร์มโฮล",
+    "DRAG RADAR TO STEER": "ลากเรดาร์เพื่อควบคุม"
   },
   "ms": {
     "A LOOK AT WHAT'S COMING": "SEKILAS PANDANG APA YANG AKAN DATANG",
@@ -5352,7 +5432,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Terbang ke suar emas untuk mengambilnya, kemudian bawa ke mana-mana pad cas semula. Hantar 3 suar untuk menang.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SUAR DI TANGAN: TERBANG KE PAD CAS SEMULA",
     "BACK TO MY DTT PROFILE": "KEMBALI KE PROFIL DTT SAYA",
-    "REAL PILOTS IN THIS FIGHT": "JURUTERBANG SEBENAR DALAM PERTEMPURAN INI"
+    "REAL PILOTS IN THIS FIGHT": "JURUTERBANG SEBENAR DALAM PERTEMPURAN INI",
+    "You crashed into a solid object.": "Anda terlanggar objek padat.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID DI HADAPAN · TEMBAK",
+    "WORMHOLE RESPAWN": "KEMBALI MELALUI LUBANG CACING",
+    "DRAG RADAR TO STEER": "SERET RADAR UNTUK MENGEMUDI"
   },
   "sv": {
     "A LOOK AT WHAT'S COMING": "EN TITT PÅ VAD SOM KOMMER",
@@ -5607,7 +5691,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyg till den gyllene fyren för att plocka upp den och bär den sedan till valfri laddplatta. Leverera 3 fyrar för att vinna.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYREN OMBORD: FLYG TILL EN LADDPLATTA",
     "BACK TO MY DTT PROFILE": "TILLBAKA TILL MIN DTT-PROFIL",
-    "REAL PILOTS IN THIS FIGHT": "RIKTIGA PILOTER I DEN HÄR STRIDEN"
+    "REAL PILOTS IN THIS FIGHT": "RIKTIGA PILOTER I DEN HÄR STRIDEN",
+    "You crashed into a solid object.": "Du flög in i ett fast objekt.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID FRAMFÖR · ELDA",
+    "WORMHOLE RESPAWN": "ÅTERKOMST GENOM MALHÅL",
+    "DRAG RADAR TO STEER": "DRA I RADARN FÖR ATT STYRA"
   },
   "no": {
     "A LOOK AT WHAT'S COMING": "ET BLIKK PÅ DET SOM KOMMER",
@@ -5862,7 +5950,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Fly til det gylne fyret for å plukke det opp, og bær det til en hvilken som helst ladeplattform. Lever 3 fyr for å vinne.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLY TIL EN LADEPLATTFORM",
     "BACK TO MY DTT PROFILE": "TILBAKE TIL MIN DTT-PROFIL",
-    "REAL PILOTS IN THIS FIGHT": "EKTE PILOTER I DENNE KAMPEN"
+    "REAL PILOTS IN THIS FIGHT": "EKTE PILOTER I DENNE KAMPEN",
+    "You crashed into a solid object.": "Du fløy inn i et fast objekt.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDE FORAN · SKYT",
+    "WORMHOLE RESPAWN": "TILBAKE I ORMEHUL",
+    "DRAG RADAR TO STEER": "Dra i radaren for å styre"
   },
   "tl": {
     "A LOOK AT WHAT'S COMING": "SILIP SA PAPARATING",
@@ -6117,7 +6209,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lumipad sa gintong beacon para kunin ito, tapos dalhin sa alinmang recharge pad. Maghatid ng 3 beacon para manalo.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "HAWAK ANG BEACON: LUMIPAD SA RECHARGE PAD",
     "BACK TO MY DTT PROFILE": "BUMALIK SA AKING DTT PROFILE",
-    "REAL PILOTS IN THIS FIGHT": "MGA TOTOONG PILOTO SA LABANG ITO"
+    "REAL PILOTS IN THIS FIGHT": "MGA TOTOONG PILOTO SA LABANG ITO",
+    "You crashed into a solid object.": "Bumangga ka sa solidong bagay.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID SA HARAP · PAPUTOK",
+    "WORMHOLE RESPAWN": "MULING PAGBALIK SA WORMHOLE",
+    "DRAG RADAR TO STEER": "HILAHIN ANG RADAR PARA MAGMANEHO"
   },
   "da": {
     "A LOOK AT WHAT'S COMING": "ET KIG PÅ DET, DER KOMMER",
@@ -6372,7 +6468,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Flyv til det gyldne fyr for at samle det op, og bær det til en vilkårlig ladeplatform. Aflever 3 fyr for at vinde.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "FYRET OM BORD: FLYV TIL EN LADEPLATFORM",
     "BACK TO MY DTT PROFILE": "TILBAGE TIL MIN DTT-PROFIL",
-    "REAL PILOTS IN THIS FIGHT": "RIGTIGE PILOTER I DENNE KAMP"
+    "REAL PILOTS IN THIS FIGHT": "RIGTIGE PILOTER I DENNE KAMP",
+    "You crashed into a solid object.": "Du fløj ind i et fast objekt.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDE FORAN · SKYD",
+    "WORMHOLE RESPAWN": "GENOPSTÅR I ORMEHUL",
+    "DRAG RADAR TO STEER": "TRÆK I RADAREN FOR AT STYRE"
   },
   "fi": {
     "A LOOK AT WHAT'S COMING": "KURKISTUS TULEVAAN",
@@ -6627,7 +6727,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Lennä kultaiselle majakalle poimiaksesi sen ja vie se mille tahansa latausalustalle. Toimita 3 majakkaa voittaaksesi.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJAKKA MUKANA: LENNÄ LATAUSALUSTALLE",
     "BACK TO MY DTT PROFILE": "TAKAISIN DTT-PROFIILIINI",
-    "REAL PILOTS IN THIS FIGHT": "OIKEAT LENTÄJÄT TÄSSÄ TAISTELUSSA"
+    "REAL PILOTS IN THIS FIGHT": "OIKEAT LENTÄJÄT TÄSSÄ TAISTELUSSA",
+    "You crashed into a solid object.": "Törmäsit kiinteään esineeseen.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDI EDESSÄ · AMMU",
+    "WORMHOLE RESPAWN": "MADONREIÄN PALUU",
+    "DRAG RADAR TO STEER": "VEDÄ RADARIA OHJATAKSESI"
   },
   "el": {
     "A LOOK AT WHAT'S COMING": "ΜΙΑ ΜΑΤΙΑ ΣΕ ΑΥΤΟ ΠΟΥ ΕΡΧΕΤΑΙ",
@@ -6882,7 +6986,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Πέτα στον χρυσό φάρο για να τον πάρεις και μετά μετάφερέ τον σε οποιαδήποτε πλατφόρμα φόρτισης. Παράδωσε 3 φάρους για να κερδίσεις.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "Ο ΦΑΡΟΣ ΜΑΖΙ ΣΟΥ: ΠΕΤΑ ΣΕ ΠΛΑΤΦΟΡΜΑ ΦΟΡΤΙΣΗΣ",
     "BACK TO MY DTT PROFILE": "ΠΙΣΩ ΣΤΟ ΠΡΟΦΙΛ ΜΟΥ ΣΤΟ DTT",
-    "REAL PILOTS IN THIS FIGHT": "ΠΡΑΓΜΑΤΙΚΟΙ ΠΙΛΟΤΟΙ ΣΕ ΑΥΤΗ ΤΗ ΜΑΧΗ"
+    "REAL PILOTS IN THIS FIGHT": "ΠΡΑΓΜΑΤΙΚΟΙ ΠΙΛΟΤΟΙ ΣΕ ΑΥΤΗ ΤΗ ΜΑΧΗ",
+    "You crashed into a solid object.": "Συγκρούστηκες με στερεό αντικείμενο.",
+    "ASTEROID AHEAD · FIRE": "ΑΣΤΕΡΟΕΙΔΗΣ ΜΠΡΟΣΤΑ · ΠΥΡ",
+    "WORMHOLE RESPAWN": "ΕΠΙΣΤΡΟΦΗ ΑΠΟ ΣΚΩΛΗΚΟΤΡΥΠΑ",
+    "DRAG RADAR TO STEER": "ΣΎΡΕ ΤΟ ΡΑΝΤΆΡ ΓΙΑ ΝΑ ΚΑΤΕΥΘΎΝΕΙΣ"
   },
   "cs": {
     "A LOOK AT WHAT'S COMING": "POHLED NA TO, CO PŘIJDE",
@@ -7137,7 +7245,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleť k zlatému majáku a seber ho, pak ho dones na kteroukoli dobíjecí plošinu. Doruč 3 majáky a vyhraješ.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "MAJÁK NA PALUBĚ: LEŤ NA DOBÍJECÍ PLOŠINU",
     "BACK TO MY DTT PROFILE": "ZPĚT NA MŮJ PROFIL DTT",
-    "REAL PILOTS IN THIS FIGHT": "SKUTEČNÍ PILOTI V TOMTO BOJI"
+    "REAL PILOTS IN THIS FIGHT": "SKUTEČNÍ PILOTI V TOMTO BOJI",
+    "You crashed into a solid object.": "Narazil jsi do pevného objektu.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID PŘED TEBOU · STŘEL",
+    "WORMHOLE RESPAWN": "NÁVRAT ČERVÍ DÍROU",
+    "DRAG RADAR TO STEER": "TAŽENÍM RADARU ŘIĎ LET"
   },
   "ro": {
     "A LOOK AT WHAT'S COMING": "O PRIVIRE LA CE URMEAZĂ",
@@ -7392,7 +7504,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Zboară la baliza aurie ca să o iei, apoi du-o pe orice platformă de reîncărcare. Livrează 3 balize ca să câștigi.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BALIZA LA BORD: ZBOARĂ LA O PLATFORMĂ DE REÎNCĂRCARE",
     "BACK TO MY DTT PROFILE": "ÎNAPOI LA PROFILUL MEU DTT",
-    "REAL PILOTS IN THIS FIGHT": "PILOȚI REALI ÎN ACEASTĂ LUPTĂ"
+    "REAL PILOTS IN THIS FIGHT": "PILOȚI REALI ÎN ACEASTĂ LUPTĂ",
+    "You crashed into a solid object.": "Te-ai lovit de un obiect solid.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID ÎN FAȚĂ · FOC",
+    "WORMHOLE RESPAWN": "REVENIRE PRIN GÂURĂ DE VIEME",
+    "DRAG RADAR TO STEER": "TRAGE DE RADAR PENTRU A PILOTA"
   },
   "hu": {
     "A LOOK AT WHAT'S COMING": "PILLANTÁS ARRA, AMI JÖN",
@@ -7647,7 +7763,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Repülj az arany jeladóhoz, hogy felvedd, majd vidd bármelyik töltőplatformra. Szállíts le 3 jeladót a győzelemhez.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "JELADÓ A FEDÉLZETEN: REPÜLJ EGY TÖLTŐPLATFORMRA",
     "BACK TO MY DTT PROFILE": "VISSZA A DTT-PROFILOMHOZ",
-    "REAL PILOTS IN THIS FIGHT": "VALÓDI PILÓTÁK EBBEN A HARCBAN"
+    "REAL PILOTS IN THIS FIGHT": "VALÓDI PILÓTÁK EBBEN A HARCBAN",
+    "You crashed into a solid object.": "Egy szilárd tárgyba repültél.",
+    "ASTEROID AHEAD · FIRE": "ASZTEROIDA ELŐTTED · TŰZ",
+    "WORMHOLE RESPAWN": "VISSZATÉRÉS A FÉREGJÁRATON",
+    "DRAG RADAR TO STEER": "A RADAR HÚZÁSÁVAL IRÁNYÍTS"
   },
   "bg": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД КЪМ ТОВА, КОЕТО ПРЕДСТОИ",
@@ -7902,7 +8022,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Лети до златния маяк, за да го вземеш, после го занеси на която и да е зарядна площадка. Достави 3 маяка, за да победиш.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "МАЯКЪТ Е НА БОРДА: ЛЕТИ КЪМ ЗАРЯДНА ПЛОЩАДКА",
     "BACK TO MY DTT PROFILE": "НАЗАД КЪМ МОЯ DTT ПРОФИЛ",
-    "REAL PILOTS IN THIS FIGHT": "ИСТИНСКИ ПИЛОТИ В ТАЗИ БИТКА"
+    "REAL PILOTS IN THIS FIGHT": "ИСТИНСКИ ПИЛОТИ В ТАЗИ БИТКА",
+    "You crashed into a solid object.": "Блъснахте се в твърд обект.",
+    "ASTEROID AHEAD · FIRE": "АСТЕРОИД ОТПРЕД · СТРЕЛЯЙТЕ",
+    "WORMHOLE RESPAWN": "ВРЪЩАНЕ ПРЕЗ ЧЕРВЕЯ",
+    "DRAG RADAR TO STEER": "ПЛЪЗНИ РАДАРА, ЗА ДА УПРАВЛЯВАШ"
   },
   "sr": {
     "A LOOK AT WHAT'S COMING": "ПОГЛЕД НА ОНО ШТО ДОЛАЗИ",
@@ -8157,7 +8281,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Долети до златног светионика да га покупиш, па га однеси на било коју платформу за пуњење. Достави 3 светионика за победу.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "СВЕТИОНИК ЈЕ КОД ТЕБЕ: ЛЕТИ ДО ПЛАТФОРМЕ ЗА ПУЊЕЊЕ",
     "BACK TO MY DTT PROFILE": "НАЗАД НА МОЈ DTT ПРОФИЛ",
-    "REAL PILOTS IN THIS FIGHT": "ПРАВИ ПИЛОТИ У ОВОЈ БОРБИ"
+    "REAL PILOTS IN THIS FIGHT": "ПРАВИ ПИЛОТИ У ОВОЈ БОРБИ",
+    "You crashed into a solid object.": "Ударили сте у чврст објекат.",
+    "ASTEROID AHEAD · FIRE": "АСТЕРОИД ИСПРЕД · ВАТРА",
+    "WORMHOLE RESPAWN": "ПОВРАТАК КРОЗ ЦРВОТОЧИНУ",
+    "DRAG RADAR TO STEER": "PREVUCI RADAR DA UPRAVLJAŠ"
   },
   "hr": {
     "A LOOK AT WHAT'S COMING": "POGLED NA ONO ŠTO DOLAZI",
@@ -8412,7 +8540,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Doleti do zlatnog svjetionika da ga pokupiš, pa ga odnesi na bilo koju platformu za punjenje. Dostavi 3 svjetionika za pobjedu.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "SVJETIONIK JE KOD TEBE: LETI DO PLATFORME ZA PUNJENJE",
     "BACK TO MY DTT PROFILE": "NATRAG NA MOJ DTT PROFIL",
-    "REAL PILOTS IN THIS FIGHT": "STVARNI PILOTI U OVOJ BORBI"
+    "REAL PILOTS IN THIS FIGHT": "STVARNI PILOTI U OVOJ BORBI",
+    "You crashed into a solid object.": "Udarili ste u čvrsti objekt.",
+    "ASTEROID AHEAD · FIRE": "ASTEROID ISPRED · PALJBA",
+    "WORMHOLE RESPAWN": "POVRATAK KROZ CRVOTOČINU",
+    "DRAG RADAR TO STEER": "POVUCI RADAR ZA UPRAVLJANJE"
   },
   "af": {
     "A LOOK AT WHAT'S COMING": "'N BLIK OP WAT KOM",
@@ -8667,7 +8799,11 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Vlieg na die goue baken om dit op te tel, en dra dit dan na enige herlaaiblad. Lewer 3 bakens af om te wen.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "BAKEN AAN BOORD: VLIEG NA 'N HERLAAIBLAD",
     "BACK TO MY DTT PROFILE": "TERUG NA MY DTT-PROFIEL",
-    "REAL PILOTS IN THIS FIGHT": "REGTE VLIEËNIERS IN HIERDIE GEVEG"
+    "REAL PILOTS IN THIS FIGHT": "REGTE VLIEËNIERS IN HIERDIE GEVEG",
+    "You crashed into a solid object.": "Jy het in 'n soliede voorwerp vasgevlieg.",
+    "ASTEROID AHEAD · FIRE": "ASTEROÏDE VOOR · VUUR",
+    "WORMHOLE RESPAWN": "WURMGAT-HERLEVING",
+    "DRAG RADAR TO STEER": "SLEEP DIE RADAR OM TE STUUR"
   },
   "sw": {
     "A LOOK AT WHAT'S COMING": "MTAZAMO WA KINACHOKUJA",
@@ -8922,6 +9058,10 @@
     "Fly to the gold beacon to pick it up, then carry it onto any recharge pad. Deliver 3 beacons to win.": "Ruka hadi mnara wa dhahabu ili kuuchukua, kisha uubebe hadi kituo chochote cha kuchaji. Wasilisha minara 3 ili kushinda.",
     "BEACON ON BOARD: FLY TO A RECHARGE PAD": "UNA MNARA: RUKA HADI KITUO CHA KUCHAJI",
     "BACK TO MY DTT PROFILE": "RUDI KWENYE WASIFU WANGU WA DTT",
-    "REAL PILOTS IN THIS FIGHT": "MARUBANI HALISI KATIKA PAMBANO HILI"
+    "REAL PILOTS IN THIS FIGHT": "MARUBANI HALISI KATIKA PAMBANO HILI",
+    "You crashed into a solid object.": "Umegonga kitu imara.",
+    "ASTEROID AHEAD · FIRE": "ASTEROIDI MBELE · RISWA",
+    "WORMHOLE RESPAWN": "KURUDI KUPITIA WORMHOLE",
+    "DRAG RADAR TO STEER": "BURUTA RADARI KUELEKEZA"
   }
 }

@@ -174,7 +174,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
   const wingman = useRef<THREE.Mesh>(null), linkBubble = useRef<THREE.Mesh>(null);
   const glows = useRef<THREE.Points>(null), sparks = useRef<THREE.Points>(null), dust = useRef<THREE.LineSegments>(null);
   const shieldBar = useRef<THREE.Mesh>(null), hullBar = useRef<THREE.Mesh>(null), heatBar = useRef<THREE.Mesh>(null), throttleBar = useRef<THREE.Mesh>(null);
-  const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
+  const pins = useRef<THREE.Group>(null), gunFlash = useRef<THREE.Group>(null), bracket = useRef<THREE.Mesh>(null), hazard = useRef<THREE.Sprite>(null), flash = useRef<THREE.Mesh>(null), cabin = useRef<THREE.PointLight>(null), radar = useRef<THREE.Group>(null);
   const muzzles = useRef<(THREE.Sprite | null)[]>([]), rings = useRef<(THREE.Sprite | null)[]>([]), torpRings = useRef<(THREE.Sprite | null)[]>([]), torpGlows = useRef<(THREE.Sprite | null)[]>([]), tiles = useRef<(THREE.Mesh | null)[]>([]), pips = useRef<(THREE.Mesh | null)[]>([]);
   const hitConfirm = useRef<THREE.Group>(null);
   const memo = useRef({ ready: false, baseFov: 60, kick: 0, speed: 45, dashKey: "", flagVersion: -1, aerial: false, puff: 0, watching: false, contact: 0, kill: false, linked: false, dockT: 0, zoom: 0 });
@@ -302,7 +302,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     m.aerial = aerial;
     fxShake.v = Math.max(0, fxShake.v - dt * 1.7);
     // The cockpit shows only while flying: the start and end cards sit on open space.
-    if (cockpit.current) cockpit.current.visible = !aerial && live;
+    if (cockpit.current) cockpit.current.visible = !aerial && (live || !!s.respawn);
     if (ship.current) {
       ship.current.visible = aerial && s.phase !== "down" && m.zoom < 0.45;
       ship.current.position.set(s.pos.x + ahead.x * CHASE_LEAD, s.pos.y + ahead.y * CHASE_LEAD, s.pos.z + ahead.z * CHASE_LEAD); ship.current.quaternion.copy(shipQ);
@@ -561,6 +561,17 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
         paint.color.copy(!s.armed ? tools.seeking : s.lock >= 1 ? tools.locked : tools.tracking); paint.opacity = s.armed ? 1 : 0.4;
       }
     }
+    // A fast-flight asteroid warning is attached to the rock itself, so the pilot can shoot the thing being marked.
+    if (hazard.current) {
+      const warning = s.hazard;
+      hazard.current.visible = !!warning && live;
+      if (warning) {
+        const gap = v.set(warning.pos.x - s.pos.x, warning.pos.y - s.pos.y, warning.pos.z - s.pos.z).length();
+        hazard.current.position.set(warning.pos.x, warning.pos.y, warning.pos.z);
+        hazard.current.scale.setScalar(Math.max(28, Math.min(180, gap * 0.08)));
+        (hazard.current.material as THREE.SpriteMaterial).opacity = calm ? 0.9 : 0.72 + 0.28 * Math.sin(s.t * 6);
+      }
+    }
 
     // Dashboard instruments.
     if (shieldBar.current) shieldBar.current.scale.x = Math.max(0.001, s.shield / s.ship.shield);
@@ -767,6 +778,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       <pointsMaterial map={art.dot} vertexColors size={4.2} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </points>
     <mesh ref={bracket} visible={false} renderOrder={5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={art.lock} transparent depthTest={false} depthWrite={false} toneMapped={false} /></mesh>
+    <sprite ref={hazard} visible={false} renderOrder={6}><spriteMaterial map={art.lock} color="#ffb020" transparent opacity={0.9} depthTest={false} depthWrite={false} toneMapped={false} /></sprite>
     {/* Four clear contact ticks hug the existing target sight; no extra text or control clutter. */}
     <group name="combat-hit-confirm" ref={hitConfirm} visible={false} renderOrder={8}>
       <mesh geometry={art.contact}><meshBasicMaterial color="#ffffff" transparent depthTest={false} depthWrite={false} toneMapped={false} /></mesh>

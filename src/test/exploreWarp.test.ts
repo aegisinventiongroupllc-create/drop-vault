@@ -19,26 +19,26 @@ describe("explore flight and wormholes", () => {
     expect(WARP.pad.at.z).toBeGreaterThan(WARP.screen.z + WARP.wall.gap); expect(WARP.pad.at.z - WARP.screen.z).toBeLessThan(3000);
     expect(Math.abs(WARP.pad.at.y - WARP.screen.y)).toBeLessThan(WARP.wall.high);
   });
-  it("holds a craft off the feed board's face instead of letting it fly through, even at boost speed", () => {
+  it("destroys a craft that reaches the feed board, even at boost speed", () => {
     const s = explore(); s.pos = { x: WARP.screen.x + 900, y: WARP.screen.y, z: WARP.screen.z + 700 };
     for (let t = 0; t < 4; t += 1 / 60) stepDogfight(s, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, seeded());
-    expect(s.pos.z).toBeGreaterThanOrEqual(WARP.screen.z + WARP.wall.gap);
+    expect(s.phase).toBe("down"); expect(s.downedBy).toBe("solid"); expect(s.respawn?.total).toBe(DF.respawn);
     // Beside the board there is nothing in the way.
     const past = explore(); past.pos = { x: WARP.screen.x + WARP.wall.wide + 800, y: WARP.screen.y, z: WARP.screen.z + 700 };
     for (let t = 0; t < 4; t += 1 / 60) stepDogfight(past, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, seeded());
     expect(past.pos.z).toBeLessThan(WARP.screen.z);
   });
-  it("keeps a craft out of a parts ship's hull and above the landing deck, while landing on both stays in reach", () => {
-    const s = explore(), ship = SUPPLY.ships[0]; s.pos = { x: ship.x, y: ship.y, z: ship.z + 900 };
-    for (let t = 0; t < 6; t += 1 / 60) stepDogfight(s, { ...IDLE_INPUT, throttle: 1 }, 1 / 60, seeded());
-    const gap = Math.hypot(s.pos.x - ship.x, s.pos.y - ship.y, s.pos.z - ship.z);
-    expect(gap).toBeGreaterThanOrEqual(SUPPLY.hull - 1); expect(gap).toBeLessThan(SUPPLY.r);
-    // Diving straight down onto the pad: the craft comes to rest on the deck, inside the landing reach.
-    const down = explore(); down.pos = { x: WARP.pad.at.x, y: WARP.pad.at.y + 500, z: WARP.pad.at.z }; down.quat = { x: -Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
-    for (let t = 0; t < 6; t += 1 / 60) stepDogfight(down, { ...IDLE_INPUT, throttle: 1 }, 1 / 60, seeded());
-    expect(down.pos.y).toBeGreaterThan(WARP.pad.at.y - 30); expect(canLand(down)).toBe(true);
+  it("destroys a craft that reaches a parts ship or the landing deck", () => {
+    const s = explore(), ship = SUPPLY.ships[0]; s.pos = { ...ship };
+    stepDogfight(s, IDLE_INPUT, 1 / 60, seeded());
+    expect(s.phase).toBe("down"); expect(s.downedBy).toBe("solid");
+    // Diving straight down onto the pad is a crash too; landing remains available above the deck.
+    const down = explore(); down.pos = { x: WARP.pad.at.x, y: WARP.pad.at.y - 30, z: WARP.pad.at.z };
+    stepDogfight(down, IDLE_INPUT, 1 / 60, seeded());
+    expect(down.phase).toBe("down"); expect(down.downedBy).toBe("solid");
+    const above = explore(); above.pos = { ...WARP.pad.at }; expect(canLand(above)).toBe(true);
   });
-  it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
+  it("has no opponents and never ends by itself", () => {
     const s = explore(); run(s, 120);
     expect(s.enemies).toHaveLength(0); expect(s.torpedoes).toHaveLength(0); expect(s.debris).toHaveLength(0);
     expect(s.phase).toBe("fight"); expect(s.hull).toBe(s.ship.hull);
@@ -64,7 +64,7 @@ describe("explore flight and wormholes", () => {
   it("keeps asteroids drifting and tumbling while STOP holds the craft in place", () => {
     const s = newDogfight(seeded(), undefined, [], "explore");
     s.speed = 0; s.slide = 0;
-    s.rocks = [{ id: 1, pos: { ...s.pos, x: s.pos.x + 10 }, r: 14, hp: 3, spin: 0.2, seed: 0.25 }];
+    s.rocks = [{ id: 1, pos: { ...s.pos, x: s.pos.x + 100 }, r: 14, hp: 3, spin: 0.2, seed: 0.25 }];
     const ship = { ...s.pos }, rock = { ...s.rocks[0].pos }, startTime = s.t;
     for (let i = 0; i < 120; i++) stepDogfight(s, { ...IDLE_INPUT, brake: true }, 1 / 60, seeded());
     expect(s.speed).toBe(0); expect(s.pos).toEqual(ship);

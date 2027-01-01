@@ -554,20 +554,15 @@ describe("radar scope", () => {
 });
 
 describe("places the pilot can fly to", () => {
-  it("lets the fighter reach the globe and the station and slide around them, never through", () => {
+  it("destroys the fighter when it reaches the globe or the station", () => {
     for (const mark of Object.values(LANDMARKS)) {
       const s = quiet();
       // Start just outside, nose pointing a little off the centre, and fly at it for a while.
       s.pos = v3(mark.at.x + 40, mark.at.y, mark.at.z + mark.r + 200);
-      let closest = Infinity; const start = { ...s.pos };
-      for (let i = 0; i < 20 * 60; i++) {
+      for (let i = 0; i < 20 * 60 && s.phase === "fight"; i++) {
         stepDogfight(s, { ...IDLE_INPUT, throttle: 1 }, STEP, seeded());
-        closest = Math.min(closest, length(v3(s.pos.x - mark.at.x, s.pos.y - mark.at.y, s.pos.z - mark.at.z)));
       }
-      expect(closest).toBeGreaterThanOrEqual(mark.r - 0.001);
-      expect(closest).toBeLessThan(mark.r + 1);
-      // It kept moving round the outside instead of stopping dead.
-      expect(s.pos.z).toBeLessThan(start.z - mark.r);
+      expect(s.phase).toBe("down"); expect(s.downedBy).toBe("solid"); expect(s.respawn?.total).toBe(DF.respawn);
     }
   });
 });

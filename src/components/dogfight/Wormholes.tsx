@@ -197,7 +197,7 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
   const root = useRef<THREE.Group>(null), gates = useRef<(THREE.Group | null)[]>([]), place = useRef<THREE.Group>(null), tv = useRef<THREE.Group>(null), tunnel = useRef<THREE.Group>(null), flash = useRef<THREE.Sprite>(null), wall = useRef<THREE.Mesh>(null), core = useRef<THREE.Sprite>(null), dark = useRef<THREE.Mesh>(null), lines = useRef<(THREE.Mesh | null)[]>([]), rings = useRef<(THREE.Mesh | null)[]>([]), lamps = useRef<(THREE.Sprite | null)[]>([]);
   const memo = useRef({ version: -1, screenVersion: -1, flash: 0, drawn: 0, paint: 0 });
   useFrame(({ camera, clock }, delta) => {
-    const s = rig.state, m = memo.current, on = s.gates.length > 0, t = rig.calm ? 0 : clock.elapsedTime, dt = Math.min(delta, 0.05);
+    const s = rig.state, m = memo.current, on = s.gates.length > 0, respawning = !!s.respawn, t = rig.calm ? 0 : clock.elapsedTime, dt = Math.min(delta, 0.05);
     if (root.current) root.current.visible = on;
     if (place.current) place.current.visible = on;
     // --- Billboards name the country each wormhole leads to; they are repainted when the sector changes ---
@@ -244,12 +244,12 @@ export default function Wormholes({ rig, dot, colors = null }: { rig: Rig; dot: 
     });
     lamps.current.forEach((lamp, i) => { if (lamp) lamp.material.opacity = rig.calm ? 0.8 : 0.3 + 0.7 * Math.max(0, Math.sin(t * 2.4 - i * 0.8)); });
     // --- Light speed: the colours rush past, swelling and easing, the view opens wide, and one soft white bloom carries the craft out ---
-    const k = s.warp ? s.warp.t / WARP.time : -1, show = k >= 0 ? smooth(0, 0.12, k) * (1 - smooth(0.9, 1, k)) : 0;
+    const k = s.warp ? s.warp.t / WARP.time : s.respawn ? 1 - s.respawn.left / s.respawn.total : -1, show = k >= 0 ? smooth(0, 0.12, k) * (1 - smooth(0.9, 1, k)) : 0;
     if (k >= 0) m.flash = smooth(0.78, 0.98, k); else m.flash = Math.max(0, m.flash - dt / 0.7);
     rig.warpFov = k >= 0 ? 9 * smooth(0, 0.25, k) * (1 - smooth(0.82, 1, k)) : 0;
     if (tunnel.current) {
       // The tunnel is drawn for its first frames in explore flight so its first real use costs no freeze.
-      const warm = on && m.drawn < 3; if (on) m.drawn += 1; else m.drawn = 0;
+      const warm = (on || respawning) && m.drawn < 3; if (on || respawning) m.drawn += 1; else m.drawn = 0;
       tunnel.current.visible = show > 0.001 || m.flash > 0.001 || warm;
       tunnel.current.position.copy(camera.position); tunnel.current.quaternion.copy(camera.quaternion);
       // The colours swell and ease quickly, and the whole wall travels round the colour wheel as the craft goes deeper.

@@ -349,6 +349,8 @@ export class DogfightAudio {
       case "missile": this.rocket(this.craft === "viper" || this.craft === "storm"); break;
       case "arm": case "power": this.sample("mechanism", 0.12); this.texture(1400, 320, 0.08, 0.08); break;
       case "incoming": this.cue(true); break;
+      case "hazard": this.cue(true); break;
+      case "respawn": this.body(150, 620, 0.5, 0.12); this.texture(900, 3600, 0.55, 0.12); break;
       case "link": this.dockSequence(); break;
       // Light speed: a long rising rush with a deep swell under it, then one low thump on the way out.
       case "warpIn": this.texture(260, 5200, 3.9, 0.3, false, 0, 1.1); this.body(38, 150, 3.9, 0.26); this.texture(900, 2600, 3.9, 0.12, true, 0.3, 1.4); break;

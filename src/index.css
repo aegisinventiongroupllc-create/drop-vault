@@ -396,6 +396,10 @@
 .hud-key[data-locked] { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .28); color: hsl(var(--foreground)); box-shadow: 0 0 0 3px hsl(var(--primary)), 0 0 18px 4px hsl(var(--primary) / .8), inset 0 0 10px hsl(var(--primary) / .5); }
 .hud-key:active { background: hsl(var(--primary) / .32); border-color: hsl(var(--primary)); }
 .torpedo-meter { padding: .35rem .6rem .45rem; border: 1px solid hsl(var(--hud) / .6); background: hsl(var(--background) / .6); backdrop-filter: blur(6px); color: hsl(var(--hud)); text-shadow: 0 0 3px hsl(var(--background)); }
+.asteroid-warning { border: 1px solid #ffb020; background: hsl(var(--background) / .72); color: #ffcf66; box-shadow: 0 0 16px rgb(255 176 32 / .45), inset 0 0 12px rgb(255 176 32 / .12); text-shadow: 0 0 5px hsl(var(--background)); animation: asteroid-warning 1s ease-in-out infinite; }
+.respawn-panel { border: 1px solid hsl(var(--primary) / .75); background: hsl(var(--background) / .78); box-shadow: 0 0 28px hsl(var(--primary) / .35), inset 0 0 24px hsl(var(--primary) / .12); backdrop-filter: blur(8px); }
+@keyframes asteroid-warning { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .asteroid-warning { animation: none; } }
 .torpedo-meter[data-state="clear"] { display: none; }
 .torpedo-meter .torpedo-now, .torpedo-meter[data-state="now"] .torpedo-wait { display: none; }
 .torpedo-meter[data-state="now"] .torpedo-now { display: inline; }

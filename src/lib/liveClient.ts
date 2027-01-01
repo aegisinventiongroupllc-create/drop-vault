@@ -60,7 +60,7 @@ export function openLive(seat: LiveSeat, connect: () => Wire = () => new WebSock
     switch (msg.k) {
       case "w":
         // The referee places both teams facing each other; the rest of the sky is this device's own.
-        mySeat = msg.seat; roster.clear(); for (const info of msg.roster) roster.set(info.seat, info);
+        mySeat = msg.seat; s.shared = true; roster.clear(); for (const info of msg.roster) roster.set(info.seat, info);
         if (s.phase === "fight") { s.pos = { ...msg.pos }; s.quat = facingQuat(msg.facing); s.rates = { p: 0, y: 0, r: 0 }; }
         break;
       case "i": roster.set(msg.pilot.seat, msg.pilot); break;
@@ -94,6 +94,7 @@ export function openLive(seat: LiveSeat, connect: () => Wire = () => new WebSock
   function sync(s: Dogfight, dt: number) {
     if (status === "off") {
       // The line is gone: the real pilots leave this sky and the match carries on against computer pilots.
+      s.shared = false;
       if (!cleared) { cleared = true; for (const enemy of s.enemies) if (enemy.live !== undefined) enemy.hp = 0; }
       return;
     }

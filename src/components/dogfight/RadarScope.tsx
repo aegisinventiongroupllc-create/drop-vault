@@ -1,20 +1,34 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import type { Rig } from "@/lib/dogfightControls";
-import { rearHeld } from "@/lib/dogfightControls";
+import { radarStick, rearHeld } from "@/lib/dogfightControls";
 import { RADAR_TURN, radarContact, radarGlow, radarHeading } from "@/lib/dogfightRadar";
 import { DF, HALOS, landmarksFor, aimQuat } from "@/lib/dogfight";
 import { LIFE } from "@/lib/exploreLife";
+import { GALAXY_COPY } from "@/lib/galaxyFlight";
+import { getAutoLang } from "@/lib/siteTranslate";
+import { uiTranslation } from "@/lib/uiTranslation";
 
 const TAU = Math.PI * 2;
 
 /**
  * The radar scope on the display, the same for every craft and in both views. It looks down on the fighter, nose up:
  * a turning sweep repaints each contact as it passes, and the contact fades until the next pass like a real scope.
- * Interceptors are red arrows pointing the way they fly, the locked one is ringed, asteroids are faint specks and the home station is a pink diamond.
+ * Interceptors are red arrows pointing the way they fly, the locked one is ringed, ahead-rocks are warm specks, the active hazard is a gold diamond and the home station is a pink diamond.
  * It only reads the fight; it steps aside while the pilot holds the large look-back open over its row.
  */
 export default function RadarScope({ rig, tall, glow, label, className = "" }: { rig: Rig; tall: boolean; glow: string; label: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const steering = useRef(false);
+  const steerLabel = uiTranslation(GALAXY_COPY.radarSteer, getAutoLang() || "en");
+  const point = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - (box.left + box.width / 2)) / Math.max(1, box.width / 2);
+    const y = -(event.clientY - (box.top + box.height / 2)) / Math.max(1, box.height / 2);
+    radarStick(rig.controls, x, y);
+  };
+  const release = (event?: ReactPointerEvent<HTMLCanvasElement>) => {
+    event?.stopPropagation(); steering.current = false; radarStick(rig.controls, 0, 0);
+  };
   useEffect(() => {
     const node = canvas.current, ctx = node?.getContext("2d");
     if (!node || !ctx) return;
@@ -74,12 +88,22 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
         return old;
       };
 
-      // Asteroids: faint specks, only the near ones.
-      ctx.fillStyle = hud(0.45);
+      // Asteroids: ahead-rocks are warm and brighter than the rest, so the pilot can choose a side before the warning.
       for (const rock of s.rocks) {
         const c = radarContact(s.pos, eye, rock.pos);
         if (c.far) continue;
+        ctx.fillStyle = c.y > 0.12 ? "rgb(255 190 85 / .82)" : hud(0.4);
         ctx.fillRect(c.x * R - 0.75, -c.y * R - 0.75, 1.5, 1.5);
+      }
+      // The fast-flight warning uses the longer hazard range and pins the rock to the rim if necessary.
+      if (s.hazard) {
+        const c = radarContact(s.pos, eye, s.hazard.pos, DF.rockWarnRange), x = c.x * (R - 5), y = -c.y * (R - 5);
+        ctx.save(); ctx.translate(x, y);
+        ctx.strokeStyle = "rgb(255 211 91)"; ctx.fillStyle = "rgb(255 135 45 / .9)"; ctx.lineWidth = 1.8;
+        ctx.shadowColor = "rgb(255 153 45)"; ctx.shadowBlur = rig.calm ? 3 : 8;
+        ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.restore();
+        ctx.strokeStyle = "rgb(255 190 70 / .38)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
       }
       // Fast debris on its way: orange marks.
       ctx.fillStyle = "rgb(255 150 60)";
@@ -155,9 +179,14 @@ export default function RadarScope({ rig, tall, glow, label, className = "" }: {
       // Range of the outer ring.
       ctx.font = "700 7px ui-monospace, monospace"; ctx.fillStyle = hud(0.8); ctx.textAlign = "left"; ctx.fillText(String(DF.radar), 3, R - 3);
       if (live !== shown) { shown = live; node.dataset.contacts = String(live); }
+      node.dataset.hazard = s.hazard ? String(s.hazard.id) : "";
     };
     frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); release(); };
   }, [rig, tall, glow]);
-  return <canvas ref={canvas} role="img" aria-label={label} data-testid="radar-scope" className={`pointer-events-none h-[104px] w-[104px] ${className}`} />;
+  return <canvas ref={canvas} role="img" aria-label={`${label}. ${steerLabel}`} title={steerLabel} data-testid="radar-scope"
+    onPointerDown={event => { event.preventDefault(); event.stopPropagation(); steering.current = true; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture is optional */ } point(event); }}
+    onPointerMove={event => { if (!steering.current) return; event.stopPropagation(); point(event); }}
+    onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
+    className={`pointer-events-auto h-[104px] w-[104px] touch-none cursor-crosshair ${className}`} />;
 }
