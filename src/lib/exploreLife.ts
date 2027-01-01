@@ -79,7 +79,8 @@ export function newLife(s: Pick<Dogfight, "gates" | "pos">): ExploreLife {
     const way = laneWay(lanes[lane], u);
     return { lane, u, dir, pos: lanePoint(lanes[lane], u), heading: dir > 0 ? way : { x: -way.x, y: -way.y, z: -way.z } };
   });
-  const rings: SpeedGate[] = lanes.slice(0, LIFE.rings).map(lane => { const u = Math.max(0.12, Math.min(0.5, LIFE.ringFar / lane.long)); return { at: lanePoint(lane, u), axis: laneWay(lane, u), flash: 0 }; });
+  // The pad stands in front of the feed screen, so their routes run together: the screen's own route gets no gate.
+  const rings: SpeedGate[] = lanes.filter((_, i) => i !== FIXED - 1).slice(0, LIFE.rings).map(lane => { const u = Math.max(0.12, Math.min(0.5, LIFE.ringFar / lane.long)); return { at: lanePoint(lane, u), axis: laneWay(lane, u), flash: 0 }; });
   const props: Prop[] = Array.from({ length: LIFE.crystals + LIFE.targets }, (_, i) => {
     const lane = lanes[i % FIXED], u = Math.min(0.6, (500 + part(i * 0.41 + 0.2) * 2600) / lane.long);
     const off = unit({ x: Math.cos(i * 2.4), y: Math.sin(i * 1.7) * 0.6, z: Math.sin(i * 2.4) }), home = add(lanePoint(lane, u), off, 140 + part(i * 0.73) * 240);

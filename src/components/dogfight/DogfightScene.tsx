@@ -440,8 +440,8 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
         const bolt = s.bolts[i];
         if (bolt) {
           o.position.set(bolt.pos.x, bolt.pos.y, bolt.pos.z); o.up.set(0, 1, 0); o.lookAt(bolt.pos.x + bolt.vel.x, bolt.pos.y + bolt.vel.y, bolt.pos.z + bolt.vel.z);
-          // Each craft's guns have their own streak shape and colour (looks only). Seen from above the pilot's shots are drawn bolder so they read past the craft.
-          const far = rig.view === "aerial" && bolt.mine ? 2.6 : 1, style = bolt.mine ? (bolt.alt ? look.side : look.main) : null;
+          // Each craft's guns have their own streak shape and colour (looks only). Seen from above the pilot's shots are drawn bolder so they read past the craft; through the target sight the eye sits at the guns, so they keep their own size.
+          const far = rig.view === "aerial" && bolt.mine ? 1 + 1.6 * (1 - m.zoom) : 1, style = bolt.mine ? (bolt.alt ? look.side : look.main) : null;
           const throb = style && !calm ? 1 + style.pulse * Math.sin(bolt.life * 46 + i) : 1, wide = (style ? style.wide * throb : 1.5) * far;
           o.scale.set(wide, wide, (style ? style.long : 1) * (far > 1 ? 1.6 : 1));
           bolts.current.setColorAt(i, style ? (bolt.alt ? tools.side : tools.main) : tools.theirs);

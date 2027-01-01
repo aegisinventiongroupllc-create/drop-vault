@@ -75,7 +75,9 @@ export type GameMode = "tdm" | "ctf" | "hardpoint" | "cvf" | "explore";
  * `glow` away. Flying into one is a `time`-second light-speed jump that pops the craft out at the middle of the next sector, facing the
  * big feed screen, with the landing pad under it.
  */
-export const WARP = { gates: 6, ring: 16000, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: -6500, y: 2600, z: -14500 }, pad: { at: { x: -2500, y: -110, z: -1400 }, r: 280 } } as const;
+export const WARP = { gates: 6, ring: 16000, r: 320, glow: 2000, time: 4.2, start: { x: 0, y: 0, z: 1800 }, screen: { x: -6500, y: 2600, z: -14500 }, pad: { at: { x: -6500, y: 600, z: -11800 }, r: 280 },
+  /** The feed board is solid: how far it reaches each side of WARP.screen, below and above it, and how close a craft may come to its face. */
+  wall: { wide: 5700, low: 7500, high: 6300, gap: 160 } } as const;
 /** A speed gate in explore flight: flying through one multiplies the craft's speed by `boost` for `time` seconds. */
 export const SURGE = { time: 2.4, boost: 2.2 } as const;
 /** Peaceful asteroid drift is independent of the fighter's throttle and STOP switch. */
@@ -668,6 +670,11 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const mark of Object.values(landmarksFor(s))) {
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+  }
+  // The giant feed board cannot be flown through: a craft reaching its face, from either side, is held just off it.
+  if (s.mode === "explore" && Math.abs(s.pos.x - WARP.screen.x) < WARP.wall.wide && s.pos.y > WARP.screen.y - WARP.wall.low && s.pos.y < WARP.screen.y + WARP.wall.high) {
+    const was = movedFrom.z - WARP.screen.z, now = s.pos.z - WARP.screen.z;
+    if (was * now <= 0 || Math.abs(now) < WARP.wall.gap) { s.pos.z = WARP.screen.z + (was < 0 ? -1 : 1) * WARP.wall.gap; s.speed = Math.min(s.speed, DF.minSpeed); }
   }
   // --- Wormholes: the nearest one glows as the craft closes in, and flying into its mouth starts the jump ---
   if (live && s.gates.length) {

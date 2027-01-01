@@ -14,6 +14,20 @@ describe("explore flight and wormholes", () => {
     expect(s.pos.z - WARP.screen.z).toBe(16300);
     expect(newDogfight(seeded()).pos).toEqual({ x: 0, y: 0, z: 0 });
   });
+  it("puts the landing pad in front of the giant feed board, so flying to the board reaches the pad", () => {
+    expect(WARP.pad.at.x).toBe(WARP.screen.x);
+    expect(WARP.pad.at.z).toBeGreaterThan(WARP.screen.z + WARP.wall.gap); expect(WARP.pad.at.z - WARP.screen.z).toBeLessThan(3000);
+    expect(Math.abs(WARP.pad.at.y - WARP.screen.y)).toBeLessThan(WARP.wall.high);
+  });
+  it("holds a craft off the feed board's face instead of letting it fly through, even at boost speed", () => {
+    const s = explore(); s.pos = { x: WARP.screen.x + 900, y: WARP.screen.y, z: WARP.screen.z + 700 };
+    for (let t = 0; t < 4; t += 1 / 60) stepDogfight(s, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, seeded());
+    expect(s.pos.z).toBeGreaterThanOrEqual(WARP.screen.z + WARP.wall.gap);
+    // Beside the board there is nothing in the way.
+    const past = explore(); past.pos = { x: WARP.screen.x + WARP.wall.wide + 800, y: WARP.screen.y, z: WARP.screen.z + 700 };
+    for (let t = 0; t < 4; t += 1 / 60) stepDogfight(past, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, seeded());
+    expect(past.pos.z).toBeLessThan(WARP.screen.z);
+  });
   it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
     const s = explore(); run(s, 120);
     expect(s.enemies).toHaveLength(0); expect(s.torpedoes).toHaveLength(0); expect(s.debris).toHaveLength(0);
