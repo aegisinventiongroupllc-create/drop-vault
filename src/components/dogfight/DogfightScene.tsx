@@ -19,7 +19,7 @@ import { HOLO, PINK, PINK_SOFT, paintDot, paintRock, paintPanel, paintFlag, pain
 import { cachedCountryPalette, DTT_SKY_PALETTE, loadCountryPalette, type CountrySkyPalette } from "@/lib/countryColors";
 import { GUNNER_SEAT, COCKPIT_DISTANCE, cockpitCover, cockpitLayout } from "@/lib/cockpitLayout";
 import HaloControls from "./HaloControls";
-import { gameSkyPicture } from "@/lib/skyBackdrops";
+import { diamondStar, gameSkyPicture } from "@/lib/skyBackdrops";
 import { makeCinema } from "./cinema";
 import { gunLook } from "@/lib/gunLooks";
 import DetailedCockpit from "@/components/dogfight/DetailedCockpit";
@@ -98,6 +98,7 @@ function useCountryPalette(code: string | null | undefined): CountrySkyPalette |
 
 function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady: () => void; sector?: string; grow?: number; country?: string | null; sky?: string | null }) {
   const { camera, size, gl, scene } = useThree();
+  const diamond = new URLSearchParams(window.location.search).get("stars") === "diamond";
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const debug = window as unknown as { __three?: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } };
@@ -187,7 +188,10 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       const bright = 0.25 + Math.random() ** 3 * 0.75, pink = Math.random() < 0.6;
       tint[i * 3] = bright; tint[i * 3 + 1] = bright * (pink ? 0.55 : 0.95); tint[i * 3 + 2] = bright * (pink ? 0.8 : 1);
     }
+    const rhythm = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) { const star = diamondStar(i); rhythm[i * 2] = star.phase; rhythm[i * 2 + 1] = star.rate; }
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(place, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(tint, 3));
+    geometry.setAttribute("twinkle", new THREE.BufferAttribute(rhythm, 2));
     return geometry;
   }, []);
   // The pin-sharp stars take the country's colours too; back in the pink galaxy they return to exactly what they were.
@@ -205,6 +209,25 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     tint.needsUpdate = true;
   }, [stars, pinkStars, worn, skyPalette]);
   useEffect(() => () => stars.dispose(), [stars]);
+  // Reuse the existing single star draw: no extra particles, passes or per-frame uploads.
+  const twinkleUniforms = useMemo(() => ({ starTime: { value: 0 }, starCalm: { value: 0 } }), []);
+  const starMaterial = useMemo(() => {
+    const material = new THREE.PointsMaterial({ map: art.dot, vertexColors: true, size: 2.6, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+    material.name = diamond ? "diamond-independent-twinkle" : "cluster-stars";
+    material.userData.twinkleUniforms = twinkleUniforms;
+    if (diamond) {
+      material.customProgramCacheKey = () => "diamond-twinkle-v1";
+      material.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, twinkleUniforms);
+        shader.vertexShader = "attribute vec2 twinkle;\nuniform float starTime;\nuniform float starCalm;\nvarying float starBrightness;\n" + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nstarBrightness = mix(0.72 + 0.28 * (0.5 + 0.5 * sin(starTime * twinkle.y + twinkle.x)), 0.86, starCalm);");
+        shader.fragmentShader = "varying float starBrightness;\n" + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= starBrightness;");
+      };
+    }
+    return material;
+  }, [art.dot, diamond, twinkleUniforms]);
+  useEffect(() => () => starMaterial.dispose(), [starMaterial]);
   const tools = useMemo(() => ({
     lean: new THREE.Euler(), tip: new THREE.Quaternion(), into: new THREE.Vector3(0, 0, 1),
     o: new THREE.Object3D(), v: new THREE.Vector3(), q: new THREE.Quaternion(), shipQ: new THREE.Quaternion(), chase: new THREE.Quaternion(), watch: new THREE.Quaternion(), ahead: new THREE.Vector3(), look: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)), level: new THREE.Quaternion(), sightLook: new THREE.Quaternion(), half: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0)),
@@ -235,6 +258,8 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
     // A shared match: report this jet and show what the referee server ruled, before this frame's events are heard.
     rig.live?.sync(rig.state, dt);
     const s = rig.state, live = s.phase === "fight", calm = rig.calm;
+    twinkleUniforms.starCalm.value = calm ? 1 : 0;
+    if (!calm && !document.hidden) twinkleUniforms.starTime.value += dt;
     m.contact = Math.max(0, m.contact - dt);
     if (m.dockT > 0) m.dockT = Math.max(0, m.dockT - dt);
     for (const event of s.events) {
@@ -674,7 +699,7 @@ function World({ rig, onReady, sector, grow, country, sky }: { rig: Rig; onReady
       {/* The sun the key light comes from: a hot core inside a wide soft glare, so lit faces have a visible source. */}
       <sprite position={[2194, 3191, 2393]} scale={[2300, 2300, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#ffb98a" opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
       <sprite position={[2194, 3191, 2393]} scale={[430, 430, 1]} renderOrder={-9}><spriteMaterial map={art.dot} color="#fff6e8" blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} fog={false} /></sprite>
-      <points geometry={stars} renderOrder={-9}><pointsMaterial map={art.dot} vertexColors size={2.6} sizeAttenuation={false} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></points>
+      <points geometry={stars} material={starMaterial} renderOrder={-9} />
     </group>
 
     {/* DTT's pink globe with the launch countdown above it: a real place the pilot can fly to and circle. */}

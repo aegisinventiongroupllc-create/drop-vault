@@ -661,6 +661,10 @@ body { top: 0 !important; }
 /* Galaxy reel: pans left-to-right; track holds 4 frames, loop covers 2 */
 .galaxy-reel-track { animation: galaxy-pan linear infinite; will-change: transform; }
 .galaxy-photo-tint { background: hsl(var(--galaxy-tone)); mix-blend-mode: color; opacity: .85; }
+.diamond-twinkle-point { position: absolute; border-radius: 50%; background: #ffd1e9; box-shadow: 0 0 3px #ff70b6; opacity: .28; animation: diamond-twinkle ease-in-out infinite; }
+@keyframes diamond-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: .48; } }
+@media (prefers-reduced-motion: reduce) { .diamond-twinkle-point { animation: none; opacity: .28; } }
+@media (max-width: 640px) { .diamond-twinkle-point:nth-child(n+33) { display: none; } }
 @keyframes galaxy-pan { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 /* Gentle, visible breathing for the entry-pass globe. */
 @keyframes globe-breathe {

@@ -57,4 +57,5 @@
 
 - [x] Remove New Year page celebration, greetings and celebration jets; repeat only the game fireworks for January 1 in New York. Twelve timing/overlay tests pass and phone-sized Explore renders without the overlay. Real-phone sound and smoothness not checked.
 
-- [x] Add original Diamond Dust star option and /star-options comparison; site and phone game checked in pink Global Orbit and Brazil. Preserve current default and saved colors; stars glow, not independently twinkle. Real-phone smoothness remains unchecked.
+- [x] Add original Diamond Dust star option and /star-options comparison; site and phone game checked in pink Global Orbit and Brazil. Preserve current default and saved colors. Real-phone smoothness remains unchecked.
+- [x] Subtle independent Diamond Dust twinkles on the comparison and game. Four tests plus desktop/phone-sized browser checks pass for independent phases, bounded brightness, compiled game shader, pink combat, Explore and reduced motion. Real-phone smoothness remains unchecked.

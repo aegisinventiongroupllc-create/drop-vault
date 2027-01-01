@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { hexToHsl, usePersonalGlobe, type StarStyle } from "@/lib/userTheme";
 import { cn } from "@/lib/utils";
 import { SKY_BACKDROPS } from "@/lib/skyBackdrops";
+import DiamondTwinkle from "@/components/DiamondTwinkle";
 
 /**
  * Shared realistic star-field backdrop that drifts slowly left-to-right and
@@ -182,6 +183,7 @@ const GalaxyReel = ({ className, seconds = 240, scope = "globe", styleOverride, 
           ))}
         </div>
         {galaxyTone && <div className="galaxy-photo-tint absolute inset-0" />}
+        {starStyle === "diamond" && <DiamondTwinkle />}
       </div>
     );
   }

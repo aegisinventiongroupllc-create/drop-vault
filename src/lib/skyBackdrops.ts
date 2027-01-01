@@ -18,3 +18,15 @@ export const SKY_BACKDROPS: Record<Exclude<StarStyle, "living">, string> = {
 export function gameSkyPicture(search: string): string {
   return new URLSearchParams(search).get("stars") === "diamond" ? SKY_BACKDROPS.diamond : SKY_BACKDROPS.cluster;
 }
+
+/** Slow independent phases; brightness only dims, never amplifies a game star. */
+export function diamondStar(index: number) {
+  const phase = ((index * 0.61803398875) % 1) * Math.PI * 2;
+  const period = 4.5 + ((index * 0.754877666) % 1) * 4;
+  return { phase, period, rate: Math.PI * 2 / period };
+}
+
+export function diamondBrightness(index: number, seconds: number, reduced = false) {
+  const { phase, rate } = diamondStar(index);
+  return reduced ? 0.86 : 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(seconds * rate + phase));
+}
