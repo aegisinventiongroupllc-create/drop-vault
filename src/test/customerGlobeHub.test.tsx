@@ -18,10 +18,10 @@ describe("customer globe routing", () => {
     fireEvent.click(screen.getByRole("button", { name: /^BACK$/ }));
     expect(screen.getByText("requests page")).toBeInTheDocument();
   });
-  it("opens the member profile when there is no previous page", () => {
+  it("opens the teaser feed when there is no previous page", () => {
     render(<CustomerGlobeHub renderPage={id => <p>{id} page</p>} />);
     fireEvent.click(screen.getByRole("button", { name: /^BACK$/ }));
-    expect(screen.getByText("profile page")).toBeInTheDocument();
+    expect(screen.getByText("feed page")).toBeInTheDocument();
   });
   it("waits at the globe before mounting any customer destination", () => {
     const page = vi.fn(() => <div />);

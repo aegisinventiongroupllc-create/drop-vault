@@ -70,3 +70,4 @@
 - The creator dashboard opens the globe menu on sign-in only after the safety and creator agreements are accepted. Why: the globe overlay hid required agreements from new creators.
 - InsideDttPreview uses only the approved public sample reel via CDN pointers, mounted on the consent landing page; mount the video only after a play gesture. Why: show the shared pink Twerk Feed look without private-media access or automatic video downloads.
 - On the consent landing page the default language pill rides with the page top (scrolls away with it); a dragged spot, the opening screen and admin pages stay fixed. Why: a fixed pill covered titles scrolling beneath it.
+- The customer globe hub opens with its options out and answers one tap (GlobeOrbitMenu singleTap/startOpen); customers start on the teaser feed and Explore Countries is only the country picker leading to that feed. Why: new customers got lost at a bare globe and an older discovery page.

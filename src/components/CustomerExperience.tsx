@@ -2,9 +2,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import { useState, type ReactNode } from "react";
 import CustomerGlobeHub from "@/components/CustomerGlobeHub";
 import NewsFeed from "@/components/NewsFeed";
-import DiscoveryFeed from "@/components/DiscoveryFeed";
 import GlobePicker from "@/components/GlobePicker";
-import GlobalSearch from "@/components/GlobalSearch";
 import CreatorProfile from "@/components/CreatorProfile";
 import MemberDashboard from "@/components/MemberDashboard";
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
@@ -36,15 +34,9 @@ interface Props {
   settingsContent?: ReactNode;
 }
 
-function Countries({ country, onCountry, vault, preference, adaptiveTags, onCreator }: Pick<Props, "country" | "onCountry" | "vault" | "preference" | "adaptiveTags"> & { onCreator: (name: string) => void }) {
-  const [picking, setPicking] = useState(true);
-  const [searching, setSearching] = useState(false);
-  return <>
-    <div className="px-4 pb-4"><Button variant="outline" onClick={() => setPicking(true)}>COUNTRY · {country}</Button></div>
-    <DiscoveryFeed vault={vault} categories={allowedVaults(preference)} adaptiveTags={adaptiveTags} countryFilter={country} onCreatorClick={onCreator} onSearch={() => setSearching(true)} />
-    {picking && <GlobePicker selected={country} onSelect={onCountry} onClose={() => setPicking(false)} />}
-    {searching && <GlobalSearch categories={allowedVaults(preference)} adaptiveTags={adaptiveTags} onCreatorClick={name => { onCreator(name); setSearching(false); }} onClose={() => setSearching(false)} />}
-  </>;
+/** Picking a country opens that country's teaser feed; closing the picker goes there too. */
+function Countries({ country, onCountry }: Pick<Props, "country" | "onCountry">) {
+  return <GlobePicker selected={country} onSelect={onCountry} onClose={() => openGlobeDestination("feed")} />;
 }
 
 function CustomerDestination({ id, props }: { id: string; props: Props }) {
@@ -62,7 +54,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
     {props.sharedCreator && <div className="px-4 pb-4"><Button variant="outline" onClick={() => setCreator(props.sharedCreator ?? null)}>VIEW @{props.sharedCreator}</Button></div>}
     <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} categories={allowedVaults(props.preference)} onPreferences={props.onPreferences} />
   </>;
-  if (id === "countries") return <Countries {...props} onCreator={setCreator} />;
+  if (id === "countries") return <Countries country={props.country} onCountry={props.onCountry} />;
   if (id === "library") return <>
     <div className="mb-4 flex gap-2 border-b border-border px-4 pb-3">
       <Button variant={vaultSection === "library" ? "default" : "ghost"} onClick={() => setVaultSection("library")}>MY LIBRARY</Button>
@@ -91,6 +83,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
 }
 
 export default function CustomerExperience(props: Props) {
-  const start = stationVisit(window.location.search) ? "feed" : dashboardStart(window.location.search, "customer");
+  // Customers land on the teaser feed; the globe menu is one tap away through Back to Globe.
+  const start = stationVisit(window.location.search) ? "feed" : dashboardStart(window.location.search, "customer") ?? "feed";
   return <CustomerGlobeHub preview={props.preview} start={start} renderPage={id => <CustomerDestination key={id} id={id} props={props} />} />;
 }

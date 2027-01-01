@@ -13,4 +13,10 @@ describe("globe opening hint", () => {
     render(<GlobeOrbitMenu role={null} tone="#ff2d95" size={128} compact destinations={[{ id: "a", label: "A", icon: "about" }]} onPick={() => {}}><span>globe</span></GlobeOrbitMenu>);
     expect(screen.queryByTestId("globe-open-hint")).toBeNull();
   });
+  it("shows every customer destination at once when the menu starts open", () => {
+    render(<GlobeOrbitMenu role="customer" tone="#ff2d95" size={220} singleTap startOpen onPick={() => {}}><span>globe</span></GlobeOrbitMenu>);
+    expect(screen.getByRole("button", { name: "TEASER FEED" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "EXPLORE COUNTRIES" })).toBeTruthy();
+    expect(screen.queryByTestId("globe-open-hint")).toBeNull();
+  });
 });

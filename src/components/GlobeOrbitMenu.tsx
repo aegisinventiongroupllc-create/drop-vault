@@ -5,11 +5,11 @@ import { GLOBE_DESTINATIONS, orbitPositions, orbitVisibility, type GlobeDestinat
 import { legalOrbitPositions, legalSwipeOffset } from "@/lib/legalOrbit";
 
 const ICONS: Record<string, typeof Flame> = { flame: Flame, drafts: FileText, calendar: CalendarDays, requests: Inbox, verify: ShieldCheck, analytics: BarChart3, messages: MessageCircle, heart: Heart, gem: Gem, crown: Crown, feed: Newspaper, globe: Globe2, profile: UserRound, settings: Settings, eye: Eye, about: Info, rules: Scale, document: ScrollText, privacy: LockKeyhole, refund: RotateCcw, aml: Landmark, risk: TriangleAlert, countries: MapPinned, complaints: MessageSquareText, records: BookOpenCheck, copyright: Copyright, contact: Mail, gaming: Gamepad2, rocket: Rocket };
-interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void; destinations?: GlobeDestination[]; compact?: boolean; singleTap?: boolean }
+interface Props { role: GlobeRole | null; tone: string; size: number; children: ReactNode; onPick: (id: string) => void; destinations?: GlobeDestination[]; compact?: boolean; singleTap?: boolean; /** Options are already out when the menu first appears. */ startOpen?: boolean }
 
 /** Options travel a tilted orbit around the globe: near ones large and bright, far ones small and dim; swipe left or right to spin them. */
-const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = false, singleTap = false }: Props) => {
-  const [open, setOpen] = useState(false);
+const GlobeOrbitMenu = ({ role, size, children, onPick, destinations, compact = false, singleTap = false, startOpen = false }: Props) => {
+  const [open, setOpen] = useState(startOpen);
   const [rotation, setRotation] = useState(-Math.PI / 2);
   const [width, setWidth] = useState(() => window.innerWidth);
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);

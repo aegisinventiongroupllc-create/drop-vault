@@ -21,12 +21,13 @@ export type DashboardColorPickerHandle = { saveGalaxy: () => Promise<boolean> };
 const DashboardColorPicker = forwardRef<DashboardColorPickerHandle>((_, ref) => {
   const [theme, setTheme] = useState<UserTheme>(loadTheme);
   const [open, setOpen] = useState(false);
-  const [wheelFor, setWheelFor] = useState<ThemeKey | null>("primary");
+  // One wheel serves every part: the person picks the part, then the color.
+  const [part, setPart] = useState<ThemeKey>("primary");
   const vip = useVipGlow();
   const [fog, setFog] = useState(getFogIntensity);
   const timer = useRef<number>();
   const [saving, setSaving] = useState(false);
-  const minimize = () => { setOpen(false); setWheelFor(null); };
+  const minimize = () => setOpen(false);
   useEffect(() => {
     const h = () => setTheme(activeTheme());
     window.addEventListener("dtt-theme", h);
@@ -100,6 +101,7 @@ const DashboardColorPicker = forwardRef<DashboardColorPickerHandle>((_, ref) => 
     previewTheme(next);
   };
 
+  const current = THEME_PARTS.find((p) => p.key === part) ?? THEME_PARTS[0];
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card/50 p-3 text-left sm:p-4" aria-label="Dashboard appearance">
       <div className="flex items-center justify-between">
@@ -111,56 +113,62 @@ const DashboardColorPicker = forwardRef<DashboardColorPickerHandle>((_, ref) => 
       <LockScreenWallpaper />
       {open && (
         <>
-          {THEME_PARTS.map((p) => (
-            <FoldBox key={p.key} title={p.label}>
-              {p.key === "galaxy" && (
-                <div data-testid="galaxy-preview" className="sticky top-0 z-10 relative mb-3 h-40 w-full overflow-hidden rounded-md border border-border bg-background">
-                  <GalaxyReel />
-                  <div className="absolute inset-0 flex items-center justify-center"><MiniGlobe size={96} lights speed={0.25} backdrop={false} /></div>
-                  <span className="absolute left-2 top-2 rounded bg-background/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-foreground">{previewing ? "Example — not saved" : "Your galaxy"}</span>
-                </div>
-              )}
-              {p.key === "galaxy" && <div className="mb-3"><HexColorWheel color={theme.galaxy ?? "#ffffff"} label="Color wheel for Galaxy & star color" onChange={(hex) => set("galaxy", hex)} /></div>}
-              <div className="mb-1.5 flex items-center justify-end">
-                {p.key !== "galaxy" && (
-                  <button type="button" aria-label={`Open color wheel for ${p.label}`} onClick={() => setWheelFor(wheelFor === p.key ? null : p.key)}
-                    className="h-7 w-10 overflow-hidden rounded border border-border">
-                    <svg viewBox="0 0 10 10" className="h-full w-full"><rect width="10" height="10" fill={theme[p.key] ?? "#ff0080"} /></svg>
-                  </button>
-                )}
+          <div className="dtt-panel space-y-3 p-3" data-testid="one-color-wheel">
+            <p className="text-[11px] font-black uppercase tracking-widest text-foreground">1 · Pick what to color</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {THEME_PARTS.map((p) => (
+                <button key={p.key} type="button" aria-pressed={part === p.key} aria-label={`Open color wheel for ${p.label}`} onClick={() => setPart(p.key)}
+                  className={`flex min-h-11 items-center gap-2 rounded-md border-2 px-2 text-left text-[11px] font-bold leading-tight text-foreground ${part === p.key ? "border-primary bg-primary/15" : "border-border"}`}>
+                  <svg viewBox="0 0 10 10" className="h-5 w-5 shrink-0 rounded-full border border-border"><circle cx="5" cy="5" r="5" fill={theme[p.key] ?? (p.key === "galaxy" ? "#ffffff" : "#ff0080")} /></svg>
+                  <span>{p.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] font-black uppercase tracking-widest text-foreground">2 · Pick the color for {current.label}</p>
+            {part === "galaxy" && (
+              <div data-testid="galaxy-preview" className="relative h-40 w-full overflow-hidden rounded-md border border-border bg-background">
+                <GalaxyReel />
+                <div className="absolute inset-0 flex items-center justify-center"><MiniGlobe size={96} lights speed={0.25} backdrop={false} /></div>
+                <span className="absolute left-2 top-2 rounded bg-background/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-foreground">{previewing ? "Example — not saved" : "Your galaxy"}</span>
               </div>
-              <div className="flex flex-wrap gap-2.5 p-1">
-                {SWATCHES.map((hex) => {
-                  const on = theme[p.key] === hex;
-                  return (
-                  <button key={hex} type="button" aria-label={`Use ${hex}`} aria-pressed={on} onClick={() => set(p.key, hex)}
+            )}
+            <div className="flex flex-wrap justify-center gap-2.5 p-1">
+              {SWATCHES.map((hex) => {
+                const on = theme[part] === hex;
+                return (
+                  <button key={hex} type="button" aria-label={`Use ${hex}`} aria-pressed={on} onClick={() => set(part, hex)}
                     className={`h-8 w-8 rounded-full p-0.5 transition-transform duration-200 hover:scale-110 active:scale-95 ${on ? "scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background" : "ring-1 ring-border/60"}`}>
                     <svg viewBox="0 0 20 20" className="h-full w-full">
                       <defs>
-                        <radialGradient id={`g-${p.key}-${hex.slice(1)}`} cx="35%" cy="30%" r="75%">
+                        <radialGradient id={`g-${hex.slice(1)}`} cx="35%" cy="30%" r="75%">
                           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
                           <stop offset="35%" stopColor={hex} stopOpacity="1" />
                           <stop offset="100%" stopColor={hex} stopOpacity="0.75" />
                         </radialGradient>
                       </defs>
-                      <circle cx="10" cy="10" r="10" fill={`url(#g-${p.key}-${hex.slice(1)})`} />
+                      <circle cx="10" cy="10" r="10" fill={`url(#g-${hex.slice(1)})`} />
                     </svg>
                   </button>
-                  );
-                })}
-              </div>
-              {p.key !== "galaxy" && wheelFor === p.key && <div className="mt-3"><HexColorWheel color={theme[p.key] ?? "#ff0080"} label={`Color wheel for ${p.label}`} onChange={(hex) => set(p.key, hex)} /></div>}
-              {p.key === "galaxy" && previewing && (
-                <div className="mt-3 space-y-2 rounded-md border border-primary/40 bg-primary/10 p-2">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Example only — nothing saved yet.</p>
-                  <div className="flex gap-2">
-                    <Button type="button" onClick={() => void commitPreview()} className="flex-1 whitespace-normal text-xs font-black uppercase tracking-widest">Save galaxy color</Button>
-                    <Button variant="outline" type="button" onClick={cancelPreview} className="flex-1 text-xs font-black uppercase tracking-widest text-muted-foreground">Keep previous</Button>
-                  </div>
+                );
+              })}
+            </div>
+            <HexColorWheel color={theme[part] ?? (part === "galaxy" ? "#ffffff" : "#ff0080")} label={`Color wheel for ${current.label}`} onChange={(hex) => set(part, hex)} />
+            {previewing && (
+              <div className="space-y-2 rounded-md border border-primary/40 bg-primary/10 p-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Example only — nothing saved yet.</p>
+                <div className="flex gap-2">
+                  <Button type="button" onClick={() => void commitPreview()} className="flex-1 whitespace-normal text-xs font-black uppercase tracking-widest">Save galaxy color</Button>
+                  <Button variant="outline" type="button" onClick={cancelPreview} className="flex-1 text-xs font-black uppercase tracking-widest text-muted-foreground">Keep previous</Button>
                 </div>
-              )}
-            </FoldBox>
-          ))}
+              </div>
+            )}
+          </div>
+          <Button type="button" disabled={saving} onClick={() => void commitPreview()} className="w-full text-xs font-black uppercase">{saving ? "Saving…" : "Save dashboard appearance"}</Button>
+          <Button variant="outline" type="button" onClick={reset} className="w-full text-xs font-bold tracking-widest text-muted-foreground">
+            RESET TO DTT COLORS
+          </Button>
+          <FoldBox title="More looks (optional)" defaultOpen={false}>
+          <div className="space-y-3">
           <FoldBox title="Star backdrop style">
             <div className="grid grid-cols-2 gap-1.5">
               {STAR_STYLES.map((s) => {
@@ -203,10 +211,8 @@ const DashboardColorPicker = forwardRef<DashboardColorPickerHandle>((_, ref) => 
               className="w-full accent-primary disabled:opacity-40" />
             <span className="flex justify-between text-muted-foreground"><span>Clear</span><span>Heavy fog</span></span>
           </label>
-          <Button type="button" disabled={saving} onClick={() => void commitPreview()} className="w-full text-xs font-black uppercase">{saving ? "Saving…" : "Save dashboard appearance"}</Button>
-          <Button variant="outline" type="button" onClick={reset} className="w-full text-xs font-bold tracking-widest text-muted-foreground">
-            RESET TO DTT COLORS
-          </Button>
+          </div>
+          </FoldBox>
         </>
       )}
     </div>
