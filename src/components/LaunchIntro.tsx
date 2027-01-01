@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
-import GalaxyReel from "@/components/GalaxyReel";
 import { getTargetLang } from "@/components/AutoTranslator";
 import skyCluster from "@/assets/brb/stars-cluster.jpg";
 import "./launch-intro.css";
@@ -307,8 +306,9 @@ export default function LaunchIntro() {
       role="status" aria-label="Drop That Thing™"
       onClick={(e) => { if (entryReady && !(e.target as Element).closest("[data-intro-keep]")) setLeaving(true); }}
     >
-      <div className="dtt-intro-sky absolute inset-0" aria-hidden>
-        <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
+      <div className="dtt-intro-sky absolute inset-0 isolate" aria-hidden data-testid="intro-galaxy">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(skyCluster)})` }} />
+        <div className="absolute inset-0" style={{ background: ENTRY_GLOBE.tone, mixBlendMode: "color", opacity: 0.85 }} />
       </div>
       <div className="dtt-intro-core absolute inset-0" aria-hidden />
       <div className="dtt-intro-nebula absolute inset-0" aria-hidden />

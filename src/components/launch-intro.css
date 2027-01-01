@@ -1,8 +1,6 @@
 .dtt-intro { transition: opacity .7s ease; }
 .dtt-intro-out { opacity: 0; pointer-events: none; }
 .dtt-intro-launch { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(320px, calc(100vw - 40px)); letter-spacing: 0; }
-.dtt-intro.dtt-intro-new-year .dtt-intro-sky { animation: dtt-new-year-burst 3s ease-out both; }
-@keyframes dtt-new-year-burst { from { transform: scale(.08); opacity: .2; } to { transform: scale(1.1); opacity: 1; } }
 @media (max-height: 650px) { .dtt-intro-launch { bottom: calc(100% + 4px); } .dtt-intro-launch p:last-child { display: none; } }
 
 @media (max-height: 700px) {
@@ -95,9 +93,8 @@
 .dtt-intro-caption, .dtt-intro-title, .dtt-intro-tagline, .dtt-intro-adult { text-shadow: 0 0 10px hsl(var(--background) / 0.95), 0 2px 18px hsl(var(--background) / 0.85); }
 .dtt-intro-caption { color: hsl(var(--foreground)); }
 
-/* Everything waits until the galaxy photo is ready, so it never pops in. */
-.dtt-intro-sky { opacity: 0; transition: opacity 1.4s ease; }
-.dtt-intro-ready .dtt-intro-sky { opacity: 1; animation: dtt-sky-drift 60s ease-in-out infinite alternate; }
+/* Full-screen from the first render, never a shrinking or fading entrance. */
+.dtt-intro-sky { opacity: 1; animation: dtt-sky-drift 60s ease-in-out infinite alternate; }
 @keyframes dtt-sky-drift { from { transform: scale(1.04); } to { transform: scale(1.16) rotate(1.5deg); } }
 .dtt-intro-core {
   background:
