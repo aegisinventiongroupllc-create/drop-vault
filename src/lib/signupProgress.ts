@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
-type Event = 'confirmed' | 'setup_saved' | 'waitlist_joined' | 'issue';
-type Step = 'account_selection' | 'creator_details' | 'creator_agreement' | 'waitlist_status' | 'waitlist_join' | 'ticket_save';
+type Event = 'confirmed' | 'setup_saved' | 'issue';
+type Step = 'account_selection' | 'creator_details' | 'creator_agreement';
 /** Best effort; never blocks signup and never transmits raw errors or credentials. */
 export async function reportSignupProgress(event: Event, step?: Step) {
   try {

@@ -4,8 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import EmailVerification, { EMAIL_VERIFICATION_RETURN } from "@/components/EmailVerification";
 import AuthScreen from "@/components/AuthScreen";
 
-const mocks = vi.hoisted(() => ({ getSession: vi.fn(), getUser: vi.fn(), resend: vi.fn(), signUp: vi.fn(), signInWithPassword: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: mocks } }));
+const mocks = vi.hoisted(() => ({ getSession: vi.fn(), getUser: vi.fn(), resend: vi.fn(), signUp: vi.fn(), signInWithPassword: vi.fn(), from: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: mocks, from: mocks.from } }));
 vi.mock("react-helmet-async", () => ({ Helmet: () => null }));
 vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
 vi.mock("@/components/EntryPassGlobe", () => ({ default: () => null, ENTRY_GLOBE: {} }));
@@ -14,6 +14,15 @@ vi.mock("@/components/LegalFooter", () => ({ default: () => null }));
 vi.mock("@/lib/activityLog", () => ({ logActivity: vi.fn() }));
 vi.mock("@/lib/adminSession", () => ({ isAdminSignInShortcut: () => false, isAdminAccessCode: () => false, clearAdminDashboardPreview: vi.fn() }));
 
+const RUNWAY = "This platform is your runway.";
+
+/** The account's own stored role, as the protected profiles row reports it. */
+const profileRole = (role: "creator" | "customer" | null) => {
+  mocks.from.mockImplementation(() => ({
+    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: role ? { role } : null }) }) }),
+  }));
+};
+
 beforeEach(() => {
   sessionStorage.clear();
   vi.clearAllMocks();
@@ -21,6 +30,7 @@ beforeEach(() => {
   mocks.getSession.mockResolvedValue({ data: { session: null } });
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
   mocks.resend.mockResolvedValue({ error: null });
+  profileRole(null);
 });
 afterEach(cleanup);
 
@@ -83,5 +93,41 @@ describe("DTT email confirmation", () => {
     fireEvent.click(screen.getByRole("button", { name: "LOG IN" }));
     await screen.findByRole("button", { name: "RESEND CONFIRMATION EMAIL" });
     expect(screen.queryByRole("button", { name: "CONTINUE TO DTT" })).toBeNull();
+  });
+
+  it("shows the runway tagline to a creator who just signed up", () => {
+    render(<EmailVerification email="creator@example.test" role="creator" />);
+    expect(screen.getByText(RUNWAY)).toBeTruthy();
+    expect(screen.getByText("So go DROP THAT THING.")).toBeTruthy();
+  });
+
+  it("keeps the runway tagline off the customer confirmation screen", () => {
+    render(<EmailVerification email="customer@example.test" role="customer" />);
+    expect(screen.queryByText(RUNWAY)).toBeNull();
+    expect(screen.queryByText("So go DROP THAT THING.")).toBeNull();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it("shows the tagline on a confirmation link only when the account's own role is creator", async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { user: { id: "u-1" } } } });
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "u-1", email_confirmed_at: "2027-01-01T00:00:00Z" } }, error: null });
+    profileRole("creator");
+    render(<EmailVerification />);
+    await screen.findByText(RUNWAY);
+    expect(mocks.from).toHaveBeenCalledWith("profiles");
+  });
+
+  it("keeps the tagline hidden when the account role is customer or unknown", async () => {
+    for (const stored of ["customer", null] as const) {
+      cleanup();
+      vi.clearAllMocks();
+      mocks.getSession.mockResolvedValue({ data: { session: { user: { id: "u-1" } } } });
+      mocks.getUser.mockResolvedValue({ data: { user: { id: "u-1" } }, error: null });
+      mocks.resend.mockResolvedValue({ error: null });
+      profileRole(stored);
+      render(<EmailVerification />);
+      await screen.findByRole("button", { name: "BACK TO LOG IN" });
+      expect(screen.queryByText(RUNWAY)).toBeNull();
+    }
   });
 });

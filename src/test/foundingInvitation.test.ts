@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CREATOR_SIGNUP_URL, CUSTOMER_WAITLIST_URL, FOUNDING_OFFER, isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
+import { CREATOR_SIGNUP_URL, CUSTOMER_SIGNUP_URL, FOUNDING_OFFER, isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
 
 describe("founding invitation presentation", () => {
   it("opens customer signup separately without bypassing consent or claiming payment", () => {
-    const url = new URL(CUSTOMER_WAITLIST_URL, "https://dropthatthing.com");
+    const url = new URL(CUSTOMER_SIGNUP_URL, "https://dropthatthing.com");
     expect(url.pathname).toBe("/");
     expect(isCustomerSignup(url.search)).toBe(true);
     expect(isCreatorSignup(url.search)).toBe(false);

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import NeonCountryFlag from "@/components/NeonCountryFlag";
 import { loadFlagArt } from "@/lib/flagArt";
-import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
+import { CUSTOMER_SIGNUP_URL } from "@/lib/foundingInvitation";
 import { FLIGHT, GALAXY_COPY, flightProgress, newFlight, shipHeight, steer, stepFlight, type Flight } from "@/lib/galaxyFlight";
 import { visitorCountry } from "@/lib/shootingStars";
 import { countryName } from "@/lib/siteTranslate";
@@ -298,7 +298,7 @@ export default function GalaxyFlightGame() {
           <p className="mt-1 text-sm text-foreground">{GALAXY_COPY.creators}</p>
           <div className="mt-4 flex flex-col gap-2">
             <Button variant="neon" asChild className="h-auto min-h-12 whitespace-normal"><Link to="/founding-creators">{GALAXY_COPY.claim}</Link></Button>
-            <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_WAITLIST_URL}>{GALAXY_COPY.fans}</Link></Button>
+            <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_SIGNUP_URL}>{GALAXY_COPY.fans}</Link></Button>
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={start}>{GALAXY_COPY.again}</Button>
               <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => void share()}>{GALAXY_COPY.share}</Button>

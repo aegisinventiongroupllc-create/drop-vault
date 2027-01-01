@@ -7,7 +7,7 @@ import LegalFooter from "@/components/LegalFooter";
 import CreatorRevenueTerms from "@/components/CreatorRevenueTerms";
 import sky from "@/assets/dtt-pink-galaxy-share.jpg.asset.json";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
-import { CREATOR_SIGNUP_URL, CUSTOMER_WAITLIST_URL, FOUNDING_INVITATION_URL } from "@/lib/foundingInvitation";
+import { CREATOR_SIGNUP_URL, CUSTOMER_SIGNUP_URL, FOUNDING_INVITATION_URL } from "@/lib/foundingInvitation";
 import { FOUNDING_OFFER_DETAILS, FOUNDING_OFFER_SUMMARY } from "@/lib/foundingCreators";
 
 const description = `Free private creator setup on DTT. ${FOUNDING_OFFER_SUMMARY} Adult verification, residence eligibility and pre-launch readiness apply.`;
@@ -63,10 +63,10 @@ export default function FoundingCreators() {
       <section className="border-b border-primary/40 bg-secondary/30 px-5 py-8 text-center" aria-labelledby="customer-invitation">
         <div className="mx-auto max-w-xl">
           <p className="text-sm font-semibold text-primary">HERE TO WATCH?</p>
-          <h2 id="customer-invitation" className="mt-2 text-2xl font-semibold">Your DTT ticket starts here.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Join the customer waiting list free before launch. Lock in $10 a year for life instead of $20 for annual entry to DTT’s global twerking feed when viewing opens.</p>
-          <Button variant="outline" size="lg" asChild className="mt-5 h-auto min-h-12 max-w-full whitespace-normal border-primary text-primary"><Link to={CUSTOMER_WAITLIST_URL}>GET MY CUSTOMER TICKET</Link></Button>
-          <p className="mt-3 text-xs text-muted-foreground">18+ only. Nothing charged today. Paid creator libraries require separate Bit-Tokens. We’re getting payments ready for launch; payment invitations are not open yet.</p>
+          <h2 id="customer-invitation" className="mt-2 text-2xl font-semibold">Your DTT account starts here.</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Create your DTT customer account and sign in. Annual entry to DTT’s global twerking feed is confirmed with a verified payment.</p>
+          <Button variant="outline" size="lg" asChild className="mt-5 h-auto min-h-12 max-w-full whitespace-normal border-primary text-primary"><Link to={CUSTOMER_SIGNUP_URL}>CREATE MY CUSTOMER ACCOUNT</Link></Button>
+          <p className="mt-3 text-xs text-muted-foreground">18+ only. Paid creator libraries require separate Bit-Tokens.</p>
         </div>
       </section>
       <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14" aria-labelledby="founding-offer">

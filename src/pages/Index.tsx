@@ -41,9 +41,7 @@ import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
 import { useTokenBalance } from "@/hooks/useTokenBalance";
 import { useEntryPass } from "@/hooks/useEntryPass";
 import EntryPassGate from "@/components/EntryPassGate";
-import CustomerLaunchWaitlist from "@/components/CustomerLaunchWaitlist";
 import { reportSignupProgress } from '@/lib/signupProgress';
-import { customerPrelaunch } from "@/lib/customerLaunch";
 import { consumeAccountSelection } from "@/lib/accountSelection";
 import { isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
 import { clearSignupIntent } from "@/lib/signupIntent";
@@ -101,8 +99,6 @@ const Index = () => {
   const [entryFork, setEntryFork] = useState(() => { try { return sessionStorage.getItem("dtt_entry_fork") === "1"; } catch { return false; } });
   useEffect(()=>{let active=true;void verifyEntryConsent().then(valid=>{if(active)setVerified(valid);});return()=>{active=false;};},[]);
   const [role, setRole] = useState<UserRole | null>(savedPrefs?.role ?? null);
-  const [prelaunch, setPrelaunch] = useState(() => customerPrelaunch());
-  useEffect(() => { const timer = window.setInterval(() => setPrelaunch(customerPrelaunch()), 1000); return () => window.clearInterval(timer); }, []);
   const [email, setEmail] = useState(savedPrefs?.email ?? "");
   const [preference, setPreference] = useState<GenderPreference | null>(savedPrefs?.preference ?? savedPrefs?.vault ?? null);
   const [vault, setVault] = useState<VaultType | null>(savedPrefs?.vault ?? null);
@@ -147,10 +143,10 @@ const Index = () => {
   // A newly opened creator link (shared link or caught shooting star) may open once more.
   useEffect(() => { if (sharedHandle) { rememberCreator(sharedHandle); openedSharedCreator.current = false; } }, [sharedHandle]);
   useEffect(() => {
-    if (openedSharedCreator.current || !verified || !authedUserId || !roleChosen || role !== "customer" || prelaunch || !preference || entryPass.status !== "active") return;
+    if (openedSharedCreator.current || !verified || !authedUserId || !roleChosen || role !== "customer" || !preference || entryPass.status !== "active") return;
     const handle = savedCreator();
     if (handle) { openedSharedCreator.current = true; setSelectedCreator(handle); }
-  }, [verified, authedUserId, roleChosen, role, prelaunch, preference, entryPass.status, sharedHandle]);
+  }, [verified, authedUserId, roleChosen, role, preference, entryPass.status, sharedHandle]);
 
   const updateContentPreferences = async (categories: BrowsingCategory[]) => {
     const previous = preference;
@@ -455,8 +451,7 @@ const Index = () => {
 
   // Customers always enter on the globe; destinations retain the existing launch and entry checks.
   if (role === "customer") {
-    const lockedContent = prelaunch ? <CustomerLaunchWaitlist />
-      : (!preference || editingPreference) ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+    const lockedContent = (!preference || editingPreference) ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
           onCancel={editingPreference ? () => setEditingPreference(false) : undefined}
           onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} />
       : entryPass.status === "loading" ? <div className="flex min-h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
@@ -464,8 +459,8 @@ const Index = () => {
     return <CustomerExperience key={authedUserId} balance={tokenBalance} bitCents={bitCents}
       preference={preference ?? []} vault={vault ?? "women"} adaptiveTags={adaptivePreferences}
       country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}
-      onPreferences={() => setEditingPreference(true)} lockedContent={lockedContent} sharedCreator={savedCreator()} prelaunch={prelaunch}
-      settingsContent={editingPreference && !prelaunch ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
+      onPreferences={() => setEditingPreference(true)} lockedContent={lockedContent} sharedCreator={savedCreator()}
+      settingsContent={editingPreference ? <CustomerPreference initial={preference} initialAdaptiveTags={adaptivePreferences}
         onCancel={() => setEditingPreference(false)} onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} /> : undefined}
       onSignOut={() => {
         void supabase.auth.signOut(); localStorage.removeItem(STORAGE_KEY);

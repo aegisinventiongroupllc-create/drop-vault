@@ -1,7 +1,6 @@
 import LanguageToggle from "@/components/LanguageToggle";
 import { useState, type ReactNode } from "react";
 import CustomerGlobeHub from "@/components/CustomerGlobeHub";
-import { isCustomerSignup } from "@/lib/foundingInvitation";
 import NewsFeed from "@/components/NewsFeed";
 import DiscoveryFeed from "@/components/DiscoveryFeed";
 import GlobePicker from "@/components/GlobePicker";
@@ -35,7 +34,6 @@ interface Props {
   onSignOut: () => void;
   sharedCreator?: string | null;
   settingsContent?: ReactNode;
-  prelaunch?: boolean;
 }
 
 function Countries({ country, onCountry, vault, preference, adaptiveTags, onCreator }: Pick<Props, "country" | "onCountry" | "vault" | "preference" | "adaptiveTags"> & { onCreator: (name: string) => void }) {
@@ -62,7 +60,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
     onCreatorClick={setCreator} onNavigateHome={() => openGlobeDestination("countries")} countryFilter={props.country} />;
   if (id === "feed" || id === "trending") return <>
     {props.sharedCreator && <div className="px-4 pb-4"><Button variant="outline" onClick={() => setCreator(props.sharedCreator ?? null)}>VIEW @{props.sharedCreator}</Button></div>}
-    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} categories={allowedVaults(props.preference)} onPreferences={props.prelaunch ? undefined : props.onPreferences} />
+    <NewsFeed role="customer" initialTab={id === "trending" ? "trending" : "latest"} countryFilter={props.country} onCountry={props.onCountry} onOpenCreator={setCreator} categories={allowedVaults(props.preference)} onPreferences={props.onPreferences} />
   </>;
   if (id === "countries") return <Countries {...props} onCreator={setCreator} />;
   if (id === "library") return <>
@@ -85,7 +83,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   return <div className="space-y-5 px-4">
     <DashboardColorPicker />
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"><h2 className="text-base font-semibold text-foreground">Language Preferences</h2><LanguageToggle /></div>
-    <Button variant="outline" className="w-full" disabled={props.prelaunch} title={props.prelaunch ? "Browsing preferences open at launch" : undefined} onClick={props.onPreferences}>BROWSING PREFERENCES</Button>
+    <Button variant="outline" className="w-full" onClick={props.onPreferences}>BROWSING PREFERENCES</Button>
     <Button variant="outline" className="w-full" onClick={() => openGlobeDestination("countries")}>COUNTRY · {props.country}</Button>
     <Button variant="outline" className="w-full" onClick={props.onSignOut}>{props.preview ? "EXIT TO ADMIN" : "LOG OUT"}</Button>
     <LegalFooter />
@@ -93,7 +91,6 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
 }
 
 export default function CustomerExperience(props: Props) {
-  // A "join the fan list" link opens straight on the waiting-list ticket instead of the globe.
-  const start = props.prelaunch && !props.preview && isCustomerSignup(window.location.search) ? "feed" : stationVisit(window.location.search) ? "feed" : dashboardStart(window.location.search, "customer");
+  const start = stationVisit(window.location.search) ? "feed" : dashboardStart(window.location.search, "customer");
   return <CustomerGlobeHub preview={props.preview} start={start} renderPage={id => <CustomerDestination key={id} id={id} props={props} />} />;
 }

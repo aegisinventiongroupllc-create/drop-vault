@@ -31,7 +31,7 @@ describe("customer destination access boundaries", () => {
     expect(screens.vault).not.toHaveBeenCalled();
   });
   it("keeps private settings reachable without opening paid content", () => {
-    render(<CustomerExperience {...props} prelaunch lockedContent={<div />} />);
+    render(<CustomerExperience {...props} lockedContent={<div />} />);
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(screens.settings).toHaveBeenCalled();
     expect(screens.feed).not.toHaveBeenCalled();

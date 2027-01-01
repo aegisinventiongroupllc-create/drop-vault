@@ -8,12 +8,17 @@ import LegalFooter from "./LegalFooter";
 
 export const EMAIL_VERIFICATION_RETURN = "https://dropthatthing.com/verify-email?nointro=1";
 
+type AccountRole = "creator" | "customer";
+
 /** Presentation only: email confirmation comes from the auth service, not the URL. */
-export default function EmailVerification({ email, onBack }: { email?: string; onBack?: () => void }) {
+export default function EmailVerification({ email, onBack, role }: { email?: string; onBack?: () => void; role?: AccountRole }) {
   const [status, setStatus] = useState<"pending" | "checking" | "confirmed" | "expired">(email ? "pending" : "checking");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
   const [resent, setResent] = useState(false);
+  // The runway tagline is written for creators. Unknown accounts keep the plain
+  // customer wording, so the screen never guesses a role from the browser.
+  const [accountRole, setAccountRole] = useState<AccountRole | null>(null);
 
   useEffect(() => {
     if (email) return;
@@ -31,6 +36,31 @@ export default function EmailVerification({ email, onBack }: { email?: string; o
     void check();
     return () => { active = false; };
   }, [email]);
+
+  // Read the account's own role from protected account data when the sign-up
+  // screen didn't already supply it. Fails closed to the customer wording.
+  useEffect(() => {
+    if (role) return;
+    let active = true;
+    const read = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (active && (prof?.role === "creator" || prof?.role === "customer")) setAccountRole(prof.role);
+      } catch { /* non-fatal */ }
+    };
+    void read();
+    return () => { active = false; };
+  }, [role]);
+
+  const shownRole = role ?? accountRole;
 
   const resend = async () => {
     if (!email || sending || resent) return;
@@ -70,10 +100,10 @@ export default function EmailVerification({ email, onBack }: { email?: string; o
           {status === "confirmed" && <p>Your email is verified. Continue to your DTT account.</p>}
           {status === "expired" && <p>This link may have expired or already been used. Log in to continue, or request a fresh confirmation email.</p>}
         </div>
-        <div className="mt-7 w-full border-y border-primary/30 py-5">
+        {shownRole === "creator" && <div className="mt-7 w-full border-y border-primary/30 py-5">
           <p className="text-base font-medium">This platform is your runway.</p>
           <p className="mt-2 text-xl font-semibold text-primary">So go DROP THAT THING.</p>
-        </div>
+        </div>}
         <div className="mt-6 w-full max-w-sm space-y-3">
           {status === "pending" && <Button variant="neon" className="h-auto min-h-12 w-full whitespace-normal" disabled={sending || resent} onClick={() => void resend()}>{sending ? "SENDING…" : resent ? "EMAIL REQUESTED" : "RESEND CONFIRMATION EMAIL"}</Button>}
           {status !== "checking" && <Button variant={status === "pending" ? "outline" : "neon"} className="min-h-12 w-full" onClick={back}>{status === "confirmed" ? "CONTINUE TO DTT" : "BACK TO LOG IN"}</Button>}

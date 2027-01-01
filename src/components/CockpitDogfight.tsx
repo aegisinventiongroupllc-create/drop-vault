@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import NeonCountryFlag from "@/components/NeonCountryFlag";
 import GalaxyFlightGame from "@/components/GalaxyFlightGame";
 import { loadFlagArt } from "@/lib/flagArt";
-import { CUSTOMER_WAITLIST_URL } from "@/lib/foundingInvitation";
+import { CUSTOMER_SIGNUP_URL } from "@/lib/foundingInvitation";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { DF, GAME, HALOS, newDogfight, scoreboard, teamsLeft, type Dogfight, type GameMode, type DogfightEvent, type PerkKind, type Pilot, type Power, type ScoreRow } from "@/lib/dogfight";
 import { gravityLean, mouseStick, newControls, screenLean, tapBoost, tapBrake, thumbStick, tiltThrottle, type Rig } from "@/lib/dogfightControls";
@@ -882,7 +882,7 @@ export default function CockpitDogfight() {
             {pilot.known && !pilot.id && <Button data-testid="guest-join" variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to="/?nointro=1">{GALAXY_COPY.demoJoin}</Link></Button>}
             {phase === "down" && <Button type="button" variant="neon" className="h-auto min-h-12 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
             <Button variant={phase === "won" ? "neon" : "outline"} asChild className="h-auto min-h-12 whitespace-normal"><Link to="/founding-creators">{GALAXY_COPY.claim}</Link></Button>
-            <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_WAITLIST_URL}>{GALAXY_COPY.fans}</Link></Button>
+            <Button variant="outline" asChild className="h-auto min-h-11 whitespace-normal"><Link to={CUSTOMER_SIGNUP_URL}>{GALAXY_COPY.fans}</Link></Button>
             <div className={phase === "won" ? "grid grid-cols-2 gap-2" : "grid"}>
               {phase === "won" && <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => start()}>{GALAXY_COPY.again}</Button>}
               <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => void share()}>{GALAXY_COPY.share}</Button>

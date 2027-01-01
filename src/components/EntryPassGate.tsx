@@ -6,8 +6,7 @@ import { ENTRY_PASS_PRICE_USD } from "@/lib/tokenEconomy";
 import EntryPassGlobe from "@/components/EntryPassGlobe";
 import { ENTRY_SUMMARY } from "@/i18n/entryCatalog";
 import { useCustomerEntryOffer } from "@/hooks/useCustomerEntryOffer";
-import { customerPrelaunch } from "@/lib/customerLaunch";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import CustomerPaymentInvitation from "./CustomerPaymentInvitation";
 
 const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
@@ -26,7 +25,6 @@ const EntryPassGate = ({ onPurchased }: { onPurchased: () => void }) => {
     };
   }, []);
 
-  if (customerPrelaunch()) return <Navigate to="/" replace />;
   return (
     <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden">
       <div

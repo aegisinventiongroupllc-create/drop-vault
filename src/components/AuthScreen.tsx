@@ -177,7 +177,7 @@ const AuthScreen = ({ onAdmin, onExitPreview }: AuthScreenProps) => {
     }
   };
 
-  if (verificationEmail) return <EmailVerification email={verificationEmail} onBack={() => { setVerificationEmail(undefined); setMode("login"); }} />;
+  if (verificationEmail) return <EmailVerification email={verificationEmail} role={role} onBack={() => { setVerificationEmail(undefined); setMode("login"); }} />;
 
   return (
     <div className="dtt-auth-screen fixed inset-0 z-50 overflow-y-auto bg-background">
