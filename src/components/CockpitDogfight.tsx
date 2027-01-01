@@ -32,14 +32,16 @@ import { SCREEN_REFRESH_MS, loadSpaceFeed, paintFeedScreen, paintFeedStrip, type
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import MatchLobby from "@/components/dogfight/MatchLobby";
+import TargetCard, { PilotTag, type TargetRead } from "@/components/dogfight/TargetCard";
+import useGameIdentity from "@/hooks/useGameIdentity";
+import { applyIdentityToBuild } from "@/lib/gameIdentity";
 import GameGuide from "@/components/dogfight/GameGuide";
 import { GLOBAL_STATION, aiPool, myCallsign, seededRandom, type LobbyPilot } from "@/lib/matchLobby";
 import { openLive, type LiveSeat } from "@/lib/liveClient";
 import RadarScope from "@/components/dogfight/RadarScope";
 import ExploreGuide from "@/components/dogfight/ExploreGuide";
 import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
-import PilotFace from "@/components/dogfight/PilotFace";
-import { countryFlag } from "@/lib/countryOptions";
+import GameProfileAvatar from "@/components/dogfight/GameProfileAvatar";
 import { visitorCountry } from "@/lib/shootingStars";
 import { supabase } from "@/integrations/supabase/client";
 import SuggestionBox from "@/components/SuggestionBox";
@@ -64,36 +66,7 @@ const ALERTS = ["clear", "lock", "launch"] as const;
 /** Seconds of torpedo flight the timing bar shows from end to end. */
 const TIMER_SPAN = 2.5;
 
-/** A computer pilot's home flag and call sign, as shown when they are shot down or win the fight. */
-function PilotTag({ pilot, large = false }: { pilot: Pilot; large?: boolean }) {
-  const [art, setArt] = useState<string | null>(null);
-  useEffect(() => { let current = true; setArt(null); if (pilot.country) void loadFlagArt(pilot.country).then(url => { if (current) setArt(url); }); return () => { current = false; }; }, [pilot.country]);
-  return <span className="notranslate inline-flex items-center justify-center gap-2" translate="no" data-testid="pilot-tag">
-    {art ? <img src={art} alt={pilot.country} className={`${large ? "h-9 w-12" : "h-5 w-7"} rounded-sm border border-foreground/40 object-cover`} /> : pilot.country ? <span aria-hidden="true">{countryFlag(pilot.country)}</span> : null}
-    <span className={`font-display font-bold tracking-wider ${large ? "galaxy-neon text-2xl" : ""}`}>{pilot.name}</span>
-  </span>;
-}
-
-/** A computer pilot's badge: the first letters of the call sign, like a stencilled squadron marking. */
-const pilotMark = (name: string) => name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "DT";
-/** What the game in play asks for right now: how far the beacon, hub or zone is, and the count so far. */
 type GoalRead = { mode: GameMode; carrying: boolean; score: number; held: number; dist: number; mine: number; theirs: number };
-type TargetRead = { pilot: Pilot; hull: number; range: number; speed: number };
-
-/** Who is in the target box: their badge, flag and call sign, and live readings of their jet. */
-function TargetCard({ target, color, cpu }: { target: TargetRead; color?: string; cpu: string }) {
-  return <div data-testid="target-card" role="status" className="hud-panel w-40 px-2 py-1.5 text-left" style={color ? { borderColor: color, boxShadow: `0 0 14px ${color}99` } : undefined}>
-    <div className="flex items-center gap-2">
-      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary bg-background/70 font-display text-xs font-bold tracking-wider text-foreground" style={color ? { borderColor: color } : undefined}>{pilotMark(target.pilot.name)}</span>
-      <div className="min-w-0 text-xs leading-tight"><PilotTag pilot={target.pilot} /><p className="hud-label text-[8px]">{cpu}</p></div>
-    </div>
-    <dl translate="no" className="notranslate mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 text-[10px] font-bold tracking-widest">
-      <dt>HULL</dt><dd className="h-1.5 overflow-hidden rounded-full bg-foreground/20"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(target.hull * 100)}%` }} /></dd>
-      <dt>RNG</dt><dd className="text-foreground">{(target.range / 100).toFixed(1)} KM</dd>
-      <dt>SPD</dt><dd className="text-foreground">{Math.round(target.speed * 10)}</dd>
-    </dl>
-  </div>;
-}
 
 function canRender3d() {
   try { const probe = document.createElement("canvas"); return !!(probe.getContext("webgl2") || probe.getContext("webgl")); } catch { return false; }
@@ -115,11 +88,13 @@ function parked(): Dogfight { const state = newDogfight(); state.phase = "won"; 
 const exploreLink = () => {
   if (typeof window === "undefined") return null;
   const code = new URLSearchParams(window.location.search).get("explore");
-  return code ? { code: stationVisit(`?station=${code}`) } : null;
+  const station = code ? stationVisit(`?station=${code}`) : null;
+  return station ? { code: station } : null;
 };
 const CLEAN_VIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("clean");
 
 export default function CockpitDogfight() {
+  const identity = useGameIdentity();
   const supported = useMemo(canRender3d, []);
   const touch = useMemo(() => window.matchMedia?.("(pointer: coarse)").matches ?? false, []);
   const stage = useRef<HTMLDivElement>(null);
@@ -135,12 +110,21 @@ export default function CockpitDogfight() {
   const [career, setCareer] = useState<Career>(() => readCareer());
   const [gain, setGain] = useState<{ xp: number; leveled: boolean } | null>(null);
   const [board, setBoard] = useState<ScoreRow[]>([]);
-  const callsign = useMemo(myCallsign, []);
+  const generatedCallsign = useMemo(myCallsign, []);
+  const callsign = identity?.name ?? generatedCallsign;
   /** Active members per country: the sector's station is drawn at the size its country has earned. */
   const [stations, setStations] = useState<StationCount[]>([]);
   useEffect(() => { let current = true; void loadStations().then(rows => { if (current) setStations(rows); }).catch(() => undefined); return () => { current = false; }; }, []);
   const [build, setBuild] = useState<ShipBuild>(() => readBuild());
-  const changeBuild = (next: ShipBuild) => { setBuild(next); saveBuild(next); };
+  useEffect(() => {
+    if (!identity) return;
+    setBuild(current => {
+      const next = applyIdentityToBuild(current, identity);
+      if (JSON.stringify(next) !== JSON.stringify(current)) saveBuild(next);
+      return next;
+    });
+  }, [identity]);
+  const changeBuild = (next: ShipBuild) => { const synced = identity ? applyIdentityToBuild(next, identity) : next; setBuild(synced); saveBuild(synced); };
   const craft = craftOf(build.craft);
   const [muted, setMuted] = useState(false);
   const [power, setPower] = useState<Power>(0);
@@ -260,7 +244,9 @@ export default function CockpitDogfight() {
   // Readings for the on-screen display: the speed scale and missile count always, the full gauges from above where the cockpit dials are out of sight.
   useEffect(() => {
     if (phase !== "flying") return;
-    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), rivals: game.live?.rivals() ?? 0, hazard: s.hazard ? { distance: s.hazard.distance, eta: s.hazard.eta } : null, respawn: s.respawn?.left ?? 0, ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
+    const read = () => { const s = game.state, held = s.enemies.find(enemy => enemy.id === s.lockId); if (s.phase === "fight" && s.speed === 0 && !s.docked) stoppedAt.current = performance.now(); setLand(canLand(s)); setShip(shipNear(s) >= 0); setGauges({ linked: s.linked, dock: canDock(s), stopped: s.phase === "fight" && !s.docked && performance.now() - stoppedAt.current < TALK_WINDOW, throttle: s.throttle, target: held ? { pilot: held.pilot, hull: Math.max(0, (held.hp + (held.shield ?? 0)) / (DF.enemyHp + DF.enemyShield)), range: Math.hypot(held.pos.x - s.pos.x, held.pos.y - s.pos.y, held.pos.z - s.pos.z), speed: held.speed,
+          real: held.live !== undefined, zoomed: s.zoomed,
+          ...(held.live !== undefined ? (() => { const profile = lastMatch.current.roster?.find(seat => !seat.ai && seat.callsign === held.pilot.name); return { photo: profile?.photo, color: profile?.glow }; })() : {}) } : null, shield: Math.max(0, s.shield / s.ship.shield), hull: Math.max(0, s.hull / s.ship.hull), heat: Math.min(1, s.heat), heavy: s.missiles, speed: s.speed, armed: s.armed, lock: s.lock, perk: s.perk, perkLeft: s.perkT, halo: s.inHalo, charge: Math.min(1, (Math.max(0, s.shield) / s.ship.shield + Math.max(0, s.hull) / s.ship.hull + Math.min(1, s.missiles / DF.missileRack)) / 3), goal: goalRead(s), low: lowSupplies(s), rivals: game.live?.rivals() ?? 0, hazard: s.hazard ? { distance: s.hazard.distance, eta: s.hazard.eta } : null, respawn: s.respawn?.left ?? 0, ...(pad => ({ padDist: pad.dist, padTurn: pad.bearing }))(padGuide(s)) }); };
     read(); const timer = window.setInterval(read, 120);
     return () => window.clearInterval(timer);
   }, [phase, game]);
@@ -774,7 +760,7 @@ export default function CockpitDogfight() {
           </div>
         </div>
         {/* Keep the existing matchmaking rules, roster and countdown; this is a visual command deck. */}
-        <MatchLobby home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
+        <MatchLobby identity={identity} home={home} craft={build.craft} rank={standing(career.xp).bars} onPrime={primeAudio} onPulse={last => game.audio?.lockIn(last)}
           stats={<CareerCard career={career} />}
           onDeploy={(station, mode, roster, live) => { setSector(station); game.view = "cockpit"; setView("cockpit"); start(roster, mode, live); }} />
         </div>
@@ -822,7 +808,7 @@ export default function CockpitDogfight() {
           <p data-testid="dock-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.dockHelp}</p>
           <p data-testid="comms-help" className="mt-2 text-sm text-foreground">{GALAXY_COPY.commsHelp}</p>
           {touch && tall && <p className="mt-2 text-xs font-semibold text-primary">{GALAXY_COPY.sideways}</p>}
-          <ShipHangar build={build} home={home} career={career} onChange={changeBuild} />
+          <ShipHangar identity={identity} build={build} home={home} career={career} onChange={changeBuild} />
           <Button type="button" data-testid="hangar-launch" variant="neon" size="lg" className="mt-5 min-h-12 w-full whitespace-normal" onClick={() => exploreEntry ? startExplore() : start()}>{exploreEntry ? GALAXY_COPY.explore : GALAXY_COPY.start}</Button>
         </div>
         {/* Ideas from creators and fans go to the same staff inbox as the rest of DTT, marked as game ideas. */}
@@ -842,7 +828,7 @@ export default function CockpitDogfight() {
       <div className="flex min-h-full flex-col items-center justify-center px-6 pb-10 pt-16 text-center">
         <div className="galaxy-plate w-full max-w-xs rounded-2xl px-5 py-5" data-testid="galaxy-arrived">
           <p className="text-xs font-bold tracking-widest text-primary">{phase === "won" ? GALAXY_COPY.arrived : GALAXY_COPY.lost}</p>
-          <p className="galaxy-neon notranslate mt-1 font-display text-xl font-bold leading-tight" translate="no"><PilotFace glow={buildGlow(build)} className="mr-2 h-9 w-9 align-middle" />{place}</p>
+          <div className="galaxy-neon notranslate mt-1 flex items-center justify-center font-display text-xl font-bold leading-tight" translate="no"><GameProfileAvatar identity={identity} glow={identity?.color ?? buildGlow(build)} className="mr-2 h-9 w-9" />{place}</div>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
           {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
             {killer === "rock" || killer === "solid" ? <p className="text-sm font-bold text-foreground">{killer === "solid" ? GALAXY_COPY.solidCrash : GALAXY_COPY.rockCrash}</p> : <>

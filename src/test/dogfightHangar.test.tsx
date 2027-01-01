@@ -55,6 +55,14 @@ describe("return to ship selection", () => {
       expect(mocks.tally).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
   });
+  it("does not auto-launch an arbitrary Explore flag before the visitor chooses a craft", async () => {
+    window.history.replaceState({}, "", "/galaxy?explore=1");
+    render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);
+    await screen.findByTestId("hangar-launch");
+    act(() => mocks.ready!());
+    expect(screen.getByTestId("cockpit-dogfight")).toHaveAttribute("data-phase", "ready");
+    expect(mocks.rig!.state.mode).not.toBe("explore");
+  });
   it("still resumes a country-specific return from the feed when the scene is ready", async () => {
     window.history.replaceState({}, "", "/galaxy?explore=JP");
     render(<MemoryRouter><CockpitDogfight /></MemoryRouter>);

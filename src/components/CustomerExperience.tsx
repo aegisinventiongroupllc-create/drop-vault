@@ -69,7 +69,7 @@ function CustomerDestination({ id, props }: { id: string; props: Props }) {
   </>;
   if (id === "profile" || id === "galaxy") return <div className="space-y-4 px-4">
     <IdentityTabs tab={id === "galaxy" ? "pilot" : "feed"} onTab={tab => openGlobeDestination(tab === "pilot" ? "galaxy" : "profile")} />
-    {id === "profile" ? <><p className="text-xs leading-relaxed text-muted-foreground">Your name and picture that creators and fans see on DTT.</p><ProfileIdentityEditor /></> : <GalaxyPilotCard />}
+    {id === "profile" ? <><p className="text-xs leading-relaxed text-muted-foreground">Your name and picture that creators, fans and other pilots see on DTT.</p><ProfileIdentityEditor /></> : <GalaxyPilotCard />}
     <LegalFooter />
   </div>;
   return <div className="space-y-5 px-4">

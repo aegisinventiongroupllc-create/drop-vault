@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 import { countryName } from "@/lib/siteTranslate";
-import { buildGlow, craftOf, type ShipBuild } from "@/lib/shipBuild";
+import { buildGlow, craftOf, neonOf, type ShipBuild } from "@/lib/shipBuild";
+import type { GameIdentity } from "@/lib/gameIdentity";
 import { killRatio, rankBars, rankName, readCareer, standing, type Career } from "@/lib/galaxyCareer";
 import { myCallsign } from "@/lib/matchLobby";
 import { pilotShareLink, type SharedPilot } from "@/lib/pilotShare";
@@ -34,10 +35,10 @@ export function SharePilot({ pilot }: { pilot: SharedPilot }) {
 
 /**
  * The pilot's own profile, opened by tapping their picture: look, craft, stats, bio and likes, fun facts and a link to show it off.
- * Bio, likes and fun facts are saved to the signed-in account by their own forms; the picture stays on this device.
+ * Bio, likes and fun facts are saved to the signed-in account by their own forms; the picture is the same DTT profile picture used in the match.
  */
-export default function MyPilotProfile({ build, home, career = readCareer(), onClose }: { build: ShipBuild; home?: string | null; career?: Career; onClose: () => void }) {
-  const close = useRef<HTMLButtonElement>(null), glow = buildGlow(build), craft = craftOf(build.craft), now = standing(career.xp), name = myCallsign();
+export default function MyPilotProfile({ identity, build, home, career = readCareer(), onClose }: { identity?: GameIdentity | null; build: ShipBuild; home?: string | null; career?: Career; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null), glow = identity ? neonOf(identity.color) : buildGlow(build), craft = craftOf(build.craft), now = standing(career.xp), name = identity?.name ?? myCallsign();
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => { let live = true; void supabase.auth.getSession().then(({ data }) => { if (live) setSignedIn(!!data.session); }).catch(() => { if (live) setSignedIn(false); }); return () => { live = false; }; }, []);
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function MyPilotProfile({ build, home, career = readCareer(), onC
       <img src={SHIP_LIGHTS[craft.id]} alt="" aria-hidden="true" decoding="async" className="pilot-card-craft craft-lights" />
       <div className="relative flex flex-col items-center px-4 pb-4 pt-5 text-center">
         <p className="mb-2 text-[10px] font-bold tracking-[.24em] text-primary">{GALAXY_COPY.myProfile}</p>
-        <OwnLook glow={glow} />
+        <OwnLook identity={identity} glow={glow} />
         <h3 translate="no" className="notranslate mt-3 flex items-center gap-2 font-display text-lg font-bold tracking-wider text-foreground"><RankBars bars={rankBars(now.level)} />{name}</h3>
         <p translate="no" className="notranslate mt-1 text-[10px] font-bold text-gold">{rankName(rankBars(now.level))}</p>
         <dl className="mt-3 grid w-full grid-cols-2 gap-2 text-left">

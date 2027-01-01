@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { CRAFT, buildGlow, craftOf, neonOf, shipGauges, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import { DogfightAudio, LASER_SOUNDS, saveLaserSound, savedLaserSound, type LaserSoundStyle } from "@/lib/dogfightAudio";
 import NeonPicker from "@/components/dogfight/NeonPicker";
 import MyPilotProfile from "@/components/dogfight/MyPilotProfile";
+import GameProfileAvatar from "@/components/dogfight/GameProfileAvatar";
 import type { Career } from "@/lib/galaxyCareer";
-import PilotFace from "@/components/dogfight/PilotFace";
-import PilotSnap from "@/components/dogfight/PilotSnap";
-import { hasPersonalGlobe, loadTheme } from "@/lib/userTheme";
+import type { GameIdentity } from "@/lib/gameIdentity";
+import { myCallsign } from "@/lib/matchLobby";
 import { countryFlag, selectableCountries } from "@/lib/countryOptions";
 import { loadFlagArt } from "@/lib/flagArt";
 import { countryName } from "@/lib/siteTranslate";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
+import { dashboardLink } from "@/lib/globeMenu";
 
 /** The chosen craft, lit from behind by the pilot's neon colour. */
 function ShipPicture({ build }: { build: ShipBuild }) {
@@ -29,10 +31,12 @@ function ShipPicture({ build }: { build: ShipBuild }) {
 const pick = "tap-target relative min-h-11 rounded-lg border px-2 py-2 text-sm font-bold leading-snug tracking-normal transition-colors";
 const chosen = (on: boolean) => `${pick} ${on ? "border-primary bg-primary/25 text-foreground shadow-[0_0_12px_hsl(var(--primary)/.6)]" : "border-foreground/30 text-foreground"}`;
 
-/** Hangar shown before take-off: four craft with fixed weapons; only the neon glow, flag and pilot portrait are the pilot's own. Free, nothing bought or unlocked. */
-export default function ShipHangar({ build, home, career, onChange }: { build: ShipBuild; home?: string; /** The pilot's career, shown on their own profile. */ career?: Career; onChange: (next: ShipBuild) => void }) {
+/** Four craft and one shared DTT identity. Members edit name, picture, country and color in Profile & Look. */
+export default function ShipHangar({ identity, build, home, career, onChange }: { identity?: GameIdentity | null; build: ShipBuild; home?: string; /** The pilot's career, shown on their own profile. */ career?: Career; onChange: (next: ShipBuild) => void }) {
   const [profile, setProfile] = useState(false);
   const countries = useMemo(() => selectableCountries(), []);
+  const guestName = useMemo(myCallsign, []);
+  const name = identity?.name ?? guestName;
   const [flag, setFlag] = useState<string | null>(null);
   useEffect(() => { let current = true; setFlag(null); if (home) void loadFlagArt(home).then(url => { if (current) setFlag(url); }); return () => { current = false; }; }, [home]);
   const gauges = shipGauges(shipStats(build)), craft = craftOf(build.craft), glow = buildGlow(build);
@@ -49,18 +53,17 @@ export default function ShipHangar({ build, home, career, onChange }: { build: S
       preview.current.previewLaser(style);
     } catch { /* audio unavailable */ }
   };
-  // A member who saved their own globe colour can light the craft with it in one tap.
-  const profileGlow = useMemo(() => { const theme = loadTheme(); return hasPersonalGlobe(theme) ? theme.globe ?? theme.globeBorder ?? null : null; }, []);
   const bars = [[GALAXY_COPY.speed, gauges.speed], [GALAXY_COPY.turning, gauges.turning], [GALAXY_COPY.armor, gauges.armor], [GALAXY_COPY.firepower, gauges.firepower], [GALAXY_COPY.missiles, gauges.missiles], [GALAXY_COPY.bullets, gauges.bullets]] as const;
   return <section className="mt-4 rounded-xl border border-primary/50 bg-background/40 px-3 py-3 text-left" data-testid="ship-hangar">
     <h2 className="text-center text-sm font-bold tracking-widest text-primary">{GALAXY_COPY.hangar}</h2>
     <ShipPicture build={build} />
     <p className="notranslate text-center text-xs font-bold leading-relaxed tracking-wider text-foreground" translate="no">{craft.role}</p>
-    <p className="notranslate mt-1 flex items-center justify-center gap-2 text-sm font-bold text-foreground" translate="no" data-testid="pilot-card">
-      <button type="button" data-testid="my-profile-open" aria-haspopup="dialog" aria-label={GALAXY_COPY.myProfile} onClick={() => setProfile(true)} className="inline-flex shrink-0 rounded-full"><PilotFace glow={glow} className="h-12 w-12" /></button>
+    <div className="notranslate mt-1 flex items-center justify-center gap-2 text-sm font-bold text-foreground" translate="no" data-testid="pilot-card">
+      <button type="button" data-testid="my-profile-open" aria-haspopup="dialog" aria-label={GALAXY_COPY.myProfile} onClick={() => setProfile(true)} className="inline-flex shrink-0 rounded-full"><GameProfileAvatar identity={identity} name={name} glow={glow} className="h-12 w-12" /></button>
+      <span data-testid="hangar-profile-name" className="max-w-32 truncate">{name}</span>
       {home && (flag ? <img src={flag} alt="" className="h-5 w-7 rounded-sm border border-foreground/40 object-cover" /> : <span aria-hidden="true">{countryFlag(home)}</span>)}
       {home && <span>{countryName(home, home)}</span>}
-    </p>
+    </div>
     <dl className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5">
       {bars.map(([label, value]) => <div key={label} className="contents">
         <dt className="text-xs font-bold tracking-wider text-foreground">{label}{value >= 1 && <span aria-hidden="true" className="ml-1 text-primary">∞</span>}</dt>
@@ -84,20 +87,19 @@ export default function ShipHangar({ build, home, career, onChange }: { build: S
       </button>)}
     </div>
     <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.plasma}</p>
-    <NeonPicker jet={glow} onJet={light} />
-    {profileGlow && <button type="button" data-testid="profile-glow" aria-pressed={build.plasma === -1 && glow === neonOf(profileGlow)} className={`${chosen(build.plasma === -1 && glow === neonOf(profileGlow))} mt-2 flex w-full items-center justify-center gap-2`} onClick={() => light(profileGlow)}>
-      <span aria-hidden="true" className="h-5 w-5 rounded-full border border-foreground/60" style={{ background: neonOf(profileGlow), boxShadow: `0 0 10px ${neonOf(profileGlow)}` }} />{GALAXY_COPY.profileGlow}
-    </button>}
-    <label className="mt-3 block text-xs font-bold tracking-widest text-primary" htmlFor="hangar-country">{GALAXY_COPY.representing}</label>
-    <select id="hangar-country" value={home ?? ""} onChange={event => onChange({ ...build, country: event.target.value || null })}
+    {identity ? <div data-testid="profile-jet-color" className="mt-2 flex items-center gap-3 rounded-lg border border-primary/40 bg-background/50 p-3">
+      <span aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full border border-foreground/50" style={{ background: glow, boxShadow: `0 0 14px ${glow}` }} />
+      <div className="min-w-0 flex-1"><p className="text-xs font-bold text-foreground">{GALAXY_COPY.profileGlow}</p><Link to={dashboardLink("profile")} className="text-[11px] font-bold text-primary underline">{GALAXY_COPY.myProfile}</Link></div>
+    </div> : <NeonPicker jet={glow} onJet={light} />}
+    <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.representing}</p>
+    {identity ? <p data-testid="profile-country" className="mt-1 rounded-lg border border-foreground/30 bg-background px-2 py-3 text-sm font-semibold text-foreground">{home ? countryName(home, home) : "SET IN PROFILE"}</p> : <><label className="sr-only" htmlFor="hangar-country">{GALAXY_COPY.representing}</label><select id="hangar-country" value={home ?? ""} onChange={event => onChange({ ...build, country: event.target.value || null })}
       className="notranslate mt-1 min-h-11 w-full rounded-lg border border-foreground/30 bg-background px-2 text-sm font-semibold text-foreground" translate="no">
       {!home && <option value="">—</option>}
       {countries.map(country => <option key={country.code} value={country.code}>{country.flag} {countryName(country.code, country.name)}</option>)}
-    </select>
+    </select></>}
     <p className="mt-3 text-xs font-bold tracking-widest text-primary">{GALAXY_COPY.pilot}</p>
-    <PilotSnap glow={glow} onFace={() => setProfile(true)} />
     <button type="button" data-testid="my-profile-button" aria-haspopup="dialog" className={`${chosen(false)} mt-2 w-full`} onClick={() => setProfile(true)}>{GALAXY_COPY.myProfile}</button>
     <p className="mt-3 text-center text-xs leading-relaxed text-foreground">{GALAXY_COPY.saved}</p>
-    {profile && <MyPilotProfile build={build} home={home} career={career} onClose={() => setProfile(false)} />}
+    {profile && <MyPilotProfile identity={identity} build={build} home={home} career={career} onClose={() => setProfile(false)} />}
   </section>;
 }

@@ -19,6 +19,7 @@ import MiniGlobe from "@/components/MiniGlobe";
 import { ENTRY_GLOBE, GlobeOverrideContext } from "@/lib/userTheme";
 import { SHIP_LIGHTS, SHIP_SHOWCASE } from "@/lib/shipPictures";
 import PilotCard from "@/components/dogfight/PilotCard";
+import type { GameIdentity } from "@/lib/gameIdentity";
 
 /** DTT's pink entry globe, turning in the corner of the match-finding screen; it slows once a match is found. */
 function SearchGlobe({ calm }: { calm: boolean }) {
@@ -29,7 +30,7 @@ function SearchGlobe({ calm }: { calm: boolean }) {
   </div>;
 }
 
-type Props = { home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[], /** Set when real pilots share this match: the seat the referee server knows this pilot by. */ live?: LiveSeat) => void; /** The pilot's own stats, shown while the found match counts down. */ stats?: ReactNode };
+type Props = { identity?: GameIdentity | null; home?: string | null; craft: CraftId; rank: number; onPrime: () => void; onPulse: (last: boolean) => void; onDeploy: (station: string, mode: ModeId, roster: LobbyPilot[], /** Set when real pilots share this match: the seat the referee server knows this pilot by. */ live?: LiveSeat) => void; /** The pilot's own stats, shown while the found match counts down. */ stats?: ReactNode };
 
 function StationName({ code }: { code: string }) {
   if (code === GLOBAL_STATION) return <span>{GALAXY_COPY.globalOrbit}</span>;
@@ -59,7 +60,7 @@ function Seat({ pilot, mine = false, team, link = false, onOpen }: { pilot?: Lob
  * Station hub and Find Match lobby. Real pilots come from the separate game backend when it is connected;
  * otherwise, and for every open seat, computer pilots fill the roster. The match itself is the cockpit battle.
  */
-export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDeploy, stats }: Props) {
+export default function MatchLobby({ identity, home, craft, rank, onPrime, onPulse, onDeploy, stats }: Props) {
   /** Any other country the pilot picked from the full list joins the station choices. */
   const [extra, setExtra] = useState<string | null>(null);
   const stations = useMemo(() => [...new Set([...stationsFor(home), ...(extra ? [extra] : [])])], [home, extra]);
@@ -74,7 +75,8 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
   const [elapsed, setElapsed] = useState(0);
   const [count, setCount] = useState<number>(LOBBY.countdown);
   const [badge, setBadge] = useState<"creator" | "fan">("fan");
-  const callsign = useMemo(myCallsign, []);
+  const generatedCallsign = useMemo(myCallsign, []);
+  const callsign = identity?.name ?? generatedCallsign;
   const locked = useRef<LobbyPilot[]>([]);
   /** The called match this pilot shares with other real pilots, for the referee server; null when every other seat is a computer pilot. */
   const liveSeat = useRef<LiveSeat | null>(null);
@@ -101,7 +103,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
 
   useEffect(() => {
     if (stage !== "searching") return;
-    const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false, skill: readSkill() };
+    const me: LobbyPilot = { id: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`, callsign, badge, craft, rank, country: home && /^[A-Z]{2}$/.test(home) ? home : "", ai: false, photo: identity?.photo, glow: identity?.color, skill: readSkill() };
     const pool = aiPool(Math.random, seatsFor(mode) - 1, mode, home), began = performance.now();
     setMeId(me.id); liveSeat.current = null;
     const share = (call: MatchCall) => { const team = liveTeam(me.id, call, mode); liveSeat.current = team === null ? null : { match: call.id, id: me.id, callsign: me.callsign, country: me.country, craft: me.craft, team, seed: call.seed }; };
@@ -266,7 +268,7 @@ export default function MatchLobby({ home, craft, rank, onPrime, onPulse, onDepl
         {stage === "searching" && <button type="button" onClick={() => setStage("idle")} className="match-screen-button min-h-11 shrink-0 px-4 text-[11px] font-bold tracking-widest">{GALAXY_COPY.cancel}</button>}
         {stage === "locked" && <p className="notranslate shrink-0 font-display text-4xl font-bold tabular-nums text-foreground" translate="no" data-testid="match-count">{Math.floor(Math.max(0, count) / 60)}:{String(Math.max(0, count) % 60).padStart(2, "0")}</p>}
       </footer>
-      {card && <PilotCard pilot={card} mine={card.id === meId} team={teamOf(card)} station={station} stats={stats} onClose={() => setCardId(null)} />}
+      {card && <PilotCard identity={identity} pilot={card} mine={card.id === meId} team={teamOf(card)} station={station} stats={stats} onClose={() => setCardId(null)} />}
     </div>, document.body)}
   </>;
 }

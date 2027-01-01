@@ -265,7 +265,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
         <div className="absolute inset-0 bg-background/50 pointer-events-none" />
         <div className="relative z-10 shrink-0 p-1">
           <ProfileAvatar config={avatar} previewUrl={portraitPreview} className={`dtt-photo-pop h-28 w-28 border-[3px] border-primary transition-all duration-200 sm:h-32 sm:w-32 ${processingPhoto && portraitPreview ? "blur-[2px]" : ""}`} label={handle || "Your"} />
-          {!isCreator && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary bg-background px-2 py-0.5 text-[8px] font-black uppercase text-primary">{avatar.useDttIcon ? "DTT icon" : "Private emoji"}</span>}
+          {!isCreator && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary bg-background px-2 py-0.5 text-[8px] font-black uppercase text-primary">{avatar.useDttIcon ? "DTT icon" : "Profile picture"}</span>}
         </div>
         <div className="relative z-10 min-w-0 flex-1 text-left">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Private identity</p>

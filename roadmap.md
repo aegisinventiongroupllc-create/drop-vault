@@ -61,6 +61,7 @@
 - [x] Subtle independent Diamond Dust twinkles on the comparison and game. Four tests plus desktop/phone-sized browser checks pass for independent phases, bounded brightness, compiled game shader, pink combat, Explore and reduced motion. Real-phone smoothness remains unchecked.
 
 # New work (Jan 1, 2027)
+- [ ] One DTT/Space Galaxy identity: use the saved public name and one profile picture, remove the suit picker, match the jet to the profile color, and show real-pilot picture/country on the zoom target.
 - [x] Email delivery: the confirmation-email sender was not live on the server, so no email ever left. Redeployed it; a real sign-up now produces a sent event.
 - [x] Customer waiting list retired from the customer flow: screen, ticket, celebration, $10 pitch and pre-launch gating removed; the 12 joined records stay in the database and in the administrator's view.
 - [ ] Entry pricing decision: owner is choosing between free feed access with blurred previews, a small card-on-file charge, or the standard $20. The $10 offer is gone from every page; the server still quotes $10 to the 12 waiting-list accounts until the owner confirms.

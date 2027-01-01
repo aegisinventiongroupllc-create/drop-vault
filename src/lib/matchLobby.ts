@@ -25,8 +25,11 @@ export function stationsFor(home?: string | null): string[] {
   return [...new Set([...own, ...STATIONS])];
 }
 
-export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean; /** Hidden skill number used only to find fair matches; never shown and separate from rank. */ skill?: number; /** Set when the roster locks: 0 is this pilot's own team, 1 the other team. */ side?: 0 | 1 };
-const CALLSIGN = /^[A-Z]{3,8}-\d{2}$/;
+export type LobbyPilot = { id: string; callsign: string; badge: "creator" | "fan"; craft: CraftId; rank: number; country: string; ai: boolean; /** A short-lived public profile picture link for this match, never a storage path. */ photo?: string; /** The profile color used by this pilot's jet. */ glow?: string; /** Hidden skill number used only to find fair matches; never shown and separate from rank. */ skill?: number; /** Set when the roster locks: 0 is this pilot's own team, 1 the other team. */ side?: 0 | 1 };
+// Generated guest call signs remain valid; signed-in pilots use their public DTT profile name.
+const CALLSIGN = /^(?:[A-Z]{3,8}-\d{2}|[A-Za-z0-9_][A-Za-z0-9_.]{2,23})$/;
+const PHOTO = /^https:\/\/[^\s]+$/i;
+const GLOW = /^#[0-9a-f]{6}$/i;
 
 /**
  * The hidden skill number: every pilot starts at `start`, it moves after each finished match (nextSkill) and is kept on the device.
@@ -79,7 +82,9 @@ export function parseLobbyRow(row: unknown): LobbyPilot | null {
   const craft = CRAFT.find(item => item.id === r.craft); if (!craft) return null;
   const rank = Number(r.pilot_rank);
   return { id: r.session_id, callsign: r.callsign, badge: r.badge === "creator" ? "creator" : "fan", craft: craft.id, rank: rank >= 1 && rank <= 5 ? Math.floor(rank) : 1,
-    country: typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country) ? r.country : "", ai: false, skill: cleanSkill(r.skill) };
+    country: typeof r.country === "string" && /^[A-Z]{2}$/.test(r.country) ? r.country : "", ai: false,
+    photo: typeof r.photo === "string" && r.photo.length <= 2048 && PHOTO.test(r.photo) ? r.photo : undefined,
+    glow: typeof r.glow === "string" && GLOW.test(r.glow) ? r.glow : undefined, skill: cleanSkill(r.skill) };
 }
 
 /** How many computer wingmen from the pilot's own country join their team outside creators against fans. */
@@ -183,7 +188,8 @@ export function parseMatchCall(raw: unknown, mode: ModeId): MatchCall | null {
   return { id: r.id, seed: r.seed as number, home: typeof r.home === "string" && /^[A-Z]{2}$/.test(r.home) ? r.home : "", members };
 }
 /** What a pilot sends about themselves and inside a match call: the same fields a lobby row has. */
-export const lobbyRow = (pilot: LobbyPilot) => ({ session_id: pilot.id, callsign: pilot.callsign, badge: pilot.badge, craft: pilot.craft, pilot_rank: pilot.rank, country: pilot.country, skill: skillOf(pilot) });
+export const lobbyRow = (pilot: LobbyPilot) => ({ session_id: pilot.id, callsign: pilot.callsign, badge: pilot.badge, craft: pilot.craft, pilot_rank: pilot.rank, country: pilot.country,
+  ...(pilot.photo ? { photo: pilot.photo } : {}), ...(pilot.glow ? { glow: pilot.glow } : {}), skill: skillOf(pilot) });
 
 /** The same numbers on every device from one seed, so every pilot in a match sees the same computer pilots. */
 export function seededRandom(seed: number): () => number {

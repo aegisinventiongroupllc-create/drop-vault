@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import PilotSnap from "@/components/dogfight/PilotSnap";
+import GameProfileAvatar from "@/components/dogfight/GameProfileAvatar";
+import useGameIdentity from "@/hooks/useGameIdentity";
+import { applyIdentityToBuild } from "@/lib/gameIdentity";
 import FlagArt from "@/components/dogfight/FlagArt";
 import { RankBars } from "@/components/dogfight/CareerPanels";
 import MyFunFacts from "@/components/dogfight/FunFacts";
-import { buildGlow, craftOf, readBuild } from "@/lib/shipBuild";
+import { buildGlow, craftOf, neonOf, readBuild, saveBuild } from "@/lib/shipBuild";
 import { rankBars, rankName, readCareer, standing } from "@/lib/galaxyCareer";
 import { myCallsign } from "@/lib/matchLobby";
 import { pilotShareLink } from "@/lib/pilotShare";
@@ -18,14 +20,18 @@ export function IdentityHeading({ step, title, note }: { step?: string; title: s
   </header>;
 }
 
-/**
- * The game pilot, kept apart from the teaser feed profile: callsign, rank, flag and craft as the game shows them, the look (stays on this device),
- * the fun facts (saved to the account) and the pilot link. None of it changes the public profile.
- */
+/** The game pilot summary: the same DTT identity, plus rank, craft, fun facts and a share link. */
 export default function GalaxyPilotCard() {
-  const [build] = useState(readBuild), [career] = useState(readCareer), [name] = useState(myCallsign);
+  const identity = useGameIdentity();
+  const [generated] = useState(myCallsign);
+  const [build, setBuild] = useState(readBuild), [career] = useState(readCareer);
   const [note, setNote] = useState("");
-  const glow = buildGlow(build), craft = craftOf(build.craft), now = standing(career.xp), bars = rankBars(now.level);
+  useEffect(() => {
+    if (!identity) return;
+    setBuild(current => { const next = applyIdentityToBuild(current, identity); if (JSON.stringify(next) !== JSON.stringify(current)) saveBuild(next); return next; });
+  }, [identity]);
+  const name = identity?.name ?? generated;
+  const glow = identity ? neonOf(identity.color) : buildGlow(build), craft = craftOf(build.craft), now = standing(career.xp), bars = rankBars(now.level);
   const copy = async () => {
     const url = pilotShareLink({ name, country: build.country ?? "", craft: craft.id, glow, level: now.level, kills: career.kills, deaths: career.deaths, wins: career.wins });
     try { await navigator.clipboard.writeText(url); setNote("Link copied."); } catch { setNote(url); }
@@ -34,14 +40,14 @@ export default function GalaxyPilotCard() {
   const label = "text-[10px] font-bold tracking-widest text-muted-foreground";
   const value = "notranslate mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-bold text-foreground";
   return <section data-testid="galaxy-pilot-card" className="rounded-xl border border-primary/40 bg-card p-4">
-    <IdentityHeading title="DTT SPACE GALAXY PILOT" note="Your look in the game only. Your picture stays on this device and never changes your teaser feed profile. Fans and creators you meet in the game see your fun facts." />
+    <IdentityHeading title="DTT SPACE GALAXY PILOT" note="Your DTT profile name, picture, country and color are also your Space Galaxy pilot identity. Fans and creators you meet in the game see your fun facts." />
     <dl data-testid="pilot-summary" className="mb-3 grid grid-cols-2 gap-2 text-left">
       <div className={fact}><dt className={label}>CALLSIGN</dt><dd translate="no" className={value}><span className="truncate">{name}</span></dd></div>
       <div className={fact}><dt className={label}>RANK</dt><dd translate="no" className={value}><RankBars bars={bars} /><span className="truncate">{rankName(bars)}</span></dd></div>
       <div className={fact}><dt className={label}>FLYING FOR</dt><dd translate="no" className={value}>{build.country ? <><FlagArt code={build.country} className="h-3.5 w-5 shrink-0" /><span className="truncate">{countryName(build.country, build.country)}</span></> : <span className="truncate">YOUR COUNTRY</span>}</dd></div>
       <div className={fact}><dt className={label}>SHIP</dt><dd translate="no" className={value}><span className="truncate">{craft.name}</span></dd></div>
     </dl>
-    <PilotSnap glow={glow} />
+    <div className="flex justify-center"><GameProfileAvatar identity={identity} name={name} glow={glow} className="h-28 w-28" /></div>
     <div className="mt-3"><MyFunFacts /></div>
     <Link to="/galaxy" className="mt-3 flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 text-xs font-bold tracking-widest text-primary-foreground">OPEN SHIP HANGAR</Link>
     <button type="button" data-testid="copy-pilot-link" onClick={() => void copy()} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-foreground/30 px-3 text-xs font-bold tracking-widest text-foreground">COPY PILOT LINK</button>

@@ -58,7 +58,7 @@ export type MeetState = "signin" | "verify" | "picks" | "ok" | "off";
 /** hidden: this creator's craft is incognito. talk: the handle of the pilot I am talking with. queue: fans waiting for this creator. */
 export type MeetSync = { state: MeetState; creator: boolean; hidden: boolean; talk: string | null; queue: number; pilots: MeetPilot[]; messages: MeetMessage[] };
 
-const HANDLE = /^[A-Z]{3,8}-\d{2}$/;
+const HANDLE = /^(?:[A-Z]{3,8}-\d{2}|[A-Za-z0-9_][A-Za-z0-9_.]{2,23})$/;
 const lookOf = (value: unknown): MeetLook | null => value === "girl" || value === "boy" ? value : null;
 
 /** A message as it may be sent: trimmed, single-spaced control characters, at most 280 characters and no web links. Null when it cannot be sent. */

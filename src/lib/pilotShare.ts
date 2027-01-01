@@ -7,7 +7,7 @@ import { MAX_LEVEL } from "@/lib/galaxyCareer";
 import { DTT_PUBLIC_ORIGIN } from "@/lib/publicBranding";
 
 export type SharedPilot = { name: string; country: string; craft: CraftId; glow: string; level: number; kills: number; deaths: number; wins: number };
-const NAME = /^[A-Z]{3,8}-\d{2}$/, COUNTRY = /^[A-Z]{2}$/, COLOR = /^[0-9a-f]{6}$/, COUNT = /^\d{1,7}$/;
+const NAME = /^(?:[A-Z]{3,8}-\d{2}|[A-Za-z0-9_][A-Za-z0-9_.]{2,23})$/, COUNTRY = /^[A-Z]{2}$/, COLOR = /^[0-9a-f]{6}$/, COUNT = /^\d{1,7}$/;
 export const PILOT_PARAM = "pilot";
 
 export function pilotShareLink(pilot: SharedPilot, origin: string = DTT_PUBLIC_ORIGIN): string {
