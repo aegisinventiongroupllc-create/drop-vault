@@ -1275,6 +1275,20 @@
       "when": 1798846461320,
       "tag": "0181_neutral_default_display_name",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1798847085467,
+      "tag": "0182_customer_entry_by_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1798847253053,
+      "tag": "0183_paid_unlocks_require_verified_adult",
+      "breakpoints": true
     }
   ]
 }

@@ -33,14 +33,6 @@ const Pricing = () => (
         <p className="mt-3 text-base text-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
       </PageTitleCard>
 
-      <section className="rounded-2xl border-2 border-primary neon-glow-sm bg-card p-5 space-y-2">
-        <p className="text-xs font-bold tracking-widest text-foreground/70">VAULT ENTRY PASS</p>
-        <p className="text-3xl font-bold text-primary">$20<span className="text-sm text-foreground"> / YEAR</span></p>
-        <p className="text-sm text-foreground">
-          Required annual entry to the teaser feed and creator discovery. Watch full feed posts from start to finish; Bit-Tokens to unlock private creator vaults are sold separately below.
-        </p>
-      </section>
-
       <VaultExplanation />
 
       <div className="grid gap-4 sm:grid-cols-2">

@@ -73,7 +73,9 @@
 - [x] Email privacy concern: screenshot is the owner-only signup progress notice for the synthetic test account, not a public company name or a notice sent to customers.
 
 # Pre-share fix list (Jan 1, 2027 review, worst first)
-- [ ] 1. New customer (owner says "customer", not "fan") dead end: pass screen now offers the free game and profile setup; whether the teaser feed is free before payments are approved waits on the owner's answer (question card "Customer entry"). Pricing-page wording ("coins", "Fill your vault", pass vs "no subscriptions") follows that answer.
+- [x] 1. Customer entry (owner, Jan 1): no charge. Unverified customers get profile and game, a blurred "verify your age to watch" screen with no creator media, and cannot post (feed likes/comments, hearts, page comments, requests) or unlock/renew/buy vault media; vault, purchased and delivered media refuse them too. Verified adults see the feed free. Unlock refusal run against the database; posting policies read, not run as a customer; signed-in phone walkthrough not run.
+- [ ] 1b. Wording still describing a $20 annual entry pass: Terms/payment/refund clauses, "Annual entry is separate" in the creator payment overview, founding-creators customer note, investor slides, the unused entry-pass purchase screen and checkout option. Needs owner-approved legal wording in 35 languages.
+- [ ] 1c. Owner to decide: creator profile pictures are visible to any signed-in account (used by game pilot cards); the suggestion box accepts notes from unverified accounts.
 - [x] 2. Space Galaxy opens from the customer menu without a pass (signed-in check not run: test session expired).
 - [x] 3. Stale "Happy New Year" / "Launching January 1, 2027" wording removed from the opening screen, founding page, creator setup, dashboard and VIP note; shortened founding line saved in all 35 languages. Visitor phone check passed.
 - [x] 4. A creator who just accepted the agreement starts on Verify ID, not the idle globe (signed-in check not run).

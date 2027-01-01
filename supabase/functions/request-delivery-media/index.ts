@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deliveryUrl } from "../_shared/bunnyStream.ts";
+import { adultAccessAllowed } from "../_shared/adultAccess.ts";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 Deno.serve(async (req) => {
@@ -21,6 +22,8 @@ Deno.serve(async (req) => {
     if (!request || (request.customer_id !== uid && request.creator_id !== uid)) return json({ error: "Not your request" }, 403);
     const { data: ban } = await admin.from("account_bans").select("user_id").eq("user_id", uid).maybeSingle();
     if (ban) return json({ error: "Account is restricted" }, 403);
+    // A delivery is adult media: the customer must be a verified adult (its creator passes by role).
+    if (!(await adultAccessAllowed(admin, uid))) return json({ error: "Age verification required" }, 403);
     const path = request.delivery_path;
     if (!path || !path.startsWith(`${request.creator_id}/${body.request_id}/`) || path.includes("..")) return json({ error: "Video unavailable" }, 404);
     let seconds = 30;

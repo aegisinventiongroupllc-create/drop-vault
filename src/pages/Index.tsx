@@ -39,8 +39,8 @@ import { logActivity } from "@/lib/activityLog";
 import LegalFooter from "@/components/LegalFooter";
 import ProfileIdentityEditor from "@/components/ProfileIdentityEditor";
 import { useTokenBalance } from "@/hooks/useTokenBalance";
-import { useEntryPass } from "@/hooks/useEntryPass";
-import EntryPassGate from "@/components/EntryPassGate";
+import { useAdultAccess } from "@/hooks/useAdultAccess";
+import VerifyToWatchGate from "@/components/VerifyToWatchGate";
 import { reportSignupProgress } from '@/lib/signupProgress';
 import { consumeAccountSelection } from "@/lib/accountSelection";
 import { isCreatorSignup, isCustomerSignup } from "@/lib/foundingInvitation";
@@ -138,7 +138,8 @@ const Index = () => {
   const [adaptivePreferences, setAdaptivePreferences] = useState<AdaptiveTag[]>([]);
   // Owner shortcut: triple-tap the DTT logo to preview the sign-in page while signed in
   const [authPreview, setAuthPreview] = useState(false);
-  const entryPass = useEntryPass(roleChosen && role === "customer" && Boolean(authedUserId));
+  // Entry is free: adult content and posting open once the server confirms a verified adult.
+  const entryPass = useAdultAccess(roleChosen && role === "customer" && Boolean(authedUserId));
   const { creatorHandle: sharedHandle } = useParams();
   const openedSharedCreator = useRef(false);
   // A newly opened creator link (shared link or caught shooting star) may open once more.
@@ -456,7 +457,7 @@ const Index = () => {
           onCancel={editingPreference ? () => setEditingPreference(false) : undefined}
           onSelect={async (pref, tags) => { await updateBrowsingPreferences(pref, tags); setEditingPreference(false); }} />
       : entryPass.status === "loading" ? <div className="flex min-h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-      : entryPass.status !== "active" && !isAdminOverride ? <EntryPassGate onPurchased={() => void entryPass.refresh()} /> : undefined;
+      : entryPass.status !== "active" && !isAdminOverride ? <VerifyToWatchGate userId={authedUserId} onVerified={() => void entryPass.refresh()} /> : undefined;
     return <CustomerExperience key={authedUserId} balance={tokenBalance} bitCents={bitCents}
       preference={preference ?? []} vault={vault ?? "women"} adaptiveTags={adaptivePreferences}
       country={countryFilter} onCountry={setCountryFilter} onBuyTokens={() => { void refreshTokenBalance(); }}

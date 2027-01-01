@@ -4,6 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { playbackLifetime } from '../_shared/mediaAccess.ts';
 import { deliveryUrl } from '../_shared/bunnyStream.ts';
 import { accountIsBanned } from '../_shared/accountBan.ts';
+import { adultAccessAllowed } from '../_shared/adultAccess.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -33,6 +34,8 @@ Deno.serve(async (req) => {
     const uid = claimsData.claims.sub as string;
     // A banned account loses vault playback, like purchased copies and request deliveries.
     if (await accountIsBanned(admin, uid)) return json({ error: "ACCOUNT_LOCKED" }, 403);
+    // Adult media opens only to verified adults, creators and administrators, even with a paid unlock.
+    if (!(await adultAccessAllowed(admin, uid))) return json({ error: "AGE_VERIFICATION_REQUIRED" }, 403);
 
     const body = await req.json().catch(() => ({}));
     const creatorId = body?.creator_id as string;

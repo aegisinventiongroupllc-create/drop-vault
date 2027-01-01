@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { deliveryUrl } from '../_shared/bunnyStream.ts';
+import { adultAccessAllowed } from '../_shared/adultAccess.ts';
 import { gateDenied, gateExpiry, gateToken, readGateToken, streamPrivateObject } from '../_shared/mediaGate.ts';
 
 const json = (body: unknown, status = 200) =>
@@ -34,6 +35,8 @@ Deno.serve(async (req) => {
     const uid = claims.claims.sub as string;
     const { data: ban } = await admin.from("account_bans").select("user_id").eq("user_id", uid).maybeSingle();
     if (ban) return json({ error: "ACCOUNT_LOCKED" }, 403);
+    // Purchased copies are adult media: only verified adults, creators and administrators get links.
+    if (!(await adultAccessAllowed(admin, uid))) return json({ error: "AGE_VERIFICATION_REQUIRED" }, 403);
     const body = await req.json().catch(() => ({}));
     const offset = body.offset ?? 0;
     if (!Number.isSafeInteger(offset) || offset < 0) return json({ error: "Invalid page" }, 400);
