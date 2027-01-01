@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import MiniGlobe from "@/components/MiniGlobe";
 import PinkUntilPersonal from "@/components/PinkUntilPersonal";
-import { usePersonalGlobe } from "@/lib/userTheme";
+import { activeTheme, hasPersonalLook, usePersonalGlobe } from "@/lib/userTheme";
 import GalaxyReel from "@/components/GalaxyReel";
 import GlobeOrbitMenu from "@/components/GlobeOrbitMenu";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -17,6 +17,13 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
   if (destination) previous.current = destination;
   const tone = usePageTone();
   const personalGlobe = usePersonalGlobe();
+  const [saved, setSaved] = useState(activeTheme);
+  useEffect(() => {
+    const update = () => setSaved(activeTheme());
+    window.addEventListener("dtt-theme", update);
+    return () => window.removeEventListener("dtt-theme", update);
+  }, []);
+  const ownSky = !preview && (hasPersonalLook(saved) || !!saved.brbStyle || !!saved.brbTone);
   const globeTone = preview ? ENTRY_GLOBE.tone : personalGlobe.tone ?? ENTRY_GLOBE.tone;
   const back = () => { setDestination(null); window.scrollTo({ top: 0 }); };
   useEffect(() => {
@@ -29,7 +36,7 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
     return () => { window.removeEventListener(GLOBE_NAV_EVENT, go); window.removeEventListener(GLOBE_OPEN_EVENT, back); };
   }, []);
   if (!destination) return <main className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-background" aria-label="Customer globe entry" data-globe-hub="customer">
-    <GalaxyReel seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
+    {ownSky ? <GalaxyReel scope="brb" seconds={240} /> : <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />}
     <div className="absolute inset-0 bg-background/20" aria-hidden />
     <Button variant="outline" className={`absolute left-4 ${preview ? "top-12" : "top-4"} z-10 min-h-11 font-bold`} onClick={() => setDestination(previous.current)}>BACK</Button>
     <div className={`absolute right-4 ${preview ? "top-12" : "top-4"}`}><LanguageToggle /></div>

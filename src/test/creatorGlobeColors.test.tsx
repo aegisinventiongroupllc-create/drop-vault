@@ -14,9 +14,22 @@ vi.mock("@/components/MiniGlobe", () => ({ default: () => {
   const globe = usePersonalGlobe();
   return <output data-testid="creator-globe-colors">{globe.tone}:{globe.borderTone}</output>;
 } }));
-vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
+vi.mock("@/components/GalaxyReel", () => ({ default: ({ styleOverride, toneOverride }: { styleOverride?: string; toneOverride?: string }) => {
+  const { brbStyle, brbTone } = usePersonalGlobe();
+  return <output data-testid="creator-sky">{styleOverride ?? brbStyle}:{toneOverride ?? brbTone}</output>;
+} }));
 
 afterEach(() => { cleanup(); saveTheme({}); });
+
+it("matches the creator's saved galaxy and separate idle selection live", async () => {
+  saveTheme({ starStyle: "diamond", galaxy: "#2255ff" });
+  render(<BeRightBack />);
+  await act(async () => { await Promise.resolve(); });
+  fireEvent(window, new Event("dtt-brb-preview"));
+  expect(screen.getByTestId("creator-sky")).toHaveTextContent("diamond:#2255ff");
+  act(() => saveTheme({ brbStyle: "milkyway", brbTone: "#22ffaa" }));
+  expect(screen.getByTestId("creator-sky")).toHaveTextContent("milkyway:#22ffaa");
+});
 
 it("uses the creator's saved globe colors and updates them without reopening the screen", async () => {
   saveTheme({ globe: "#2255ff", globeBorder: "#22ffaa" });
