@@ -724,7 +724,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
       {activeSection === "stars" && <AdminShootingStars />}
       {activeSection === "newyear" && <section className="space-y-3 px-4 py-4" aria-label="New Year show">
         <h2 className="text-sm font-bold text-foreground">New Year show</h2>
-        <p className="text-xs text-muted-foreground">Rehearse the ball drop and the one-minute fireworks from the DTT globe exactly as visitors will see them at midnight in New York on January 1, 2027. The same fireworks go off at every other country’s own midnight. Only you see this rehearsal; it takes a little over a minute.</p>
+        <p className="text-xs text-muted-foreground">The one-minute fireworks repeat from the DTT globe in Space Galaxy throughout January 1 in New York. There are no celebration jets, flags or greeting overlays. This button starts a private one-minute fireworks rehearsal in the game.</p>
         <Button type="button" className="min-h-11" onClick={previewNewYearShow}>PLAY THE SHOW</Button>
       </section>}
       {activeSection === "yearend" && <AdminYearEndAwards />}

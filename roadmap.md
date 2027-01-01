@@ -54,3 +54,5 @@
 - [x] Globe look update: owner picked A — keep the current pink country-outline globe with sparkling city lights, unchanged. Six comparison renders stay on /globe-options for later; no globe code changed.
 
 - [x] Be Right Back: full current local date and saved translations for every menu language. Twelve tests pass, including local midnight rollover; English, Spanish, Arabic and Japanese checked in a phone-sized browser.
+
+- [x] Remove New Year page celebration, greetings and celebration jets; repeat only the game fireworks for January 1 in New York. Twelve timing/overlay tests pass and phone-sized Explore renders without the overlay. Real-phone sound and smoothness not checked.

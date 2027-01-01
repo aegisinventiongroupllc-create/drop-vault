@@ -4,9 +4,9 @@ import * as THREE from "three";
 import type { Rig } from "@/lib/dogfightControls";
 import { rumble } from "@/lib/dogfightHaptics";
 import { fxShake } from "@/components/dogfight/CombatFx";
-import { BURST_BUZZ, CYCLE_SECONDS, FINALE_AT, liveShow, partyNight, shellsPerSecond, showRound } from "@/lib/newYearShow";
+import { BURST_BUZZ, CYCLE_SECONDS, FINALE_AT, gameFireworks, shellsPerSecond, showRound } from "@/lib/newYearShow";
 
-const R = 300, SHELLS = 40, JETS = 28, JET_SIZE = 9;
+const R = 300, SHELLS = 40;
 /** Real firework colours: gold, deep gold, red, DTT pink and white-hot sparks: [red, green, blue]. */
 const TONES = [[1, 0.72, 0.28], [1, 0.56, 0.16], [1, 0.14, 0.16], [1, 0.18, 0.58], [1, 0.97, 0.9]] as const;
 const VERTEX = `attribute vec4 tone; attribute float size; uniform float px; uniform float near; varying vec4 vTone;
@@ -15,12 +15,8 @@ const FRAGMENT = `uniform sampler2D map; varying vec4 vTone;
 void main() { float a = texture2D(map, gl_PointCoord).a * vTone.a; if (a < 0.004) discard; gl_FragColor = vec4(vTone.rgb * a, a); }`;
 type Shell = { on: boolean; x: number; y: number; z: number; dx: number; dy: number; dz: number; from: number; to: number; age: number; rise: number; tone: number; power: number; comet: boolean };
 
-/**
- * New Year over the DTT globe, drawn inside the globe's own group so it shares the globe's place and far-away scaling. For the minute a
- * country reaches midnight (lib/newYearShow liveShow) shells climb out of the globe and burst into huge pink domes, the pilot's view shakes
- * and the phone rumbles. All New Year's night a flight of jets circles the globe; during a show they stop, turn to it and shake with each blast.
- */
-export default function NewYearSky({ rig, dot, jet, skin }: { rig: Rig; dot: THREE.Texture; jet: THREE.BufferGeometry; skin?: THREE.Texture }) {
+/** Game-only minute of fireworks, repeating all New Year's Day without celebration jets or greetings. */
+export default function NewYearSky({ rig, dot }: { rig: Rig; dot: THREE.Texture }) {
   const size = useThree(state => state.size);
   const sparks = useMemo(() => (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? 2800 : 5200), []);
   const art = useMemo(() => {
@@ -31,13 +27,13 @@ export default function NewYearSky({ rig, dot, jet, skin }: { rig: Rig; dot: THR
       shells: Array.from({ length: SHELLS }, (): Shell => ({ on: false, x: 0, y: 0, z: 0, dx: 0, dy: 1, dz: 0, from: R, to: R * 2, age: 0, rise: 1, tone: 0, power: 1, comet: false })) };
   }, [dot, sparks]);
   useEffect(() => () => { art.geometry.dispose(); art.material.dispose(); }, [art]);
-  const group = useRef<THREE.Group>(null), flock = useRef<THREE.InstancedMesh>(null), flash = useRef<THREE.Sprite>(null);
-  const memo = useRef({ owed: 0, round: -1, finale: -1, live: false, lastBoom: 0, lastBuzz: 0, shake: 0, turn: 0, stop: 0, flash: 0 });
-  const tools = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3() }), []);
+  const group = useRef<THREE.Group>(null), flash = useRef<THREE.Sprite>(null);
+  const memo = useRef({ owed: 0, round: -1, finale: -1, live: false, lastBoom: 0, lastBuzz: 0, shake: 0, start: -1, flash: 0 });
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05), m = memo.current, now = Date.now(), calm = rig.calm;
-    const show = liveShow(now), second = show ? (now - show.start) / 1000 : -1, party = show !== null || partyNight(now);
+    const show = gameFireworks(now), second = show ? (now - show.start) / 1000 : -1;
+    if (show && show.start !== m.start) { m.start = show.start; m.round = -1; m.finale = -1; m.owed = 0; }
     const k = group.current?.parent?.scale.x ?? 1;
     art.material.uniforms.px.value = size.height * 0.9; art.material.uniforms.near.value = k;
     const { at, tone, big, vel, life, max, a0 } = art;
@@ -107,34 +103,10 @@ export default function NewYearSky({ rig, dot, jet, skin }: { rig: Rig; dot: THR
     m.shake = Math.max(0, m.shake - dt * 2.4); m.flash = Math.max(0, m.flash - dt * 1.8);
     if (flash.current) flash.current.material.opacity = m.flash * 0.5;
 
-    // The watching jets: circling on New Year's night, coming to a stop and turning to the globe while the fireworks go.
-    const jets = flock.current;
-    if (jets) {
-      jets.visible = party;
-      if (party) {
-        m.stop += ((show ? 1 : 0) - m.stop) * Math.min(1, dt * 0.8);
-        if (!calm) m.turn += dt * 0.11 * (1 - m.stop);
-        const { o, v } = tools;
-        for (let n = 0; n < JETS; n++) {
-          const ring = n % 3, a = m.turn * (1 - ring * 0.18) + (n / JETS) * Math.PI * 2, wide = R * (2.1 + ring * 0.55), tilt = (ring - 1) * 0.42;
-          const place = (angle: number, out: THREE.Vector3) => out.set(Math.cos(angle) * wide, Math.sin(angle) * wide * Math.sin(tilt) + R * 0.25 * ring, Math.sin(angle) * wide * Math.cos(tilt));
-          place(a, o.position); place(a + 0.03, v);
-          // Flying: nose along the circle. Stopped: nose to the globe.
-          v.lerp(tools.v.clone().set(0, R * 0.9, 0), m.stop);
-          o.up.set(0, 1, 0); o.lookAt(v);
-          if (m.shake > 0) { o.position.x += (Math.random() - 0.5) * m.shake * 9; o.position.y += (Math.random() - 0.5) * m.shake * 9; o.rotateZ((Math.random() - 0.5) * m.shake * 0.12); }
-          o.scale.setScalar(JET_SIZE); o.updateMatrix(); jets.setMatrixAt(n, o.matrix);
-        }
-        jets.instanceMatrix.needsUpdate = true;
-      }
-    }
   });
 
   return <group ref={group}>
     <points geometry={art.geometry} material={art.material} frustumCulled={false} renderOrder={5} />
     <sprite ref={flash} scale={[R * 7, R * 7, 1]} renderOrder={4}><spriteMaterial map={dot} color="#ffd9ee" opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
-    <instancedMesh ref={flock} args={[jet, undefined, JETS]} frustumCulled={false} visible={false}>
-      <meshStandardMaterial vertexColors map={skin} roughness={0.42} metalness={0.45} envMapIntensity={1.6} emissive="#aeb4c4" emissiveIntensity={0.12} side={THREE.DoubleSide} />
-    </instancedMesh>
   </group>;
 }

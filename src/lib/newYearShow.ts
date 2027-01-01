@@ -63,6 +63,13 @@ export function liveShow(now: number = Date.now()): LiveShow | null {
   return zone ? { start: zone.at, zone } : null;
 }
 
+/** Game-only fireworks repeat in one-minute sets throughout January 1 in New York. */
+export function gameFireworks(now: number = Date.now()): LiveShow | null {
+  if (rehearsal !== null && now >= rehearsal && now < rehearsal + SHOW_SECONDS * 1000) return { start: rehearsal, zone: HOME_ZONE };
+  if (now < LAUNCH_AT || now >= LAUNCH_AT + REPLAY_MS) return null;
+  return { start: LAUNCH_AT + Math.floor((now - LAUNCH_AT) / (SHOW_SECONDS * 1000)) * SHOW_SECONDS * 1000, zone: HOME_ZONE };
+}
+
 /** New Year's night around the world, from an hour before the first midnight to an hour after the last: jets gather at the globe. */
 export const partyNight = (now: number = Date.now()): boolean =>
   (rehearsal !== null && now < rehearsal + SHOW_SECONDS * 1000) || (now >= NEW_YEAR_ZONES[0].at - 3_600_000 && now < NEW_YEAR_ZONES[NEW_YEAR_ZONES.length - 1].at + 3_600_000);
