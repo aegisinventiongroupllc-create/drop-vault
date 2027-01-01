@@ -63,4 +63,6 @@
 # New work (Jan 1, 2027)
 - [x] Email delivery: the confirmation-email sender was not live on the server, so no email ever left. Redeployed it; a real sign-up now produces a sent event.
 - [x] Customer waiting list retired from the customer flow: screen, ticket, celebration, $10 pitch and pre-launch gating removed; the 12 joined records stay in the database and in the administrator's view.
-- [ ] Entry pricing decision: owner is choosing between free feed access with blurred previews, a small card-on-file charge, or the standard $20. The $10 offer is gone from every page; the server still pays $10 to the 12 waiting-list accounts until the owner confirms.
+- [ ] Entry pricing decision: owner is choosing between free feed access with blurred previews, a small card-on-file charge, or the standard $20. The $10 offer is gone from every page; the server still quotes $10 to the 12 waiting-list accounts until the owner confirms.
+
+- [x] Email privacy concern: screenshot is the owner-only signup progress notice for the synthetic test account, not a public company name or a notice sent to customers.
