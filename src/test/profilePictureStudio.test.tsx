@@ -1,11 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ open: vi.fn() }));
+const mocks = vi.hoisted(() => ({ open: vi.fn(), allowSuit: vi.fn() }));
 vi.mock("@/lib/pilotPortrait", () => ({ openPilotPortrait: mocks.open }));
 vi.mock("@/components/SelfieCamera", () => ({ default: () => null }));
-vi.mock("@/components/dogfight/CyberPilotSuit", () => ({ default: ({ onSaved }: { onSaved: () => void }) => <button type="button" onClick={onSaved}>FINISH SUIT</button> }));
-vi.mock("@/components/dogfight/VTuberPilot", () => ({ default: ({ onSaved }: { onSaved: () => void }) => <button type="button" onClick={onSaved}>FINISH AVATAR</button> }));
+vi.mock("@/components/dogfight/VTuberPilot", () => ({ default: ({ onSaved, allowSuit }: { onSaved: () => void; allowSuit?: boolean }) => { mocks.allowSuit(allowSuit); return <button type="button" onClick={onSaved}>FINISH AVATAR</button>; } }));
 import ProfilePictureStudio from "@/components/ProfilePictureStudio";
 
 const setup = () => {
@@ -19,7 +18,7 @@ describe("shared profile picture studio", () => {
 
   it("offers the game choices and accepts an existing photo", () => {
     const { onPhoto, onDtt } = setup();
-    expect(screen.getByRole("button", { name: "CYBER PILOT SUIT" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "CYBER PILOT SUIT" })).toBeNull();
     expect(screen.getByRole("button", { name: "VTUBER AVATAR / EXISTING PICTURE" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "USE DTT LOGO" }));
     expect(onDtt).toHaveBeenCalledOnce();
@@ -28,17 +27,10 @@ describe("shared profile picture studio", () => {
     expect(onPhoto).toHaveBeenCalledWith(file);
   });
 
-  it("hands the finished suit picture to the account save instead of creating a second identity", () => {
-    const { onFinished } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "CYBER PILOT SUIT" }));
-    fireEvent.click(screen.getByRole("button", { name: "FINISH SUIT" }));
-    expect(mocks.open).toHaveBeenCalledWith("member-1");
-    expect(onFinished).toHaveBeenCalledWith("data:image/jpeg;base64,finished");
-  });
-
   it("does the same for a finished VTuber avatar", () => {
     const { onFinished } = setup();
     fireEvent.click(screen.getByRole("button", { name: "VTUBER AVATAR / EXISTING PICTURE" }));
+    expect(mocks.allowSuit).toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByRole("button", { name: "FINISH AVATAR" }));
     expect(onFinished).toHaveBeenCalledWith("data:image/jpeg;base64,finished");
   });

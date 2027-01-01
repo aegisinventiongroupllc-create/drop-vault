@@ -35,7 +35,7 @@ async function photoCanvas(file: File): Promise<HTMLCanvasElement> {
   ctx.drawImage(bitmap, 0, 0); bitmap.close?.();
   return canvas;
 }
-export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto, account = false }: { owner: string; glow: string; onSaved: () => void; initialPhoto?: File; account?: boolean }) {
+export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto }: { owner: string; glow: string; onSaved: () => void; initialPhoto?: File }) {
   const canvas = useRef<HTMLCanvasElement>(null), generation = useRef(0), photoGeneration = useRef(0);
   /** The pilot's head: a photo, or the newest camera frame while a live clip is made. Kept outside state so it can change every frame. */
   const subject = useRef<Cutout | null>(null);
@@ -216,9 +216,9 @@ export default function CyberPilotSuit({ owner, glow, onSaved, initialPhoto, acc
       {!working && <NeonSwatches value={light} label={text("SUIT NEON COLOR")} onPick={hex => setNeonPart("suit", hex)} />}
       <button type="button" data-testid="suit-match-jet" aria-pressed={!suitPick} disabled={working} className={`${action} mt-2 w-full ${suitPick ? unchosen : chosen}`} onClick={() => setNeonPart("suit", null)}>{text("MATCH MY SHIP’S NEON COLOR")}</button>
     </div>
-    <p className="my-3 text-xs leading-relaxed text-foreground/70">{account ? "Your source photo and clip stay on this device. Save sends only the finished badge to your private DTT profile." : text(PRIVATE)}</p>
+    <p className="my-3 text-xs leading-relaxed text-foreground/70">{text(PRIVATE)}</p>
     {failed && <p role="alert" className="my-2 text-xs text-destructive">{GALAXY_COPY.pilotFailed}</p>}
     <button type="button" disabled={!has || !ready || busy || working} data-saving={saving || undefined} className={`${action} w-full`} onClick={() => void save()}>{saving ? "…" : text("SAVE CYBER PILOT")}</button>
-    <SelfieCamera open={camera} onOpenChange={setCamera} onPhoto={file => void photo(file)} title={text("ADD YOUR FACE PHOTO")} description={account ? "Your source photo stays on this device; only the finished badge is sent to your private DTT profile." : text(PRIVATE)} />
+    <SelfieCamera open={camera} onOpenChange={setCamera} onPhoto={file => void photo(file)} title={text("ADD YOUR FACE PHOTO")} description={text(PRIVATE)} />
   </section>;
 }
