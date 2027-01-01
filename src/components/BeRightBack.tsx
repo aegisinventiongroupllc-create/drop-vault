@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import GalaxyReel from "@/components/GalaxyReel";
 import MiniGlobe from "@/components/MiniGlobe";
 import IdleCountdown from "@/components/IdleCountdown";
+import { getTargetLang } from "@/components/AutoTranslator";
+import brbCatalog from "@/i18n/brbCatalog.json";
 import { QRCodeSVG } from "qrcode.react";
 import { createQrSwipe, QR_SWIPE } from "@/lib/qrSwipe";
 import { creatorShareUrl } from "@/lib/creatorSharing";
@@ -28,6 +30,14 @@ const IDLE_MS = 60_000;
 const BeRightBack = () => {
   const [away, setAway] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("brb"));
   const [signedIn, setSignedIn] = useState(false);
+  const [language, setLanguage] = useState(getTargetLang);
+  const copy = (brbCatalog as Record<string, Record<string, string>>)[language] || brbCatalog.en;
+  useEffect(() => {
+    const update = () => setLanguage(getTargetLang());
+    window.addEventListener("dtt-language-transition", update);
+    window.addEventListener("storage", update);
+    return () => { window.removeEventListener("dtt-language-transition", update); window.removeEventListener("storage", update); };
+  }, []);
   const timer = useRef<number>();
   const hold = useRef(0);
   const lastTap = useRef<number | null>(null);
@@ -120,8 +130,8 @@ const BeRightBack = () => {
 
   if (!away) return null;
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-6 overflow-hidden bg-background animate-in fade-in duration-700" role="status" aria-label="Be right back">
-      <Button variant="outline" data-idle-interactive className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 min-h-11 font-bold" onClick={() => { hold.current = 0; lastTap.current = null; setAway(false); }}>BACK</Button>
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-6 overflow-hidden bg-background animate-in fade-in duration-700" role="status" aria-label={copy["Be right back"]} lang={language} translate="no">
+      <Button variant="outline" data-idle-interactive className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 min-h-11 font-bold" onClick={() => { hold.current = 0; lastTap.current = null; setAway(false); }}>{copy.BACK}</Button>
       {/* Signed-in members see their own sky only once they saved one; untouched accounts stay DTT pink. */}
       {signedIn && ownSky
         ? <GalaxyReel scope="brb" seconds={240} />
@@ -149,8 +159,8 @@ const BeRightBack = () => {
         ) : <EntryPassGlobe size={220} solid />}
         </div>
         </div>
-        <IdleCountdown />
-        <p className="text-sm font-black uppercase tracking-[0.4em] text-foreground/80 animate-pulse">Be right back</p>
+        <IdleCountdown language={language} />
+        <p dir="auto" className="max-w-sm text-center text-sm font-black uppercase tracking-widest text-foreground/80 motion-safe:animate-pulse">{copy["Be right back"]}</p>
       </div>
     </div>
   );

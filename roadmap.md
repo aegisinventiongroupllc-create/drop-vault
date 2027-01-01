@@ -52,3 +52,5 @@
 - [x] Rebalance combat for longer measured fights: comparable shields/hull, damage-based destruction and visible damage stages; keep linked jets stronger.
 
 - [x] Globe look update: owner picked A — keep the current pink country-outline globe with sparkling city lights, unchanged. Six comparison renders stay on /globe-options for later; no globe code changed.
+
+- [x] Be Right Back: full current local date and saved translations for every menu language. Twelve tests pass, including local midnight rollover; English, Spanish, Arabic and Japanese checked in a phone-sized browser.
