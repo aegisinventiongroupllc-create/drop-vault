@@ -1,14 +1,13 @@
 import VipBackdrop from "@/components/VipBackdrop";
 import DashboardColorPicker, { type DashboardColorPickerHandle } from "@/components/DashboardColorPicker";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { toast } from "@/hooks/use-toast";
 import { normalizeSelfie } from "@/lib/normalizeSelfie";
-import SelfieCamera from "@/components/SelfieCamera";
 import { streamPortrait } from "@/lib/streamPortrait";
 import { clearPortraitDraft, readPortraitDraft, savePortraitDraft } from "@/lib/avatarDraft";
 import { dttColorHex, parseDttColors, type DttColor } from "@/lib/dttIcon";
@@ -23,6 +22,9 @@ import ProfileBackdropPicker from "@/components/ProfileBackdropPicker";
 import { useProfileBackdrop } from "@/hooks/useProfileBackdrop";
 import LivingProfileBackdrop from "@/components/LivingProfileBackdrop";
 import CreatorCategorySetting from "@/components/CreatorCategorySetting";
+import ProfilePictureStudio from "@/components/ProfilePictureStudio";
+import { identityColor } from "@/lib/gameIdentity";
+import { validateTheme } from "@/lib/userTheme";
 
 const LETTERS = ["D", "first T", "second T"] as const;
 const nameFree = async (name: string) => {
@@ -54,6 +56,8 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   const [tagInput, setTagInput] = useState("");
   const [avatar, setAvatar] = useState<AvatarConfig>({ ...DEFAULT_AVATAR, useDttIcon: true });
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string>();
+  const [profileGlow, setProfileGlow] = useState("#ff2e93");
   const [saving, setSaving] = useState(false);
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [portraitPreview, setPortraitPreview] = useState<string>();
@@ -63,7 +67,6 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   const [nameState, setNameState] = useState<"idle" | "checking" | "free" | "taken">("idle");
   const [ideas, setIdeas] = useState<string[]>([]);
   const [nameEdited, setNameEdited] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [handleError, setHandleError] = useState("");
   const handleInput = useRef<HTMLInputElement>(null);
@@ -74,11 +77,13 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { setLoading(false); return; }
-      const { data } = await supabase.from("profiles").select("display_name, avatar_config, country, tags, role").eq("user_id", user.id).maybeSingle();
+      setUserId(user.id);
+      const { data } = await supabase.from("profiles").select("display_name, avatar_config, country, tags, role, ui_theme").eq("user_id", user.id).maybeSingle();
       if (data) {
         setHandle(data.display_name ?? "");
         setCountry(data.country || "GLOBAL");
         setIsCreator(creator || (data as { role?: string }).role === "creator");
+        setProfileGlow(identityColor(validateTheme((data as { ui_theme?: unknown }).ui_theme)));
         const storedTags = (data as { tags?: string[] }).tags;
         setTags(Array.isArray(storedTags) ? storedTags : []);
         const stored = parseAvatarConfig(data.avatar_config);
@@ -158,8 +163,9 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
     let uploadedPortraitPath: string | undefined;
     if (user && blobToUpload) {
       previousPortraitPath = currentAvatar.portraitPath;
-      const portraitPath = `${user.id}/portrait-${crypto.randomUUID()}.webp`;
-      const { error: uploadError } = await supabase.storage.from("profile-avatars").upload(portraitPath, blobToUpload, { contentType: "image/webp", upsert: true });
+      const extension = blobToUpload.type === "image/jpeg" ? "jpg" : blobToUpload.type === "image/png" ? "png" : "webp";
+      const portraitPath = `${user.id}/portrait-${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("profile-avatars").upload(portraitPath, blobToUpload, { contentType: blobToUpload.type || "image/webp", upsert: true });
       if (uploadError) {
         setSaving(false);
         toast({ title: "Couldn't save portrait", description: uploadError.message, variant: "destructive" });
@@ -209,6 +215,23 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
 
   const saveRef = useRef(save);
   saveRef.current = save;
+
+  const saveFinishedPicture = async (dataUrl: string) => {
+    if (!userId) return;
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const next = { ...avatar, useDttIcon: undefined };
+      setPortraitBlob(blob);
+      setPortraitPreview(dataUrl);
+      setPhotoError("");
+      updateAvatar(next);
+      await saveRef.current(blob, next);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Please try again.";
+      setPhotoError(message);
+      toast({ title: "Couldn't save profile picture", description: message, variant: "destructive" });
+    }
+  };
 
   const processPhoto = async (file: File) => {
     // Admin passcode previews have no member account, so portraits can't be made or saved there.
@@ -290,8 +313,8 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
         </div>}
       </div>
 
-      {isCreator && <p className="dtt-panel p-3 text-left text-xs text-muted-foreground">Creators use real photos and videos. Choose your profile photo in your photo gallery.</p>}
-      {!isCreator && <div className="dtt-panel space-y-4 p-3 text-left sm:p-4">
+      {isCreator && <p className="dtt-panel p-3 text-left text-xs text-muted-foreground">Your creator gallery remains the place for public real photos and videos. This picture is your shared DTT and Space Galaxy profile picture.</p>}
+      <div className="dtt-panel space-y-4 p-3 text-left sm:p-4">
         {avatar.useDttIcon && <p className="text-xs leading-relaxed text-muted-foreground">Color your DTT letters in “Your colors & look” below — pick D, first T or second T, then a color.</p>}
         {!avatar.useDttIcon && <div>
           <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">Choose your emoji style</p>
@@ -317,36 +340,26 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
             ))}
           </div>
         </div>}
-        <SelfieCamera open={cameraOpen} onOpenChange={setCameraOpen} onPhoto={(file) => void processPhoto(file)} />
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-          <Button type="button" variant="outline" disabled={processingPhoto || saving} className="h-14 w-full min-w-0 whitespace-normal border-primary/70 bg-secondary px-3 text-xs font-bold text-foreground hover:bg-secondary/80 sm:text-base" onClick={() => {
-            try { sessionStorage.setItem("dtt_active_tab", "profile"); } catch { /* camera stays in page */ }
-            setCameraOpen(true);
-          }}>
-            {processingPhoto ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
-             {processingPhoto ? (photoStage || "Creating Your Cartoon…") : "Snap Your Face for Emoji"}
-          </Button>
-          <Button
-            type="button"
-            variant={avatar.useDttIcon && !portraitBlob ? "default" : "outline"}
-            disabled={processingPhoto || saving}
-            aria-pressed={!!avatar.useDttIcon && !portraitBlob}
-            className="h-14 border-primary/70 px-4 text-sm font-black"
-            onClick={() => {
-              setPortraitBlob(undefined);
-              setPortraitPreview(undefined);
-              void clearPortraitDraft().catch(() => undefined);
-              updateAvatar((current) => ({ ...current, useDttIcon: true }));
-            }}
-          >
-            Use DTT
-          </Button>
-        </div>
-        {photoError && <p role="alert" className="text-sm text-destructive">{photoError}</p>}
+        {userId && <ProfilePictureStudio
+          owner={userId}
+          glow={profileGlow}
+          busy={processingPhoto || saving}
+          status={processingPhoto ? (photoStage || "Creating your portrait…") : ""}
+          error={photoError}
+          onPhoto={(file) => void processPhoto(file)}
+          onDtt={() => {
+            setPortraitBlob(undefined);
+            setPortraitPreview(undefined);
+            setPhotoError("");
+            void clearPortraitDraft().catch(() => undefined);
+            updateAvatar((current) => ({ ...current, useDttIcon: true }));
+          }}
+          onFinished={(dataUrl) => void saveFinishedPicture(dataUrl)}
+        />}
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
-          Your selfie is never saved. It is processed securely and deleted from our systems after your emoji is created.
+          Photo portraits are processed securely; your original selfie is not saved. Suit and avatar tools keep their source media on this device.
         </p>
-      </div>}
+      </div>
 
       <DashboardColorPicker ref={colorPicker} embedded extraParts={!isCreator && avatar.useDttIcon ? LETTERS.map((letter, index) => ({
         id: `dtt-letter-${index}`,

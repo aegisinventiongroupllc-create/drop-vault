@@ -40,7 +40,7 @@ import { GLOBAL_STATION, aiPool, myCallsign, seededRandom, type LobbyPilot } fro
 import { openLive, type LiveSeat } from "@/lib/liveClient";
 import RadarScope from "@/components/dogfight/RadarScope";
 import ExploreGuide from "@/components/dogfight/ExploreGuide";
-import { buildGlow, craftOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
+import { buildGlow, craftOf, neonOf, readBuild, saveBuild, shipStats, type ShipBuild } from "@/lib/shipBuild";
 import GameProfileAvatar from "@/components/dogfight/GameProfileAvatar";
 import { visitorCountry } from "@/lib/shootingStars";
 import { supabase } from "@/integrations/supabase/client";
@@ -828,7 +828,7 @@ export default function CockpitDogfight() {
       <div className="flex min-h-full flex-col items-center justify-center px-6 pb-10 pt-16 text-center">
         <div className="galaxy-plate w-full max-w-xs rounded-2xl px-5 py-5" data-testid="galaxy-arrived">
           <p className="text-xs font-bold tracking-widest text-primary">{phase === "won" ? GALAXY_COPY.arrived : GALAXY_COPY.lost}</p>
-          <div className="galaxy-neon notranslate mt-1 flex items-center justify-center font-display text-xl font-bold leading-tight" translate="no"><GameProfileAvatar identity={identity} glow={identity?.color ?? buildGlow(build)} className="mr-2 h-9 w-9" />{place}</div>
+          <div className="galaxy-neon notranslate mt-1 flex items-center justify-center font-display text-xl font-bold leading-tight" translate="no"><GameProfileAvatar identity={identity} glow={identity ? neonOf(identity.color) : buildGlow(build)} className="mr-2 h-9 w-9" />{place}</div>
           {home && phase === "won" && <div className="mt-2 flex justify-center"><NeonCountryFlag code={home} label={place} /></div>}
           {phase === "down" && killer && <div className="mt-3 rounded-xl border border-primary/50 bg-background/40 px-3 py-3" data-testid="shot-down-by">
             {killer === "rock" || killer === "solid" ? <p className="text-sm font-bold text-foreground">{killer === "solid" ? GALAXY_COPY.solidCrash : GALAXY_COPY.rockCrash}</p> : <>

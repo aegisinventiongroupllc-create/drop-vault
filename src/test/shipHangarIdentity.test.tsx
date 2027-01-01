@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ShipHangar from "@/components/dogfight/ShipHangar";
 import type { GameIdentity } from "@/lib/gameIdentity";
+import { neonOf } from "@/lib/shipBuild";
 
 vi.mock("@/lib/flagArt", () => ({ loadFlagArt: async () => null }));
 afterEach(cleanup);
@@ -24,6 +25,6 @@ describe("member hangar identity", () => {
     expect(screen.getByTestId("profile-country")).toHaveTextContent("Brazil");
     expect(screen.getByTestId("profile-jet-color")).toBeVisible();
     expect(screen.queryByTestId("neon-picker")).toBeNull();
-    expect(screen.getByTestId("ship-picture")).toHaveAttribute("data-glow", "#123456");
+    expect(screen.getByTestId("ship-picture")).toHaveAttribute("data-glow", neonOf(identity.color));
   });
 });

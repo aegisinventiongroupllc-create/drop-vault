@@ -17,12 +17,15 @@ export default function useGameIdentity(): GameIdentity | null {
       }
     };
     void reload();
+    // Creator gate links last five minutes; renew them with a minute to spare during long flights.
+    const refresh = window.setInterval(() => { void reload(); }, 4 * 60 * 1000);
     const { data } = supabase.auth.onAuthStateChange(() => { void reload(); });
     const changed = () => { void reload(); };
     window.addEventListener("dtt-profile-changed", changed);
     window.addEventListener("dtt-theme", changed);
     return () => {
       live = false;
+      window.clearInterval(refresh);
       data.subscription.unsubscribe();
       window.removeEventListener("dtt-profile-changed", changed);
       window.removeEventListener("dtt-theme", changed);

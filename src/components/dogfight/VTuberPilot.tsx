@@ -5,7 +5,7 @@ import { clearPilotClip, savePilotClip, validClip } from "@/lib/pilotClip";
 import CyberPilotSuit from "@/components/dogfight/CyberPilotSuit";
 
 const button = "min-h-11 rounded-lg border border-primary/60 bg-primary/15 px-3 py-2 text-xs font-bold tracking-wider text-foreground disabled:opacity-40";
-export default function VTuberPilot({ owner, glow, onSaved }: { owner: string; glow: string; onSaved: () => void }) {
+export default function VTuberPilot({ owner, glow, onSaved, account = false }: { owner: string; glow: string; onSaved: () => void; account?: boolean }) {
   const [suit, setSuit] = useState(false);
   const [url, setUrl] = useState<string | null>(null), [video, setVideo] = useState(false), [blob, setBlob] = useState<Blob | null>(null);
   const [tracking, setTracking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -61,7 +61,7 @@ export default function VTuberPilot({ owner, glow, onSaved }: { owner: string; g
       stop.current?.(); onSaved();
     } catch { setError("Could not save. Use a readable picture or a 3–5 second clip under 4 MB."); } finally { setBusy(false); }
   };
-  if (suit && blob instanceof File) return <div className="w-full"><button type="button" className={`${button} mb-2 w-full`} onClick={() => setSuit(false)}>KEEP MY WHOLE AVATAR</button><CyberPilotSuit owner={owner} glow={glow} initialPhoto={blob} onSaved={onSaved} /></div>;
+  if (suit && blob instanceof File) return <div className="w-full"><button type="button" className={`${button} mb-2 w-full`} onClick={() => setSuit(false)}>KEEP MY WHOLE AVATAR</button><CyberPilotSuit owner={owner} glow={glow} initialPhoto={blob} account={account} onSaved={onSaved} /></div>;
   return <section data-testid="vtuber-builder" className="w-full rounded-xl border border-primary/40 bg-background/70 p-3">
     <h3 className="text-sm font-bold tracking-widest text-primary">VTUBER AVATAR</h3>
     <p className="my-3 text-xs text-foreground/70">Upload your avatar picture or a 3–5 second clip. Live tracking moves your avatar with your head; eye and mouth animation requires a rigged character and is not available here yet.</p>
@@ -72,7 +72,7 @@ export default function VTuberPilot({ owner, glow, onSaved }: { owner: string; g
     <p className="mt-2 text-xs text-foreground/70">Avatars from other games are welcome as pictures or short clips. Keep the whole avatar, or use a still picture to put its head in the DTT suit. Game model files are not supported yet.</p>
     {url && <button type="button" className={`${button} mt-2 w-full`} disabled={busy} onClick={() => tracking ? stop.current?.() : void start()}>{tracking ? "STOP LIVE HEAD TRACKING" : "START LIVE HEAD TRACKING"}</button>}
     {tracking && <p role="status" className="mt-2 text-xs text-primary">Live head tracking is on. Your camera image is not shown or recorded.</p>}
-    <p className="my-3 text-xs text-foreground/70">Your avatar and camera frames stay on this device. Save keeps your picture or uploaded clip, not the live camera session.</p>
+    <p className="my-3 text-xs text-foreground/70">{account ? "Your source avatar and camera frames stay on this device. Save sends only the finished picture to your DTT profile, not the live camera session." : "Your avatar and camera frames stay on this device. Save keeps your picture or uploaded clip, not the live camera session."}</p>
     {error && <p role="alert" className="my-2 text-xs text-destructive">{error}</p>}
     <button type="button" className={`${button} w-full`} disabled={!url || busy} onClick={() => void save()}>SAVE VTUBER AVATAR</button>
   </section>;

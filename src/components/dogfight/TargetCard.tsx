@@ -4,6 +4,7 @@ import { countryFlag } from "@/lib/countryOptions";
 import { countryName } from "@/lib/siteTranslate";
 import type { Pilot } from "@/lib/dogfight";
 import GameProfileAvatar from "@/components/dogfight/GameProfileAvatar";
+import { neonOf } from "@/lib/shipBuild";
 
 function pilotMark(name: string) { return name.split(/[-_. ]/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase() || "DT"; }
 
@@ -35,7 +36,7 @@ export default function TargetCard({ target, color, cpu }: { target: TargetRead;
   const expanded = target.real && target.zoomed;
   return <div role="status" data-testid="target-card" data-real={target.real} data-zoomed={target.zoomed} className={`hud-panel ${expanded ? "w-56" : "w-40"} p-2 text-left`} style={color ? { borderColor: color, boxShadow: `0 0 14px ${color}99` } : undefined}>
     <div className="flex items-center gap-2">
-      {target.real ? <GameProfileAvatar testId="target-profile" photo={target.photo} name={target.pilot.name} glow={target.color ?? "hsl(var(--primary))"} className={expanded ? "h-16 w-16" : "h-9 w-9"} />
+      {target.real ? <GameProfileAvatar testId="target-profile" photo={target.photo} name={target.pilot.name} glow={target.color ? neonOf(target.color) : "hsl(var(--primary))"} className={expanded ? "h-16 w-16" : "h-9 w-9"} />
         : <span className={`${expanded ? "h-12 w-12 text-base" : "h-9 w-9 text-xs"} grid shrink-0 place-items-center rounded-full border-2 font-black`} style={{ borderColor: color, color }}>{pilotMark(target.pilot.name)}</span>}
       <div className="min-w-0 flex-1"><PilotTag pilot={target.pilot} />
         <p className="mt-0.5 truncate text-[9px] tracking-widest text-foreground/75">{target.real ? "DTT PROFILE" : cpu}</p></div>
