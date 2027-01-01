@@ -560,7 +560,8 @@ export const canDock = (s: Dogfight): boolean => s.phase === "fight" && !s.docke
  * Explore flight: the big DTT parts ships. Each stands still in the sector; a pilot within `r` of one can land on its deck,
  * where the latest parts will be shown once the shelves are stocked.
  */
-export const SUPPLY = { ships: [{ x: -9500, y: 600, z: 1000 }, { x: 8000, y: -400, z: 6500 }], r: 460 } as const;
+/** `hull` is the solid middle of a ship: a craft is held outside it, still well inside the landing reach `r`. */
+export const SUPPLY = { ships: [{ x: -9500, y: 600, z: 1000 }, { x: 8000, y: -400, z: 6500 }], r: 460, hull: 240 } as const;
 /** The parts ship the pilot is close enough to land on, or -1. */
 export function shipNear(s: Pick<Dogfight, "mode" | "phase" | "docked" | "warp" | "choosing" | "pos">): number {
   if (s.mode !== "explore" || s.phase !== "fight" || s.docked || s.warp || s.choosing) return -1;
@@ -670,6 +671,12 @@ export function stepDogfight(s: Dogfight, input: DogfightInput, dt: number, rand
   for (const mark of Object.values(landmarksFor(s))) {
     const off = sub(s.pos, mark.at), gap = length(off);
     if (gap < mark.r) s.pos = add(mark.at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? mark.r / gap : mark.r);
+  }
+  if (s.mode === "explore") {
+    // Parts ships are solid in the middle, and the landing deck is a floor: neither can be flown through.
+    for (const at of SUPPLY.ships) { const off = sub(s.pos, at), gap = length(off); if (gap < SUPPLY.hull) s.pos = add(at, gap > 1e-6 ? off : v3(0, 1, 0), gap > 1e-6 ? SUPPLY.hull / gap : SUPPLY.hull); }
+    const deck = WARP.pad.at.y - 30, was = movedFrom.y - deck, now = s.pos.y - deck;
+    if (Math.hypot(s.pos.x - WARP.pad.at.x, s.pos.z - WARP.pad.at.z) < WARP.pad.r && (was * now <= 0 || Math.abs(now) < 12)) s.pos.y = deck + (was < 0 ? -12 : 12);
   }
   // The giant feed board cannot be flown through: a craft reaching its face, from either side, is held just off it.
   if (s.mode === "explore" && Math.abs(s.pos.x - WARP.screen.x) < WARP.wall.wide && s.pos.y > WARP.screen.y - WARP.wall.low && s.pos.y < WARP.screen.y + WARP.wall.high) {

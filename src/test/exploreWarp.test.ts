@@ -28,6 +28,16 @@ describe("explore flight and wormholes", () => {
     for (let t = 0; t < 4; t += 1 / 60) stepDogfight(past, { ...IDLE_INPUT, throttle: 1, boost: true }, 1 / 60, seeded());
     expect(past.pos.z).toBeLessThan(WARP.screen.z);
   });
+  it("keeps a craft out of a parts ship's hull and above the landing deck, while landing on both stays in reach", () => {
+    const s = explore(), ship = SUPPLY.ships[0]; s.pos = { x: ship.x, y: ship.y, z: ship.z + 900 };
+    for (let t = 0; t < 6; t += 1 / 60) stepDogfight(s, { ...IDLE_INPUT, throttle: 1 }, 1 / 60, seeded());
+    const gap = Math.hypot(s.pos.x - ship.x, s.pos.y - ship.y, s.pos.z - ship.z);
+    expect(gap).toBeGreaterThanOrEqual(SUPPLY.hull - 1); expect(gap).toBeLessThan(SUPPLY.r);
+    // Diving straight down onto the pad: the craft comes to rest on the deck, inside the landing reach.
+    const down = explore(); down.pos = { x: WARP.pad.at.x, y: WARP.pad.at.y + 500, z: WARP.pad.at.z }; down.quat = { x: -Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+    for (let t = 0; t < 6; t += 1 / 60) stepDogfight(down, { ...IDLE_INPUT, throttle: 1 }, 1 / 60, seeded());
+    expect(down.pos.y).toBeGreaterThan(WARP.pad.at.y - 30); expect(canLand(down)).toBe(true);
+  });
   it("is peaceful: no opponents ever arrive and it never ends by itself", () => {
     const s = explore(); run(s, 120);
     expect(s.enemies).toHaveLength(0); expect(s.torpedoes).toHaveLength(0); expect(s.debris).toHaveLength(0);
