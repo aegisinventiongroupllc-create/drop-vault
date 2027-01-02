@@ -88,8 +88,8 @@
 - [x] 13. Zero member count hidden on the front card. Country lookup service still refuses some requests (GeoGate fails open).
 - [x] 16a. Referee download repacked; its check passes.
 - [ ] 10. Opening screen ignores taps for three seconds: a tested rule, left unchanged pending the owner's say.
-- [ ] 12. Profile Save bar overlapping the add photo/video button while scrolling.
-- [ ] 15. A few English labels in Spanish (feed names are now consistently Teaser Feed / Global Teaser Feed).
+- [x] 12. Profile Save button now sits on its own solid bar at the bottom, so it no longer doubles up with the add photo/video button (phone check with a temporary account, Jan 2).
+- [x] 15. Public pages compared in English and Spanish (Jan 2): the founding label and year-end award line now translate in all 35 languages; brand names stay in English on purpose. Game mode and weapon names in Space Galaxy are still English.
 - [x] 1d. Old entry-pass checkout retired on the server (Jan 2).
 - [x] 16b. All seven failing checks resolved (Jan 2): the customer-ID approval rule itself was sound (the check could not reach two service-only pieces; it now stands in for them); waiting-list checks updated for joining being closed since launch; the pay-now invitation campaign is retired on the server because entry is free. Unverified-customer heart, comment and request refusals plus empty feed/media reads were run live as a customer and undone.
 - [x] 17. 42 leftover test profiles: owner chose to keep them for now (Jan 2).
@@ -97,3 +97,4 @@
 - [x] 1b. $20 annual entry pass removed from the Terms payment section, the footer payment summary and the four older Terms texts in all 35 languages; entry checkout closed on the server. Left on purpose: Refund Policy scope still names the Vault Entry Pass (two passes exist), creator terms say entry passes do not count toward Power Week, investor slides and administrator screens.
 - [x] 19. Six email-derived names plus two owner test names renamed to neutral member_ names (Jan 2).
 - [x] 20. New-customer and new-creator first screens walked on a phone-sized view with temporary accounts (Jan 2): 18+, role choice, picks, verify screen, profile, globe menu; creator setup, both agreements, Verify ID, My Page. Fixed: a creator who has not sent ID now opens on Verify ID every visit, and the MY PAGE button shows the not-live note instead of an empty library.
+- [x] 21. Pricing, the first-time token explainer and the customer vault card say Bit-Tokens, never coins; pricing line saved in all 35 languages. Not-found page returns home without replaying the opening screen.

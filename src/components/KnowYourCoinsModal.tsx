@@ -7,7 +7,7 @@ const KnowYourCoinsModal = ({ onClose }: { onClose: () => void }) => {
       <div className="w-full max-w-sm bg-card border border-border rounded-2xl overflow-hidden">
         <div className="bg-primary/10 border-b border-primary/30 px-6 py-4 text-center">
           <h2 className="font-display text-lg font-bold tracking-wider text-foreground">
-            KNOW YOUR COINS
+            KNOW YOUR BIT-TOKENS
           </h2>
           <p className="text-xs text-muted-foreground mt-1">Understanding Bit-Tokens</p>
         </div>

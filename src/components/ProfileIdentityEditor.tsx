@@ -428,7 +428,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
       </div>
       )}
 
-      <div className="sticky bottom-3 z-20">
+      <div className="sticky bottom-0 z-20 -mx-4 border-t border-primary/30 bg-background/95 px-4 pb-3 pt-3 backdrop-blur">
         <Button variant="neon" className="w-full shadow-lg" onClick={() => void save()} disabled={saving || processingPhoto}>
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
           SAVE PROFILE & LOOK

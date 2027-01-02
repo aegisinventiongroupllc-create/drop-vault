@@ -306,7 +306,6 @@ const MemberDashboard = ({ balance, bitCents = 0, onBuyTokens, vault, preference
           <Vault className="h-5 w-5 text-primary" />
           <h2 className="font-display text-lg font-bold uppercase tracking-wider text-foreground">Fill Your Vault</h2>
         </div>
-        <p className="text-xs text-muted-foreground mb-1">Coins in your vault</p>
         <div className="flex items-center justify-center gap-2">
           <DttToken />
           <span className="text-3xl font-bold text-foreground">{balance}</span>

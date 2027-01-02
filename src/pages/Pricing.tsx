@@ -22,7 +22,7 @@ const Pricing = () => (
   <div className="dtt-page min-h-screen bg-background text-foreground">
     <Helmet>
       <title>Pricing — DTT Bit-Tokens</title>
-      <meta name="description" content="Simple Bit-Token pricing. One coin unlocks a creator vault for 14 days." />
+      <meta name="description" content="Simple Bit-Token pricing. One Bit-Token unlocks a creator vault for 14 days." />
     </Helmet>
     <div className="mx-auto max-w-2xl px-4 py-6 space-y-8">
       <Button asChild variant="ghost" size="sm" className="gap-2 px-2">
@@ -30,7 +30,7 @@ const Pricing = () => (
       </Button>
 
       <PageTitleCard title="PRICING">
-        <p className="mt-3 text-base text-foreground">Simple coins. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
+        <p className="mt-3 text-base text-foreground">Bit-Tokens. No subscriptions. One for $25, five for $120, ten for $230. Each token has $20 spending value. Service and processing included; no additional DTT checkout fee.</p>
       </PageTitleCard>
 
       <VaultExplanation />

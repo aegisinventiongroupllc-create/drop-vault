@@ -1,6 +1,6 @@
 import PageTitleCard from "@/components/PageTitleCard";
 import { Button } from "@/components/ui/button";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 
 const NotFound = () => {
@@ -15,7 +15,7 @@ const NotFound = () => {
       <div className="w-full max-w-xl">
         <PageTitleCard title="404">
           <p className="mt-3 text-xl text-foreground/80">Oops! Page not found</p>
-          <Button asChild className="mt-6 font-bold tracking-wider"><a href="/">Return to Home</a></Button>
+          <Button asChild className="mt-6 font-bold tracking-wider"><Link to="/">Return to Home</Link></Button>
         </PageTitleCard>
       </div>
     </div>
