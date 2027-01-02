@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type CSSProperties } from "react";
 import DttShareQr from "@/components/DttShareQr";
 import DttFutureAnnouncement from "@/components/DttFutureAnnouncement";
 import VaultExplanation from "@/components/VaultExplanation";
@@ -12,7 +12,7 @@ import EntryPassGlobe, { ENTRY_GLOBE } from "@/components/EntryPassGlobe";
 import MiniGlobe from "@/components/MiniGlobe";
 import GalaxyReel from "@/components/GalaxyReel";
 import { LEGAL_GLOBE_HINT } from "@/i18n/legalCompactCatalog";
-import { activeTheme, GlobeOverrideContext, hasPersonalGlobe } from "@/lib/userTheme";
+import { activeTheme, GlobeOverrideContext, hasPersonalGlobe, hasPersonalLook, hexToHsl, type UserTheme } from "@/lib/userTheme";
 import { GameGuideContent } from "@/components/dogfight/GameGuide";
 import { GALAXY_COPY } from "@/lib/galaxyFlight";
 
@@ -37,14 +37,7 @@ export const GLOBAL_RULES_NOTICE = "Drop That Thing is built for creators and fa
 export const SANCTIONS_NOTICE = "DTT cannot serve regions under comprehensive U.S. sanctions, currently Cuba, Iran, North Korea and Syria.";
 
 /** The footer globe wears the member's saved globe colors; visitors, untouched accounts and staff previews keep the pink DTT globe. */
-const FooterGlobe = () => {
-  const staffPreview = useContext(GlobeOverrideContext);
-  const [theme, setTheme] = useState(activeTheme);
-  useEffect(() => {
-    const update = () => setTheme(activeTheme());
-    window.addEventListener("dtt-theme", update);
-    return () => window.removeEventListener("dtt-theme", update);
-  }, []);
+const FooterGlobe = ({ theme, staffPreview }: { theme: UserTheme; staffPreview: boolean }) => {
   if (staffPreview || !hasPersonalGlobe(theme)) return <EntryPassGlobe size={128} solid bright />;
   return (
     <div className="relative inline-flex shrink-0 select-none globe-breathe" data-testid="personal-footer-globe">
@@ -56,21 +49,34 @@ const FooterGlobe = () => {
 
 const LegalFooter = () => {
   const [view, setView] = useState<LegalView>(null);
+  const staffPreview = useContext(GlobeOverrideContext) !== null;
+  const [theme, setTheme] = useState(activeTheme);
+  useEffect(() => {
+    const update = () => setTheme(activeTheme());
+    window.addEventListener("dtt-theme", update);
+    return () => window.removeEventListener("dtt-theme", update);
+  }, []);
+  const pinkSky = staffPreview || (!hasPersonalLook(theme) && !theme.brbStyle && !theme.brbTone);
+  const footerTone = pinkSky ? ENTRY_GLOBE.tone : theme.globe ?? theme.brbTone ?? theme.galaxy ?? theme.primary ?? ENTRY_GLOBE.tone;
+  const footerMenuStyle = {
+    "--primary": hexToHsl(footerTone),
+    "--neon-glow-sm": `0 0 8px color-mix(in srgb, ${footerTone} 60%, transparent)`,
+  } as CSSProperties;
   const close = () => setView(null);
 
   return (
     <>
       <footer className="relative isolate overflow-hidden pt-5 pb-20 sm:pb-5 px-4 text-center border-t border-border mt-auto">
-        {/* DTT pink galaxy fills the whole footer box with no shooting stars. */}
-        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="footer-galaxy">
-          <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} />
-          <div className="absolute inset-0 bg-background/25" />
+        {/* The saved Be Right Back sky fills the footer; visitors and staff previews keep DTT pink. */}
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-testid="footer-galaxy" data-sky={pinkSky ? "pink" : "personal"}>
+          {pinkSky ? <GalaxyReel scope="brb" seconds={240} styleOverride="cluster" toneOverride={ENTRY_GLOBE.tone} /> : <GalaxyReel scope="brb" seconds={240} />}
+          <div className="absolute inset-0 bg-background/40" />
         </div>
         <DttShareQr />
         <p className="mt-1 px-2 text-xs font-bold tracking-wide text-primary">{LEGAL_GLOBE_HINT}</p>
-        <div className="relative mx-auto flex w-full items-start justify-center">
-          <GlobeOrbitMenu role={null} tone={ENTRY_GLOBE.tone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
-            <FooterGlobe />
+        <div className="relative mx-auto flex w-full items-start justify-center" data-testid="footer-orbit-menu" data-tone={footerTone} style={footerMenuStyle}>
+          <GlobeOrbitMenu role={null} tone={footerTone} size={128} destinations={LEGAL_LINKS} compact onPick={id => setView(id as Exclude<LegalView, null>)}>
+            <FooterGlobe theme={theme} staffPreview={staffPreview} />
           </GlobeOrbitMenu>
         </div>
         <a

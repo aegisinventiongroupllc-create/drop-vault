@@ -2,10 +2,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import LegalFooter from "@/components/LegalFooter";
-import { GlobeOverrideContext } from "@/lib/userTheme";
+import { GlobeOverrideContext, usePersonalGlobe } from "@/lib/userTheme";
 
 vi.mock("@/components/EntryPassGlobe", () => ({ default: () => <div>Pink DTT globe</div>, ENTRY_GLOBE: { tone: "#ff4da6" } }));
-vi.mock("@/components/GalaxyReel", () => ({ default: () => null }));
+vi.mock("@/components/GalaxyReel", () => ({ default: ({ styleOverride, toneOverride }: { styleOverride?: string; toneOverride?: string }) => {
+  const { brbStyle, brbTone } = usePersonalGlobe();
+  return <output data-testid="footer-sky-reel">{styleOverride ?? brbStyle}:{toneOverride ?? brbTone}</output>;
+} }));
 vi.mock("@/components/MiniGlobe", () => ({ default: () => <div>Personal globe</div> }));
 vi.mock("@/components/DttShareQr", () => ({ default: () => null }));
 vi.mock("@/components/DttFutureAnnouncement", () => ({ default: () => null }));
@@ -20,10 +23,12 @@ const openWithDoubleTap = (globe: HTMLElement) => {
 
 describe("legal globe footer", () => {
   beforeEach(() => {
+    localStorage.removeItem("dtt_user_theme");
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   });
   afterEach(() => {
     cleanup();
+    localStorage.removeItem("dtt_user_theme");
     vi.unstubAllGlobals();
   });
 
@@ -88,6 +93,20 @@ describe("legal globe footer", () => {
     render(<GlobeOverrideContext.Provider value={{ tone: "#ff4da6" }}><LegalFooter /></GlobeOverrideContext.Provider>);
     expect(screen.getByText("Pink DTT globe")).toBeInTheDocument();
     localStorage.removeItem("dtt_user_theme");
+  });
+
+  it("automatically uses the member's saved Be Right Back sky and menu tone, with pink staff previews", () => {
+    localStorage.setItem("dtt_user_theme", JSON.stringify({ brbStyle: "milkyway", brbTone: "#2266ff" }));
+    const member = render(<LegalFooter />);
+    expect(screen.getByTestId("footer-galaxy")).toHaveAttribute("data-sky", "personal");
+    expect(screen.getByTestId("footer-sky-reel")).toHaveTextContent("milkyway:#2266ff");
+    expect(screen.getByTestId("footer-orbit-menu")).toHaveAttribute("data-tone", "#2266ff");
+    member.unmount();
+
+    render(<GlobeOverrideContext.Provider value={{ tone: "#ff4da6" }}><LegalFooter /></GlobeOverrideContext.Provider>);
+    expect(screen.getByTestId("footer-galaxy")).toHaveAttribute("data-sky", "pink");
+    expect(screen.getByTestId("footer-sky-reel")).toHaveTextContent("cluster:#ff4da6");
+    expect(screen.getByTestId("footer-orbit-menu")).toHaveAttribute("data-tone", "#ff4da6");
   });
 
   it("puts the worldwide notice inside Terms instead of a Countries badge", () => {
