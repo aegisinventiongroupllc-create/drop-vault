@@ -1,5 +1,5 @@
 # Current work
-- [ ] Google Search Console: account connected; publish verification tag, verify dropthatthing.com and submit its existing sitemap.
+- [x] Google Search Console: verified dropthatthing.com with Google, added it to the property list, and submitted its sitemap (4 URLs, 0 errors, 0 warnings).
 - [x] Customer and creator globe navigation matches saved Be Right Back galaxy and tint; pink defaults and staff Customer View preserved. Thirty focused tests and desktop/phone browser checks passed with simulated accounts; real-account cross-device saving not checked.
 - [x] Personal globe colors: customer Back to Globe uses saved globe and country-outline colors; creator idle globe listens for look changes. Both-role tests passed; creator desktop/phone browser check passed with temporary local colors restored. Customer authenticated phone walkthrough remains untested; staff previews stay pink.
 - [x] Radar asteroid avoidance: oncoming rocks are highlighted, the active warning is pinned on the dashboard radar, and dragging the radar steers the ship; release recenters. Unit tests and a phone-sized browser drag/warning check passed.
