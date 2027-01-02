@@ -52,7 +52,7 @@ export default function CustomerGlobeHub({ renderPage, preview = false, start = 
   // The feed carries its own title card; every other page opens with the same one.
   const ownTitle = destination === "feed" || destination === "trending";
   return <div className="dtt-page relative min-h-[100dvh] bg-background text-foreground" data-customer-page={destination} style={{ "--page-tone": tone } as CSSProperties}>
-    <header className={`sticky ${preview ? "top-9" : "top-0"} z-[100] border-b border-border bg-background/95 backdrop-blur-md`}>
+    <header data-page-bar className={`sticky ${preview ? "top-9" : "top-0"} z-[100] border-b border-border bg-background/95 backdrop-blur-md`}>
       <div className="mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2">
         <Button variant="ghost" className="h-10 shrink-0 gap-2 px-0 text-sm font-bold" onClick={back}><ArrowLeft className="h-4 w-4" />Back to Globe</Button>
         <LanguageToggle />

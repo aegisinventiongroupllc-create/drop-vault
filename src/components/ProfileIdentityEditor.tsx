@@ -70,6 +70,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
   const [photoError, setPhotoError] = useState("");
   const [handleError, setHandleError] = useState("");
   const handleInput = useRef<HTMLInputElement>(null);
+  const [look, setLook] = useState({ open: false, dirty: false });
   const colorPicker = useRef<DashboardColorPickerHandle>(null);
   const dirty = useRef(false);
 
@@ -361,7 +362,7 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
         </p>
       </div>
 
-      <DashboardColorPicker ref={colorPicker} embedded extraParts={!isCreator && avatar.useDttIcon ? LETTERS.map((letter, index) => ({
+      <DashboardColorPicker ref={colorPicker} embedded onLookState={setLook} extraParts={!isCreator && avatar.useDttIcon ? LETTERS.map((letter, index) => ({
         id: `dtt-letter-${index}`,
         label: `DTT logo · ${letter}`,
         color: dttColorHex(parseDttColors(avatar.dttLetterColors)[index]),
@@ -429,10 +430,17 @@ const ProfileIdentityEditor = ({ compact = false, creator = false, onSaved }: { 
       )}
 
       <div className="sticky bottom-0 z-20 -mx-4 border-t border-primary/30 bg-background/95 px-4 pb-3 pt-3 backdrop-blur">
-        <Button variant="neon" className="w-full shadow-lg" onClick={() => void save()} disabled={saving || processingPhoto}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-          SAVE PROFILE & LOOK
-        </Button>
+        <div className="flex gap-2">
+          {/* While colors are open, Undo and Reset stay beside Save instead of at the end of the page. */}
+          {look.open && <>
+            <Button variant="outline" type="button" disabled={!look.dirty} aria-label="UNDO CHANGES" onClick={() => colorPicker.current?.undo()} className="px-3 text-[11px] font-bold tracking-widest text-muted-foreground">UNDO</Button>
+            <Button variant="outline" type="button" aria-label="RESET TO DTT COLORS" onClick={() => colorPicker.current?.reset()} className="px-3 text-[11px] font-bold tracking-widest text-muted-foreground">RESET</Button>
+          </>}
+          <Button variant="neon" className="min-w-0 flex-1 shadow-lg" aria-label="SAVE PROFILE & LOOK" onClick={() => void save()} disabled={saving || processingPhoto}>
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+            {look.open ? "SAVE" : "SAVE PROFILE & LOOK"}
+          </Button>
+        </div>
       </div>
     </section>
   );

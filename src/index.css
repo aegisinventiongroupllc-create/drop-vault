@@ -585,10 +585,10 @@ body:has([data-testid="cockpit-dogfight"][data-phase="flying"]) [data-language-p
   .dtt-color-red { color: hsl(var(--dtt-red)); }
   .mobile-scroll-shell {
     min-height: 100dvh;
+    /* clip, not hidden/auto: the page itself scrolls, so bars pinned inside the shell stay on screen. */
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: clip;
     padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
-    -webkit-overflow-scrolling: touch;
   }
 
   .bottom-nav-scroll-area {
