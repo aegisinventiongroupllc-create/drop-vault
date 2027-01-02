@@ -156,11 +156,6 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   // Sign-in starts on the globe, but only once the required safety and creator agreements are accepted: the globe must never cover them.
   // A link that names a page (from the game back to the profile) opens that page instead of the globe.
   const openedGlobe = useRef(!!dashboardStart(window.location.search, "creator"));
-  useEffect(() => {
-    if (adminPreview || openedGlobe.current || !safetyChecked || showSafetyModal || !creatorAgreed) return;
-    openedGlobe.current = true;
-    window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
-  }, [adminPreview, safetyChecked, showSafetyModal, creatorAgreed]);
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadMsg, setUploadMsg] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -188,6 +183,14 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
   // Live KYC status (controls upload gate)
   const [kycStatus, setKycStatus] = useState<"unsubmitted" | "pending" | "flagged" | "approved" | "rejected">("unsubmitted");
   const [uploadEligible, setUploadEligible] = useState(false);
+  // A creator who has not sent their ID yet opens on Verify ID every visit; the idle globe is for creators already in review or approved.
+  const [kycLoaded, setKycLoaded] = useState(false);
+  useEffect(() => {
+    if (adminPreview || openedGlobe.current || !safetyChecked || showSafetyModal || !creatorAgreed || !kycLoaded) return;
+    openedGlobe.current = true;
+    if (kycStatus === "unsubmitted") return;
+    window.dispatchEvent(new Event(GLOBE_OPEN_EVENT));
+  }, [adminPreview, safetyChecked, showSafetyModal, creatorAgreed, kycLoaded, kycStatus]);
   useEffect(() => {
     if (!authUserId) return;
     let cancelled = false;
@@ -200,6 +203,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
       if (!cancelled && data?.verification_status) {
         setKycStatus(data.verification_status as any);
       }
+      if (!cancelled) setKycLoaded(true);
       const eligibility = await supabase.rpc("can_upload_creator_media", { _creator_id: authUserId });
       if (!cancelled) setUploadEligible(!eligibility.error && eligibility.data === true);
       if (!cancelled && data?.avatar_config) setProfileAvatar(parseAvatarConfig(data.avatar_config));
@@ -632,6 +636,8 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
                   toast.error("Set your display name in Profile first, then you can preview your page.");
                   return;
                 }
+                // Before approval there is no public page: the same "not live yet" note as the My Page destination, never an empty library.
+                if (kycStatus !== "approved" && !adminPreview) { setActiveSection("mypage"); return; }
                 setShowMyPage(true);
               }}
               className="flex items-center gap-1.5 min-h-10 h-auto px-3 py-1.5 rounded-full bg-primary/15 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary/25 transition-colors"

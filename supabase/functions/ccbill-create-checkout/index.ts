@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    if (body?.package === "entry_pass" && !customerCheckoutOpen()) return json({ error: "Customer entry opens after New Year launch. Join the free waiting list; no payment is due today." }, 409);
+    if (body?.package === "entry_pass" && !customerCheckoutOpen()) return json({ error: "Customer entry is free. No entry payment is needed." }, 409);
     if (body?.probe === true) return json({ enabled });
     if (!enabled) return json({ error: "Card checkout is unavailable pending processor approval and verified checkout.", enabled: false }, 503);
 

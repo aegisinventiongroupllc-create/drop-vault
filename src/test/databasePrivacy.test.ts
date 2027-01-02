@@ -78,8 +78,13 @@ describe.skipIf(!database)("live database privacy rules", () => {
     expect(reads[0].qual).toMatch(/objects\.owner_id.*cpp\.creator_id/s);
     expect(reads[0].qual).toMatch(/cpp\.creator_id.*foldername\(objects\.name\)/s);
     const clearance = policies.filter(p => p.tablename === "objects" && p.cmd === "SELECT" && p.permissive === "RESTRICTIVE" && p.qual?.includes("creator-profile-photos"));
-    expect(clearance).toHaveLength(1);
-    expect(clearance[0].qual).toMatch(/content_review_access\(bucket_id, name\)/);
+    // Participant clearance, plus the two rules that withhold nudity-marked portraits from unverified and signed-out people.
+    expect(clearance).toHaveLength(3);
+    expect(clearance.some(p => /content_review_access\(bucket_id, name\)/.test(p.qual ?? ""))).toBe(true);
+    const nudity = clearance.filter(p => /creator_photo_shows_nudity\(name\)/.test(p.qual ?? ""));
+    expect(nudity.map(p => p.roles.join()).sort()).toEqual(["anon", "authenticated"]);
+    expect(nudity.find(p => p.roles.includes("authenticated"))!.qual).toMatch(/can_view_feed/);
+    expect(nudity.find(p => p.roles.includes("anon"))!.qual).not.toMatch(/can_view_feed|owner_id/);
   });
 
   it("exposes only the allowlisted globe setting to visitors", () => {

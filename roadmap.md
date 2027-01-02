@@ -75,7 +75,7 @@
 # Pre-share fix list (Jan 1, 2027 review, worst first)
 - [x] 1. Customer entry (owner, Jan 1): no charge. Unverified customers get profile and game, a blurred "verify your age to watch" screen with no creator media, and cannot post (feed likes/comments, hearts, page comments, requests) or unlock/renew/buy vault media; vault, purchased and delivered media refuse them too. Verified adults see the feed free. Unlock refusal run against the database; posting policies read, not run as a customer; signed-in phone walkthrough not run.
 - [ ] 1b. Wording still describing a $20 annual entry pass: Terms/payment/refund clauses, "Annual entry is separate" in the creator payment overview, founding-creators customer note, investor slides, the unused entry-pass purchase screen and checkout option. Needs owner-approved legal wording in 35 languages.
-- [ ] 1c. Owner to decide: creator profile pictures are visible to any signed-in account (used by game pilot cards); the suggestion box accepts notes from unverified accounts.
+- [x] 1c. Owner decided (Jan 2): creator pictures stay visible except nude ones (item 18); suggestion box left open.
 - [x] 2. Space Galaxy opens from the customer menu without a pass (signed-in check not run: test session expired).
 - [x] 3. Stale "Happy New Year" / "Launching January 1, 2027" wording removed from the opening screen, founding page, creator setup, dashboard and VIP note; shortened founding line saved in all 35 languages. Visitor phone check passed.
 - [x] 4. A creator who just accepted the agreement starts on Verify ID, not the idle globe (signed-in check not run).
@@ -90,6 +90,10 @@
 - [ ] 10. Opening screen ignores taps for three seconds: a tested rule, left unchanged pending the owner's say.
 - [ ] 12. Profile Save bar overlapping the add photo/video button while scrolling.
 - [ ] 15. A few English labels in Spanish (feed names are now consistently Teaser Feed / Global Teaser Feed).
-- [ ] 1d. Owner to decide: the old $20/$10 entry-pass checkout still exists on the server (no screen leads to it, payments not live); retire it or keep for later.
+- [x] 1d. Old entry-pass checkout retired on the server (Jan 2).
 - [x] 16b. All seven failing checks resolved (Jan 2): the customer-ID approval rule itself was sound (the check could not reach two service-only pieces; it now stands in for them); waiting-list checks updated for joining being closed since launch; the pay-now invitation campaign is retired on the server because entry is free. Unverified-customer heart, comment and request refusals plus empty feed/media reads were run live as a customer and undone.
-- [ ] 17. 42 leftover test profiles: removal waits on the owner's yes.
+- [x] 17. 42 leftover test profiles: owner chose to keep them for now (Jan 2).
+- [x] 18. Creator profile pictures marked as showing nudity are withheld (DTT icon instead) from unverified and signed-out people, site and game; creators mark their own, administrators can force it from the creator detail screen. Delivery rule tested; database rule not run live because no creator pictures exist yet. Nothing detects nudity automatically.
+- [x] 1b. $20 annual entry pass removed from the Terms payment section, the footer payment summary and the four older Terms texts in all 35 languages; entry checkout closed on the server. Left on purpose: Refund Policy scope still names the Vault Entry Pass (two passes exist), creator terms say entry passes do not count toward Power Week, investor slides and administrator screens.
+- [x] 19. Six email-derived names plus two owner test names renamed to neutral member_ names (Jan 2).
+- [x] 20. New-customer and new-creator first screens walked on a phone-sized view with temporary accounts (Jan 2): 18+, role choice, picks, verify screen, profile, globe menu; creator setup, both agreements, Verify ID, My Page. Fixed: a creator who has not sent ID now opens on Verify ID every visit, and the MY PAGE button shows the not-live note instead of an empty library.

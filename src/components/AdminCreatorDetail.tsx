@@ -27,6 +27,34 @@ const REQUIRED_CONSENTS = [
 
 const usd = (n: unknown) => `$${(Number(n) || 0).toFixed(2)}`;
 
+/** Owner rule: nude profile pictures are withheld from unverified accounts; staff can force the mark. */
+const AdminPhotoNudity = ({ creatorId }: { creatorId: string }) => {
+  const [state, setState] = useState<{ count: number; marked: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("creator_profile_photos").select("shows_nudity").eq("creator_id", creatorId);
+    setState({ count: data?.length ?? 0, marked: (data ?? []).some((p) => p.shows_nudity) });
+  }, [creatorId]);
+  useEffect(() => { void load(); }, [load]);
+  const set = async (shows: boolean) => {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_creator_photo_nudity", { _creator: creatorId, _shows: shows });
+    if (error) toast({ title: "Couldn't update profile pictures", description: error.message, variant: "destructive" });
+    else toast({ title: shows ? "Profile pictures hidden from unverified accounts" : "Profile pictures shown to everyone" });
+    await load();
+    setBusy(false);
+  };
+  return (
+    <div className="bg-card border border-border rounded-xl p-4">
+      <h3 className="text-sm font-bold text-foreground mb-2">Profile picture nudity</h3>
+      <p className="text-xs text-muted-foreground mb-3">{state === null ? "Loading…" : state.count === 0 ? "No visible profile pictures." : state.marked ? "Marked as showing nudity: unverified and signed-out people see the DTT icon instead." : "Not marked: shown to every signed-in account."}</p>
+      <Button type="button" variant="outline" size="sm" disabled={busy || !state || state.count === 0} onClick={() => void set(!state?.marked)}>
+        {state?.marked ? "SHOW TO EVERYONE AGAIN" : "HIDE FROM UNVERIFIED ACCOUNTS"}
+      </Button>
+    </div>
+  );
+};
+
 const AdminCreatorDetail = ({ creator, onBack }: AdminCreatorDetailProps) => {
   const [detail, setDetail] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -206,6 +234,8 @@ const AdminCreatorDetail = ({ creator, onBack }: AdminCreatorDetailProps) => {
             <div className="bg-secondary/50 rounded-lg p-3"><p className="text-muted-foreground">Vault Videos</p><p className="text-xl font-bold">{media.filter((m) => m.bucket === "vault").length}</p></div>
           </div>
         </div>
+
+        <AdminPhotoNudity creatorId={creator.user_id} />
 
         <AdminCreatorMedia creatorId={creator.user_id} />
 

@@ -1,4 +1,4 @@
-export const FAN_VAULT_EXPLANATION = "Fans: watch and heart teaser posts without spending Bit-Tokens. One Bit-Token unlocks the regular vault for 14 days. Annual entry is separate; fifth videos and custom requests cost extra.";
+export const FAN_VAULT_EXPLANATION = "Fans: watch and heart teaser posts without spending Bit-Tokens. One Bit-Token unlocks the regular vault for 14 days. Fifth videos and custom requests cost extra.";
 export const CREATOR_VAULT_EXPLANATION = "Creators: use teasers to help fans discover you. Keep 90% of the $20 token value ($18 per standard unlock), and set your own custom request prices.";
 export const VAULT_EARNINGS_EXAMPLE = "Example, not a guarantee: one standard unlock earns $18; two earn $36 over 28 days. Eligible founding creators earn $18.20 per unlock. Sales depend on paying fans.";
 

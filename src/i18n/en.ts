@@ -45,7 +45,7 @@ const en: Translations = {
   tos_section3_title: "3. Relationship of Parties",
   tos_section3_text: "Creators are independent contractors and are not employees, partners, or agents of DTT. Creators are solely responsible for the content they upload and for their own local tax reporting.",
   tos_section4_title: "4. Payments",
-  tos_section4_text: "Checkout is unavailable until payment approval and verification are confirmed. A Bit-Token costs $25 USD ($20 value + $5 service and processing fee). The $20 entry pass lasts 365 days. Refund eligibility follows the DTT Refund Policy and applicable law.",
+  tos_section4_text: "Checkout is unavailable until payment approval and verification are confirmed. A Bit-Token costs $25 USD ($20 value + $5 service and processing fee). Refund eligibility follows the DTT Refund Policy and applicable law.",
   tos_section5_title: "5. Content Policy",
   tos_section5_text: "Users agree to log their IP address and timestamp upon entry as part of our legal compliance protocol.",
   tos_section6_title: "6. Bit-Token Economy",

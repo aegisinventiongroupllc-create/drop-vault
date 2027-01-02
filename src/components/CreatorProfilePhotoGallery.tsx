@@ -13,6 +13,8 @@ type CreatorPhoto = {
   id: string;
   storage_path: string;
   is_active: boolean;
+  shows_nudity: boolean;
+  nudity_set_by_admin: boolean;
   created_at: string;
 };
 
@@ -27,7 +29,7 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
     const version = ++loadVersion.current;
     const { data, error } = await supabase
       .from("creator_profile_photos")
-      .select("id, storage_path, is_active, created_at")
+      .select("id, storage_path, is_active, shows_nudity, nudity_set_by_admin, created_at")
       .eq("creator_id", creatorId)
       .order("created_at", { ascending: false });
     if (version !== loadVersion.current) return;
@@ -109,6 +111,20 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
     setBusy(false);
   };
 
+  // Owner rule: a picture showing nudity is never sent to unverified or signed-out people.
+  const toggleNudity = async (photo: CreatorPhoto) => {
+    if (busy || photo.nudity_set_by_admin) return;
+    setBusy(true);
+    const { error } = await supabase.from("creator_profile_photos").update({ shows_nudity: !photo.shows_nudity }).eq("id", photo.id).eq("creator_id", creatorId);
+    if (error) toast({ title: "Couldn't update this picture", description: error.message, variant: "destructive" });
+    else {
+      await loadPhotos();
+      window.dispatchEvent(new Event("dtt-creator-photo-changed"));
+      toast({ title: photo.shows_nudity ? "Shown to everyone" : "Hidden from unverified accounts" });
+    }
+    setBusy(false);
+  };
+
   const removePhoto = async (photo: CreatorPhoto) => {
     if (busy) return;
     setBusy(true);
@@ -160,6 +176,9 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
               <Button type="button" size="icon" variant="secondary" className="absolute bottom-1 left-1 h-8 w-8" disabled={busy || photo.is_active} onClick={() => void makeActive(photo)} aria-label={photo.is_active ? "Current public photo" : "Make this public photo"}>
                 <Check className="h-4 w-4" />
               </Button>
+              <button type="button" disabled={busy || photo.nudity_set_by_admin} aria-pressed={photo.shows_nudity} onClick={() => void toggleNudity(photo)} aria-label={photo.shows_nudity ? "Marked as showing nudity" : "Mark as showing nudity"} className={`absolute left-1 top-1 rounded-md px-2 py-1 text-[10px] font-bold ${photo.shows_nudity ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground"}`}>
+                {photo.shows_nudity ? "NUDITY · HIDDEN" : "NUDITY?"}
+              </button>
               <Button type="button" size="icon" variant="destructive" className="absolute bottom-1 right-1 h-8 w-8" disabled={busy} onClick={() => void removePhoto(photo)} aria-label="Delete this profile photo">
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -168,6 +187,7 @@ const CreatorProfilePhotoGallery = ({ creatorId, uploadAllowed = false, onPrepar
         </div>
       )}
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Only the photo marked with the check is shown to members.</p>
+      <p className="text-xs text-muted-foreground">If a picture shows nudity, tap NUDITY? on it. It is then hidden from unverified and signed-out people, who see the DTT icon instead. DTT can also set this, and only DTT can undo that.</p>
     </div>
   );
 };

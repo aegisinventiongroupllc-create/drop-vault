@@ -1189,6 +1189,8 @@ export type Database = {
           creator_id: string
           id: string
           is_active: boolean
+          nudity_set_by_admin: boolean
+          shows_nudity: boolean
           storage_path: string
           updated_at: string
         }
@@ -1198,6 +1200,8 @@ export type Database = {
           creator_id: string
           id?: string
           is_active?: boolean
+          nudity_set_by_admin?: boolean
+          shows_nudity?: boolean
           storage_path: string
           updated_at?: string
         }
@@ -1206,6 +1210,8 @@ export type Database = {
           creator_id?: string
           id?: string
           is_active?: boolean
+          nudity_set_by_admin?: boolean
+          shows_nudity?: boolean
           storage_path?: string
           updated_at?: string
         }
@@ -3633,6 +3639,10 @@ export type Database = {
         }[]
       }
       admin_lift_ban: { Args: { _user_id: string }; Returns: boolean }
+      admin_set_creator_photo_nudity: {
+        Args: { _creator: string; _shows: boolean }
+        Returns: number
+      }
       admin_set_shooting_star: {
         Args: { _creator: string; _on: boolean }
         Returns: boolean
@@ -3735,6 +3745,7 @@ export type Database = {
         Returns: string[]
       }
       creator_is_star_eligible: { Args: { _creator: string }; Returns: boolean }
+      creator_photo_shows_nudity: { Args: { _path: string }; Returns: boolean }
       creator_request_split_percent: {
         Args: { _creator_id: string }
         Returns: number
@@ -4330,6 +4341,8 @@ export type Database = {
           creator_id: string
           id: string
           is_active: boolean
+          nudity_set_by_admin: boolean
+          shows_nudity: boolean
           storage_path: string
           updated_at: string
         }

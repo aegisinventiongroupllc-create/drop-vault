@@ -64,7 +64,7 @@ export default function FoundingCreators() {
         <div className="mx-auto max-w-xl">
           <p className="text-sm font-semibold text-primary">HERE TO WATCH?</p>
           <h2 id="customer-invitation" className="mt-2 text-2xl font-semibold">Your DTT account starts here.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Create your DTT customer account and sign in. Annual entry to DTT’s global twerking feed is confirmed with a verified payment.</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Create your DTT customer account and sign in.</p>
           <Button variant="outline" size="lg" asChild className="mt-5 h-auto min-h-12 max-w-full whitespace-normal border-primary text-primary"><Link to={CUSTOMER_SIGNUP_URL}>CREATE MY CUSTOMER ACCOUNT</Link></Button>
           <p className="mt-3 text-xs text-muted-foreground">18+ only. Paid creator libraries require separate Bit-Tokens.</p>
         </div>

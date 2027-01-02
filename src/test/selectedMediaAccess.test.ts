@@ -7,7 +7,7 @@ function mockDb(s: MediaAccessState, failure = false) {
   const result = (data: unknown) => Promise.resolve({ data, error: failure ? new Error('unavailable') : null });
   return {
     rpc: (name: string, args: any) => result(name === 'has_role' ? (args._role === 'admin' ? s.admin : args._user_id === owner ? s.ownerCreator : s.creator) : name === 'has_active_entry_pass' ? s.pass : s.cleared),
-    from: (table: string) => { const q: any = { select: () => q, eq: () => q, maybeSingle: () => result(table === 'account_bans' ? s.banned ? { user_id: viewer } : null : s.selected ? { user_id: owner } : null) }; return q; },
+    from: (table: string) => { const q: any = { select: () => q, eq: () => q, maybeSingle: () => result(table === 'account_bans' ? s.banned ? { user_id: viewer } : null : s.selected ? { user_id: owner, shows_nudity: s.nudity === true } : null) }; return q; },
   };
 }
 describe('selected private media requests', () => {
@@ -40,6 +40,18 @@ describe('selected private media requests', () => {
   });
   it('denies unselected portraits and backdrops', () => {
     for (const bucket of ['profile-backdrops', 'creator-profile-photos'] as const) expect(selectedMediaAllowed(bucket, { ...state, selected: false })).toBe(false);
+  });
+  it('withholds a nudity-marked creator picture from unverified accounts and keeps other pictures visible', async () => {
+    const unverified = { ...state, pass: false };
+    expect(selectedMediaAllowed('creator-profile-photos', { ...unverified, nudity: false })).toBe(true);
+    expect(selectedMediaAllowed('creator-profile-photos', { ...unverified, nudity: true })).toBe(false);
+    expect(selectedMediaAllowed('creator-profile-photos', { ...state, nudity: true })).toBe(true);
+    expect(selectedMediaAllowed('creator-profile-photos', { ...unverified, creator: true, nudity: true })).toBe(true);
+    expect(selectedMediaAllowed('creator-profile-photos', { ...unverified, owner: true, nudity: true })).toBe(true);
+    const live = { ...unverified, nudity: true }, db = mockDb(live);
+    expect(await checkSelectedMedia(db, viewer, 'creator-profile-photos', `${owner}/portrait.jpg`)).toBe(false);
+    live.nudity = false;
+    expect(await checkSelectedMedia(db, viewer, 'creator-profile-photos', `${owner}/portrait.jpg`)).toBe(true);
   });
   it('never uses paid access as administrator teaser authority', () => {
     expect(selectedMediaAllowed('teasers', state)).toBe(false);

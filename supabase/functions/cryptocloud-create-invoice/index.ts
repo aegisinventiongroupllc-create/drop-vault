@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    if (body?.kind === "entry_pass" && !customerCheckoutOpen()) return json({ error: "Customer entry opens after New Year launch. Join the free waiting list; no payment is due today." }, 409);
+    if (body?.kind === "entry_pass" && !customerCheckoutOpen()) return json({ error: "Customer entry is free. No entry payment is needed." }, 409);
     const enabled = liveCheckoutEnabled({
       credentialsPresent: Boolean(SHOP_ID && API_KEY),
       webhookSecret: Deno.env.get("CRYPTOCLOUD_SECRET_KEY") ?? "",

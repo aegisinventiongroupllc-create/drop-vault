@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CUSTOMER_LAUNCH_AT, customerCheckoutOpen, entryPriceFor } from "../../supabase/functions/_shared/customerLaunch";
 import { verifyEntryPassInvoice } from "../../supabase/functions/_shared/entryPassPayment";
 describe("customer entry launch rules", () => {
-  it("blocks customer checkout until January 1 New York midnight", () => {
-    expect(customerCheckoutOpen(Date.parse("2027-01-01T04:59:59Z"))).toBe(false);
-    expect(customerCheckoutOpen(CUSTOMER_LAUNCH_AT)).toBe(true);
+  it("never opens an entry-pass checkout, because customer entry is free", () => {
+    for (const at of [Date.parse("2027-01-01T04:59:59Z"), CUSTOMER_LAUNCH_AT, Date.parse("2028-01-01T00:00:00Z")]) expect(customerCheckoutOpen(at)).toBe(false);
   });
   it("uses the server-authorized $10 waiting-list or $20 standard annual price", async () => {
     for (const amount of [10,20]) expect(await entryPriceFor({ rpc: async () => ({ data: amount, error: null }) }, "customer")).toBe(amount);
