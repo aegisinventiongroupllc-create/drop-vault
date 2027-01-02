@@ -1,12 +1,15 @@
 import "@/lib/threeSourceTags";
 import GalaxyReel from "@/components/GalaxyReel";
 import { ENTRY_GLOBE, hasPersonalLook, loadTheme } from "@/lib/userTheme";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { COUNTRIES } from "@/components/GlobalPassport";
+import LanguageToggle from "@/components/LanguageToggle";
+import { creatorsFirst } from "@/lib/countryOptions";
 import { supabase } from "@/integrations/supabase/client";
 import { countryName } from "@/lib/siteTranslate";
 import { HoloSphere, latLngToVec3, R } from "@/components/HoloGlobe";
@@ -216,19 +219,23 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
     };
   }, []);
 
+  // Countries that already have creators lead the list, so nobody scrolls past empty ones to find people.
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ALLOWED_COUNTRIES;
-    return ALLOWED_COUNTRIES.filter(
+    const matches = !q ? ALLOWED_COUNTRIES : ALLOWED_COUNTRIES.filter(
       (c) => c.name.toLowerCase().includes(q) || countryName(c.code, c.name).toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
     );
-  }, [query]);
+    return creatorsFirst(matches, counts);
+  }, [query, counts]);
+  const firstActive = results.find((c) => c.code !== "GLOBAL" && (counts[c.code] ?? 0) > 0)?.code;
+  const firstEmpty = firstActive ? results.find((c) => c.code !== "GLOBAL" && !(counts[c.code] ?? 0))?.code : undefined;
 
   const current = ALLOWED_COUNTRIES.find((c) => c.code === effectiveSelected) ?? ALLOWED_COUNTRIES[0];
   const totalCreators = Object.values(counts).reduce((a, b) => a + b, 0);
 
-  return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+  // Drawn over the whole screen, above a page's own Back bar, so the X is the only way out.
+  return createPortal(
+    <div className="fixed inset-0 z-[110] bg-background flex flex-col" data-testid="country-picker">
       {/* Header with search bar */}
       <div className="px-4 pt-4 pb-2 flex items-center gap-3">
         <button onClick={onClose} className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary/60 hover:text-foreground active:scale-95 transition-all" aria-label="Close">
@@ -250,6 +257,7 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
             />
           </div>
         )}
+        <LanguageToggle />
       </div>
 
       {/* 3D holographic globe */}
@@ -304,8 +312,10 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
         {results.map((country) => {
           const n = country.code === "GLOBAL" ? totalCreators : counts[country.code] ?? 0;
           return (
+            <Fragment key={country.code}>
+            {country.code === firstActive && <p className="px-1 pb-1 pt-3 text-[10px] font-bold tracking-widest text-primary">COUNTRIES WITH CREATORS</p>}
+            {country.code === firstEmpty && <p className="px-1 pb-1 pt-3 text-[10px] font-bold tracking-widest text-muted-foreground">ALL OTHER COUNTRIES</p>}
             <button
-              key={country.code}
               onClick={() => { onSelect(country.code); onClose(); }}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all active:scale-[0.98] ${
                 selected === country.code
@@ -319,12 +329,14 @@ const GlobePicker = ({ selected, onSelect, onClose, focusCountry, focusName, sty
                 {country.code === "GLOBAL" ? "EVERYWHERE" : n > 0 ? `${n} CREATOR${n === 1 ? "" : "S"}` : "NONE YET"}
               </span>
             </button>
+            </Fragment>
           );
         })}
       </div>
       </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 };
 
