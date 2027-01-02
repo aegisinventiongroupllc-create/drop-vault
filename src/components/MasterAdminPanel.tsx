@@ -312,7 +312,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
     { id: "countries", label: "COUNTRIES" },
     { id: "waitlist", label: "CUSTOMER WAITING LIST" },
     { id: "vip", label: "VIP WAITING LIST" },
-    { id: "founding", label: "FOUNDING 10" },
+    { id: "founding", label: "FOUNDING 5" },
     { id: "stars", label: "SHOOTING STARS" },
     { id: "newyear", label: "NEW YEAR SHOW" },
     { id: "yearend", label: "YEAR-END AWARDS" },
@@ -593,7 +593,7 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
           <div className="bg-secondary/50 border border-primary/20 rounded-xl p-3 flex items-start gap-2">
             <Percent className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground">
-              Recorded fees and revenue shares are tracked separately. Vault rates: standard 90/10; founding #1 100/0 for year one, then 95/5 for life; founding #2–#10 91/9 for life; Pro 92/8; Elite 93/7; Power Week 92/8; confirmed annual award 95/5. Requests: 85/15, or 90/10 for payment-verified Elite. Historical amounts retain their original split.
+              Recorded fees and revenue shares are tracked separately. Vault rates: standard 90/10; founding #1 100/0 for year one, then 95/5 for life; founding #2–#5 91/9 for life; Pro 92/8; Elite 93/7; Power Week 92/8; confirmed annual award 95/5. Requests: 85/15, or 90/10 for payment-verified Elite. Historical amounts retain their original split.
             </p>
           </div>
         </div>

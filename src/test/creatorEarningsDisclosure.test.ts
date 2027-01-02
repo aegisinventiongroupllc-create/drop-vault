@@ -5,7 +5,7 @@ import { POWER_WEEK_SPLIT, INCENTIVE_DURATION_MS } from "@/lib/paymentSplit";
 
 describe("current creator earnings disclosure values", () => {
   it("uses 90/10 base", () => expect(CREATOR_EARNINGS.base).toBe(90));
-  it("uses 91/9 for founding places #2–#10", () => expect(CREATOR_EARNINGS.founding).toBe(91));
+  it("uses 91/9 for founding places #2–#5", () => expect(CREATOR_EARNINGS.founding).toBe(91));
   it("uses 100/0 for founding place #1 during year one", () => expect(CREATOR_EARNINGS.foundingFirstYear).toBe(100));
   it("rolls founding place #1 to 95/5 for life after year one", () => expect(CREATOR_EARNINGS.foundingAfterYear).toBe(95));
   it("explains all three founding rates in the shared disclosure", () => {

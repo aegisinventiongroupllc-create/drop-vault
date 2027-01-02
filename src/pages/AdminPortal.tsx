@@ -429,7 +429,7 @@ const AdminPortal = () => {
             <Button variant={countrySection === null ? "default" : "outline"} onClick={() => setCountrySection(null)}>OVERVIEW</Button>
             <Button variant={countrySection === "countries" ? "default" : "outline"} onClick={() => setCountrySection("countries")}>COUNTRIES</Button>
             <Button variant={countrySection === "waitlist" ? "default" : "outline"} onClick={() => setCountrySection("waitlist")}>WAITLIST</Button>
-            <Button variant={countrySection === "founding" ? "gold" : "outline"} onClick={() => setCountrySection("founding")}>FOUNDING 10</Button>
+            <Button variant={countrySection === "founding" ? "gold" : "outline"} onClick={() => setCountrySection("founding")}>FOUNDING 5</Button>
             <Button variant={countrySection === "yearend" ? "gold" : "outline"} onClick={() => setCountrySection("yearend")}>YEAR-END AWARDS</Button>
           </nav>
           <LockScreenWallpaper />

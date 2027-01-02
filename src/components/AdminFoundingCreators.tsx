@@ -19,7 +19,7 @@ const flag = (code: string) =>
   /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🌐";
 const day = (s: string) => new Date(s).toLocaleDateString(undefined, { dateStyle: "medium" });
 
-/** Owner record of ten founders in each of four categories per country. */
+/** Owner record of five founders in each of four categories per country. */
 const AdminFoundingCreators = () => {
   const [rows, setRows] = useState<FoundingRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,10 +89,10 @@ const AdminFoundingCreators = () => {
 
   return (
     <div className="px-4 space-y-3">
-      <div className="flex flex-wrap justify-between items-center gap-2"><h2 className="font-bold">FOUNDING 10 BY COUNTRY</h2><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>REFRESH</Button></div>
+      <div className="flex flex-wrap justify-between items-center gap-2"><h2 className="font-bold">FOUNDING 5 BY COUNTRY</h2><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>REFRESH</Button></div>
       <Input aria-label="Search founding countries" placeholder="Search country…" value={query} onChange={(e) => setQuery(e.target.value)} />
       <p data-testid="founding-admin-rules" className="text-xs text-muted-foreground">
-        10 founding places per category and country (40 per country): #1 receives 100/0 for year one, then 95/5 for life; #2–#10 receive 91/9 for life. Verified identity, reviewed residence and category setup are required. Slots are permanent and never reshuffle; existing awards keep their original split.
+        5 founding places per category and country (20 per country): #1 receives 100/0 for year one, then 95/5 for life; #2–#5 receive 91/9 for life. Verified identity, reviewed residence and category setup are required. Slots are permanent and never reshuffle; existing awards keep their original split.
       </p>
       {loading && <p className="text-xs text-muted-foreground">Loading...</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}

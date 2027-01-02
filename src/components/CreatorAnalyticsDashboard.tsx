@@ -694,7 +694,7 @@ const CreatorAnalyticsDashboard = ({ onBack, adminPreview = false, onFeed, onSig
         )}
         {revenueTerms.vault === 100 && <p className="mt-3 text-xs font-bold text-primary text-center">FOUNDING PLACE #1 · 100/0 FOR YEAR ONE</p>}
         {revenueTerms.vault === 95 && <p className="mt-3 text-xs font-bold text-gold text-center">95/5 FOR LIFE · FOUNDING #1 AFTER YEAR ONE OR ANNUAL COUNTRY AWARD</p>}
-        {revenueTerms.vault === 91 && <p className="mt-3 text-xs font-bold text-primary text-center">FOUNDING PLACES #2–#10 · 91/9 FOR LIFE</p>}
+        {revenueTerms.vault === 91 && <p className="mt-3 text-xs font-bold text-primary text-center">FOUNDING PLACES #2–#5 · 91/9 FOR LIFE</p>}
         {!splitState.incentiveActive && revenueTerms.pass === "NONE" && revenueTerms.vault < 95 && (
           <div className="mt-3 space-y-2">
             <div className="flex justify-between text-[10px] text-muted-foreground">

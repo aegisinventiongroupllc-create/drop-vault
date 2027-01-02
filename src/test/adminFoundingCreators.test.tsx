@@ -18,14 +18,14 @@ afterEach(cleanup);
 beforeEach(() => invoke.mockResolvedValue({ data: { rows }, error: null }));
 
 describe("admin founding-creator presentation", () => {
-  it("shows ten places and explains active and expired first-place awards", async () => {
+  it("shows five places and explains active and expired first-place awards", async () => {
     render(<AdminFoundingCreators />);
-    expect(await screen.findByText("FOUNDING 10 BY COUNTRY")).toBeInTheDocument();
-    expect(screen.getByTestId("founding-admin-rules")).toHaveTextContent("10 founding places per category and country");
+    expect(await screen.findByText("FOUNDING 5 BY COUNTRY")).toBeInTheDocument();
+    expect(screen.getByTestId("founding-admin-rules")).toHaveTextContent("5 founding places per category and country");
     fireEvent.click(screen.getByRole("button", { name: /UNITED STATES/i }));
     expect(await screen.findByText(/100\/0 for year one · until/)).toBeInTheDocument();
     expect(screen.getByText(/95\/5 for life · year one ended/)).toBeInTheDocument();
     expect(screen.getByText("91/9 for life")).toBeInTheDocument();
-    expect(screen.getByText("WOMEN · 2/10")).toBeInTheDocument();
+    expect(screen.getByText("WOMEN · 2/5")).toBeInTheDocument();
   });
 });

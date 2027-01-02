@@ -10,9 +10,9 @@ describe("founding invitation presentation", () => {
     expect(url.searchParams.has("verified")).toBe(false);
     expect(url.searchParams.has("paid")).toBe(false);
   });
-  it("retains ten places per category and the three founding payout stages", () => {
-    expect(FOUNDING_OFFER.placesPerCategory).toBe(10);
-    expect(FOUNDING_OFFER.placesPerCountry).toBe(40);
+  it("retains five places per category and the three founding payout stages", () => {
+    expect(FOUNDING_OFFER.placesPerCategory).toBe(5);
+    expect(FOUNDING_OFFER.placesPerCountry).toBe(20);
     expect(FOUNDING_OFFER.creatorPercent).toBe(91);
     expect(FOUNDING_OFFER.platformPercent).toBe(9);
     expect(FOUNDING_OFFER.firstPlaceCreatorPercent).toBe(100);
