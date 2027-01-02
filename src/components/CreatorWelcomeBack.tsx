@@ -103,7 +103,7 @@ export default function CreatorWelcomeBack({ summary, onDismiss, onAnalytics, pr
           <p className="sr-only">You earned {summary?.usd.toFixed(2)} US dollars.</p>
           <p className="text-base font-semibold text-foreground">({summary?.tokens.toLocaleString("en-US", { maximumFractionDigits: 2 }) ?? 0} Bit-Tokens)</p>
           <p className="mt-2 text-xs text-muted-foreground">Your earnings after the platform share</p>
-          {preview && <p className="mt-2 text-xs text-muted-foreground">10 example customers unlocked 14-day access. No money or coins were added.</p>}
+          {preview && <p className="mt-2 text-xs text-muted-foreground">10 example customers unlocked 14-day access. No money or Bit-Tokens were added.</p>}
           <Button variant="default" className="mt-8 h-12 w-full" onClick={onAnalytics}>View Analytics</Button>
           <Button variant="ghost" size="sm" className="mt-3 text-xs text-muted-foreground" aria-pressed={sound} onClick={() => void toggleSound()}>
             Sound {sound ? "on" : "off"}

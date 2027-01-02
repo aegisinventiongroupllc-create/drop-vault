@@ -208,7 +208,7 @@ const BuyTokensModal = ({ onClose, onPurchase, mode = "tokens", request }: BuyTo
             <ArrowLeft className="h-4 w-4" />
             BACK
           </Button>
-          <h2 className="min-w-0 text-center text-sm font-bold text-foreground font-display tracking-wider">{isRequest ? "REQUEST PAYMENT" : isEntryPass ? "VAULT ENTRY PASS" : "BUY COINS"}</h2>
+          <h2 className="min-w-0 text-center text-sm font-bold text-foreground font-display tracking-wider">{isRequest ? "REQUEST PAYMENT" : isEntryPass ? "VAULT ENTRY PASS" : "BUY TOKENS"}</h2>
           <Link to="/pricing" className="tap-target relative text-[10px] font-semibold uppercase text-primary underline">Pricing</Link>
         </div>
 
