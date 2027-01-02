@@ -4,7 +4,7 @@ import { afterAll, expect, it } from "vitest";
 import { CLEAN_TEMP_SCHEMA_SQL } from "./tempSchemaCleanup";
 const db = process.env.SUPABASE_DB_URL ? postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, connect_timeout: 30 }) : null;
 afterAll(async () => { await db?.end(); });
-it.skipIf(!db)("founding country follows verified ID residence, never the claimed profile country; ten slots per side", async () => {
+it.skipIf(!db)("founding country follows verified ID residence, never the claimed profile country; five slots per side", async () => {
   if (!db) throw Error("Database required");
   const rollback = Error("rollback");
   await db.begin(async sql => {
@@ -26,7 +26,9 @@ it.skipIf(!db)("founding country follows verified ID residence, never the claime
       await sql`insert into pg_temp.creator_verifications values(${crypto.randomUUID()},${c},'approved',true,'US',true,${crypto.randomUUID()},now(),current_date+1,now())`;
       await sql`select pg_temp.claim_founding_slot(${c})`;
     }
-    expect((await sql`select * from pg_temp.founding_creators`)).toHaveLength(10);
+    const founders = await sql`select slot,split_creator,split_platform from pg_temp.founding_creators order by slot`;
+    expect(founders).toHaveLength(5);
+    expect(founders.slice(1)).toEqual([2,3,4,5].map(slot => ({slot,split_creator:91,split_platform:9})));
     throw rollback;
   }).catch(e => { if (e !== rollback) throw e; });
 });
