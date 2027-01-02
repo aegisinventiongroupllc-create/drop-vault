@@ -35,9 +35,10 @@ Deno.serve(async (req) => {
       : { data: false };
     if (isAdmin !== true) return json({ error: "Unauthorized" }, 401);
 
-    if (req.method === "GET") {
-      const url = new URL(req.url);
-      const rawSearch = (url.searchParams.get("search") || "").trim().slice(0, 100);
+    // The search term is a name or email, so it travels in the request body, never in the address.
+    if (req.method === "POST") {
+      const body = await req.json().catch(() => ({}));
+      const rawSearch = (typeof body?.search === "string" ? body.search : "").trim().slice(0, 100);
       const search = rawSearch.replace(/[%,()*]/g, "");
 
       let query = supabaseAdmin

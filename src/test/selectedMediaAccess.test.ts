@@ -6,7 +6,7 @@ const state: MediaAccessState = { banned: false, admin: false, owner: false, cre
 function mockDb(s: MediaAccessState, failure = false) {
   const result = (data: unknown) => Promise.resolve({ data, error: failure ? new Error('unavailable') : null });
   return {
-    rpc: (name: string, args: any) => result(name === 'has_role' ? (args._role === 'admin' ? s.admin : args._user_id === owner ? s.ownerCreator : s.creator) : name === 'has_active_entry_pass' ? s.pass : s.cleared),
+    rpc: (name: string, args: any) => result(name === 'has_role' ? (args._role === 'admin' ? s.admin : args._user_id === owner ? s.ownerCreator : s.creator) : name === 'creator_adult_approved' ? s.creator : name === 'has_active_entry_pass' ? s.pass : s.cleared),
     from: (table: string) => { const q: any = { select: () => q, eq: () => q, maybeSingle: () => result(table === 'account_bans' ? s.banned ? { user_id: viewer } : null : s.selected ? { user_id: owner, shows_nudity: s.nudity === true } : null) }; return q; },
   };
 }

@@ -255,9 +255,11 @@ const MasterAdminPanel = ({ onBack }: { onBack: () => void }) => {
     setLegalLoading(true);
     try {
       const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-      const url = `https://${projectId}.supabase.co/functions/v1/legal-logs?search=${encodeURIComponent(search)}`;
+      const url = `https://${projectId}.supabase.co/functions/v1/legal-logs`;
       const res = await fetch(url, {
-        headers: await adminRequestHeaders(),
+        method: "POST",
+        headers: { ...(await adminRequestHeaders()), "Content-Type": "application/json" },
+        body: JSON.stringify({ search }),
       });
       const data = await res.json();
       setLegalLogs(Array.isArray(data) ? data : []);

@@ -4,6 +4,7 @@ import { z } from "npm:zod@3";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import { recordSecurityDenial } from "../_shared/securityAccessEvents.ts";
 import { purgeCustomerAge } from "../_shared/purgeCustomerAge.ts";
+import { emailSafeReason } from "./emailSafeReason.ts";
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type":"application/json", "Cache-Control":"no-store", "Pragma":"no-cache", "Referrer-Policy":"no-referrer" } });
 const schema = z.discriminatedUnion("action", [
  z.object({ action:z.literal("list"), audience:z.enum(["creator","customer"]).default("creator"), filter:z.enum(["pending","flagged","approved","rejected","all"]).default("pending"), offset:z.number().int().min(0).max(100000).default(0), country:z.string().regex(/^[A-Z]{2}$/).optional(), query:z.string().trim().max(100).default("") }),
@@ -112,7 +113,7 @@ Deno.serve(async req => {
  const {data:profile}=await service.from("profiles").select("email,display_name").eq("user_id",creatorId).maybeSingle();
  let notification="unavailable";
  if(body.audience === "creator" && body.status!=="flagged" && profile?.email) {
- try { const result=await sendTemplateEmail(body.status==="approved"?"creator-approved":"creator-declined",profile.email,{templateData:{name:profile.display_name??undefined,reason:body.notes},idempotencyKey:`creator-review-${body.id}-${body.status}`}); notification=result.sent?"sent":"suppressed"; }
+ try { const result=await sendTemplateEmail(body.status==="approved"?"creator-approved":"creator-declined",profile.email,{templateData:{name:profile.display_name??undefined,reason:emailSafeReason(body.notes)},idempotencyKey:`creator-review-${body.id}-${body.status}`}); notification=result.sent?"sent":"suppressed"; }
  catch {notification="failed";}
  }
  return json({ok:true,notification});

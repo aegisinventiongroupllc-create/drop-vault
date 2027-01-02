@@ -1310,6 +1310,13 @@
       "when": 1798895753094,
       "tag": "0186_founding_five_place_offer",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1798897515652,
+      "tag": "0187_security_review_hardening",
+      "breakpoints": true
     }
   ]
 }

@@ -310,15 +310,18 @@ const AdminPortal = () => {
     setConsentsLoading(true);
     try {
       const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-      const url = `https://${projectId}.supabase.co/functions/v1/legal-logs${search ? `?search=${encodeURIComponent(search)}` : ""}`;
+      const url = `https://${projectId}.supabase.co/functions/v1/legal-logs`;
       // Send the administrator account token when one exists so access does not
       // depend on a saved passcode alone.
       const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(url, {
+        method: "POST",
         headers: {
           Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           "x-admin-passcode": getAdminPasscode(),
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({ search }),
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();

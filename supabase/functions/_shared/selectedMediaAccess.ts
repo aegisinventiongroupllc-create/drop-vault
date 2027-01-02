@@ -19,7 +19,7 @@ export async function checkSelectedMedia(db: any, user: string, bucket: Selected
   const [ban, admin, creator, ownerCreator, pass, cleared, selected] = await Promise.all([
     db.from('account_bans').select('user_id').eq('user_id', user).maybeSingle(),
     db.rpc('has_role', { _user_id: user, _role: 'admin' }),
-    db.rpc('has_role', { _user_id: user, _role: 'creator' }),
+    db.rpc('creator_adult_approved', { _uid: user }),
     bucket === 'profile-backdrops' ? db.rpc('has_role', { _user_id: owner, _role: 'creator' }) : Promise.resolve({ data: false }),
     db.rpc('has_active_entry_pass', { _user_id: user }),
     bucket === 'teasers' ? Promise.resolve({ data: false }) : db.rpc('content_is_cleared', { _bucket: bucket, _path: path }),

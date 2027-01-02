@@ -3740,6 +3740,7 @@ export type Database = {
         }
         Returns: string
       }
+      creator_adult_approved: { Args: { _uid: string }; Returns: boolean }
       creator_browsing_pages: {
         Args: { _side: string; _tags: string[] }
         Returns: string[]
@@ -4555,6 +4556,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      vault_file_is_purchased: { Args: { _name: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "creator" | "customer"
