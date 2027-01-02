@@ -1,6 +1,4 @@
-import { customerCheckoutOpen } from "./customerLaunch.ts";
-
-/** Invitations never override launch or verified provider readiness. */
-export function waitlistInvitationsOpen(cryptoReady: boolean, cardReady: boolean, now = Date.now()): boolean {
-  return customerCheckoutOpen(now) && (cryptoReady || cardReady);
+/** Retired: customer entry is free, so nobody is invited to pay. Kept so the admin screen reads "locked". */
+export function waitlistInvitationsOpen(_cryptoReady: boolean, _cardReady: boolean, _now = Date.now()): boolean {
+  return false;
 }

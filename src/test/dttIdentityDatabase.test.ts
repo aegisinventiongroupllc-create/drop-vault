@@ -5,12 +5,14 @@ import { CLEAN_TEMP_SCHEMA_SQL } from "./tempSchemaCleanup";
 const db = process.env.SUPABASE_DB_URL ? postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, connect_timeout: 30 }) : null;
 async function fixture(sql: postgres.TransactionSql) {
   await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
-  await sql.unsafe("CREATE TEMP TABLE dtt_identity_reviews (LIKE public.dtt_identity_reviews INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE account_bans(user_id uuid) ON COMMIT DROP; CREATE TEMP TABLE activity_logs (LIKE public.activity_logs INCLUDING ALL) ON COMMIT DROP;");
+  await sql.unsafe("CREATE TEMP TABLE dtt_identity_reviews (LIKE public.dtt_identity_reviews INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE account_bans(user_id uuid) ON COMMIT DROP; CREATE TEMP TABLE activity_logs (LIKE public.activity_logs INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE customer_adult_approvals(user_id uuid,approved_until date) ON COMMIT DROP;");
+  // The kept-approval marker and the Persona route are service-only; the fixture stands in for both as "no approval".
+  await sql.unsafe("CREATE FUNCTION pg_temp.persona_customer_approved(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false'");
   await sql.unsafe("CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS 'SELECT current_setting(''test.role'')=$2::text'");
   for (const fn of ["public.customer_identity_approved(uuid)", "public.guard_new_customer_ticket()", "public.review_dtt_identity(uuid,text,text,boolean,boolean,text,boolean)"]) {
     const [row] = await sql`SELECT pg_get_functiondef(${fn}::regprocedure) AS d`;
     let definition = row.d.replaceAll("auth.uid()", "current_setting('test.user')::uuid");
-    for (const name of ["customer_identity_approved", "guard_new_customer_ticket", "review_dtt_identity", "dtt_identity_reviews", "customer_launch_waitlist", "account_bans", "activity_logs", "has_role"]) definition = definition.replaceAll(`public.${name}`, `pg_temp.${name}`);
+    for (const name of ["customer_identity_approved", "guard_new_customer_ticket", "review_dtt_identity", "dtt_identity_reviews", "customer_launch_waitlist", "account_bans", "activity_logs", "has_role", "customer_adult_approvals", "persona_customer_approved"]) definition = definition.replaceAll(`public.${name}`, `pg_temp.${name}`);
     await sql.unsafe(definition);
   }
   await sql.unsafe("CREATE TRIGGER test_ticket_gate BEFORE INSERT ON pg_temp.customer_launch_waitlist FOR EACH ROW EXECUTE FUNCTION pg_temp.guard_new_customer_ticket()");

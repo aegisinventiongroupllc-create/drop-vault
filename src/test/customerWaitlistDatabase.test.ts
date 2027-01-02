@@ -3,6 +3,9 @@ import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 import { CLEAN_TEMP_SCHEMA_SQL } from "./tempSchemaCleanup";
 const db = process.env.SUPABASE_DB_URL ? postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, connect_timeout: 30 }) : null;
+// Joining closed for good at launch (see the last test). The older tests still cover the joining rules kept for the 12 saved records, so their private copy is reopened.
+const JOIN_CLOSED = "IF now() >= '2027-01-01T05:00:00Z'::timestamptz THEN RAISE EXCEPTION 'Pre-launch joining has closed'";
+const JOIN_OPEN = "IF false THEN RAISE EXCEPTION 'Pre-launch joining has closed'";
 async function fixture(sql: postgres.TransactionSql) {
   await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
   await sql.unsafe("CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE entry_passes (LIKE public.entry_passes INCLUDING ALL) ON COMMIT DROP;");
@@ -10,7 +13,7 @@ async function fixture(sql: postgres.TransactionSql) {
   await sql.unsafe("CREATE FUNCTION pg_temp.customer_waitlist_flag(uuid) RETURNS text LANGUAGE sql AS 'SELECT nullif(current_setting(''test.flag'',true),'''')'");
   for (const fn of ["public.my_customer_launch_waitlist(text,text,text)", "public.customer_entry_price(uuid)", "public.admin_customer_launch_waitlist(text,integer)"]) {
     const [row] = await sql`SELECT pg_get_functiondef(${fn}::regprocedure) AS d`;
-    await sql.unsafe(row.d.replaceAll("public.my_customer_launch_waitlist", "pg_temp.my_customer_launch_waitlist").replaceAll("public.admin_customer_launch_waitlist", "pg_temp.admin_customer_launch_waitlist").replaceAll("public.customer_entry_price", "pg_temp.customer_entry_price").replaceAll("public.customer_launch_waitlist", "pg_temp.customer_launch_waitlist").replaceAll("public.entry_passes", "pg_temp.entry_passes").replaceAll("public.has_role", "pg_temp.has_role").replaceAll("public.customer_waitlist_flag", "pg_temp.customer_waitlist_flag").replaceAll("auth.uid()", "current_setting('test.user')::uuid"));
+    await sql.unsafe(row.d.replaceAll("public.my_customer_launch_waitlist", "pg_temp.my_customer_launch_waitlist").replaceAll("public.admin_customer_launch_waitlist", "pg_temp.admin_customer_launch_waitlist").replaceAll("public.customer_entry_price", "pg_temp.customer_entry_price").replaceAll("public.customer_launch_waitlist", "pg_temp.customer_launch_waitlist").replaceAll("public.entry_passes", "pg_temp.entry_passes").replaceAll("public.has_role", "pg_temp.has_role").replaceAll("public.customer_waitlist_flag", "pg_temp.customer_waitlist_flag").replaceAll("auth.uid()", "current_setting('test.user')::uuid").replace(JOIN_CLOSED, JOIN_OPEN));
   }
   await sql`SELECT set_config('test.user',${crypto.randomUUID()},true),set_config('test.role','customer',true)`;
 }
@@ -33,6 +36,9 @@ describe.skipIf(!db)("customer waiting-list database", () => {
       await fixture(sql);
       const [standard] = await sql`SELECT pg_temp.customer_entry_price(current_setting('test.user')::uuid) AS price`; expect(Number(standard.price)).toBe(20);
       await sql`SELECT pg_temp.my_customer_launch_waitlist('join','US','en')`;
+      // Only records from before launch keep the old rate; a record made today stays at the standard price.
+      const [late] = await sql`SELECT pg_temp.customer_entry_price(current_setting('test.user')::uuid) AS price`; expect(Number(late.price)).toBe(20);
+      await sql`UPDATE pg_temp.customer_launch_waitlist SET joined_at='2026-12-31T00:00:00Z'`;
       const [discount] = await sql`SELECT pg_temp.customer_entry_price(current_setting('test.user')::uuid) AS price`; expect(Number(discount.price)).toBe(10);
       await sql`INSERT INTO pg_temp.entry_passes(user_id,payment_id,amount_usd,method,expires_at) VALUES(current_setting('test.user')::uuid,'test-paid',10,'crypto',now()+interval '365 days')`;
       const [renewal] = await sql`SELECT pg_temp.customer_entry_price(current_setting('test.user')::uuid) AS price`; expect(Number(renewal.price)).toBe(10);
@@ -104,10 +110,11 @@ describe.skipIf(!db)("customer waiting-list database", () => {
       await sql.unsafe(CLEAN_TEMP_SCHEMA_SQL);
       await sql.unsafe("CREATE TEMP TABLE customer_launch_waitlist (LIKE public.customer_launch_waitlist INCLUDING ALL) ON COMMIT DROP; CREATE TEMP TABLE users(id uuid,email text,email_confirmed_at timestamptz,is_anonymous boolean) ON COMMIT DROP; CREATE TEMP TABLE account_bans(user_id uuid) ON COMMIT DROP; CREATE TEMP TABLE roles(user_id uuid,role text) ON COMMIT DROP; CREATE TEMP TABLE profiles(user_id uuid,email text) ON COMMIT DROP; CREATE TEMP TABLE dtt_identity_reviews(user_id uuid,audience text,status text,identity_confirmed boolean,face_confirmed boolean,reviewer_id uuid,reviewed_at timestamptz,document_expires_on date,date_of_birth date) ON COMMIT DROP;");
       await sql.unsafe("CREATE FUNCTION pg_temp.has_role(uuid,public.app_role) RETURNS boolean LANGUAGE sql AS 'SELECT EXISTS(SELECT 1 FROM pg_temp.roles r WHERE r.user_id=$1 AND r.role=$2::text)'");
-      const names = ["email_is_disposable", "customer_waitlist_flag", "customer_identity_approved", "guard_new_customer_ticket", "my_customer_launch_waitlist", "my_customer_waitlist_eligibility", "admin_customer_launch_waitlist", "customer_entry_price", "customer_launch_waitlist", "account_bans", "profiles", "dtt_identity_reviews", "has_role"];
+      await sql.unsafe("CREATE TEMP TABLE customer_adult_approvals(user_id uuid,approved_until date) ON COMMIT DROP; CREATE FUNCTION pg_temp.persona_customer_approved(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false'");
+      const names = ["persona_customer_approved", "customer_adult_approvals", "email_is_disposable", "customer_waitlist_flag", "customer_identity_approved", "guard_new_customer_ticket", "my_customer_launch_waitlist", "my_customer_waitlist_eligibility", "admin_customer_launch_waitlist", "customer_entry_price", "customer_launch_waitlist", "account_bans", "profiles", "dtt_identity_reviews", "has_role"];
       for (const fn of ["public.email_is_disposable(text)", "public.customer_waitlist_flag(uuid)", "public.customer_identity_approved(uuid)", "public.guard_new_customer_ticket()", "public.my_customer_launch_waitlist(text,text,text)", "public.my_customer_waitlist_eligibility()", "public.admin_customer_launch_waitlist(text,integer)", "public.customer_entry_price(uuid)"]) {
         const [row] = await sql`SELECT pg_get_functiondef(${fn}::regprocedure) AS d`;
-        let d = row.d.replaceAll("auth.uid()", "current_setting('test.user')::uuid").replaceAll("auth.users", "pg_temp.users");
+        let d = row.d.replaceAll("auth.uid()", "current_setting('test.user')::uuid").replaceAll("auth.users", "pg_temp.users").replace(JOIN_CLOSED, JOIN_OPEN);
         for (const name of names) d = d.replaceAll(`public.${name}`, `pg_temp.${name}`);
         await sql.unsafe(d);
       }
@@ -138,6 +145,7 @@ describe.skipIf(!db)("customer waiting-list database", () => {
       for (const id of [unconfirmed, throwaway, unreviewed]) expect((await sql`SELECT pg_temp.customer_entry_price(${id}::uuid) AS p`)[0].p).toBe("20");
       await as(real); expect(await eligibility()).toBeNull();
       const [ticket] = await join(); expect(ticket.r.country).toBe("US");
+      await sql`UPDATE pg_temp.customer_launch_waitlist SET joined_at='2026-12-31T00:00:00Z'`;
       expect((await sql`SELECT pg_temp.customer_entry_price(${real}::uuid) AS p`)[0].p).toBe("10");
       let seen = await list();
       expect(seen.total).toBe(1); expect(seen.flagged_total).toBe(0); expect(seen.entries.map((e: { email: string }) => e.email)).toEqual(["realfan@gmail.com"]);
@@ -164,5 +172,11 @@ describe.skipIf(!db)("customer waiting-list database", () => {
     });
     const [r] = await db`SELECT has_table_privilege('anon','public.customer_launch_waitlist','SELECT') AS public_read,has_table_privilege('authenticated','public.customer_launch_waitlist','INSERT') AS write,has_function_privilege('anon','public.admin_customer_launch_waitlist(text,integer)','EXECUTE') AS public_admin`;
     expect(r.public_read).toBe(false); expect(r.write).toBe(false); expect(r.public_admin).toBe(false);
+  });
+  it("keeps joining closed in the live rule now that launch has passed", async () => {
+    if (!db) throw Error("Database required");
+    const [row] = await db`SELECT pg_get_functiondef('public.my_customer_launch_waitlist(text,text,text)'::regprocedure) AS d`;
+    expect(row.d).toContain(JOIN_CLOSED);
+    expect(Date.now()).toBeGreaterThanOrEqual(Date.parse("2027-01-01T05:00:00Z"));
   });
 });

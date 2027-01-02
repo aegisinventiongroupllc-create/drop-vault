@@ -20,13 +20,13 @@ async function fixture(sql: postgres.TransactionSql) {
 }
 describe.skipIf(!db)('private invitation campaign rules', () => {
   afterAll(async () => { await db?.end(); });
-  it('denies member campaign creation and still denies a service admin before launch', async () => {
+  it('denies member campaign creation and refuses a service admin too, because entry is free', async () => {
     if (!db) throw Error('Database required');
     await db.begin(async sql => {
       await fixture(sql);
       await expect(sql.savepoint(tx => tx`SELECT pg_temp.start_customer_waitlist_campaign(current_setting('test.user')::uuid)`)).rejects.toThrow('Administrator authorization required');
       await sql`SELECT set_config('test.auth','service_role',true)`;
-      await expect(sql.savepoint(tx => tx`SELECT pg_temp.start_customer_waitlist_campaign(current_setting('test.user')::uuid)`)).rejects.toThrow('Customer launch has not opened');
+      await expect(sql.savepoint(tx => tx`SELECT pg_temp.start_customer_waitlist_campaign(current_setting('test.user')::uuid)`)).rejects.toThrow('Payment invitations are retired');
     });
   });
   it('lists all 55 customers across pages and claims at most 25 without duplicates', async () => {

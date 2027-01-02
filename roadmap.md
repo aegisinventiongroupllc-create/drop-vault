@@ -89,6 +89,7 @@
 - [x] 16a. Referee download repacked; its check passes.
 - [ ] 10. Opening screen ignores taps for three seconds: a tested rule, left unchanged pending the owner's say.
 - [ ] 12. Profile Save bar overlapping the add photo/video button while scrolling.
-- [ ] 15. Mixed feed names (Twerk/Teaser/Global Teaser Feed) and a few English labels in Spanish.
-- [ ] 16b. Seven failing checks: six expect the retired customer waiting list; one customer-ID approval check fails on a permission error in the test setup and needs a proper look.
+- [ ] 15. A few English labels in Spanish (feed names are now consistently Teaser Feed / Global Teaser Feed).
+- [ ] 1d. Owner to decide: the old $20/$10 entry-pass checkout still exists on the server (no screen leads to it, payments not live); retire it or keep for later.
+- [x] 16b. All seven failing checks resolved (Jan 2): the customer-ID approval rule itself was sound (the check could not reach two service-only pieces; it now stands in for them); waiting-list checks updated for joining being closed since launch; the pay-now invitation campaign is retired on the server because entry is free. Unverified-customer heart, comment and request refusals plus empty feed/media reads were run live as a customer and undone.
 - [ ] 17. 42 leftover test profiles: removal waits on the owner's yes.

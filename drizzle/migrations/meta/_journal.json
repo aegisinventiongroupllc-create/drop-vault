@@ -1289,6 +1289,13 @@
       "when": 1798847253053,
       "tag": "0183_paid_unlocks_require_verified_adult",
       "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1798892299040,
+      "tag": "0184_retire_waitlist_payment_invitations",
+      "breakpoints": true
     }
   ]
 }
